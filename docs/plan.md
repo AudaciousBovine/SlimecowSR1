@@ -209,3 +209,20 @@ Lore source: Slimepedia entries in `docs/Slimepedia/` (gitignored).
   - Night: Tarr fill faster / split sooner (ties into night Tarr in Survival).
   - Outbreaks drain zone population records; a wild outbreak left alone can empty a zone until emergence refills it.
 - **Plorts have no quality tiers**, only quantity. (Quality tiers stay for crops and chickens.)
+
+### Night Tarr and the ecological cycle (theorising, 2026-11-21)
+- **Wild Tarr origin:** wild Largos (e.g. feral ones) eat stray foreign plorts and become Tarr, exactly as on the
+  ranch. Dense, mixed zones carry the highest Tarr risk.
+- **Why slimes eat foreign plorts: scarcity.** A plort is concentrated essence; a hungry slime with no food nearby
+  eats one. Plenty of food → Largos/Tarr rare. Overcrowding → food runs out → plort eating → Largos → Tarr →
+  Tarr eat slimes → population falls → food recovers. A self-regulating predator-prey cycle, no forced caps.
+  - Ranch: well-fed corrals almost never Largo/Tarr by accident; underfed or overcrowded corrals risk it.
+  - Research: how vanilla decides when slimes eat plorts (maybe already hunger-based).
+- **Why Tarr are stronger at night (reason C):** sunlight destabilises their mutation, so they lie **dormant by
+  day**; at night they hunt **sleeping prey**. Explains vanilla's two-splashes-at-night.
+- **Dormant Tarr:** by day they sink into camouflaged sludge puddles (faint rainbow sheen up close) and ambush
+  with the vanilla tentacle grab when something comes near. Replaces vanilla's ~1-hour despawn (they go dormant
+  rather than vanish). Crouch/stealth lets the player sneak past.
+- **Slime sleep logic** (new): slimes sleep at night (Phosphors are awake): slower, less aware, easy prey. Ranch:
+  sleeping slimes less agitated, maybe no overnight production. Stealth can approach sleeping wild slimes.
+- Slimes do **not** flee to water at night.

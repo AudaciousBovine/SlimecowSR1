@@ -65,3 +65,24 @@
    after SRML's Mods); (3) setting rows + live apply; (4) pause-menu entry (`PauseMenu.InstantiateAndWait/WaitFor`)
    + keyboard/gamepad navigation; (5) polish (reset, descriptions, restart badge).
 4. Save data. 5. Upgrade stations. Event bus only as needed.
+
+## UI kit direction (decided 2026-11-21)
+- **Rebuild our own UI controls** (Core UI kit) instead of cloning the game's, to avoid game baggage (stylers
+  overriding values, XlateText, persistent listeners, InitSelected) and to allow new control types and the HUD rework.
+  Cloning stays OK for one-offs (menu buttons).
+- **Sprites are bundled** in Core as embedded resources (`src/SlimecowCore/Assets/UI/`, ripped from the game by
+  Mistress; committed to the repo). Mistress accepts the takedown risk. 9-slice borders / pixels-per-unit are
+  re-applied from exact values read with the UI dump (sprite data section). Missing bundled sprite → fall back to
+  the game's sprite of the same name (logged).
+- Fonts stay referenced from the game (OpenSans SDF; TMP font assets can't simply be bundled).
+- Several dump sprites are Unity built-ins, not the game's: UISprite, Background, Knob, Checkmark, UIMask,
+  InputFieldBackground, DropdownArrow.
+- **Vanilla button colours** (read from the game's close button): ColorTint transition multiplied with the image
+  tint; normal #FFFFFF, hover/selected **#C8C8C8 (78.4 %)**, pressed **#B0B0B0 (69 %)**, disabled #808080, fade 0.1 s.
+  Pink button / close tint #EA6191. Constants: `KeyCap.VanillaHover`, `VanillaPressed`, `VanillaDisabled`,
+  `VanillaFadeSeconds` (move to a shared UI style file once more controls use them).
+- Bundled sprites: `UI/UiSprites.cs` table (kit name = file name, game name, measured 9-slice borders: window, panel,
+  slot 28; capsule 115/121/115/90; scroll 39; keycap 16), embedded via SlimecowCore.csproj. `UI/KeyCap.cs`: fixed
+  1x/2x/3x keys, label auto-shrinks. The settings window's close button is now a pink clickable **Esc** keycap.
+- Settings rows (sub-step 3) work with cloned controls for now; headers bold 34 and rows indented 32; controls fixed
+  width. They will move to our own kit controls.

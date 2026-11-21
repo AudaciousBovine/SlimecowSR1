@@ -50,6 +50,7 @@ namespace SlimecowCore.UI
         private static void InjectMainMenu()
         {
             var menu = Object.FindObjectOfType<MainMenuUI>();
+            UiTemplates.CacheFrom(menu); // [CHANGED] remember Options + New Game prefabs for later (also in-game)
             if (menu == null) { Main.Log.Warn("MenuButtons: MainMenuUI not found."); return; }
 
             var container = menu.standardModePanel != null ? menu.standardModePanel.transform : null;

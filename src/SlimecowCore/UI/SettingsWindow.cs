@@ -24,7 +24,7 @@ namespace SlimecowCore.UI
         public static SettingsWindow Create()
         {
             var prefab = UiTemplates.OptionsPrefab;
-            var panelTemplate = UiTemplates.Find(UiTemplates.MainPanelPath);
+            var panelTemplate = UiTemplates.Options(UiTemplates.MainPanel);
             if (prefab == null || panelTemplate == null) return null;
 
             var root = new GameObject(WindowName);
@@ -32,7 +32,7 @@ namespace SlimecowCore.UI
             CopyCanvas(prefab, root);
 
             var panel = Instantiate(panelTemplate.gameObject, root.transform, false);
-            panel.name = UiTemplates.MainPanelPath;
+            panel.name = UiTemplates.MainPanel;
             StripPanel(panel.transform);
 
             var window = root.AddComponent<SettingsWindow>();
@@ -40,8 +40,15 @@ namespace SlimecowCore.UI
             window.SetupCloseButton(panel.transform);
 
             root.SetActive(true);
+
+            // [CHANGED] Content: module list + setting rows. Built while active so layout can compute sizes.
+            try { SettingsLayout.Build(panel.transform, window._cleanup); }
+            catch (System.Exception e) { Main.Log.Error("SettingsWindow: building the content failed: " + e); }
             return window;
         }
+
+        // Unsubscribe actions for every setting event the rows subscribed to; run on close.
+        private readonly System.Collections.Generic.List<System.Action> _cleanup = new System.Collections.Generic.List<System.Action>();
 
         // Canvas, scaler and input lock like the Options window, so it layers and scales the same way.
         private static void CopyCanvas(GameObject prefab, GameObject root)
@@ -80,7 +87,7 @@ namespace SlimecowCore.UI
 
         private void SetupTitle(Transform panel)
         {
-            var title = panel.Find(UiTemplates.TitleName);
+            var title = panel.Find(UiTemplates.Title);
             if (title == null) { Main.Log.Warn("SettingsWindow: no title in template."); return; }
             var xlate = title.GetComponent<XlateText>();
             if (xlate != null) DestroyImmediate(xlate); // would replace our text with the "Options" translation
@@ -88,13 +95,33 @@ namespace SlimecowCore.UI
             if (text != null) text.text = TitleText;
         }
 
+        // [CHANGED] The game's × is replaced by an "Esc" keycap in the same spot and the same pink (Mistress's design):
+        // it shows the key that closes the window, and clicking it closes too.
+        private const string CloseKeyLabel = "Esc";
+        private const float CloseKeyHeight = 52f;
+        private static readonly Color CloseKeyTint = new Color32(0xEA, 0x61, 0x91, 0xFF); // the × circle's pink
+        private static readonly Color CloseKeyText = Color.white;
+
         private void SetupCloseButton(Transform panel)
         {
-            var close = panel.Find(UiTemplates.CloseButtonName);
-            var button = close != null ? close.GetComponent<Button>() : null;
-            if (button == null) { Main.Log.Warn("SettingsWindow: no close button in template."); return; }
-            button.onClick = new Button.ButtonClickedEvent(); // drop the Options window's persistent listeners
-            button.onClick.AddListener(Close);
+            var close = panel.Find(UiTemplates.CloseButton) as RectTransform;
+
+            var key = KeyCap.Create(panel, CloseKeyLabel, CloseKeyHeight, CloseKeyTint, CloseKeyText);
+            key.MakeClickable(Close); // vanilla hover / press colours (KeyCap constants)
+            var keyRect = (RectTransform)key.transform;
+            if (close != null)
+            {
+                keyRect.anchorMin = close.anchorMin;
+                keyRect.anchorMax = close.anchorMax;
+                keyRect.pivot = close.pivot;
+                keyRect.anchoredPosition = close.anchoredPosition;
+                DestroyImmediate(close.gameObject);
+            }
+            else
+            {
+                keyRect.anchorMin = keyRect.anchorMax = keyRect.pivot = Vector2.one;
+                Main.Log.Warn("SettingsWindow: no close button in template; Esc key placed at the top-right corner.");
+            }
         }
 
         /// <summary>Always closeable (BaseUI's default check needs SceneContext, which the main menu doesn't have).</summary>
@@ -102,6 +129,8 @@ namespace SlimecowCore.UI
 
         public override void OnDestroy()
         {
+            foreach (var undo in _cleanup) undo(); // matching unregister for every row subscription
+            _cleanup.Clear();
             CoreSettings.SaveAll(); // agreed: save when the settings UI closes (and on quit)
             base.OnDestroy();
         }

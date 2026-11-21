@@ -58,8 +58,10 @@ namespace SlimecowCore
         private void Dump()
         {
             var sb = new StringBuilder(64 * 1024);
+            _seenSprites.Clear();
             for (int i = 0; i < SceneManager.sceneCount; i++) DumpScene(sb, SceneManager.GetSceneAt(i));
             if (_listener != null) DumpScene(sb, _listener.scene); // the DontDestroyOnLoad scene
+            AppendSpriteData(sb);
 
             // Each press appends a numbered section; the file starts fresh once per game launch.
             _dumpCount++;
@@ -96,6 +98,7 @@ namespace SlimecowCore
                 switch (c)
                 {
                     case Image img:
+                        if (img.sprite != null) _seenSprites.Add(img.sprite);
                         sb.Append($"(sprite={(img.sprite != null ? img.sprite.name : "none")}, color=#{ColorUtility.ToHtmlStringRGBA(img.color)}, type={img.type})");
                         break;
                     case TMP_Text tmp:
@@ -106,6 +109,37 @@ namespace SlimecowCore
                         break;
                 }
             }
+        }
+
+        // [CHANGED] Sprite data needed to rebuild bundled copies exactly (9-slice borders, pixels per unit, size).
+        private static readonly System.Collections.Generic.HashSet<Sprite> _seenSprites =
+            new System.Collections.Generic.HashSet<Sprite>();
+
+        private static void AppendSpriteData(StringBuilder sb)
+        {
+            sb.AppendLine("===== Sprites used by the dumped UI =====");
+            sb.AppendLine("name | size (rect w x h) | border (L,B,R,T) | pixelsPerUnit | texture");
+            var sorted = new System.Collections.Generic.List<Sprite>(_seenSprites);
+            sorted.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            foreach (var s in sorted) AppendSprite(sb, s);
+
+            sb.AppendLine("===== All loaded sprites with 9-slice borders (UI catalogue) =====");
+            var all = new System.Collections.Generic.List<Sprite>();
+            foreach (var s in Resources.FindObjectsOfTypeAll<Sprite>())
+                if (s.border != Vector4.zero) all.Add(s);
+            all.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            foreach (var s in all) AppendSprite(sb, s);
+        }
+
+        private static void AppendSprite(StringBuilder sb, Sprite s)
+        {
+            var b = s.border;
+            sb.Append(s.name)
+              .Append($" | {s.rect.width:0}x{s.rect.height:0}")
+              .Append($" | {b.x:0},{b.y:0},{b.z:0},{b.w:0}")
+              .Append($" | {s.pixelsPerUnit:0.##}")
+              .Append(" | ").Append(s.texture != null ? s.texture.name : "none")
+              .AppendLine();
         }
 
         private static string Shorten(string s)

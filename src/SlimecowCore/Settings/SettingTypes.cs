@@ -66,14 +66,35 @@ namespace SlimecowCore.Settings
         }
     }
 
-    /// <summary>Enum setting, stored by name (case-insensitive on load).</summary>
-    public sealed class EnumSetting<TEnum> : Setting<TEnum> where TEnum : struct, Enum
+    /// <summary>Untyped access to an enum setting, for UI that doesn't know the enum type.</summary>
+    public interface IEnumSetting
     {
+        /// <summary>Option names in declaration order.</summary>
+        string[] OptionNames { get; }
+
+        /// <summary>Index of the current value in <see cref="OptionNames"/>; setting it changes the value.</summary>
+        int SelectedIndex { get; set; }
+    }
+
+    /// <summary>Enum setting, stored by name (case-insensitive on load).</summary>
+    public sealed class EnumSetting<TEnum> : Setting<TEnum>, IEnumSetting where TEnum : struct, Enum
+    {
+        private static readonly TEnum[] _values = (TEnum[])Enum.GetValues(typeof(TEnum));
+        private static readonly string[] _names = Enum.GetNames(typeof(TEnum));
+
         public EnumSetting(string key, TEnum def, string label, string description, string category, Func<TEnum> legacy)
             : base(key, def, label, description, category, legacy) { }
 
         /// <summary>All allowed values, in declaration order (for dropdowns).</summary>
-        public TEnum[] Options => (TEnum[])Enum.GetValues(typeof(TEnum));
+        public TEnum[] Options => _values;
+
+        public string[] OptionNames => _names;
+
+        public int SelectedIndex
+        {
+            get => Array.IndexOf(_values, Value);
+            set { if (value >= 0 && value < _values.Length) Value = _values[value]; }
+        }
 
         protected override JToken Serialize(TEnum value) => value.ToString();
 

@@ -191,9 +191,21 @@ Lore source: Slimepedia entries in `docs/Slimepedia/` (gitignored).
   - Snares (vanilla Gordo Snare, 3 tiers, bait + sleep): **spawn Gordos from nowhere** (their cost balances it);
     tiers are a progression hook.
   - **Corrals:** 10+ slimes of one species (not largos) have a chance to merge into a Gordo. Stops plort
-    production; bursting yields more slimes. Levers: taming, corral upgrades (prevent / encourage merging).
-  - Open: bonus slimes per burst (food quality? taming? upgrades?), what a corral Gordo drops.
+    production; bursting yields more slimes, which **start partly tamed** (no item drop). Higher taming makes
+    merging **more** likely; corral upgrades can prevent / encourage it.
+  - Open: bonus slimes per burst (food quality? taming? upgrades?).
 - **Per-species behaviour:** herding (Pink), territorial (Rock), nocturnal (Phosphor), thieves (Tabby targeting
   plots), habitat drift.
 - **Tarr** reduce populations (eat slimes, chickens; rot crops). Vanilla already makes them tougher at night and
   despawns them after ~1 in-game hour → relevant to night Tarr in Survival.
+
+### Reproduction: two natures (theorising, 2026-11-21)
+- **Healthy slimes reproduce communally via Gordos** (slow, needs food and care). No simple per-slime mitosis:
+  it would blur the contrast below.
+- **Tarr reproduce by mitosis** (individual, consuming, exponential): a perversion of the natural cycle, fitting
+  "heavily mutated by plorts".
+  - Replaces vanilla's one-slime-eaten = one-new-Tarr: a Tarr **fills up** by eating slimes, **chickens and
+    crops**, **grows larger and gains health**, then splits once full. Slower start, visible warning, bigger threat.
+  - Night: Tarr fill faster / split sooner (ties into night Tarr in Survival).
+  - Outbreaks drain zone population records; a wild outbreak left alone can empty a zone until emergence refills it.
+- **Plorts have no quality tiers**, only quantity. (Quality tiers stay for crops and chickens.)

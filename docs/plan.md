@@ -79,5 +79,77 @@ Custom upgradeable plots are a "maybe, much later" idea.
 - Keybinds (if any) go through BindingRegistry.
 
 ## Roadmap
-1. ~~Scaffold monorepo~~ (done; confirm each empty mod loads in SRML)
-2. Slime Scaling in SlimecowEcology. Proves the IFeature pattern end to end.
+1. ~~Scaffold monorepo~~ (done; empty mods load in SRML)
+2. ~~Slime Scaling in SlimecowEcology~~ (done)
+3. ~~FPS counter in SlimecowQoL~~ (done)
+4. ~~Crouch in SlimecowSurvival~~ (done)
+
+## Vision (theorising, 2026-11-21; nothing decided for implementation yet)
+Mistress's focus: **gameplay and progression**, more ways to earn, spend and specialise. Few or no external
+dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is built into Core instead.
+
+### Architecture direction
+- **Core** = quality of life + interface + module communication hub (like Mistress's other projects).
+  All modules plug into Core and use its shared helpers. Probably absorbs SlimecowQoL.
+- Core provides: event bus, settings system with **its own settings UI**, reworked and more customisable game UI
+  with easier navigation, shop and upgrades, progression (XP/levels/perks/prestige), save data, icon loading.
+- Modules (Survival, Ecology, Economy, …) publish events and register content through Core, never call each other.
+- Open: settings storage (own JSON vs SRML ini), how the settings UI opens.
+
+### UI
+- Scale, colour and position individual **HUD** elements.
+- Tame **notification popups** (they take up too much screen and are annoying every new game): per-category
+  on/off, size, position, duration, grouping. Needs a look at the game's popup code.
+- Debug tool to dump the UI hierarchy for finding element names.
+- Colour caveat: tinting multiplies the sprite colour; white/grey sprites recolour cleanly.
+
+### Spending: more upgrades
+- Personal: deeper tiers of vanilla upgrades plus new ones (crouch jump, jetpack launch, …).
+- Plots: deeper tiers **and** new branches. Garden (growth, yield, auto-harvest), coop (capacity, breeding,
+  auto-collect), corral (capacity, collection, feeding), silo (slots, stack size).
+- Late-game gadget resources feed into plot upgrades.
+- Core's own upgrade shop with tabs/pages replaces the UpgradeTabs dependency; reads the game's upgrade list so
+  other mods' upgrades show too. Back off if UpgradeTabs is installed.
+
+### Earning: sell everything (economy)
+- Sell plorts, **live slimes**, food and resources at the **existing plort market**; a button switches the display
+  between categories.
+- Each category has its own price saturation so no single path dominates.
+- Paths: **ranching**, **cultivation**, **exploration** (+ mercantile for selling itself).
+- Specialisation is **both** emergent (prices) and chosen (licences / perks).
+- Possible contracts/orders, extending the vanilla Range Exchange.
+
+### Levels and skills (option B or C)
+- Skills, uncapped, each with its own XP:
+  - **Ranching:** feeding slimes (diminishing returns per slime per day), slime interactions (hopping, ramming).
+  - **Cultivation:** watering (vanilla already speeds growth) and harvesting; chickens (ideas: chick grows up in
+    your coop, collecting from coops, breeding milestones).
+  - **Exploration:** popping Gordos, breaking crates (vanilla respawns them), map nodes, slime doors; repeatable
+    extras could be night Tarr, rare finds, wild/feral slime encounters.
+  - **Mercantile:** selling anything; XP scales with sale value so saturation also limits XP.
+- Option C adds an overall level (sum of skills + prestiges) to gate big unlocks.
+- **Perks:** choose-one-of-two at some levels, permanent.
+- **Prestige** per skill: level resets, +1 prestige point = one more perk choice. Each run is **slower**.
+- Levels gate *what* you can buy (shop tiers, licences); money decides *whether* you can afford it.
+- Cross-module links: night Tarr → Exploration XP, feral slimes → Ranching/Exploration, sales → Mercantile.
+
+### Management depth (theorising, 2026-11-21)
+Goal: turn the chaotic collect-and-sell loop into ranch management with recurring costs and production chains.
+
+- **Maintenance / recurring costs:** upgrades and plots get upkeep (running costs, soil fertility, wall wear,
+  feeder refills). **Automation upgrades are the way out of chores**, at a running cost, so automation is itself
+  progression.
+- **Plot linking** (direction: adjacent/nearby plots only, instant and unlimited): connect plots so output flows automatically, e.g. a garden linked to a coop refills it with feed
+  as crops grow; chains like garden → feed processor → coop → corral. Should feel distinct from vanilla drones
+  (which already move items between plots): e.g. simpler, adjacent/range-limited, tiered throughput, with upkeep.
+- **Chicken feed chain:** a feed processor turns plants into chicken feed; coops consume feed daily (unfed coops
+  stop breeding, fed coops breed faster / better). **Feed tier depends on the inputs.** Fixes meat slimes being
+  worse than veggie/fruit slimes: crops → feed → chickens → meat slimes → plorts.
+- **Quality tiers (2–3 max)** for crops and chickens, from plot upgrades, watering, fertiliser, feed tier. Higher
+  quality sells for more and gives more plorts when eaten → quantity vs quality split.
+  - Implementation: **separate item IDs per quality tier** (registered via SRML), so vacpack, silos, saving and
+    selling work unchanged. Each needs a look (tint/glow) and pedia text.
+- **Slime taming level** (per slime): low = rowdy (rams walls, escapes → needs strong corral upgrades), high =
+  calm and possibly more productive. Raised by favourite food, interactions (Ranching XP), time in your corral.
+  **Base taming depends on the slime species.** Builds on vanilla emotions (agitation).
+  - Needs per-slime data that persists in saves → Core save-data system (shared with Ecology persistence/hunger).

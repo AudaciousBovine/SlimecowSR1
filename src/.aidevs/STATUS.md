@@ -13,7 +13,7 @@ history)_
 ## Next session — start here
 
 Focus: **next feature**. **First ask Mistress which is next:**
-1. Next Ecology, Survival or QoL feature (see `docs/plan.md`).
+1. Continue theorising, or pick the first Core step. Vision is in `docs/plan.md` → "Vision".
 → `status/<Area>.md`
 
 State: Slime Scaling (Ecology), FPS Counter (QoL) and Crouch (Survival) done, tested and committed. Features apply in PostLoad;

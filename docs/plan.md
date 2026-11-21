@@ -101,9 +101,11 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
 ### Module division (decided 2026-11-21)
 | Module | Owns |
 |---|---|
-| **SlimecowCore** | Hub (event bus, settings + settings UI, save data, UI kit, icons), shop + upgrade framework, QoL + UI: FPS counter, HUD scale/colour/position, popup control, UI hierarchy dump. Absorbs SlimecowQoL. |
-| **SlimecowSurvival** | The player: crouch, stealth (published via Core for others to read), stamina, vacpack energy, crouch-jump / jetpack-launch upgrades. |
-| **SlimecowEcology** | The wild: zone populations, persistence, emergence limit, species behaviour, sleep, wild Gordos, Tarr (origin, dormancy, mitosis, night strength), scarcity cycle, Slime Scaling. |
+| **SlimecowCore** | Hub (event bus, settings + settings UI, save data, UI kit, icons), shop + upgrade framework, QoL + UI: FPS counter, HUD scale/colour/position (incl. new stamina / shield / status bars), popup control, UI hierarchy dump. Absorbs SlimecowQoL. |
+| **Slimecow(Player)** (name TBD: Player / Rancher / Body; replaces SlimecowSurvival) | The rancher's body: **organic stats** (stamina, health), statuses (heat, cold, wetness, radiation), movement (crouch, crouch-jump). Reports crouching / moving quietly via Core. |
+| **SlimecowVacpack** | The suit: **vacpack stats** (energy, shield), deeper tiers of vanilla personal upgrades, extra vac slots, VacBack remake, vacpack energy use, jetpack launch. |
+| **SlimecowEcology** | The wild: zone populations, persistence, emergence limit, species behaviour, sleep, **stealth detection** (reads the player's crouch / quiet state), wild Gordos, Tarr (origin, dormancy, mitosis, night strength), scarcity cycle, Slime Scaling. |
+| **SlimecowWeather** | Environment: per-zone weather (re-enable vanilla rain / storms), fog, moon phases and night darkness. Others read it via Core (Ecology for Tarr / slimes, Production for rain-watered gardens, Player for statuses). |
 | **SlimecowRanching** | Ranch slimes: **taming (all of it; Ecology reads it for wild slimes)**, corral Gordo breeding, Gordo Snare tiers, new slime emotions (extend vanilla; check how emotions are saved). |
 | **SlimecowConstruction** | Grid building zones, placing buildings on plots, merging, expansions unlocking zones (new games only). |
 | **SlimecowFacilities** | Plot upgrade tiers and new branches (garden, coop, corral, silo), late-game resources in upgrades, swapping receptacle sides (Management tab). |
@@ -113,7 +115,32 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
 | **SlimecowEconomy** | What can be sold (plort market + category button), market fluctuation / saturation, temporary price locks, contracts, licences; can ask Leveling for level gates via Core. |
 | **SlimecowLeveling** | Skills (Ranching, Cultivation, Exploration, Mercantile), XP from everyone's events, levels, perks, prestige, overall level, level gating. |
 
-Still unplaced: deeper tiers of vanilla personal upgrades (Survival or Core shop).
+### Player stats: body vs suit (decided 2026-11-21)
+| | Organic (Player module) | Vacpack (Vacpack module) |
+|---|---|---|
+| Stat 1 | **Stamina**: sprinting, jumping | **Energy**: vacuum, jetpack, pulse |
+| Stat 2 | **Health** | **Shield**: absorbs damage before health; **recharges by drawing energy** |
+| Improved by | Leveling perks, consumables (getting fitter) | Purchases (better gear) |
+
+- Vanilla energy currently pays for sprint and jetpack; stamina takes over movement so energy is purely suit power.
+- **Statuses** reuse the vanilla radiation bar as a general status display: radiation, heat, cold, wetness.
+  - **Heat / cold:** slow stamina regeneration; at maximum, regeneration stops and the player takes damage.
+    Neither drains stamina directly.
+  - **Wetness:** speeds up cold and cools heat.
+
+### Weather (theorising, 2026-11-21)
+- **Vanilla already has weather, disabled:** rain exists and already hurts Tarr; it just never rains. Names in
+  Assembly-CSharp: `SetWeather`, `RandomWeather`, `currWeather`, `WeatherEntry`, `min/maxWeatherCycleHours`,
+  `nextStormTime` / `endStormTime`, `WeatherBlockingTrigger` (likely blocks rain under roofs),
+  `WeatherEffectAttachment` (likely rain attached to the camera), per-zone and day/night fog (`zoneFogEntries`,
+  `dayFogDensity` / `nightFogDensity`, `StylizedFog`). Re-enable and extend rather than build from scratch.
+  - dnSpy to do: class containing `SetWeather` / `RandomWeather`; types `WeatherEntry`, `WeatherBlockingTrigger`.
+- **Weather types:** rain (waters gardens, hurts Tarr → rainy nights safer, dry nights dangerous; wets the player;
+  Puddle slimes like it, Fire slimes don't), fog (scarier ambushes; Moss Blanket sea mists from the lore), storms.
+- **Per zone** if the engine allows (vanilla fog already is). Zone flavour: Glass Desert heat / firestorms,
+  Moss Blanket mist, Dry Reef wind.
+- **Moon phases** set night darkness: full moon bright, new moon very dark → the flashlight matters, Tarr
+  ambushes are scariest; new moon could raise outbreak risk. Phosphor slimes become living light sources.
 
 **Naming:** internal names (assembly, folder, mod ID, config folder, save keys) stay **plain and stable**, since
 changing them later breaks configs and saves. **Display names** (modinfo `name`, settings UI, mod pages) may be

@@ -59,5 +59,9 @@
    no import; Ecology's minScale/maxScale replaced by per-setting ranges 0.25–4; scaling re-applies live).
 2. Settings sub-step 3: feature dependencies (`Requires`; runs = own toggle on AND requirements running; never
    changes other toggles; greyed out with a reason in the UI; cycles detected and logged).
-3. Settings UI (main + pause menu buttons).
+3. Settings UI (main + pause menu buttons). Sub-steps: (1) ~~UI dump tool~~ (done: `UiDump.cs`, key "Slimecow: Dump UI
+   (debug)", output `SRML/slimecow_uidump.txt`); (2) ~~main-menu button + empty window~~ (done 2026-11-21: `UI/UiTemplates.cs`
+   clones the Options prefab's MainPanel, `UI/SettingsWindow.cs` is a BaseUI, `UI/MenuButtons.cs` clones OptionsButton
+   after SRML's Mods); (3) setting rows + live apply; (4) pause-menu entry (`PauseMenu.InstantiateAndWait/WaitFor`)
+   + keyboard/gamepad navigation; (5) polish (reset, descriptions, restart badge).
 4. Save data. 5. Upgrade stations. Event bus only as needed.

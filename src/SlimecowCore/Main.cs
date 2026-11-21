@@ -22,8 +22,10 @@ namespace SlimecowCore
             ModSettings.Group.Load();
             Log.DebugEnabled = ModSettings.DebugLogging.Value;
             Log.Debug("Debug logging enabled.");
-            ModSettings.DebugLogging.Changed += on => Log.DebugEnabled = on;
+            ModSettings.DebugLogging.Changed += on => { Log.DebugEnabled = on; Features.Refresh(); }; // UiDump follows debug
             ModSettings.FpsEnabled.Changed += _ => Features.Refresh();
+
+            UI.MenuButtons.Init(); // [CHANGED] before the main menu scene finishes loading
 
             Features = new FeatureRegistry(HarmonyPrefix, typeof(Main).Assembly, Log);
             Features.PreLoadAll(); // keybinds and other PreLoad-only registrations

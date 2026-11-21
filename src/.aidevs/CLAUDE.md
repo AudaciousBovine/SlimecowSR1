@@ -118,7 +118,7 @@ Mark recent work in code so it can be reviewed:
 - Startup (~9 s to menu) is Unity loading the `MainMenu` scene (~334 MB, holds GameContext). SRML starts inside
   GameContext, so no mod can run earlier or speed it up. Scene order: CompanyLogoScene → StandaloneStart →
   MainMenu → worldGenerated. ReShade and the disk were ruled out (2026-11-20).
-- Game TMP fonts: `FLOPDesignFont SDF` (game UI font), `OpenSans SDF` (+ Cyrillic), `NotoSansCJKsc-Regular SDF`
+- Game TMP fonts: **`OpenSans SDF` is the game's UI font** (all menus, per UI dump), `FLOPDesignFont SDF` (special/titles), `OpenSans SDF Cyrillic`, `NotoSansCJKsc-Regular SDF`
   (Chinese/Korean), `LiberationSans SDF` (TMP default). Auto-detecting via `FindObjectOfType<TMP_Text>` picks
   LiberationSans, so name the font explicitly.
 - TMP outline/material settings are shared by every text using that font: copy the material first.

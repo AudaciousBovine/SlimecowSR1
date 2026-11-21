@@ -56,7 +56,7 @@ namespace SlimecowCore
         internal static readonly ColorSetting FpsOutlineColor = Group.Color("fpsOutlineColor", Color.white,
             "Outline colour", null, Fps);
 
-        internal static readonly StringSetting FpsFontName = Group.String("fpsFontName", "FLOPDesignFont SDF",
-            "Font", "Game font name; empty = auto-detect.", Fps);
+        internal static readonly StringSetting FpsFontName = Group.String("fpsFontName", "OpenSans SDF",
+            "Font", "Game font name (the game's UI font is OpenSans SDF); empty = auto-detect.", Fps);
     }
 }

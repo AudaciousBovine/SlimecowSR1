@@ -25,8 +25,8 @@ UI from main + pause menu buttons, Survival keeps its name (needs + statuses), C
 Don't get ahead: discuss and get approval before structural changes.
 
 State: **Core step 1 done** (SlimecowQoL → SlimecowCore with the public shared API; Survival and Ecology depend
-on it) and **JSON settings sub-step 1 done** (Core uses settings.json; MenuKey for menu-capable keys); all tested in
-game. Slime Scaling (Ecology), FPS Counter (Core) and Crouch (Survival) work. Features apply in PostLoad;
+on it) and **JSON settings sub-steps 1–2 done** (all modules use settings.json; MenuKey for menu-capable keys); all
+tested in game. Slime Scaling (Ecology), FPS Counter (Core) and Crouch (Survival) work. Features apply in PostLoad;
 PreLoad-only registrations (keybinds) go through `IPreLoadFeature`.
 
 Rules agreed this session (details in `status/Core.md`):

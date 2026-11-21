@@ -30,11 +30,19 @@ namespace Slimecow.Shared
             Log.Info($"Discovered {_features.Count} feature(s).");
         }
 
+        /// <summary>Runs the PreLoad stage of every feature implementing <see cref="IPreLoadFeature"/>. Call from PreLoad.</summary>
+        public void PreLoadAll()
+        {
+            // [CHANGED] Registration stage; runs regardless of config so keybinds etc. always exist.
+            foreach (var f in _features)
+                if (f is IPreLoadFeature p) Run(f, p.PreLoad, "preloaded");
+        }
+
         /// <summary>Initial apply. Call once at startup.</summary>
         public void ApplyAll()
         {
             foreach (var f in _features)
-                if (f.ConfigEnabled) Run(f, f.Enable, "enable");
+                if (f.ConfigEnabled) Run(f, f.Enable, "enabled");
         }
 
         /// <summary>Re-sync after a config change. Features that can't toggle live are skipped.</summary>
@@ -44,15 +52,15 @@ namespace Slimecow.Shared
             {
                 if (f.ConfigEnabled == f.IsEnabled) continue;
                 if (!f.AppliesLive) { Log.Warn($"{f.Name}: change applies on reload."); continue; }
-                if (f.ConfigEnabled) Run(f, f.Enable, "enable");
-                else Run(f, f.Disable, "disable");
+                if (f.ConfigEnabled) Run(f, f.Enable, "enabled");
+                else Run(f, f.Disable, "disabled");
             }
         }
 
         private static void Run(IFeature f, Action action, string verb)
         {
-            try { action(); Log.Info($"{f.Name}: {verb}d."); }
-            catch (Exception e) { Log.Error($"{f.Name}: failed to {verb}: {e}"); }
+            try { action(); Log.Info($"{f.Name}: {verb}."); }
+            catch (Exception e) { Log.Error($"{f.Name}: not {verb}: {e}"); }
         }
     }
 }

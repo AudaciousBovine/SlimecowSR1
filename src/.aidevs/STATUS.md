@@ -12,11 +12,12 @@ history)_
 
 ## Next session — start here
 
-Focus: **next feature (Slime Scaling done)**. **First ask Mistress which is next:**
+Focus: **next feature**. **First ask Mistress which is next:**
 1. Next Ecology, Survival or QoL feature (see `docs/plan.md`).
-→ `status/Ecology.md`
+→ `status/<Area>.md`
 
-State: scaffold and Slime Scaling done and tested in-game. Features now apply in PostLoad.
+State: Slime Scaling (Ecology) and FPS Counter (QoL) done, tested and committed. Features apply in PostLoad;
+PreLoad-only registrations (keybinds) go through `IPreLoadFeature`.
 
 Rules agreed this session (details in `status/Core.md`):
 - Code lives under `src/`. Area status files live in `src/.aidevs/status/`.
@@ -30,6 +31,7 @@ Later:
 |---|---|---|
 | **Core** (build, Shared, scaffold) | Done; loads cleanly in SRML | `status/Core.md` |
 | **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
+| **QoL** | FPS Counter done and tested | `status/QoL.md` |
 
 ## Cross-area decisions
 

@@ -14,6 +14,7 @@ namespace SlimecowQoL
         {
             Log.Init(ConsoleInstance, Config.debugLogging);
             Features = new FeatureRegistry("slimecow.qol");
+            Features.PreLoadAll(); // [CHANGED] keybinds and other PreLoad-only registrations
         }
 
         public override void Load() { }

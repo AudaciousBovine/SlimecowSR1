@@ -14,6 +14,7 @@ namespace SlimecowEcology
         {
             Log.Init(ConsoleInstance, Config.debugLogging);
             Features = new FeatureRegistry("slimecow.ecology");
+            Features.PreLoadAll(); // [CHANGED] keybinds and other PreLoad-only registrations
         }
 
         public override void Load() { }

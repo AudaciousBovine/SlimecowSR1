@@ -21,6 +21,7 @@
     <Reference Include="$(ManagedPath)\Assembly-CSharp-firstpass.dll" Private="false" />
     <Reference Include="$(ManagedPath)\SRML.dll" Private="false" />
     <Reference Include="$(ManagedPath)\InControl.dll" Private="false" />
+    <Reference Include="$(ManagedPath)\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(SrmlPath)\Libs\0Harmony.dll" Private="false" />
     <Reference Include="$(ManagedPath)\UnityEngine*.dll" Private="false" />
   </ItemGroup>

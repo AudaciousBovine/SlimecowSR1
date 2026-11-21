@@ -6,3 +6,4 @@ Directory.Build.user.props
 *.dll
 *.pdb
 decompiles/
+docs/Slimepedia/

@@ -153,3 +153,47 @@ Goal: turn the chaotic collect-and-sell loop into ranch management with recurrin
   calm and possibly more productive. Raised by favourite food, interactions (Ranching XP), time in your corral.
   **Base taming depends on the slime species.** Builds on vanilla emotions (agitation).
   - Needs per-slime data that persists in saves → Core save-data system (shared with Ecology persistence/hunger).
+
+### Base building (theorising, 2026-11-21)
+Goal: design your own base instead of the fixed vanilla plot spots.
+
+- **New games only:** a Slimecow ranch option at new game (stored in that save). Vanilla plot spots are removed;
+  ranch areas become **grid building zones**. House stays.
+- **Expansions unlock new building zones** (Grotto, Overgrowth, …) instead of fixed plots.
+- **Grid placement (approach B):** snap-to-grid plots with a placement tool (ghost preview, rotation,
+  valid/invalid colour, cost). Check whether vanilla gadget placement can be reused. Placed plots need our own
+  save data (position, rotation, type, upgrades).
+- **Fixed plot sizes.** Two adjacent plots of the same type can **merge** into one 1×2 plot: combined capacity,
+  upgrades **paid once** for the merged plot, one set of receptacles. Unmerging must never delete contents.
+- **Receptacles:** vanilla puts each receptacle on a different corner (hard to remember which side takes food and
+  which gives plorts). Plots get a consistent layout, and the plot's **upgrade menu gains a Management tab** to
+  swap which side each receptacle is on.
+- Links: plot linking = grid adjacency; merged plots could cost less upkeep than two separate ones.
+- Performance: zone size caps plot count, which keeps slime physics in check.
+- Research needed: LandPlot / plot-spot code, plot save format, gadget placement, plot upgrade UI.
+
+### Ecology: populations and lifecycle (theorising, 2026-11-21)
+Lore source: Slimepedia entries in `docs/Slimepedia/` (gitignored).
+
+- **Population per zone:** each zone records how many of each species live there; default mixes from the
+  Slimepedia habitats (Dry Reef: Pink, Tabby, Rock, Phosphor at night; Indigo Quarry: Rock, Rad; Moss Blanket:
+  Tabby, Boom, Honey; The Wilds: feral Saber largos).
+- **Persistence:** slimes materialise from the record when the player arrives and are written back when the zone
+  unloads. Off-screen: remembered as they were, maybe light simulation later. Records live in Core save data.
+- **Stricter spawning:** a **daily emergence limit** per zone (lore: the Slime Sea is where slimes emerge).
+  Capturing depletes a zone; it refills only through daily emergence. No sea pool tracking.
+- Lore notes: slimes are believed to travel via the sea and resurface anywhere (possible migration flavour);
+  Tarr in the sea are destroyed; "descendants" of Saber slimes = the pure Sabers behind the Wilds' largos.
+- **Gordos (breeding route, if chosen):**
+  - Lore: same-type slimes congregate and merge; eat until they burst; release the slimes and the object that
+    attracted them; "the slimes they produce" after bursting.
+  - Wild: form dynamically from dense populations around hidden objects (exploration reward).
+  - Snares (vanilla Gordo Snare, 3 tiers, bait + sleep): **spawn Gordos from nowhere** (their cost balances it);
+    tiers are a progression hook.
+  - **Corrals:** 10+ slimes of one species (not largos) have a chance to merge into a Gordo. Stops plort
+    production; bursting yields more slimes. Levers: taming, corral upgrades (prevent / encourage merging).
+  - Open: bonus slimes per burst (food quality? taming? upgrades?), what a corral Gordo drops.
+- **Per-species behaviour:** herding (Pink), territorial (Rock), nocturnal (Phosphor), thieves (Tabby targeting
+  plots), habitat drift.
+- **Tarr** reduce populations (eat slimes, chickens; rot crops). Vanilla already makes them tougher at night and
+  despawns them after ~1 in-game hour → relevant to night Tarr in Survival.

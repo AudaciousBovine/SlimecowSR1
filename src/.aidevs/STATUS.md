@@ -12,14 +12,13 @@ history)_
 
 ## Next session — start here
 
-Focus: **turning the vision into a build order**. Module division decided (see `docs/plan.md` →
-"Module division"; now 12 incl. Vacpack and Weather, Player module name TBD). The full vision is in
-`docs/plan.md` → "Vision" (Core hub, UI, economy + skills, management depth, base building, ecology, reproduction,
-night Tarr). **First ask Mistress which is next:**
-1. Remaining architecture calls: settings storage (JSON vs ini); how the settings UI opens; Player module name;
-   build order of the modules.
-2. Then the first Core step (proposed: rename QoL → Core, move `Shared/` into it as a public API, modules
-   reference Core, verify everything still loads).
+Focus: **building SlimecowCore**. Architecture decided (`docs/plan.md` → "Vision" → "Architecture direction",
+"Module division" (12 modules), "Core upgrade stations"): settings in JSON (Newtonsoft from SRML/Libs), settings
+UI from main + pause menu buttons, Survival keeps its name (needs + statuses), Core is built first.
+**First ask Mistress which is next:**
+1. Plan the first Core step (proposed: rename QoL → Core, move `Shared/` into it as a public API, modules
+   reference Core, verify everything still loads). Discuss before doing.
+2. Still open: Ranch upgrade station location (Mistress checking in game); build order after Core.
 → `status/Core.md`
 
 Don't get ahead: discuss and get approval before structural changes.

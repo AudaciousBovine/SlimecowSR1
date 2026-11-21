@@ -96,16 +96,17 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
   save data, icon loading. XP/levels/perks live in Leveling, not Core.
 - Modules publish events and register content through Core, never call each other. Removing any module breaks
   nothing; its events just go unheard and its requirements stop applying.
-- Open: settings storage (own JSON vs SRML ini), how the settings UI opens.
+- Settings: **JSON** via Newtonsoft.Json (already shipped in `SRML/Libs`, no new dependency). Settings UI opens
+  from a button in the **main menu and pause menu**. Build order: **Core first**.
 
 ### Module division (decided 2026-11-21)
 | Module | Owns |
 |---|---|
 | **SlimecowCore** | Hub (event bus, settings + settings UI, save data, UI kit, icons), shop + upgrade framework, QoL + UI: FPS counter, HUD scale/colour/position (incl. new stamina / shield / status bars), popup control, UI hierarchy dump. Absorbs SlimecowQoL. |
-| **Slimecow(Player)** (name TBD: Player / Rancher / Body; replaces SlimecowSurvival) | The rancher's body: **organic stats** (stamina, health), statuses (heat, cold, wetness, radiation), movement (crouch, crouch-jump). Reports crouching / moving quietly via Core. |
+| **SlimecowSurvival** | The rancher's body: **organic stats** (stamina, health), **needs** (hunger, fatigue, eating at home), statuses (heat, cold, wetness, radiation), movement (crouch, crouch-jump). Reports crouching / moving quietly via Core. |
 | **SlimecowVacpack** | The suit: **vacpack stats** (energy, shield), deeper tiers of vanilla personal upgrades, extra vac slots, VacBack remake, vacpack energy use, jetpack launch. |
 | **SlimecowEcology** | The wild: zone populations, persistence, emergence limit, species behaviour, sleep, **stealth detection** (reads the player's crouch / quiet state), wild Gordos, Tarr (origin, dormancy, mitosis, night strength), scarcity cycle, Slime Scaling. |
-| **SlimecowWeather** | Environment: per-zone weather (re-enable vanilla rain / storms), fog, moon phases and night darkness. Others read it via Core (Ecology for Tarr / slimes, Production for rain-watered gardens, Player for statuses). |
+| **SlimecowWeather** | Environment: per-zone weather (re-enable vanilla rain / storms), fog, moon phases and night darkness. Others read it via Core (Ecology for Tarr / slimes, Production for rain-watered gardens, Survival for statuses). |
 | **SlimecowRanching** | Ranch slimes: **taming (all of it; Ecology reads it for wild slimes)**, corral Gordo breeding, Gordo Snare tiers, new slime emotions (extend vanilla; check how emotions are saved). |
 | **SlimecowConstruction** | Grid building zones, placing buildings on plots, merging, expansions unlocking zones (new games only). |
 | **SlimecowFacilities** | Plot upgrade tiers and new branches (garden, coop, corral, silo), late-game resources in upgrades, swapping receptacle sides (Management tab). |
@@ -116,7 +117,7 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
 | **SlimecowLeveling** | Skills (Ranching, Cultivation, Exploration, Mercantile), XP from everyone's events, levels, perks, prestige, overall level, level gating. |
 
 ### Player stats: body vs suit (decided 2026-11-21)
-| | Organic (Player module) | Vacpack (Vacpack module) |
+| | Organic (Survival module) | Vacpack (Vacpack module) |
 |---|---|---|
 | Stat 1 | **Stamina**: sprinting, jumping | **Energy**: vacuum, jetpack, pulse |
 | Stat 2 | **Health** | **Shield**: absorbs damage before health; **recharges by drawing energy** |
@@ -133,8 +134,9 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
     - 200%: **instant death**.
     - Cures: **sleeping** reduces it; **bathing in Ancient Water** removes 50%, once per day.
 
-- **Fatigue:** a counter of **hours you can stay up** (e.g. starts at 32, ticks down each in-game hour; sleeping
-  resets it). Lowers **max stamina down to 25%**. Extended by Leveling perks and Vacpack upgrades (frame those as
+- **Fatigue** (0–200%, like hunger): based on **hours you can stay up** (e.g. 32); fatigue % = hours awake ÷
+  allowed hours. 0–100%: no effect; 100–200%: max stamina shrinks **gradually to 25%**. Sleeping
+  resets it. Leveling perks and Vacpack upgrades extend the allowed hours (frame those as
   the suit helping the body, e.g. a stimulant injector).
 - **Hunger** (0–200%): 0–100% builds up with no penalty (100% = hungry); 100–200% **reduces max health
   gradually, up to −75% at 200%**.

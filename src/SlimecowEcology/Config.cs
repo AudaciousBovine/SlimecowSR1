@@ -6,7 +6,7 @@ namespace SlimecowEcology
     [ConfigFile("settings", "CONFIG")]
     internal static class Config
     {
-        // [CHANGED] Debug logging toggle, read by Shared/Log.
+        // [CHANGED] Debug logging toggle, read by this module's ModLog.
         public static bool debugLogging = false;
 
         // [CHANGED] Slime Scaling feature. Applied to prefabs at startup; existing actors keep their size.

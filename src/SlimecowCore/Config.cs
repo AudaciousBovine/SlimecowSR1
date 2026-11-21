@@ -1,13 +1,13 @@
-using Slimecow.Shared;
+
 using SRML.Config.Attributes;
 
-namespace SlimecowQoL
+namespace SlimecowCore
 {
     // Public static fields = entries, initializers = defaults.
     [ConfigFile("settings", "CONFIG")]
     internal static class Config
     {
-        // [CHANGED] Debug logging toggle, read by Shared/Log.
+        // [CHANGED] Debug logging toggle, read by this module's ModLog.
         public static bool debugLogging = false;
 
         // [CHANGED] FPS counter. Toggle key is unbound by default (set it in the game's controls menu).

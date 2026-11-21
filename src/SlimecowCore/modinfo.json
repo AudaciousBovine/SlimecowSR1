@@ -1,0 +1,7 @@
+{
+  "id": "slimecow_core",
+  "name": "SlimecowCore",
+  "author": "AudaciousBovine",
+  "description": "Core of the Slimecow suite: shared systems for all Slimecow modules, plus quality-of-life and interface features.",
+  "version": "0.1.0"
+}

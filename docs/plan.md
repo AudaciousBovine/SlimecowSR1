@@ -83,6 +83,7 @@ Custom upgradeable plots are a "maybe, much later" idea.
 2. ~~Slime Scaling in SlimecowEcology~~ (done)
 3. ~~FPS counter in SlimecowQoL~~ (done)
 4. ~~Crouch in SlimecowSurvival~~ (done)
+5. ~~Core step 1: SlimecowQoL → SlimecowCore with the public shared API; modules depend on it~~ (done)
 
 ## Vision (theorising, 2026-11-21; nothing decided for implementation yet)
 Mistress's focus: **gameplay and progression**, more ways to earn, spend and specialise. Few or no external
@@ -90,7 +91,7 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
 
 ### Architecture direction
 - **Core** = quality of life + interface + module communication hub (like Mistress's other projects).
-  All modules plug into Core and use its shared helpers. Probably absorbs SlimecowQoL.
+  All modules plug into Core and use its shared helpers. Absorbed SlimecowQoL (Core step 1, 2026-11-21).
 - Core provides: event bus, settings system with **its own settings UI**, reworked and more customisable game UI
   with easier navigation, the shop and upgrade framework (incl. a "requirement" hook other modules answer),
   save data, icon loading. XP/levels/perks live in Leveling, not Core.

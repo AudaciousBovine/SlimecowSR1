@@ -1,9 +1,9 @@
 using System.Reflection;
 using HarmonyLib;
 
-namespace Slimecow.Shared
+namespace SlimecowCore
 {
-    // [CHANGED] Base class for all features (scaffold).
+    // [CHANGED] Base class for all features, now public Core API. Receives the owning module's logger.
     // [SOURCE] Harmony 2 API: CreateClassProcessor per nested class, because 2.2.1 has no PatchCategory (2.3+).
     // [PERFORMANCE] Reflection over nested types only on Enable, which is rare. Nothing per frame.
 
@@ -11,7 +11,7 @@ namespace Slimecow.Shared
     /// Base feature with its own Harmony instance. Put [HarmonyPatch] classes as nested
     /// types inside the feature: Enable patches only those, Disable unpatches only this id.
     /// </summary>
-    internal abstract class FeatureBase : IFeature
+    public abstract class FeatureBase : IFeature
     {
         public abstract string Name { get; }
         public abstract bool ConfigEnabled { get; }
@@ -20,8 +20,12 @@ namespace Slimecow.Shared
 
         protected Harmony Harmony { get; private set; }
 
-        public void Init(string harmonyIdPrefix)
+        /// <summary>The owning module's logger. Set before PreLoad / Enable run.</summary>
+        protected ModLog Log { get; private set; }
+
+        public void Init(string harmonyIdPrefix, ModLog log)
         {
+            Log = log;
             Harmony = new Harmony($"{harmonyIdPrefix}.{Name.ToLowerInvariant()}");
         }
 

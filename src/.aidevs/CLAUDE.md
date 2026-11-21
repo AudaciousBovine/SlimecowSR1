@@ -40,15 +40,19 @@ Mark recent work in code so it can be reviewed:
 
 ## Project facts
 
-- **Project:** Slimecow, a suite of three independent Slime Rancher 1 mods (SlimecowQoL, SlimecowSurvival,
-  SlimecowEcology) for SRML. The prefix is `Slimecow`, with a lowercase c.
+- **Project:** Slimecow, a suite of Slime Rancher 1 mods: **SlimecowCore** (hub + QoL/UI) and modules that depend on
+  it (currently SlimecowSurvival, SlimecowEcology; more planned) for SRML.
+  The prefix is `Slimecow`, with a lowercase c.
 - **Engine / framework / runtime:** Unity 2019.4 (Mono), SRML (targets .NET Framework 4.7.2, so the mods use `net472`),
   HarmonyLib 2.2.1 (no `PatchCategory`). Assembly-CSharp is publicized at build time by `BepInEx.AssemblyPublicizer.MSBuild`.
 - **Repo layout:**
   - Root: `Slimecow.slnx`, `Directory.Build.props` (shared build settings, game references, deploy step),
     `Directory.Build.user.props` (local `GamePath`, gitignored), `docs/`.
-  - `src/Shared/`: source compiled into every mod. Not a DLL.
-  - `src/Slimecow<Mod>/`: `Main.cs` (entry point), `Config.cs`, `modinfo.json` (embedded), `Features/`.
+  - `src/SlimecowCore/`: the Core mod and the **shared public API** (FeatureBase, FeatureRegistry, ModLog,
+    UiAnchor, GameFonts, …) plus Core's own QoL features. Every module references it (`Directory.Build.props`,
+    `Private=false`) and declares it in modinfo (`dependencies` + `load_after`).
+  - `src/Slimecow<Module>/`: `Main.cs` (entry point), `Config.cs`, `modinfo.json` (embedded), `Features/`.
+  - Module list and ownership: `docs/plan.md` → "Module division".
   - Game: `D:\Steam\steamapps\common\Slime Rancher`. Builds deploy flat into `SRML/Mods/`; pass `-p:ModsPath=none` to skip.
 - **Design doc:** `docs/plan.md` — the source of truth for the architecture. Check it before proposing structure changes.
 - **Status:** `STATUS.md` is the short overview (loaded every session). Larger areas can have their own status file
@@ -60,10 +64,13 @@ Mark recent work in code so it can be reviewed:
 ## Code style
 
 - C# `LangVersion latest` on net472. No nullable annotations, and avoid newer runtime APIs.
-- Logging through `Slimecow.Shared.Log`, not SRML's console directly.
-- Shared types are `internal` in namespace `Slimecow.Shared`, so the three assemblies never clash.
+- Logging through the module's own `ModLog` (`Main.Log`, or the `Log` property inside a feature), never SRML's
+  console directly. Each module has its own logger, tag and debug toggle.
+- Shared API types are `public` in namespace `SlimecowCore`. Module-only types stay `internal`.
 - Features: one class per tweak, deriving from `FeatureBase`, with patches as nested `[HarmonyPatch]` classes.
-  Harmony id is `slimecow.<mod>.<feature>`.
+  Harmony id is `slimecow.<module>.<feature>`. Each module's `Main` creates
+  `new FeatureRegistry(prefix, typeof(Main).Assembly, Log)`.
+- modinfo `dependencies` uses the object form: `{ "slimecow_core": "0.1.0" }` (the array form needs `"id version"`).
 - Config: public static fields in `[ConfigFile("settings", "CONFIG")] internal static class Config`.
 
 ## Coding practices

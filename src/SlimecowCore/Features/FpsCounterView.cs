@@ -2,7 +2,7 @@ using InControl;
 using TMPro;
 using UnityEngine;
 
-namespace SlimecowQoL.Features
+namespace SlimecowCore.Features
 {
     // [CHANGED] Measures FPS and updates the counter text.
     // [SOURCE] Frame counting over an interval is the usual Unity FPS-counter approach;

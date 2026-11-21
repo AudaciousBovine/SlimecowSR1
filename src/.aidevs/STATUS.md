@@ -16,35 +16,32 @@ Focus: **building SlimecowCore**. Architecture decided (`docs/plan.md` → "Visi
 "Module division" (12 modules), "Core upgrade stations"): settings in JSON (Newtonsoft from SRML/Libs), settings
 UI from main + pause menu buttons, Survival keeps its name (needs + statuses), Core is built first.
 **First ask Mistress which is next:**
-1. Plan the first Core step (proposed: rename QoL → Core, move `Shared/` into it as a public API, modules
-   reference Core, verify everything still loads). Discuss before doing.
+1. Next Core step (candidates: event bus, JSON settings system + settings UI, save data, upgrade stations).
+   Plan and discuss before doing.
 2. Build order after Core: decided as we go (no fixed roadmap).
 → `status/Core.md`
 
 Don't get ahead: discuss and get approval before structural changes.
 
-State: Slime Scaling (Ecology), FPS Counter (QoL) and Crouch (Survival) done, tested and committed. Features apply in PostLoad;
-PreLoad-only registrations (keybinds) go through `IPreLoadFeature`.
+State: **Core step 1 done** (SlimecowQoL → SlimecowCore with the public shared API; Survival and Ecology depend
+on it; tested in game). Slime Scaling (Ecology), FPS Counter (Core) and Crouch (Survival) work. Features apply in
+PostLoad; PreLoad-only registrations (keybinds) go through `IPreLoadFeature`.
 
 Rules agreed this session (details in `status/Core.md`):
 - Code lives under `src/`. Area status files live in `src/.aidevs/status/`.
-- Debug logging stays on in all three mods (each `settings.ini`) until Mistress decides to ship.
-
-Later:
-1. SlimecowSurvival and SlimecowQoL features (see `docs/plan.md`).
+- Debug logging stays on in all mods (each `settings.ini`) until Mistress decides to ship.
 
 ## Areas
 
 | Area | State | Status file |
 |---|---|---|
-| **Core** (build, Shared, scaffold) | Done; loads cleanly in SRML | `status/Core.md` |
+| **Core** (hub, shared API, build) | Step 1 done: Core DLL + modules depend on it | `status/Core.md` |
+| **Core QoL** (former SlimecowQoL) | FPS Counter done and tested | `status/QoL.md` |
 | **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
-| **QoL** | FPS Counter done and tested | `status/QoL.md` |
-| **Survival** | Crouch done and tested; upgrades planned | `status/Survival.md` |
+| **Survival** | Crouch done and tested; needs/statuses planned | `status/Survival.md` |
 
 ## Cross-area decisions
 
-- Three independent mods. Shared code is compiled in from `src/Shared/`; no shared DLL, no runtime dependencies.
-  **Under review:** the vision points to a SlimecowCore hub that modules depend on (event bus, settings UI, save
-  data, shop, progression), with no external dependencies besides SRML.
+- **SlimecowCore is the hub**: a real DLL with the public shared API; every module depends on it (modinfo
+  dependency + load_after). No external dependencies besides SRML. Module division: `docs/plan.md`.
 - One Harmony instance per feature so features can be toggled independently.

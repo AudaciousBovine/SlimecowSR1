@@ -6,7 +6,7 @@ namespace SlimecowSurvival
     [ConfigFile("settings", "CONFIG")]
     internal static class Config
     {
-        // [CHANGED] Debug logging toggle, read by Shared/Log.
+        // [CHANGED] Debug logging toggle, read by this module's ModLog.
         public static bool debugLogging = false;
 
         // [CHANGED] Crouch. Key: "Crouch" in the controls menu (default Left Ctrl).

@@ -1,10 +1,10 @@
 using InControl;
-using Slimecow.Shared;
+
 using SRML.SR;
 using TMPro;
 using UnityEngine;
 
-namespace SlimecowQoL.Features
+namespace SlimecowCore.Features
 {
     // [CHANGED] FPS counter overlay: game font, configurable anchor / padding / scale, optional toggle key.
     // [SOURCE] Overlay canvas + TextMeshProUGUI is standard Unity UI; keybind via SRML BindingRegistry
@@ -72,7 +72,7 @@ namespace SlimecowQoL.Features
 
         // [CHANGED] [SOURCE] Unity ColorUtility.TryParseHtmlString. Move to Shared once a second UI needs it.
         /// <summary>Parses "#RRGGBB" / "#RRGGBBAA" (the "#" is optional). Returns white and logs a warning if invalid.</summary>
-        private static Color ParseColor(string value, string settingName)
+        private Color ParseColor(string value, string settingName)
         {
             string hex = string.IsNullOrEmpty(value) || value[0] == '#' ? value : "#" + value;
             if (ColorUtility.TryParseHtmlString(hex, out var color)) return color;

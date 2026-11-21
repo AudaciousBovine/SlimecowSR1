@@ -26,10 +26,14 @@
     <Reference Include="$(ManagedPath)\UnityEngine*.dll" Private="false" />
   </ItemGroup>
 
-  <!-- Shared source, compiled into every mod (no shared DLL). -->
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)src\Shared\**\*.cs" Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="modinfo.json" />
+  </ItemGroup>
+
+  <!-- [CHANGED] Every module references SlimecowCore (shared API). Private=false: Core.dll is not copied into the
+       module's output, so only Core itself deploys it. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'SlimecowCore'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src\SlimecowCore\SlimecowCore.csproj" Private="false" />
   </ItemGroup>
 
   <Target Name="CheckGamePath" BeforeTargets="ResolveAssemblyReferences">

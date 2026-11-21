@@ -1,9 +1,9 @@
-namespace Slimecow.Shared
+namespace SlimecowCore
 {
-    // [CHANGED] Feature contract (scaffold).
+    // [CHANGED] Feature contract, now public Core API (was internal Shared source).
 
     /// <summary>One self-contained tweak. Owns its patches and config entries.</summary>
-    internal interface IFeature
+    public interface IFeature
     {
         string Name { get; }
 
@@ -15,8 +15,10 @@ namespace Slimecow.Shared
 
         bool IsEnabled { get; }
 
-        /// <summary>Called once by the registry, before Enable.</summary>
-        void Init(string harmonyIdPrefix);
+        /// <summary>Called once by the registry, before anything else.</summary>
+        /// <param name="harmonyIdPrefix">e.g. "slimecow.ecology"; the feature appends its own name.</param>
+        /// <param name="log">The owning module's logger.</param>
+        void Init(string harmonyIdPrefix, ModLog log);
 
         void Enable();
         void Disable();

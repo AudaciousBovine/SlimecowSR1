@@ -3,5 +3,7 @@
   "name": "SlimecowSurvival",
   "author": "AudaciousBovine",
   "description": "Survival tweaks: vac energy, stamina, crouch, night Tarr.",
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "dependencies": { "slimecow_core": "0.1.0" },
+  "load_after": [ "slimecow_core" ]
 }

@@ -1,14 +1,14 @@
 using TMPro;
 using UnityEngine;
 
-namespace Slimecow.Shared
+namespace SlimecowCore
 {
     // [CHANGED] Finds Slime Rancher's own TextMeshPro font for mod UI.
     // [SOURCE] The game's UI uses TMP_Text (seen in the MainMenuUI decompile); fonts are found via Resources.FindObjectsOfTypeAll.
     // [PERFORMANCE] Searches once, then cached. Call at build time, never per frame.
 
     /// <summary>Lookup for the game's TextMeshPro fonts.</summary>
-    internal static class GameFonts
+    public static class GameFonts
     {
         private static TMP_FontAsset _uiFont;
 
@@ -22,7 +22,7 @@ namespace Slimecow.Shared
             {
                 foreach (var font in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
                     if (font.name == name) return font;
-                Log.Warn($"Font '{name}' not found, using the game's UI font.");
+                Main.Log.Warn($"Font '{name}' not found, using the game's UI font.");
             }
             return UiFont();
         }
@@ -31,13 +31,13 @@ namespace Slimecow.Shared
         {
             if (_uiFont != null) return _uiFont;
 
-            if (Log.DebugEnabled)
+            if (Main.Log != null && Main.Log.DebugEnabled)
                 foreach (var font in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
-                    Log.Debug("Font available: " + font.name);
+                    Main.Log.Debug("Font available: " + font.name);
 
             var gameText = Object.FindObjectOfType<TMP_Text>();
             _uiFont = gameText != null && gameText.font != null ? gameText.font : TMP_Settings.defaultFontAsset;
-            Log.Debug("UI font: " + (_uiFont != null ? _uiFont.name : "none"));
+            Main.Log.Debug("UI font: " + (_uiFont != null ? _uiFont.name : "none"));
             return _uiFont;
         }
     }

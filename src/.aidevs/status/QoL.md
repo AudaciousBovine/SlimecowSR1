@@ -1,4 +1,4 @@
-# QoL — SlimecowQoL
+# QoL — FPS Counter (now part of SlimecowCore)
 
 ## FPS Counter
 **State:** done and tested in-game 2026-11-20.

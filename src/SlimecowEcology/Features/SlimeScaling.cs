@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Slimecow.Shared;
+using SlimecowCore;
 using UnityEngine;
 
 namespace SlimecowEcology.Features

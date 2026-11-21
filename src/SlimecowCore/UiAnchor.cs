@@ -1,21 +1,21 @@
 using TMPro;
 using UnityEngine;
 
-namespace Slimecow.Shared
+namespace SlimecowCore
 {
     // [CHANGED] Reusable screen anchor for overlay UI (FPS counter, later stamina bar etc.).
     // [SOURCE] Standard Unity RectTransform anchoring (anchorMin/Max + pivot + anchoredPosition).
     // [PERFORMANCE] Called once when UI is built. No per-frame cost.
 
     /// <summary>Nine screen positions, usable directly as an SRML config value.</summary>
-    internal enum ScreenAnchor
+    public enum ScreenAnchor
     {
         TopLeft, TopCenter, TopRight,
         MiddleLeft, Center, MiddleRight,
         BottomLeft, BottomCenter, BottomRight
     }
 
-    internal static class UiAnchor
+    public static class UiAnchor
     {
         /// <summary>
         /// Pins <paramref name="rect"/> to a screen anchor, offset inward by <paramref name="padding"/> pixels.

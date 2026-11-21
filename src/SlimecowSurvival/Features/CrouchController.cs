@@ -1,5 +1,5 @@
 using InControl;
-using Slimecow.Shared;
+using SlimecowCore;
 using UnityEngine;
 
 namespace SlimecowSurvival.Features
@@ -73,12 +73,12 @@ namespace SlimecowSurvival.Features
                     _originalCameraY = _camera.PositionOffset.y;
                     SetCameraY(_originalCameraY * Mathf.Clamp(Config.crouchCameraHeight, 0.1f, 1f));
                 }
-                Log.Debug("Crouch on.");
+                Main.Log.Debug("Crouch on.");
             }
             else
             {
                 if (_camera != null) SetCameraY(_originalCameraY);
-                Log.Debug("Crouch off.");
+                Main.Log.Debug("Crouch off.");
             }
         }
 
@@ -96,8 +96,8 @@ namespace SlimecowSurvival.Features
             _wantCrouch = false;
             _applied = false; // the new player starts standing with fresh values
             _camera = input.transform.root.GetComponentInChildren<vp_FPCamera>(true);
-            if (_camera == null) Log.Warn("Crouch: vp_FPCamera not found, camera change disabled.");
-            Log.Debug("Crouch bound to player.");
+            if (_camera == null) Main.Log.Warn("Crouch: vp_FPCamera not found, camera change disabled.");
+            Main.Log.Debug("Crouch bound to player.");
         }
     }
 }

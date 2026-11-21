@@ -1,6 +1,6 @@
 using HarmonyLib;
 using InControl;
-using Slimecow.Shared;
+using SlimecowCore;
 using SRML.SR;
 
 namespace SlimecowSurvival.Features

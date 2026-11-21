@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <AssemblyName>SlimecowQoL</AssemblyName>
-    <RootNamespace>SlimecowQoL</RootNamespace>
+    <AssemblyName>SlimecowCore</AssemblyName>
+    <RootNamespace>SlimecowCore</RootNamespace>
     <Version>0.1.0</Version>
   </PropertyGroup>
 </Project>

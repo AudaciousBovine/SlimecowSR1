@@ -1,0 +1,44 @@
+<Project>
+  <Import Project="Directory.Build.user.props" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.user.props')" />
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>          <!-- matches SRML.dll -->
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>        <!-- required by the publicizer -->
+    <Authors>AudaciousBovine</Authors>
+    <ManagedPath>$(GamePath)\SlimeRancher_Data\Managed</ManagedPath>
+    <SrmlPath>$(GamePath)\SRML</SrmlPath>
+    <ModsPath>$(SrmlPath)\Mods</ModsPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- [SOURCE] BepInEx.AssemblyPublicizer: common Unity-modding practice; publicizes at build time, no DLL committed. -->
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.1" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(ManagedPath)\Assembly-CSharp.dll" Publicize="true" Private="false" />
+    <Reference Include="$(ManagedPath)\Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="$(ManagedPath)\SRML.dll" Private="false" />
+    <Reference Include="$(ManagedPath)\InControl.dll" Private="false" />
+    <Reference Include="$(SrmlPath)\Libs\0Harmony.dll" Private="false" />
+    <Reference Include="$(ManagedPath)\UnityEngine*.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- Shared source, compiled into every mod (no shared DLL). -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)src\Shared\**\*.cs" Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="modinfo.json" />
+  </ItemGroup>
+
+  <Target Name="CheckGamePath" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GamePath)' == '' Or !Exists('$(ManagedPath)\SRML.dll')"
+           Text="GamePath not set or SRML not installed. Copy Directory.Build.user.props.example to Directory.Build.user.props and set GamePath." />
+  </Target>
+
+  <!-- SRML loads DLLs placed directly in SRML/Mods (modinfo.json is embedded). -->
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(GamePath)' != '' And Exists('$(ModsPath)')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModsPath)" />
+    <Message Importance="high" Text="Deployed $(TargetFileName) -> $(ModsPath)" />
+  </Target>
+</Project>

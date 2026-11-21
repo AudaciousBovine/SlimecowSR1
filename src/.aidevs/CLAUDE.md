@@ -1,0 +1,106 @@
+# CLAUDE.md — Slimecow
+
+Guidance for Claude Code in this repo. Read this first every session.
+
+## Working with me
+
+- Address me as **Mistress**.
+- **Discuss and get my approval before writing code.** Propose the approach, explain the options, wait for a yes.
+- **Ask before creating any new file or folder**, with the reasoning. Edits to existing files are fine once the approach is approved.
+- **Confirm before big tasks** (multi-file changes, refactors, anything long-running).
+- **Explain decisions**: why this approach, what the alternatives were.
+- **Always note performance** and any possible performance issues (per-frame cost, allocations, hot paths).
+- **Note where ideas came from**: existing projects, official samples, the framework's own code, or general practice.
+- **Keep responses short and readable.** No walls of text.
+- **Number your questions** (and concerns) so I can answer by number.
+- **Ask me for technical information** (versions, behaviour, reference material) instead of guessing or searching the web.
+- Let reasoning unfold; don't jump to quick answers on design questions.
+- After code changes, build and fix errors before handing back. I test and share the log.
+
+## Design philosophy
+
+- **Modular and configurable.** Settings over hard-coded behaviour; modules tie into each other through a shared core.
+- **Prefer public APIs, events and hooks** over invasive workarounds (patching, reflection). Use those only when
+  there's no other way, and say why.
+- **Nothing per frame unless necessary.** Event-driven first; per-frame work only while something needs it.
+- **Fail soft.** A feature that can't build falls back gracefully and logs why; exceptions never escape callbacks.
+- **Reusable over repeated.** Write shared helpers instead of rewriting the same logic in multiple places; reuse what
+  already exists before adding new code.
+- **Simplest way first.** Prefer the least complicated way to get the result. When there are several ways to achieve
+  something, discuss all of them, compared on reusability and performance, before picking one.
+
+## Comment conventions
+
+Mark recent work in code so it can be reviewed:
+
+- `[CHANGED]` — new or changed code, with a short note of what and why.
+- `[SOURCE]` — where the approach came from (framework code, official sample, other project, general practice).
+- `[PERFORMANCE]` — the cost, especially anything per frame.
+- `[TEMPORARY]` — research or scaffolding to remove later; fence whole blocks so they delete cleanly.
+
+## Project facts
+
+- **Project:** Slimecow, a suite of three independent Slime Rancher 1 mods (SlimecowQoL, SlimecowSurvival,
+  SlimecowEcology) for SRML. The prefix is `Slimecow`, with a lowercase c.
+- **Engine / framework / runtime:** Unity 2019.4 (Mono), SRML (targets .NET Framework 4.7.2, so the mods use `net472`),
+  HarmonyLib 2.2.1 (no `PatchCategory`). Assembly-CSharp is publicized at build time by `BepInEx.AssemblyPublicizer.MSBuild`.
+- **Repo layout:**
+  - Root: `Slimecow.slnx`, `Directory.Build.props` (shared build settings, game references, deploy step),
+    `Directory.Build.user.props` (local `GamePath`, gitignored), `docs/`.
+  - `src/Shared/`: source compiled into every mod. Not a DLL.
+  - `src/Slimecow<Mod>/`: `Main.cs` (entry point), `Config.cs`, `modinfo.json` (embedded), `Features/`.
+  - Game: `D:\Steam\steamapps\common\Slime Rancher`. Builds deploy flat into `SRML/Mods/`; pass `-p:ModsPath=none` to skip.
+- **Design doc:** `docs/plan.md` — the source of truth for the architecture. Check it before proposing structure changes.
+- **Status:** `STATUS.md` is the short overview (loaded every session). Larger areas can have their own status file
+  under `status/<Area>.md`. Read the file for the area being worked on; at the end of a slice update it, then the
+  overview's one-liner. Details live in one place only.
+- **Log:** SRML console and its log file (path TBD, Mistress to confirm). Debug logging is
+  `Config.debugLogging` in each mod's SRML config.
+
+## Code style
+
+- C# `LangVersion latest` on net472. No nullable annotations, and avoid newer runtime APIs.
+- Logging through `Slimecow.Shared.Log`, not SRML's console directly.
+- Shared types are `internal` in namespace `Slimecow.Shared`, so the three assemblies never clash.
+- Features: one class per tweak, deriving from `FeatureBase`, with patches as nested `[HarmonyPatch]` classes.
+  Harmony id is `slimecow.<mod>.<feature>`.
+- Config: public static fields in `[ConfigFile("settings", "CONFIG")] internal static class Config`.
+
+## Coding practices
+
+**Structure**
+- **One responsibility per class.** Split a file once it does two unrelated jobs (e.g. building UI and saving data).
+- **Modules talk to the core** through its interfaces and events, never to each other directly, so removing one
+  module never breaks another.
+- **No magic strings or numbers.** Paths, names, sizes and colours are named constants in one place; an outside change
+  is a one-line fix.
+
+**Safety and lifetime**
+- **Every register has a matching unregister.** Event subscriptions, listeners and coroutines / timers are cleaned
+  up on close, in a single teardown method per owner.
+- **Validate lookups once, at build time.** A failed lookup logs which one failed and fails soft; don't recheck on
+  every use.
+- **Guard against stale references** after anything that can destroy or replace objects.
+
+**Performance**
+- **Cache lookups.** No searches or reflection in hot paths; resolve once and store.
+- **Avoid allocations in repeated code.** No LINQ, string concatenation or closures in anything that runs often;
+  reuse lists and buffers.
+- **Debug logs behind a toggle.** Build expensive log strings only when debug logging is on.
+
+**Readability**
+- **Short methods**, roughly one screen; extract named helpers instead of nesting deeply.
+- **Early returns over nested ifs.** Guard clauses first, then the main logic.
+- **Doc comments on public APIs**: what it does, its parameters, what it returns, and edge cases (e.g. can it return
+  null). Internal code only gets comments where the *why* isn't obvious.
+
+**Process**
+- **Small, testable steps.** Each change can be tested on its own before the next builds on it.
+- **Update the design doc** in the same piece of work whenever the architecture changes.
+- **Saved data stays backward compatible.** When a stored format changes, old files still load (missing fields
+  default, unknown ones are ignored) rather than being wiped.
+
+## Hard-won lessons
+
+- `SRML.Console.Console.Log` is obsolete. Use `ModEntryPoint.ConsoleInstance` (via `Log.Init`).
+- New enum values can only be added in `PreLoad`. `GameContext.Instance` is null until `Load`.

@@ -1,0 +1,6 @@
+<Project>
+  <!-- Copy to Directory.Build.user.props (gitignored) and set your install path. -->
+  <PropertyGroup>
+    <GamePath>D:\Steam\steamapps\common\Slime Rancher</GamePath>
+  </PropertyGroup>
+</Project>

@@ -43,7 +43,7 @@ namespace SlimecowSurvival.Features
             // [CHANGED] Speed via this frame's input instead of MotorAcceleration: InputMove sets the vector fresh
             // every frame just before this runs, so there is no stored value to restore (fixes residual slowdown).
             if (player.Crouch.Active)
-                player.InputMoveVector.Set(player.InputMoveVector.Get() * Mathf.Max(0f, Config.crouchSpeedMultiplier));
+                player.InputMoveVector.Set(player.InputMoveVector.Get() * ModSettings.CrouchSpeedMultiplier.Value);
         }
 
         /// <summary>Restores the camera and stands up. Called when the feature is disabled.</summary>
@@ -56,7 +56,7 @@ namespace SlimecowSurvival.Features
 
         private static void ReadInput(vp_FPPlayerEventHandler player)
         {
-            if (Config.crouchHoldMode) _wantCrouch = Key.IsPressed;
+            if (ModSettings.CrouchHoldMode.Value) _wantCrouch = Key.IsPressed;
             else if (Key.WasPressed) _wantCrouch = !player.Crouch.Active;
         }
 
@@ -71,7 +71,7 @@ namespace SlimecowSurvival.Features
                 if (_camera != null)
                 {
                     _originalCameraY = _camera.PositionOffset.y;
-                    SetCameraY(_originalCameraY * Mathf.Clamp(Config.crouchCameraHeight, 0.1f, 1f));
+                    SetCameraY(_originalCameraY * ModSettings.CrouchCameraHeight.Value);
                 }
                 Main.Log.Debug("Crouch on.");
             }

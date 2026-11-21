@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SlimecowCore;
+using SlimecowCore.Settings;
 using UnityEngine;
 
 namespace SlimecowEcology.Features
@@ -17,7 +18,14 @@ namespace SlimecowEcology.Features
     internal sealed class SlimeScaling : FeatureBase
     {
         public override string Name => "SlimeScaling";
-        public override bool ConfigEnabled => Config.slimeScalingEnabled;
+        public override bool ConfigEnabled => ModSettings.ScalingEnabled.Value;
+
+        // [CHANGED] Settings whose change re-applies the scaling live (prefabs only; existing actors come later).
+        private static Setting[] ScaleSettings => new Setting[]
+        {
+            ModSettings.SlimeScale, ModSettings.LargoScale, ModSettings.PlortScale,
+            ModSettings.PlortMatchesSlimeScale, ModSettings.MassExponent
+        };
 
         private struct Original
         {
@@ -34,21 +42,34 @@ namespace SlimecowEcology.Features
             var lookup = GameContext.Instance != null ? GameContext.Instance.LookupDirector : null;
             if (lookup == null) throw new System.InvalidOperationException("LookupDirector not available yet.");
 
-            float min = Mathf.Min(Config.minScale, Config.maxScale);
-            float max = Mathf.Max(Config.minScale, Config.maxScale);
-            float slime = Mathf.Clamp(Config.slimeScale, min, max);
-            float largo = Mathf.Clamp(Config.largoScale, min, max);
-            float plort = Config.plortMatchesSlimeScale ? slime : Mathf.Clamp(Config.plortScale, min, max);
+            Apply(lookup);
+            foreach (var s in ScaleSettings) s.AnyChanged += Reapply; // [CHANGED] live changes
+        }
+
+        // Scales from the stored originals, so applying repeatedly never compounds.
+        private void Apply(LookupDirector lookup)
+        {
+            float slime = ModSettings.SlimeScale.Value; // ranges are enforced by the settings themselves
+            float largo = ModSettings.LargoScale.Value;
+            float plort = ModSettings.PlortMatchesSlimeScale.Value ? slime : ModSettings.PlortScale.Value;
 
             int count = ScaleSet(lookup, Identifiable.SLIME_CLASS, slime)
                       + ScaleSet(lookup, Identifiable.LARGO_CLASS, largo)
                       + ScaleSet(lookup, Identifiable.PLORT_CLASS, plort);
 
-            Log.Info($"Scaled {count} prefabs (slime {slime}, largo {largo}, plort {plort}, mass exp {Config.massExponent}).");
+            Log.Info($"Scaled {count} prefabs (slime {slime}, largo {largo}, plort {plort}, mass exp {ModSettings.MassExponent.Value}).");
+        }
+
+        private void Reapply()
+        {
+            var lookup = GameContext.Instance != null ? GameContext.Instance.LookupDirector : null;
+            if (lookup != null) Apply(lookup);
         }
 
         protected override void OnDisable()
         {
+            foreach (var s in ScaleSettings) s.AnyChanged -= Reapply; // matching unregister
+
             foreach (var o in _originals.Values)
             {
                 if (o.Prefab == null) continue; // guard: prefab destroyed
@@ -62,7 +83,7 @@ namespace SlimecowEcology.Features
         private int ScaleSet(LookupDirector lookup, HashSet<Identifiable.Id> ids, float scale)
         {
             int count = 0;
-            float massFactor = Mathf.Pow(scale, Config.massExponent);
+            float massFactor = Mathf.Pow(scale, ModSettings.MassExponent.Value);
             foreach (var id in ids)
             {
                 if (Identifiable.IsTarr(id) || Identifiable.IsGordo(id)) continue;

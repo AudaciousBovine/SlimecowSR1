@@ -17,7 +17,15 @@ namespace SlimecowEcology
 
         public override void PreLoad()
         {
-            Log = new ModLog(ConsoleInstance, Config.debugLogging);
+            Log = new ModLog(ConsoleInstance, false); // debug flag comes from settings, loaded next
+
+            // [CHANGED] Core JSON settings: load, then apply debug logging and the live feature toggle.
+            ModSettings.Group.Load();
+            Log.DebugEnabled = ModSettings.DebugLogging.Value;
+            Log.Debug("Debug logging enabled.");
+            ModSettings.DebugLogging.Changed += on => Log.DebugEnabled = on;
+            ModSettings.ScalingEnabled.Changed += _ => Features.Refresh();
+
             Features = new FeatureRegistry(HarmonyPrefix, typeof(Main).Assembly, Log);
             Features.PreLoadAll(); // keybinds and other PreLoad-only registrations
         }

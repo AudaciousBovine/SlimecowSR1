@@ -55,8 +55,8 @@
   MenuKey also reads the bound keyboard/mouse keys directly. FPS toggle uses it.
 
 ## Next Core steps (agreed order)
-1. Settings sub-step 2: move Survival and Ecology to JSON settings (with `legacy:` import), then delete their
-   `Config.cs`.
+1. ~~Settings sub-step 2: Survival and Ecology on JSON settings, Config.cs deleted~~ (done 2026-11-21; defaults,
+   no import; Ecology's minScale/maxScale replaced by per-setting ranges 0.25–4; scaling re-applies live).
 2. Settings sub-step 3: feature dependencies (`Requires`; runs = own toggle on AND requirements running; never
    changes other toggles; greyed out with a reason in the UI; cycles detected and logged).
 3. Settings UI (main + pause menu buttons).

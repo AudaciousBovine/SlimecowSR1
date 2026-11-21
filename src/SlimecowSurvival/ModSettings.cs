@@ -1,0 +1,35 @@
+using SlimecowCore.Settings;
+
+namespace SlimecowSurvival
+{
+    // [CHANGED] Survival's settings in Core's JSON system (SRML/Config/slimecow_survival/settings.json).
+    // Replaces the SRML Config class; starts from defaults (no import from the old ini).
+    // [PERFORMANCE] Static fields, created once; reading .Value is a field read (CrouchController reads per frame).
+
+    internal static class ModSettings
+    {
+        internal const string ModId = "slimecow_survival";
+        private const string General = "General";
+        private const string Crouch = "Crouch";
+
+        // Explicit static constructor: fields initialise on first use, after Main.Log exists (see CLAUDE.md lessons).
+        static ModSettings() { }
+
+        internal static readonly SettingsGroup Group = CoreSettings.For(ModId, Main.Log);
+
+        internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
+            "Debug logging", "Extra log lines for troubleshooting.", General);
+
+        internal static readonly BoolSetting CrouchEnabled = Group.Bool("crouchEnabled", true,
+            "Crouch", "Re-enables the game's crouch. Key: \"Crouch\" in the controls menu (default Left Ctrl).", Crouch);
+
+        internal static readonly BoolSetting CrouchHoldMode = Group.Bool("crouchHoldMode", false,
+            "Hold to crouch", "Off = press to toggle, on = hold the key.", Crouch);
+
+        internal static readonly FloatSetting CrouchSpeedMultiplier = Group.Float("crouchSpeedMultiplier", 0.75f, 0.1f, 1f, 0.05f,
+            "Crouch speed", "Movement speed while crouched, as a fraction of normal.", Crouch);
+
+        internal static readonly FloatSetting CrouchCameraHeight = Group.Float("crouchCameraHeight", 0.5f, 0.1f, 1f, 0.05f,
+            "Crouch camera height", "Camera height while crouched, as a fraction of normal.", Crouch);
+    }
+}

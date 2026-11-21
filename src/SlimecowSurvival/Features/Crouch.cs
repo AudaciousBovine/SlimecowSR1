@@ -18,7 +18,7 @@ namespace SlimecowSurvival.Features
         private const string BindingLabel = "Crouch";
 
         public override string Name => "Crouch";
-        public override bool ConfigEnabled => Config.crouchEnabled;
+        public override bool ConfigEnabled => ModSettings.CrouchEnabled.Value;
 
         public void PreLoad()
         {

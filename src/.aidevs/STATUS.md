@@ -16,7 +16,7 @@ Focus: **building SlimecowCore**. Architecture decided (`docs/plan.md` → "Visi
 "Module division" (12 modules), "Core upgrade stations"): settings in JSON (Newtonsoft from SRML/Libs), settings
 UI from main + pause menu buttons, Survival keeps its name (needs + statuses), Core is built first.
 **First ask Mistress which is next:**
-1. Next: settings sub-step 2 (Survival + Ecology to JSON settings), then dependencies, settings UI, save data,
+1. Next: settings sub-step 3 (feature dependencies), then settings UI, save data,
    upgrade stations (order agreed; event bus only as needed). Details in `status/Core.md`.
    Plan and discuss before each step.
 2. Build order after Core: decided as we go (no fixed roadmap).
@@ -31,7 +31,7 @@ PreLoad-only registrations (keybinds) go through `IPreLoadFeature`.
 
 Rules agreed this session (details in `status/Core.md`):
 - Code lives under `src/`. Area status files live in `src/.aidevs/status/`.
-- Debug logging stays on in all mods (Core: `settings.json`; Survival / Ecology: `settings.ini` until migrated)
+- Debug logging stays on in all mods (`debugLogging` in each `settings.json`)
   until Mistress decides to ship.
 
 ## Areas

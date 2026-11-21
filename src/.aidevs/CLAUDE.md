@@ -59,7 +59,7 @@ Mark recent work in code so it can be reviewed:
   under `status/<Area>.md`. Read the file for the area being worked on; at the end of a slice update it, then the
   overview's one-liner. Details live in one place only.
 - **Log:** `C:\Users\Evelyn\AppData\LocalLow\Monomi Park\Slime Rancher\SRML\srml.log` (SRML console) and
-  `...\Slime Rancher\Player.log` (Unity). Debug logging is the `debugLogging` setting in each module's settings (`settings.json`; ini for not-yet-migrated modules).
+  `...\Slime Rancher\Player.log` (Unity). Debug logging is the `debugLogging` setting in each module's settings (`settings.json`).
 
 ## Code style
 
@@ -73,7 +73,7 @@ Mark recent work in code so it can be reviewed:
 - modinfo `dependencies` uses the object form: `{ "slimecow_core": "0.1.0" }` (the array form needs `"id version"`).
 - Settings: Core JSON settings. Each module has `internal static class ModSettings` (with an explicit static
   constructor) declaring `Group = CoreSettings.For(modId, Main.Log)` and typed settings; `Main.PreLoad` calls
-  `ModSettings.Group.Load()`. Old SRML `[ConfigFile] Config` classes only until migrated (import via `legacy:`).
+  `ModSettings.Group.Load()`. All modules are migrated; no SRML `[ConfigFile]` classes remain.
 
 ## Coding practices
 

@@ -18,7 +18,7 @@ UI from main + pause menu buttons, Survival keeps its name (needs + statuses), C
 **First ask Mistress which is next:**
 1. Plan the first Core step (proposed: rename QoL → Core, move `Shared/` into it as a public API, modules
    reference Core, verify everything still loads). Discuss before doing.
-2. Still open: Ranch upgrade station location (Mistress checking in game); build order after Core.
+2. Still open: build order after Core.
 → `status/Core.md`
 
 Don't get ahead: discuss and get approval before structural changes.

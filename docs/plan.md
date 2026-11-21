@@ -154,7 +154,10 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
 - Core owns several **upgrade stations**; modules register upgrades to a station by ID.
 - A station is **visible and enabled only while at least one module registers an upgrade to it**; otherwise hidden.
 - Stations: **Personal / Vacpack** (the existing upgrade spot), **House** (beside the house: home upgrades),
-  **Market** (beside the plort market), **Ranch** (ranch upgrades; location TBD).
+  **Market** (beside the plort market), **Ranch** (per ranch area, see below).
+- **Ranch upgrades are per ranch area.** Expansion areas reuse their vanilla **unlock terminals** as that area's
+  upgrade station once unlocked (the terminal is otherwise idle). The **main ranch area** gets a new terminal
+  **opposite the existing upgrade spot, on the other side of the stairs**. Fits Construction's per-area zones.
 
 **Design principle (all modules):** never slow the player down or make them wait around. Use cooldowns or
 "pass the day" (sleep) instead.

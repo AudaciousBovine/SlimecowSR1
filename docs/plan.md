@@ -127,6 +127,35 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
   - **Heat / cold:** slow stamina regeneration; at maximum, regeneration stops and the player takes damage.
     Neither drains stamina directly.
   - **Wetness:** speeds up cold and cools heat.
+  - **Radiation** (0–200%), decays **very slowly**:
+    - 0–100%: max health shrinks **gradually**, reaching −75% at 100%.
+    - 100–200%: nothing visible happens (a false sense of security); the build-up past 100% is **hidden**.
+    - 200%: **instant death**.
+    - Cures: **sleeping** reduces it; **bathing in Ancient Water** removes 50%, once per day.
+
+- **Fatigue:** a counter of **hours you can stay up** (e.g. starts at 32, ticks down each in-game hour; sleeping
+  resets it). Lowers **max stamina down to 25%**. Extended by Leveling perks and Vacpack upgrades (frame those as
+  the suit helping the body, e.g. a stimulant injector).
+- **Hunger** (0–200%): 0–100% builds up with no penalty (100% = hungry); 100–200% **reduces max health
+  gradually, up to −75% at 200%**.
+  - **Max-health reductions apply in sequence:** hunger first, then radiation. Example: 100 health, hunger 200%
+    (−75%) → 25, radiation 100% (−75%) → 6.25 → **6**. Worst case ≈ 6% max health (natural floor).
+- **Eating at home** (no consumable items needed):
+  - A **pantry receptacle** near the house, filled with food.
+  - House menu **Cook** button: uses supplies, fills hunger, **buffs scale with ingredient diversity** (quality
+    tiers could strengthen them).
+  - House menu **Takeout** button: spend newbucks instead (convenience + money sink).
+- **Ranch home upgrades** (ideas): pantry capacity, kitchen (buff strength / duration), bed (stronger sleep
+  recovery: fatigue, radiation), bath with Ancient Water (radiation cure at home).
+
+### Core upgrade stations (decided 2026-11-21)
+- Core owns several **upgrade stations**; modules register upgrades to a station by ID.
+- A station is **visible and enabled only while at least one module registers an upgrade to it**; otherwise hidden.
+- Stations: **Personal / Vacpack** (the existing upgrade spot), **House** (beside the house: home upgrades),
+  **Market** (beside the plort market), **Ranch** (ranch upgrades; location TBD).
+
+**Design principle (all modules):** never slow the player down or make them wait around. Use cooldowns or
+"pass the day" (sleep) instead.
 
 ### Weather (theorising, 2026-11-21)
 - **Vanilla already has weather, disabled:** rain exists and already hurts Tarr; it just never rains. Names in

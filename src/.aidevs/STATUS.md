@@ -17,7 +17,6 @@ Focus: **turning the vision into a build order**. Module division decided (see `
 `docs/plan.md` → "Vision" (Core hub, UI, economy + skills, management depth, base building, ecology, reproduction,
 night Tarr). **First ask Mistress which is next:**
 1. Remaining architecture calls: settings storage (JSON vs ini); how the settings UI opens; Player module name;
-
    build order of the modules.
 2. Then the first Core step (proposed: rename QoL → Core, move `Shared/` into it as a public API, modules
    reference Core, verify everything still loads).

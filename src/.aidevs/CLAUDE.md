@@ -59,7 +59,7 @@ Mark recent work in code so it can be reviewed:
   under `status/<Area>.md`. Read the file for the area being worked on; at the end of a slice update it, then the
   overview's one-liner. Details live in one place only.
 - **Log:** `C:\Users\Evelyn\AppData\LocalLow\Monomi Park\Slime Rancher\SRML\srml.log` (SRML console) and
-  `...\Slime Rancher\Player.log` (Unity). Debug logging is `Config.debugLogging` in each mod's SRML config.
+  `...\Slime Rancher\Player.log` (Unity). Debug logging is the `debugLogging` setting in each module's settings (`settings.json`; ini for not-yet-migrated modules).
 
 ## Code style
 
@@ -71,7 +71,9 @@ Mark recent work in code so it can be reviewed:
   Harmony id is `slimecow.<module>.<feature>`. Each module's `Main` creates
   `new FeatureRegistry(prefix, typeof(Main).Assembly, Log)`.
 - modinfo `dependencies` uses the object form: `{ "slimecow_core": "0.1.0" }` (the array form needs `"id version"`).
-- Config: public static fields in `[ConfigFile("settings", "CONFIG")] internal static class Config`.
+- Settings: Core JSON settings. Each module has `internal static class ModSettings` (with an explicit static
+  constructor) declaring `Group = CoreSettings.For(modId, Main.Log)` and typed settings; `Main.PreLoad` calls
+  `ModSettings.Group.Load()`. Old SRML `[ConfigFile] Config` classes only until migrated (import via `legacy:`).
 
 ## Coding practices
 
@@ -121,4 +123,11 @@ Mark recent work in code so it can be reviewed:
   LiberationSans, so name the font explicitly.
 - TMP outline/material settings are shared by every text using that font: copy the material first.
 - `GameContext.Instance.LookupDirector` is null in `PreLoad`; features apply in `PostLoad`.
+- Static classes whose field initialisers depend on runtime state (e.g. `Main.Log`) need an explicit empty
+  **static constructor**. Without one they are `beforefieldinit`, and Mono may run the initialisers early (e.g. when
+  `PreLoad` is compiled), before that state exists. Every module's `ModSettings` needs this.
+- SRML's ini reader throws on an invalid value and SRML then refuses to load the whole mod. Another reason to
+  use Core's JSON settings.
+- SRML BindingRegistry actions belong to the gameplay input set (`SRInput.Actions`), which doesn't report presses
+  on the main menu (menus use `SRInput.PauseActions`). Use Core's `MenuKey` for keys that must work in menus.
 - New enum values can only be added in `PreLoad`. `GameContext.Instance` is null until `Load`.

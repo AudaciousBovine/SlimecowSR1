@@ -1,15 +1,16 @@
 using InControl;
-
+using SlimecowCore.Settings;
 using SRML.SR;
 using TMPro;
 using UnityEngine;
 
 namespace SlimecowCore.Features
 {
-    // [CHANGED] FPS counter overlay: game font, configurable anchor / padding / scale, optional toggle key.
+    // [CHANGED] FPS counter overlay: game font, configurable anchor / padding / scale / colour / outline, optional
+    // toggle key. Now reads Core's JSON settings and rebuilds live when any of them changes.
     // [SOURCE] Overlay canvas + TextMeshProUGUI is standard Unity UI; keybind via SRML BindingRegistry
     //          (pattern from the VacBack decompile).
-    // [PERFORMANCE] Built once on Enable. Per-frame cost is in FpsCounterView (tiny).
+    // [PERFORMANCE] Built once on Enable and on setting changes (rare). Per-frame cost is in FpsCounterView (tiny).
 
     /// <summary>
     /// Shows an FPS counter everywhere (menu and in-game). The toggle key starts unbound and
@@ -28,7 +29,15 @@ namespace SlimecowCore.Features
         private Material _material; // own copy for the outline; null when no outline
 
         public override string Name => "FpsCounter";
-        public override bool ConfigEnabled => Config.fpsCounterEnabled;
+        public override bool ConfigEnabled => ModSettings.FpsEnabled.Value;
+
+        // Settings whose change rebuilds the counter (the enabled toggle is handled by the registry).
+        private static Setting[] LookSettings => new Setting[]
+        {
+            ModSettings.FpsAnchor, ModSettings.FpsPaddingX, ModSettings.FpsPaddingY, ModSettings.FpsScale,
+            ModSettings.FpsUpdateInterval, ModSettings.FpsShowFrameTime, ModSettings.FpsColor, ModSettings.FpsBold,
+            ModSettings.FpsOutlineWidth, ModSettings.FpsOutlineColor, ModSettings.FpsFontName
+        };
 
         public void PreLoad()
         {
@@ -37,6 +46,24 @@ namespace SlimecowCore.Features
         }
 
         protected override void OnEnable()
+        {
+            Build();
+            foreach (var s in LookSettings) s.AnyChanged += Rebuild; // [CHANGED] live changes
+        }
+
+        protected override void OnDisable()
+        {
+            foreach (var s in LookSettings) s.AnyChanged -= Rebuild; // matching unregister
+            Teardown();
+        }
+
+        private void Rebuild()
+        {
+            Teardown();
+            Build();
+        }
+
+        private void Build()
         {
             _root = new GameObject("Slimecow FPS Counter");
             Object.DontDestroyOnLoad(_root);
@@ -49,56 +76,47 @@ namespace SlimecowCore.Features
             textObject.transform.SetParent(_root.transform, false);
 
             var text = textObject.AddComponent<TextMeshProUGUI>();
-            var font = GameFonts.Get(Config.fpsFontName);
+            var font = GameFonts.Get(ModSettings.FpsFontName.Value);
             if (font != null) text.font = font;
-            text.fontSize = BaseFontSize * Mathf.Max(0.1f, Config.fpsScale);
+            text.fontSize = BaseFontSize * ModSettings.FpsScale.Value;
             text.enableWordWrapping = false;
             text.raycastTarget = false;
-            text.alignment = UiAnchor.ToTextAlignment(Config.fpsAnchor);
-            text.color = ParseColor(Config.fpsColor, nameof(Config.fpsColor)); // [CHANGED] configurable colour
-            if (Config.fpsBold) text.fontStyle = FontStyles.Bold; // [CHANGED]
+            text.alignment = UiAnchor.ToTextAlignment(ModSettings.FpsAnchor.Value);
+            text.color = ModSettings.FpsColor.Value;
+            if (ModSettings.FpsBold.Value) text.fontStyle = FontStyles.Bold;
             ApplyOutline(text);
 
             var rect = (RectTransform)textObject.transform;
             rect.sizeDelta = new Vector2(text.fontSize * 12f, text.fontSize * 1.5f); // room for "999 FPS (99.9 ms)"
-            UiAnchor.Apply(rect, Config.fpsAnchor, new Vector2(Config.fpsPaddingX, Config.fpsPaddingY));
+            UiAnchor.Apply(rect, ModSettings.FpsAnchor.Value,
+                new Vector2(ModSettings.FpsPaddingX.Value, ModSettings.FpsPaddingY.Value));
 
             var view = _root.AddComponent<FpsCounterView>();
             view.Text = text;
-            view.Interval = Mathf.Max(0.1f, Config.fpsUpdateInterval);
-            view.ShowFrameTime = Config.fpsShowFrameTime;
-            view.ToggleAction = _toggle;
+            view.Interval = ModSettings.FpsUpdateInterval.Value;
+            view.ShowFrameTime = ModSettings.FpsShowFrameTime.Value;
+            view.Toggle = new MenuKey(_toggle); // [CHANGED] toggle works on the main menu too
         }
 
-        // [CHANGED] [SOURCE] Unity ColorUtility.TryParseHtmlString. Move to Shared once a second UI needs it.
-        /// <summary>Parses "#RRGGBB" / "#RRGGBBAA" (the "#" is optional). Returns white and logs a warning if invalid.</summary>
-        private Color ParseColor(string value, string settingName)
-        {
-            string hex = string.IsNullOrEmpty(value) || value[0] == '#' ? value : "#" + value;
-            if (ColorUtility.TryParseHtmlString(hex, out var color)) return color;
-            Log.Warn($"{settingName} '{value}' is not a valid colour, using white.");
-            return Color.white;
-        }
-
-        // [CHANGED] Outline on our own material copy, so the game's text sharing the font material is untouched.
+        // Outline on our own material copy, so the game's text sharing the font material is untouched.
         // [SOURCE] TextMeshPro SDF shader properties (ShaderUtilities.ID_OutlineWidth / ID_OutlineColor, OUTLINE_ON).
-        // [PERFORMANCE] One material copy, made once; destroyed in OnDisable.
+        // [PERFORMANCE] One material copy per build; destroyed in Teardown.
         private void ApplyOutline(TMP_Text text)
         {
-            float width = Mathf.Clamp01(Config.fpsOutlineWidth);
+            float width = ModSettings.FpsOutlineWidth.Value;
             if (width <= 0f) return;
 
             _material = new Material(text.fontSharedMaterial);
             _material.EnableKeyword(ShaderUtilities.Keyword_Outline);
             _material.SetFloat(ShaderUtilities.ID_OutlineWidth, width);
-            _material.SetColor(ShaderUtilities.ID_OutlineColor, ParseColor(Config.fpsOutlineColor, nameof(Config.fpsOutlineColor)));
+            _material.SetColor(ShaderUtilities.ID_OutlineColor, ModSettings.FpsOutlineColor.Value);
             text.fontSharedMaterial = _material;
         }
 
-        protected override void OnDisable()
+        private void Teardown()
         {
             if (_root != null) Object.Destroy(_root);
-            if (_material != null) Object.Destroy(_material); // [CHANGED] matching teardown for the outline material
+            if (_material != null) Object.Destroy(_material);
             _root = null;
             _material = null;
         }

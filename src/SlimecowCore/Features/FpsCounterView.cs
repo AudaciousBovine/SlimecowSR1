@@ -1,4 +1,4 @@
-using InControl;
+
 using TMPro;
 using UnityEngine;
 
@@ -18,14 +18,14 @@ namespace SlimecowCore.Features
         public TMP_Text Text;
         public float Interval = 0.5f;
         public bool ShowFrameTime;
-        public PlayerAction ToggleAction; // may be null
+        public MenuKey Toggle; // [CHANGED] works in menus too; may be null
 
         private int _frames;
         private float _elapsed;
 
         private void Update()
         {
-            if (ToggleAction != null && ToggleAction.WasPressed) Text.enabled = !Text.enabled;
+            if (Toggle != null && Toggle.WasPressed()) Text.enabled = !Text.enabled;
 
             _frames++;
             _elapsed += Time.unscaledDeltaTime;

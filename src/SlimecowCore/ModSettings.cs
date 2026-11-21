@@ -1,0 +1,62 @@
+using SlimecowCore.Settings;
+using UnityEngine;
+
+namespace SlimecowCore
+{
+    // [CHANGED] Core's settings in the JSON system (SRML/Config/slimecow_core/settings.json). The one-time import
+    // from the old SRML settings.ini is done and removed; Config.cs is gone, so SRML no longer reads the ini.
+    // [PERFORMANCE] Static fields, created once; reading .Value is a field read.
+
+    internal static class ModSettings
+    {
+        internal const string ModId = "slimecow_core";
+        private const string General = "General";
+        private const string Fps = "FPS Counter";
+
+        // Explicit static constructor: removes `beforefieldinit`, so the fields below initialise exactly on first use
+        // (after Main.Log exists) instead of whenever the runtime likes (Mono did it before PreLoad ran).
+        static ModSettings() { }
+
+        // Group must be declared first: static fields initialise in order.
+        internal static readonly SettingsGroup Group = CoreSettings.For(ModId, Main.Log);
+
+        internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
+            "Debug logging", "Extra log lines for troubleshooting.", General);
+
+        internal static readonly BoolSetting FpsEnabled = Group.Bool("fpsCounterEnabled", true,
+            "Show FPS counter", "Frames per second overlay, in menus and in game.", Fps);
+
+        internal static readonly EnumSetting<ScreenAnchor> FpsAnchor = Group.Enum("fpsAnchor", ScreenAnchor.TopLeft,
+            "Position", "Screen corner or edge the counter sticks to.", Fps);
+
+        internal static readonly FloatSetting FpsPaddingX = Group.Float("fpsPaddingX", 10f, 0f, 500f, 1f,
+            "Horizontal padding", "Pixels from the screen edge.", Fps);
+
+        internal static readonly FloatSetting FpsPaddingY = Group.Float("fpsPaddingY", 10f, 0f, 500f, 1f,
+            "Vertical padding", "Pixels from the screen edge.", Fps);
+
+        internal static readonly FloatSetting FpsScale = Group.Float("fpsScale", 1f, 0.25f, 5f, 0.05f,
+            "Text size", "Size multiplier.", Fps);
+
+        internal static readonly FloatSetting FpsUpdateInterval = Group.Float("fpsUpdateInterval", 0.5f, 0.1f, 5f, 0.1f,
+            "Update interval", "Seconds between refreshes.", Fps);
+
+        internal static readonly BoolSetting FpsShowFrameTime = Group.Bool("fpsShowFrameTime", false,
+            "Show frame time", "Also show milliseconds per frame.", Fps);
+
+        internal static readonly ColorSetting FpsColor = Group.Color("fpsColor", Color.white,
+            "Text colour", null, Fps);
+
+        internal static readonly BoolSetting FpsBold = Group.Bool("fpsBold", true,
+            "Bold", null, Fps);
+
+        internal static readonly FloatSetting FpsOutlineWidth = Group.Float("fpsOutlineWidth", 0.2f, 0f, 1f, 0.05f,
+            "Outline width", "0 = no outline.", Fps);
+
+        internal static readonly ColorSetting FpsOutlineColor = Group.Color("fpsOutlineColor", Color.white,
+            "Outline colour", null, Fps);
+
+        internal static readonly StringSetting FpsFontName = Group.String("fpsFontName", "FLOPDesignFont SDF",
+            "Font", "Game font name; empty = auto-detect.", Fps);
+    }
+}

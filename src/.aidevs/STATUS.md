@@ -16,20 +16,23 @@ Focus: **building SlimecowCore**. Architecture decided (`docs/plan.md` → "Visi
 "Module division" (12 modules), "Core upgrade stations"): settings in JSON (Newtonsoft from SRML/Libs), settings
 UI from main + pause menu buttons, Survival keeps its name (needs + statuses), Core is built first.
 **First ask Mistress which is next:**
-1. Next Core step (candidates: event bus, JSON settings system + settings UI, save data, upgrade stations).
-   Plan and discuss before doing.
+1. Next: settings sub-step 2 (Survival + Ecology to JSON settings), then dependencies, settings UI, save data,
+   upgrade stations (order agreed; event bus only as needed). Details in `status/Core.md`.
+   Plan and discuss before each step.
 2. Build order after Core: decided as we go (no fixed roadmap).
 → `status/Core.md`
 
 Don't get ahead: discuss and get approval before structural changes.
 
 State: **Core step 1 done** (SlimecowQoL → SlimecowCore with the public shared API; Survival and Ecology depend
-on it; tested in game). Slime Scaling (Ecology), FPS Counter (Core) and Crouch (Survival) work. Features apply in
-PostLoad; PreLoad-only registrations (keybinds) go through `IPreLoadFeature`.
+on it) and **JSON settings sub-step 1 done** (Core uses settings.json; MenuKey for menu-capable keys); all tested in
+game. Slime Scaling (Ecology), FPS Counter (Core) and Crouch (Survival) work. Features apply in PostLoad;
+PreLoad-only registrations (keybinds) go through `IPreLoadFeature`.
 
 Rules agreed this session (details in `status/Core.md`):
 - Code lives under `src/`. Area status files live in `src/.aidevs/status/`.
-- Debug logging stays on in all mods (each `settings.ini`) until Mistress decides to ship.
+- Debug logging stays on in all mods (Core: `settings.json`; Survival / Ecology: `settings.ini` until migrated)
+  until Mistress decides to ship.
 
 ## Areas
 

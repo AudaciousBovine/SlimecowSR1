@@ -33,8 +33,31 @@
 - The embedded resource `<Mod>.modinfo.json` is found by SRML.
 
 ## Open questions
-1. Is there a config-changed hook to call `FeatureRegistry.Refresh()` from? Superseded once Core's own JSON
-   settings system (with change events) exists.
+1. ~~Config-changed hook for `FeatureRegistry.Refresh()`~~: solved by the JSON settings' change events.
 
-## Next Core steps (plan as we go)
-- Event bus, JSON settings system + settings UI (main / pause menu buttons), save data, upgrade stations.
+## JSON settings system (sub-step 1 done and tested 2026-11-21)
+- Files: `Settings/Setting.cs` (base + `Setting<T>`), `Settings/SettingTypes.cs` (bool, int, float, string, enum,
+  colour), `Settings/SettingsGroup.cs` (one module's `SRML/Config/<id>/settings.json`), `Settings/CoreSettings.cs`
+  (all groups, save on quit), `ModSettings.cs` (Core's settings).
+- Typed settings with label, description, category, range/step, `Changed` / `AnyChanged` events (handler errors
+  caught), `ThrottleSeconds` UI hint. Value reads are plain field reads.
+- File: Newtonsoft JObject; missing keys → defaults, unknown keys kept, invalid values → default + warning,
+  out-of-range → clamped + warning. Atomic save (tmp + replace). Saved on quit (and later on settings UI close).
+- **Unreadable file** (invalid JSON): backed up to `.bak`, defaults for the session, file **not overwritten**.
+- One-time `legacy:` import from the old SRML Config fields when no JSON exists. Used for Core, then Core's
+  `Config.cs` was deleted so SRML no longer reads its ini (a bad ini value made SRML refuse to load the whole mod).
+- Live: FPS counter rebuilds on any look-setting change; `fpsCounterEnabled` → `Features.Refresh()`; debug
+  logging switches instantly.
+- Decisions: everything live by default (ResizeableSlimes shows live sizing is fine); throttle for costly
+  reactions; save on UI close + quit.
+- **MenuKey** (`MenuInput.cs`): rebindable keys that also work on the main menu. SRML bindings live in the
+  gameplay input set (`SRInput.Actions`; menus use `SRInput.PauseActions`), which doesn't report presses there.
+  MenuKey also reads the bound keyboard/mouse keys directly. FPS toggle uses it.
+
+## Next Core steps (agreed order)
+1. Settings sub-step 2: move Survival and Ecology to JSON settings (with `legacy:` import), then delete their
+   `Config.cs`.
+2. Settings sub-step 3: feature dependencies (`Requires`; runs = own toggle on AND requirements running; never
+   changes other toggles; greyed out with a reason in the UI; cycles detected and logged).
+3. Settings UI (main + pause menu buttons).
+4. Save data. 5. Upgrade stations. Event bus only as needed.

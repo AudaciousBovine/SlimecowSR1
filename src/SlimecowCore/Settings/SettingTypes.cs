@@ -1,0 +1,112 @@
+using System;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace SlimecowCore.Settings
+{
+    // [CHANGED] Concrete setting types: bool, int, float, string, enum, colour.
+    // [SOURCE] Colour stored as HTML hex via Unity ColorUtility (same format as the old fpsColor entries).
+    // [PERFORMANCE] Sanitize runs only on set/load, never on reads.
+
+    public sealed class BoolSetting : Setting<bool>
+    {
+        public BoolSetting(string key, bool def, string label, string description, string category, Func<bool> legacy)
+            : base(key, def, label, description, category, legacy) { }
+    }
+
+    /// <summary>Integer setting, clamped to [Min, Max].</summary>
+    public sealed class IntSetting : Setting<int>
+    {
+        public int Min { get; }
+        public int Max { get; }
+
+        public IntSetting(string key, int def, int min, int max, string label, string description, string category, Func<int> legacy)
+            : base(key, Math.Min(Math.Max(def, min), max), label, description, category, legacy)
+        {
+            Min = min;
+            Max = max;
+        }
+
+        protected override int Sanitize(int value) => Max < Min ? value : Math.Min(Math.Max(value, Min), Max);
+    }
+
+    /// <summary>Float setting, clamped to [Min, Max]; Step is a UI hint (0 = free). NaN/infinity reset to default.</summary>
+    public sealed class FloatSetting : Setting<float>
+    {
+        public float Min { get; }
+        public float Max { get; }
+        public float Step { get; }
+
+        public FloatSetting(string key, float def, float min, float max, float step, string label, string description, string category, Func<float> legacy)
+            : base(key, Mathf.Clamp(def, min, max), label, description, category, legacy)
+        {
+            Min = min;
+            Max = max;
+            Step = step;
+        }
+
+        protected override float Sanitize(float value)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value)) return Default;
+            return Max < Min ? value : Mathf.Clamp(value, Min, Max);
+        }
+    }
+
+    public sealed class StringSetting : Setting<string>
+    {
+        public StringSetting(string key, string def, string label, string description, string category, Func<string> legacy)
+            : base(key, def ?? "", label, description, category, legacy) { }
+
+        protected override string Sanitize(string value) => value ?? "";
+
+        protected override bool Deserialize(JToken token, out string value)
+        {
+            value = token.Type == JTokenType.String ? (string)token : null;
+            return value != null;
+        }
+    }
+
+    /// <summary>Enum setting, stored by name (case-insensitive on load).</summary>
+    public sealed class EnumSetting<TEnum> : Setting<TEnum> where TEnum : struct, Enum
+    {
+        public EnumSetting(string key, TEnum def, string label, string description, string category, Func<TEnum> legacy)
+            : base(key, def, label, description, category, legacy) { }
+
+        /// <summary>All allowed values, in declaration order (for dropdowns).</summary>
+        public TEnum[] Options => (TEnum[])Enum.GetValues(typeof(TEnum));
+
+        protected override JToken Serialize(TEnum value) => value.ToString();
+
+        protected override bool Deserialize(JToken token, out TEnum value)
+        {
+            value = default;
+            return token.Type == JTokenType.String
+                && Enum.TryParse((string)token, true, out value)
+                && Enum.IsDefined(typeof(TEnum), value);
+        }
+    }
+
+    /// <summary>Colour setting, stored as "#RRGGBBAA" (loads "#RRGGBB", "RRGGBB" too).</summary>
+    public sealed class ColorSetting : Setting<Color>
+    {
+        public ColorSetting(string key, Color def, string label, string description, string category, Func<Color> legacy)
+            : base(key, def, label, description, category, legacy) { }
+
+        protected override JToken Serialize(Color value) => "#" + ColorUtility.ToHtmlStringRGBA(value);
+
+        protected override bool Deserialize(JToken token, out Color value)
+        {
+            value = default;
+            return token.Type == JTokenType.String && TryParseHex((string)token, out value);
+        }
+
+        /// <summary>Parses "#RRGGBB" / "#RRGGBBAA"; the "#" is optional.</summary>
+        public static bool TryParseHex(string text, out Color color)
+        {
+            color = default;
+            if (string.IsNullOrEmpty(text)) return false;
+            string hex = text[0] == '#' ? text : "#" + text;
+            return ColorUtility.TryParseHtmlString(hex, out color);
+        }
+    }
+}

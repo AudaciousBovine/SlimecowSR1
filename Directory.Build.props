@@ -23,6 +23,7 @@
     <Reference Include="$(ManagedPath)\InControl.dll" Private="false" />
     <Reference Include="$(ManagedPath)\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(SrmlPath)\Libs\0Harmony.dll" Private="false" />
+    <Reference Include="$(SrmlPath)\Libs\Newtonsoft.Json.dll" Private="false" /> <!-- [CHANGED] ships with SRML; Core settings JSON -->
     <Reference Include="$(ManagedPath)\UnityEngine*.dll" Private="false" />
   </ItemGroup>
 

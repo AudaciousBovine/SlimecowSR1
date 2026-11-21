@@ -106,4 +106,7 @@ Mark recent work in code so it can be reviewed:
   lines `[ModName] [INFO]`, so don't add our own prefix.
 - SRML config (`[ConfigFile]`) is already loaded when `PreLoad` runs. Files are at
   `LocalLow\Monomi Park\Slime Rancher\SRML\Config\<mod id>\settings.ini`.
+- Startup (~9 s to menu) is Unity loading the `MainMenu` scene (~334 MB, holds GameContext). SRML starts inside
+  GameContext, so no mod can run earlier or speed it up. Scene order: CompanyLogoScene → StandaloneStart →
+  MainMenu → worldGenerated. ReShade and the disk were ruled out (2026-11-20).
 - New enum values can only be added in `PreLoad`. `GameContext.Instance` is null until `Load`.

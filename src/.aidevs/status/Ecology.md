@@ -26,3 +26,4 @@ Zero per-spawn and per-frame cost.
 
 **Open questions**
 1. Do SRML-registered modded slimes end up in `SLIME_CLASS`? (Matters once other slime mods are on.)
+2. Does mass affect vac pull speed? Untested (2026-11-21). Check in dnSpy (`WeaponVacuum` / `Vacuumable`: force vs fixed speed) or by testing massExponent = 3 with 2× slimes.

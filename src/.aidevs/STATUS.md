@@ -16,11 +16,12 @@ Focus: **next feature**. **First ask Mistress which is next:**
 1. Next Ecology, Survival or QoL feature (see `docs/plan.md`).
 → `status/<Area>.md`
 
-State: Slime Scaling (Ecology) and FPS Counter (QoL) done, tested and committed. Features apply in PostLoad;
+State: Slime Scaling (Ecology), FPS Counter (QoL) and Crouch (Survival) done, tested and committed. Features apply in PostLoad;
 PreLoad-only registrations (keybinds) go through `IPreLoadFeature`.
 
 Rules agreed this session (details in `status/Core.md`):
 - Code lives under `src/`. Area status files live in `src/.aidevs/status/`.
+- Debug logging stays on in all three mods (each `settings.ini`) until Mistress decides to ship.
 
 Later:
 1. SlimecowSurvival and SlimecowQoL features (see `docs/plan.md`).
@@ -32,6 +33,7 @@ Later:
 | **Core** (build, Shared, scaffold) | Done; loads cleanly in SRML | `status/Core.md` |
 | **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
 | **QoL** | FPS Counter done and tested | `status/QoL.md` |
+| **Survival** | Crouch done and tested; upgrades planned | `status/Survival.md` |
 
 ## Cross-area decisions
 

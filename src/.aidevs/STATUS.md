@@ -12,11 +12,13 @@ history)_
 
 ## Next session — start here
 
-Focus: **turning the vision into a build order**. Theorising is finished for now; the full vision is in
+Focus: **turning the vision into a build order**. Module division decided (11 modules, see `docs/plan.md` →
+"Module division"). The full vision is in
 `docs/plan.md` → "Vision" (Core hub, UI, economy + skills, management depth, base building, ecology, reproduction,
 night Tarr). **First ask Mistress which is next:**
-1. Agree the architecture: SlimecowCore as hub (absorbing QoL?) with modules depending on it; settings storage;
-   how the settings UI opens.
+1. Remaining architecture calls: settings storage (JSON vs ini); how the settings UI opens; where deeper vanilla
+   personal upgrade tiers go;
+   build order of the modules.
 2. Then the first Core step (proposed: rename QoL → Core, move `Shared/` into it as a public API, modules
    reference Core, verify everything still loads).
 → `status/Core.md`

@@ -92,9 +92,34 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
 - **Core** = quality of life + interface + module communication hub (like Mistress's other projects).
   All modules plug into Core and use its shared helpers. Probably absorbs SlimecowQoL.
 - Core provides: event bus, settings system with **its own settings UI**, reworked and more customisable game UI
-  with easier navigation, shop and upgrades, progression (XP/levels/perks/prestige), save data, icon loading.
-- Modules (Survival, Ecology, Economy, …) publish events and register content through Core, never call each other.
+  with easier navigation, the shop and upgrade framework (incl. a "requirement" hook other modules answer),
+  save data, icon loading. XP/levels/perks live in Leveling, not Core.
+- Modules publish events and register content through Core, never call each other. Removing any module breaks
+  nothing; its events just go unheard and its requirements stop applying.
 - Open: settings storage (own JSON vs SRML ini), how the settings UI opens.
+
+### Module division (decided 2026-11-21)
+| Module | Owns |
+|---|---|
+| **SlimecowCore** | Hub (event bus, settings + settings UI, save data, UI kit, icons), shop + upgrade framework, QoL + UI: FPS counter, HUD scale/colour/position, popup control, UI hierarchy dump. Absorbs SlimecowQoL. |
+| **SlimecowSurvival** | The player: crouch, stealth (published via Core for others to read), stamina, vacpack energy, crouch-jump / jetpack-launch upgrades. |
+| **SlimecowEcology** | The wild: zone populations, persistence, emergence limit, species behaviour, sleep, wild Gordos, Tarr (origin, dormancy, mitosis, night strength), scarcity cycle, Slime Scaling. |
+| **SlimecowRanching** | Ranch slimes: **taming (all of it; Ecology reads it for wild slimes)**, corral Gordo breeding, Gordo Snare tiers, new slime emotions (extend vanilla; check how emotions are saved). |
+| **SlimecowConstruction** | Grid building zones, placing buildings on plots, merging, expansions unlocking zones (new games only). |
+| **SlimecowFacilities** | Plot upgrade tiers and new branches (garden, coop, corral, silo), late-game resources in upgrades, swapping receptacle sides (Management tab). |
+| **SlimecowMaintenance** | Upkeep and running costs. |
+| **SlimecowAutomation** | Plot linking (adjacent, instant) and automation (the way out of chores). |
+| **SlimecowProduction** | Quality tiers for crops and chickens, feed processor, coops consuming feed. |
+| **SlimecowEconomy** | What can be sold (plort market + category button), market fluctuation / saturation, temporary price locks, contracts, licences; can ask Leveling for level gates via Core. |
+| **SlimecowLeveling** | Skills (Ranching, Cultivation, Exploration, Mercantile), XP from everyone's events, levels, perks, prestige, overall level, level gating. |
+
+Still unplaced: deeper tiers of vanilla personal upgrades (Survival or Core shop).
+
+**Naming:** internal names (assembly, folder, mod ID, config folder, save keys) stay **plain and stable**, since
+changing them later breaks configs and saves. **Display names** (modinfo `name`, settings UI, mod pages) may be
+themed later, e.g. from Slimepedia vocabulary (Plortonomics, Slimeology, Rancher Risks); they can change any time.
+
+**Distribution:** separate modules **plus an all-in-one bundle**.
 
 ### UI
 - Scale, colour and position individual **HUD** elements.

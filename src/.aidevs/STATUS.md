@@ -12,11 +12,11 @@ history)_
 
 ## Next session — start here
 
-Focus: **Slime Scaling (SlimecowEcology)**. **First ask Mistress which is next:**
-1. Design Slime Scaling: discuss the approach and options before any code.
-→ `status/Ecology.md` (to be created when work starts)
+Focus: **next feature (Slime Scaling done)**. **First ask Mistress which is next:**
+1. Next Ecology, Survival or QoL feature (see `docs/plan.md`).
+→ `status/Ecology.md`
 
-State: scaffold committed, loads cleanly in SRML, config and debug logging verified.
+State: scaffold and Slime Scaling done and tested in-game. Features now apply in PostLoad.
 
 Rules agreed this session (details in `status/Core.md`):
 - Code lives under `src/`. Area status files live in `src/.aidevs/status/`.
@@ -29,6 +29,7 @@ Later:
 | Area | State | Status file |
 |---|---|---|
 | **Core** (build, Shared, scaffold) | Done; loads cleanly in SRML | `status/Core.md` |
+| **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
 
 ## Cross-area decisions
 

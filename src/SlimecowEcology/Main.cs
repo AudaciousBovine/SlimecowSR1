@@ -14,13 +14,14 @@ namespace SlimecowEcology
         {
             Log.Init(ConsoleInstance, Config.debugLogging);
             Features = new FeatureRegistry("slimecow.ecology");
-            Features.ApplyAll();
         }
 
         public override void Load() { }
 
         public override void PostLoad()
         {
+            // [CHANGED] Features apply here: GameContext and its LookupDirector exist from Load on.
+            Features.ApplyAll();
             Log.Info("Loaded.");
         }
     }

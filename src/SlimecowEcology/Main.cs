@@ -12,7 +12,7 @@ namespace SlimecowEcology
 
         public override void PreLoad()
         {
-            Log.Init(ConsoleInstance, "SlimecowEcology", Config.debugLogging);
+            Log.Init(ConsoleInstance, Config.debugLogging);
             Features = new FeatureRegistry("slimecow.ecology");
             Features.ApplyAll();
         }

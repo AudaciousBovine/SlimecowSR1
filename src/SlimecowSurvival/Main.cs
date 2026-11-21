@@ -12,7 +12,7 @@ namespace SlimecowSurvival
 
         public override void PreLoad()
         {
-            Log.Init(ConsoleInstance, "SlimecowSurvival", Config.debugLogging);
+            Log.Init(ConsoleInstance, Config.debugLogging);
             Features = new FeatureRegistry("slimecow.survival");
             Features.ApplyAll();
         }

@@ -54,8 +54,8 @@ Mark recent work in code so it can be reviewed:
 - **Status:** `STATUS.md` is the short overview (loaded every session). Larger areas can have their own status file
   under `status/<Area>.md`. Read the file for the area being worked on; at the end of a slice update it, then the
   overview's one-liner. Details live in one place only.
-- **Log:** SRML console and its log file (path TBD, Mistress to confirm). Debug logging is
-  `Config.debugLogging` in each mod's SRML config.
+- **Log:** `C:\Users\Evelyn\AppData\LocalLow\Monomi Park\Slime Rancher\SRML\srml.log` (SRML console) and
+  `...\Slime Rancher\Player.log` (Unity). Debug logging is `Config.debugLogging` in each mod's SRML config.
 
 ## Code style
 
@@ -102,5 +102,8 @@ Mark recent work in code so it can be reviewed:
 
 ## Hard-won lessons
 
-- `SRML.Console.Console.Log` is obsolete. Use `ModEntryPoint.ConsoleInstance` (via `Log.Init`).
+- `SRML.Console.Console.Log` is obsolete. Use `ModEntryPoint.ConsoleInstance` (via `Log.Init`). It already tags
+  lines `[ModName] [INFO]`, so don't add our own prefix.
+- SRML config (`[ConfigFile]`) is already loaded when `PreLoad` runs. Files are at
+  `LocalLow\Monomi Park\Slime Rancher\SRML\Config\<mod id>\settings.ini`.
 - New enum values can only be added in `PreLoad`. `GameContext.Instance` is null until `Load`.

@@ -25,6 +25,7 @@ namespace Slimecow.Shared
                 var f = (IFeature)Activator.CreateInstance(t);
                 f.Init(harmonyIdPrefix);
                 _features.Add(f);
+                Log.Debug($"Feature found: {f.Name} (config enabled: {f.ConfigEnabled})"); // [CHANGED] discovery trace
             }
             Log.Info($"Discovered {_features.Count} feature(s).");
         }

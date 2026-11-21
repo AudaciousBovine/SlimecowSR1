@@ -12,12 +12,11 @@ history)_
 
 ## Next session — start here
 
-Focus: **confirm the scaffold loads, then Slime Scaling**. **First ask Mistress which is next:**
-1. Fix anything from the in-game load test of the three empty mods.
-2. Design Slime Scaling (SlimecowEcology): discuss approach and options before code.
-→ `status/Core.md`
+Focus: **Slime Scaling (SlimecowEcology)**. **First ask Mistress which is next:**
+1. Design Slime Scaling: discuss the approach and options before any code.
+→ `status/Ecology.md` (to be created when work starts)
 
-State: scaffold committed and builds clean. It hasn't been deployed or tested in-game yet.
+State: scaffold committed, loads cleanly in SRML, config and debug logging verified.
 
 Rules agreed this session (details in `status/Core.md`):
 - Code lives under `src/`. Area status files live in `src/.aidevs/status/`.
@@ -29,7 +28,7 @@ Later:
 
 | Area | State | Status file |
 |---|---|---|
-| **Core** (build, Shared, scaffold) | Builds clean; awaiting in-game load test | `status/Core.md` |
+| **Core** (build, Shared, scaffold) | Done; loads cleanly in SRML | `status/Core.md` |
 
 ## Cross-area decisions
 

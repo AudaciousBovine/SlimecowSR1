@@ -12,7 +12,7 @@ namespace SlimecowQoL
 
         public override void PreLoad()
         {
-            Log.Init(ConsoleInstance, "SlimecowQoL", Config.debugLogging);
+            Log.Init(ConsoleInstance, Config.debugLogging);
             Features = new FeatureRegistry("slimecow.qol");
             Features.ApplyAll();
         }

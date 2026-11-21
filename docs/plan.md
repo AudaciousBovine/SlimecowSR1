@@ -216,6 +216,8 @@ Lore source: Slimepedia entries in `docs/Slimepedia/` (gitignored).
 - **Why slimes eat foreign plorts: scarcity.** A plort is concentrated essence; a hungry slime with no food nearby
   eats one. Plenty of food → Largos/Tarr rare. Overcrowding → food runs out → plort eating → Largos → Tarr →
   Tarr eat slimes → population falls → food recovers. A self-regulating predator-prey cycle, no forced caps.
+  - Plort eating happens when **hungry with no food nearby**, plus a **small random chance** any time (keeps
+    Largos/Tarr possible in balanced zones).
   - Ranch: well-fed corrals almost never Largo/Tarr by accident; underfed or overcrowded corrals risk it.
   - Research: how vanilla decides when slimes eat plorts (maybe already hunger-based).
 - **Why Tarr are stronger at night (reason C):** sunlight destabilises their mutation, so they lie **dormant by
@@ -223,6 +225,7 @@ Lore source: Slimepedia entries in `docs/Slimepedia/` (gitignored).
 - **Dormant Tarr:** by day they sink into camouflaged sludge puddles (faint rainbow sheen up close) and ambush
   with the vanilla tentacle grab when something comes near. Replaces vanilla's ~1-hour despawn (they go dormant
   rather than vanish). Crouch/stealth lets the player sneak past.
-- **Slime sleep logic** (new): slimes sleep at night (Phosphors are awake): slower, less aware, easy prey. Ranch:
-  sleeping slimes less agitated, maybe no overnight production. Stealth can approach sleeping wild slimes.
+- **Slime sleep logic** (new): slimes sleep at night (Phosphors are awake): slower, less aware, easy prey. Plorts
+  stay event-based (only when eating), so sleeping slimes simply produce nothing. Ranch:
+  sleeping slimes less agitated. Stealth can approach sleeping wild slimes.
 - Slimes do **not** flee to water at night.

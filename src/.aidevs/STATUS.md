@@ -5,16 +5,23 @@ live in each area's own status file (below); read the one for the area being wor
 session): update that area's file, then the one-liners here. Facts live in one place only: here is a summary and a
 pointer, never the details.
 
-_Last updated: 2026-11-20, end of session (Question numbers restart at 1 each session; Q-numbers in the status files are
+_Last updated: 2026-11-21, end of session (Question numbers restart at 1 each session; Q-numbers in the status files are
 history)_
 
 ---
 
 ## Next session — start here
 
-Focus: **next feature**. **First ask Mistress which is next:**
-1. Continue theorising, or pick the first Core step. Vision is in `docs/plan.md` → "Vision".
-→ `status/<Area>.md`
+Focus: **turning the vision into a build order**. Theorising is finished for now; the full vision is in
+`docs/plan.md` → "Vision" (Core hub, UI, economy + skills, management depth, base building, ecology, reproduction,
+night Tarr). **First ask Mistress which is next:**
+1. Agree the architecture: SlimecowCore as hub (absorbing QoL?) with modules depending on it; settings storage;
+   how the settings UI opens.
+2. Then the first Core step (proposed: rename QoL → Core, move `Shared/` into it as a public API, modules
+   reference Core, verify everything still loads).
+→ `status/Core.md`
+
+Don't get ahead: discuss and get approval before structural changes.
 
 State: Slime Scaling (Ecology), FPS Counter (QoL) and Crouch (Survival) done, tested and committed. Features apply in PostLoad;
 PreLoad-only registrations (keybinds) go through `IPreLoadFeature`.
@@ -38,4 +45,6 @@ Later:
 ## Cross-area decisions
 
 - Three independent mods. Shared code is compiled in from `src/Shared/`; no shared DLL, no runtime dependencies.
+  **Under review:** the vision points to a SlimecowCore hub that modules depend on (event bus, settings UI, save
+  data, shop, progression), with no external dependencies besides SRML.
 - One Harmony instance per feature so features can be toggled independently.

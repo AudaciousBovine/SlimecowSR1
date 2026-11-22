@@ -13,7 +13,7 @@ namespace SlimecowCore.UI
     //   the module has only one category), and below them that category's settings in a scroll list, with a
     //   header wherever a setting's section changes (Setting.Section, via InSection()).
     // [SOURCE] Layout like SRML's Mods window / the game's Options (tabs on top). Unity GridLayoutGroup for wrapping.
-    // [PERFORMANCE] Each (module, category) page is built the first time it's shown, then kept until the window closes.
+    // [PERFORMANCE] Pages: the first one when built, the rest prebuilt one per frame (SettingsContent); kept for the session.
     //          Subtab buttons are rebuilt only when switching modules. No per-frame work.
 
     /// <summary>Builds and drives the settings window's content inside the window frame.</summary>
@@ -51,14 +51,7 @@ namespace SlimecowCore.UI
         public static SettingsLayout Build(Transform window, List<Action> cleanup, KitColorPicker picker)
         {
             var layout = new SettingsLayout(cleanup, picker);
-            // [CHANGED] Current values of the game's own options (they can change outside our window).
-            try
-            {
-                MainSettings.PrepareForWindow();
-                GameplaySettings.PrepareForWindow();
-                ControlSettings.PrepareForWindow();
-            }
-            catch (Exception e) { Main.Log.Error("SettingsLayout: reading the game's options failed: " + e); }
+            // [CHANGED] The game's current values are read on every open by SettingsContent (this is built once).
             var body = Kit.Kit.NewRect(window, "Body");
             Kit.Kit.Fill(body, SidePadding, BottomOffset, SidePadding, TopOffset);
 
@@ -68,6 +61,30 @@ namespace SlimecowCore.UI
             BuildFooter(window);
             return layout;
         }
+
+        /// <summary>
+        /// [CHANGED] Builds every page not built yet, hidden, one per step (the caller waits a frame between steps), so
+        /// the cached window has them ready (Mistress: all pages prebuilt).
+        /// </summary>
+        internal IEnumerable<int> BuildAllPages()
+        {
+            var groups = new List<SettingsGroup>(CoreSettings.Groups);
+            foreach (var settings in groups)
+            {
+                if (Entries(settings).Count == 0) continue;
+                foreach (var category in Categories(settings))
+                {
+                    string key = PageKey(settings, category);
+                    if (_pages.ContainsKey(key)) continue; // built meanwhile (the player opened it)
+                    var page = BuildPage(settings, category);
+                    page.SetActive(false);
+                    _pages[key] = page;
+                    yield return 0;
+                }
+            }
+        }
+
+        private static string PageKey(SettingsGroup settings, string category) => settings.ModId + "/" + category;
 
         // [CHANGED] Footer, bottom right (Mistress): the options half of the game's "Reset Options & Achievements" as a
         // hold button (no key). Resetting achievements gets its own place later (Mistress; CoreSettings.ResetAchievements).
@@ -189,7 +206,7 @@ namespace SlimecowCore.UI
         {
             foreach (var page in _pages.Values) page.SetActive(false);
 
-            string key = settings.ModId + "/" + category;
+            string key = PageKey(settings, category);
             if (!_pages.TryGetValue(key, out var current))
             {
                 current = BuildPage(settings, category);

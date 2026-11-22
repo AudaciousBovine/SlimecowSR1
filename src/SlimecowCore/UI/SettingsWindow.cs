@@ -10,51 +10,48 @@ namespace SlimecowCore.UI
     // the game's menus can wait on it (they hide themselves and come back on close) and Escape closes it.
     // [SOURCE] BaseUI decompile (Close, onDestroy, Escape via SRInput.PauseActions.cancel). Window size, canvas
     //          scaling and the Esc key position are read from the game's Options prefab when available (numbers only).
-    // [PERFORMANCE] Built on open, destroyed on close. BaseUI.Update reads one key per frame while open.
+    // [PERFORMANCE] [CHANGED] A light shell per open (canvas + BaseUI); the content is cached (SettingsContent).
+    //          BaseUI.Update reads one key per frame while open.
 
     /// <summary>Game-styled settings window. Create with <see cref="Create"/>; saves all settings when closed.</summary>
     public sealed class SettingsWindow : BaseUI
     {
         private const string WindowName = "Slimecow Settings";
-        private const string TitleText = "Settings"; // [CHANGED] (Mistress) game + mod settings in one window
-        private static readonly Vector2 WindowSize = new Vector2(1200f, 850f); // the game's Options MainPanel size
         private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
 
-        // Unsubscribe actions for every setting event the rows subscribed to; run on close.
-        private readonly System.Collections.Generic.List<System.Action> _cleanup = new System.Collections.Generic.List<System.Action>();
+        // [CHANGED] The content is cached (SettingsContent); this window is only its shell, created per open so the
+        // game's menus can keep waiting for it to be destroyed.
+        private SettingsContent _content;
 
-        /// <summary>Builds the window (active). The caller hooks it into the current menu (see MenuButtons).</summary>
+        /// <summary>
+        /// Opens the window (active) around the cached content (built now if not ready). The caller hooks it into the
+        /// current menu (see MenuButtons).
+        /// </summary>
         public static SettingsWindow Create()
         {
             var root = new GameObject(WindowName);
             root.SetActive(false); // add BaseUI etc. before anything Awakes
             SetupCanvas(root);
             var window = root.AddComponent<SettingsWindow>();
-
-            var frame = Kit.Kit.Window(root.transform, TitleText, WindowSize);
-            KeyCap.CloseKey(frame, window.Close); // [CHANGED] shared close key (same size / spot in every window)
-            root.SetActive(true);
-
-            // [CHANGED] One colour picker per window, shared by all colour rows (drawn above the window).
-            window._picker = KitColorPicker.Create(root.transform);
-            window.Dialog = KitDialog.Create(root.transform); // [CHANGED] confirm dialog (e.g. keep resolution)
-            window.Rebinder = root.AddComponent<KeyRebinder>(); // [CHANGED] "press a key" for key rows
             window._back = new MenuKey(MenuKeys.Back);
+            try
+            {
+                window._content = SettingsContent.Acquire();
+                if (window._content != null) window._content.AttachTo(root.transform);
+            }
+            catch (Exception e) { Main.Log.Error("SettingsWindow: preparing the content failed: " + e); }
+            root.SetActive(true);
             Current = window;
-
-            // Content: module tabs + setting rows. Built while active so layout can compute sizes.
-            try { SettingsLayout.Build(frame, window._cleanup, window._picker); }
-            catch (System.Exception e) { Main.Log.Error("SettingsWindow: building the content failed: " + e); }
             return window;
         }
 
-        private KitColorPicker _picker;
+        private KitColorPicker Picker => _content != null ? _content.Picker : null;
 
         /// <summary>[CHANGED] This window's confirm dialog (drawn above everything in it).</summary>
-        internal KitDialog Dialog { get; private set; }
+        internal KitDialog Dialog => _content != null ? _content.Dialog : null;
 
         /// <summary>[CHANGED] This window's key rebinder (one slot at a time).</summary>
-        internal KeyRebinder Rebinder { get; private set; }
+        internal KeyRebinder Rebinder => _content != null ? _content.Rebinder : null;
         private MenuKey _back;
 
         /// <summary>[CHANGED] The open settings window, or null.</summary>
@@ -101,7 +98,8 @@ namespace SlimecowCore.UI
         private static void Reopen(MainMenuUI mainMenu)
         {
             if (mainMenu != null) MenuButtons.OpenFromMainMenu(mainMenu);
-            else Create(); // pause menu: entry point comes in a later step
+            else if (SRSingleton<PauseMenu>.Instance != null) MenuButtons.OpenFromPauseMenu(SRSingleton<PauseMenu>.Instance); // [CHANGED]
+            else Create();
         }
 
         // [CHANGED] Esc (the game's cancel) or Menu Back steps out one level: the picker first, then the window.
@@ -116,7 +114,7 @@ namespace SlimecowCore.UI
             if (Rebinder != null && Rebinder.IsListening) return; // [CHANGED] the key goes to the binding (Esc cancels it)
 
             if (Dialog != null && Dialog.IsOpen) Dialog.Cancel(); // [CHANGED] frontmost popup first
-            else if (_picker != null && _picker.IsOpen) _picker.Close();
+            else if (Picker != null && Picker.IsOpen) Picker.Close();
             else Close();
         }
 
@@ -149,13 +147,33 @@ namespace SlimecowCore.UI
         /// <summary>Always closeable (BaseUI's default check needs SceneContext, which the main menu doesn't have).</summary>
         public override bool Closeable() => true; // public: the publicizer makes the game's protected members public
 
+        /// <summary>[CHANGED] Hands the content back to the cache, then closes as usual.</summary>
+        public override void Close()
+        {
+            ParkContent();
+            base.Close();
+        }
+
+        private void ParkContent()
+        {
+            var content = _content;
+            _content = null;
+            if (content == null) return;
+            try { content.Park(); }
+            catch (Exception e) { Main.Log.Error("SettingsWindow: parking the content failed: " + e); }
+        }
+
         public override void OnDestroy()
         {
             if (Current == this) Current = null;
-            foreach (var undo in _cleanup) undo(); // matching unregister for every row subscription
-            _cleanup.Clear();
-            // [CHANGED] Unanswered question = cancel (e.g. revert the resolution). After the rows unsubscribed.
-            if (Dialog != null && Dialog.IsOpen) Dialog.Cancel();
+            // Destroyed without Close (e.g. scene change): the content goes down with us (rebuilt on the next open);
+            // re-parenting during destruction isn't safe. Unanswered questions still count as cancelled.
+            if (_content != null)
+            {
+                try { _content.EndPopups(); }
+                catch (Exception e) { Main.Log.Error("SettingsWindow: closing popups failed: " + e); }
+                _content = null;
+            }
             CoreSettings.SaveAll(); // agreed: save when the settings UI closes (and on quit)
             CoreSettings.SaveGameProfileIfChanged(); // [CHANGED] the game's own options, like vanilla's Options close
             base.OnDestroy();

@@ -63,6 +63,7 @@ namespace SlimecowCore.UI
         private static void ApplyOptionalParts()
         {
             MainMenuStyle.Apply(null, LanguageCorner.Dropdown); // [CHANGED] the shared selector (exists in game too)
+            if (_pauseColumn != null) MainMenuStyle.Apply(_pauseColumn, null); // [CHANGED] pause menu buttons
             if (_menu == null) return;
             SetChildActive(_menu.transform, AdvertName, !ModSettings.HideSr2Advert.Value);
             SetChildActive(_menu.transform, LinksName, !ModSettings.HideMenuLinks.Value);
@@ -144,6 +145,75 @@ namespace SlimecowCore.UI
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (scene.name == MainMenuScene) _runner.StartCoroutine(InjectMainMenuNextFrame());
+            else _runner.StartCoroutine(InjectPauseMenuNextFrame()); // [CHANGED]
+        }
+
+        // ---- Pause menu ([CHANGED] Mistress: same look as the main menu, Settings in place of Options) -------------
+        // [SOURCE] UI dump: HUD Root/PauseMenu/PauseUI/Buttons; PauseMenu decompile (WaitFor: hides the pause menu
+        //          until a BaseUI window closes; SettingsWindow is a BaseUI).
+        // [PERFORMANCE] Once per game scene load (skipped when already done). Nothing per frame.
+
+        private const string PauseColumnName = "Buttons";
+        private const string PauseReportName = "BugReportButton";     // hidden (Mistress)
+        private const string PauseScreenshotName = "ScreenshotButton"; // hidden (Mistress); the key still works
+        private const string QuitDesktopName = "SlimecowQuitDesktopButton";
+        private const string QuitDesktopLabel = "Quit To Desktop";
+        private const string QuitMenuLabel = "Quit To Menu"; // the game's Save & Quit, renamed
+
+        // Same as the game's Save & Quit (PauseMenu.Quit), then closes the game instead of loading the main menu.
+        private static void QuitToDesktop()
+        {
+            try
+            {
+                if (!SRSingleton<GameContext>.Instance.AutoSaveDirector.SaveAllNow()) return; // save failed: stay
+                SRSingleton<SceneContext>.Instance.OnSessionEnded();
+            }
+            catch (System.Exception e) { Main.Log.Error("MenuButtons: saving before quitting failed: " + e); return; }
+            Application.Quit();
+        }
+        private static Transform _pauseColumn; // the pause menu's button column (null / destroyed outside a game)
+
+        private static IEnumerator InjectPauseMenuNextFrame()
+        {
+            yield return null; // the game scene's objects have woken up
+            try { InjectPauseMenu(); }
+            catch (System.Exception e) { Main.Log.Error("MenuButtons: pause menu injection failed: " + e); }
+        }
+
+        private static void InjectPauseMenu()
+        {
+            var pause = SRSingleton<PauseMenu>.Instance;
+            if (pause == null || pause.pauseUI == null) return; // not a game scene (or not loaded yet)
+            var column = pause.pauseUI.transform.Find(PauseColumnName);
+            var template = column != null ? column.Find(OptionsButtonName) : null;
+            if (template == null) { Main.Log.Warn("MenuButtons: pause menu OptionsButton not found."); return; }
+            if (column.Find(ButtonName) != null) return; // already added
+
+            var button = CloneButton(template, column, template.GetSiblingIndex());
+            button.onClick.AddListener(() => OpenFromPauseMenu(pause));
+            template.gameObject.SetActive(false);
+
+            // [CHANGED] Fewer buttons, clearer quit choices (Mistress).
+            SetChildActive(column, PauseReportName, false);
+            SetChildActive(column, PauseScreenshotName, false);
+            var quit = column.Find(QuitButtonName);
+            if (quit != null)
+            {
+                var desktop = CloneButton(quit, column, quit.GetSiblingIndex() + 1, QuitDesktopName, QuitDesktopLabel);
+                desktop.onClick.AddListener(QuitToDesktop);
+                SetFixedLabel(quit, QuitMenuLabel); // after cloning, so the clone's text isn't "Quit To Menu" first
+            }
+            else Main.Log.Warn("MenuButtons: pause menu QuitButton not found; quit buttons left as they are.");
+            _pauseColumn = column;
+            Main.Log.Debug("Settings button added to the pause menu (vanilla Options hidden).");
+            ApplyOptionalParts();
+        }
+
+        /// <summary>Opens Settings from the pause menu, which hides until it closes (as for the game's Options).</summary>
+        internal static void OpenFromPauseMenu(PauseMenu pause)
+        {
+            var window = SettingsWindow.Create();
+            if (window != null && pause != null) pause.WaitFor(window.gameObject);
         }
 
         private static IEnumerator InjectMainMenuNextFrame()
@@ -180,6 +250,7 @@ namespace SlimecowCore.UI
             CaptureTitle(menu); // [CHANGED]
             _menu = menu;
             ApplyOptionalParts();
+            SettingsContent.Prewarm(); // [CHANGED] settings window ready before it's opened (no-op when already built)
         }
 
         // [CHANGED] Language selector: out of the button column (so it re-lays out), then handed to LanguageCorner.
@@ -250,19 +321,27 @@ namespace SlimecowCore.UI
             return null;
         }
 
-        private static Button CloneButton(Transform template, Transform parent, int siblingIndex)
+        // [CHANGED] Name / label parameters (also used for Quit To Desktop).
+        private static Button CloneButton(Transform template, Transform parent, int siblingIndex,
+                                          string name = ButtonName, string label = ButtonLabel)
         {
             var clone = Object.Instantiate(template.gameObject, parent, false);
-            clone.name = ButtonName;
+            clone.name = name;
             clone.transform.SetSiblingIndex(siblingIndex);
-
-            foreach (var xlate in clone.GetComponentsInChildren<XlateText>(true)) Object.DestroyImmediate(xlate);
-            var text = clone.GetComponentInChildren<TMP_Text>(true);
-            if (text != null) text.text = ButtonLabel;
+            SetFixedLabel(clone.transform, label);
 
             var button = clone.GetComponent<Button>();
-            button.onClick = new Button.ButtonClickedEvent(); // drop the Options button's persistent listeners
+            button.onClick = new Button.ButtonClickedEvent(); // drop the template's persistent listeners
             return button;
+        }
+
+        // A button's text without the game's translation (which would rewrite it). English until Slimecow's own
+        // translations exist.
+        private static void SetFixedLabel(Transform button, string label)
+        {
+            foreach (var xlate in button.GetComponentsInChildren<XlateText>(true)) Object.DestroyImmediate(xlate);
+            var text = button.GetComponentInChildren<TMP_Text>(true);
+            if (text != null) text.text = label;
         }
 
         // Same as MainMenuUI.InstantiateAndWaitForDestroy: hide the menu while the window is open.

@@ -124,6 +124,7 @@ namespace SlimecowCore.UI
                 var game = SRSingleton<GameContext>.Instance;
                 game.MessageDirector.SetCulture(_langs[index]);
                 game.AutoSaveDirector.SaveProfile(); // as the game's own selector does
+                SettingsContent.Prewarm(); // [CHANGED] the cached settings labels are in the old language: rebuild now
             }
             catch (Exception e) { Main.Log.Error("LanguageCorner: changing the language failed: " + e); }
         }

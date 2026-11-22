@@ -119,10 +119,11 @@ namespace SlimecowCore.Settings
         internal static void Init() => Main.Log.Debug($"Control settings: {Group.All.Count} options.");
 
         /// <summary>Before the settings window shows them: the current values and rows for other mods' keys.</summary>
-        internal static void PrepareForWindow()
+        /// <returns>[CHANGED] True if rows were added (the cached settings content then rebuilds).</returns>
+        internal static bool PrepareForWindow()
         {
             Group.PullFromGame(false);
-            AddOtherModKeys();
+            return AddOtherModKeys();
         }
 
         // ---- Helpers ----------------------------------------------------------------------------------------------
@@ -140,8 +141,9 @@ namespace SlimecowCore.Settings
 
         // [CHANGED] Rows for SRML-registered keys no Slimecow setting shows (other mods): Other subtab, "Other Mods"
         // section (Mistress). Added before Disable Gamepad, so they stay out of General. Each is added once per session.
-        private static void AddOtherModKeys()
+        private static bool AddOtherModKeys()
         {
+            bool added = false;
             var shown = new HashSet<string>();
             foreach (var group in CoreSettings.Groups)
                 foreach (var s in group.All)
@@ -155,7 +157,9 @@ namespace SlimecowCore.Settings
                 var row = new KeyBindSetting("mod_" + action.Name, () => captured, action.Name, null, Other)
                     .WithLabelKey(ModdedKeyPrefix + action.Name.ToLowerInvariant()).InSection(OtherMods);
                 Group.AddBefore(row, DisableGamepad);
+                added = true;
             }
+            return added;
         }
     }
 }

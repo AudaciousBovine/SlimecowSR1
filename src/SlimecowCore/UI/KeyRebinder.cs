@@ -82,6 +82,14 @@ namespace SlimecowCore.UI
             Finish();
         }
 
+        /// <summary>[CHANGED] Stops waiting without binding anything (the settings window closing; it's kept, not destroyed).</summary>
+        internal void Cancel()
+        {
+            if (!IsListening) return;
+            _cancelled = true;
+            Stop();
+        }
+
         // Ends at once (e.g. another slot clicked, or the window closing).
         private void Stop()
         {

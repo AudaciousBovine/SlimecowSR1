@@ -22,17 +22,16 @@ namespace SlimecowCore.UI
         private const float Gap = 16f;
         private const float SidePadding = 28f;
         private const float TopOffset = 90f;     // below the title
-        private const float BottomOffset = 80f;  // room for the description line
+        private const float BottomOffset = 30f;  // [CHANGED] description line replaced by tooltips
         private const float TabHeight = 50f;
 
         private readonly Dictionary<SettingsGroup, GameObject> _pages = new Dictionary<SettingsGroup, GameObject>();
         private readonly SettingRows _rows;
         private KitScroll _scroll;
-        private TMP_Text _description;
 
         private SettingsLayout(List<Action> cleanup)
         {
-            _rows = new SettingRows(cleanup, ShowDescription);
+            _rows = new SettingRows(cleanup);
         }
 
         /// <summary>Builds the layout inside <paramref name="window"/> and selects the first module.</summary>
@@ -44,7 +43,6 @@ namespace SlimecowCore.UI
 
             var list = BuildModuleList(body);
             layout.BuildScrollArea(body);
-            layout.BuildDescription(window);
             layout.BuildTabs(list);
             return layout;
         }
@@ -69,18 +67,6 @@ namespace SlimecowCore.UI
         {
             _scroll = KitScroll.Create(body);
             Kit.Kit.Fill(_scroll.Root, ListWidth + Gap, 0f, 0f, 0f);
-        }
-
-        private void BuildDescription(Transform window)
-        {
-            _description = Kit.Kit.Label(window, "", UiStyle.BodySize, UiStyle.TextDark);
-            _description.enableWordWrapping = true;
-            var rect = _description.rectTransform;
-            rect.anchorMin = new Vector2(0f, 0f);
-            rect.anchorMax = new Vector2(1f, 0f);
-            rect.pivot = new Vector2(0.5f, 0f);
-            rect.offsetMin = new Vector2(SidePadding, 20f);
-            rect.offsetMax = new Vector2(-SidePadding, 70f);
         }
 
         private void BuildTabs(Transform list)
@@ -115,7 +101,6 @@ namespace SlimecowCore.UI
                 _pages[settings] = current;
             }
             current.SetActive(true);
-            ShowDescription("");
             LayoutRebuilder.ForceRebuildLayoutImmediate(_scroll.Content);
             _scroll.Scroll.verticalNormalizedPosition = 1f; // top
         }
@@ -136,11 +121,6 @@ namespace SlimecowCore.UI
                 _rows.Row(page, setting);
             }
             return page.gameObject;
-        }
-
-        private void ShowDescription(string text)
-        {
-            if (_description != null) _description.text = text ?? "";
         }
 
         /// <summary>"slimecow_survival" → "Survival".</summary>

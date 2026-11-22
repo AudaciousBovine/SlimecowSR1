@@ -92,3 +92,7 @@
   settings window uses only kit controls; `UiTemplates` is left for the cloned main-menu button and reading a few
   numbers (canvas scaling, Esc position). Sprite table supports icon crops. Reset = undo-arrow icon, shown only while
   a value differs from its default (`Setting.IsDefault`). Keycap corners halved (`CornersKeycap`).
+- **Tooltips (2026-11-21):** `UI/Kit/KitTooltip.cs`, one shared tooltip per canvas; mouse: 0.4 s delay, appears by
+  the cursor (doesn't follow), hides on exit; keyboard / gamepad: immediately beside the selected control; flips /
+  clamps to stay on screen. `Kit.AddTooltip(go, text, onHover, onSelect)`, `Kit.HitArea(c)`. The settings window's
+  description line is replaced by tooltips (whole-row hover, selected controls). No default / range extras (decided).

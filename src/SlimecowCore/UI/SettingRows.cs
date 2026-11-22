@@ -25,14 +25,11 @@ namespace SlimecowCore.UI
         private const float SwatchSize = 40f;
 
         private readonly List<Action> _cleanup;
-        private readonly Action<string> _describe;
 
         /// <param name="cleanup">Receives an unsubscribe action for every event subscription made.</param>
-        /// <param name="describe">Called with a setting's description when its row is hovered or selected.</param>
-        public SettingRows(List<Action> cleanup, Action<string> describe)
+        public SettingRows(List<Action> cleanup)
         {
             _cleanup = cleanup;
-            _describe = describe;
         }
 
         // ---- Public builders --------------------------------------------------------------------------------------
@@ -192,7 +189,10 @@ namespace SlimecowCore.UI
             var row = Kit.Kit.NewRect(parent, "Row " + setting.Key);
             Kit.Kit.Row(row, UiStyle.Spacing, new RectOffset(RowIndent, 0, 0, 0)); // indented under the header
             Kit.Kit.Layout(row, preferredHeight: UiStyle.RowHeight, minHeight: UiStyle.RowHeight);
-            AddDescription(row.gameObject, setting);
+            // [CHANGED] Tooltip on the whole row (invisible hit area covers the gaps), so moving between label,
+            // control and undo arrow doesn't make it blink.
+            Kit.Kit.HitArea(row);
+            Kit.Kit.AddTooltip(row.gameObject, setting.Description, onHover: true, onSelect: false);
             return row;
         }
 
@@ -212,22 +212,8 @@ namespace SlimecowCore.UI
             _cleanup.Add(() => setting.AnyChanged -= handler);
         }
 
-        private void AddDescription(GameObject go, Setting setting)
-        {
-            if (go == null || string.IsNullOrEmpty(setting.Description)) return;
-            var trigger = go.AddComponent<DescriptionTrigger>();
-            trigger.Text = setting.Description;
-            trigger.Show = _describe;
-        }
-
-        /// <summary>Shows a description when the object is hovered (mouse) or selected (keyboard / gamepad).</summary>
-        private sealed class DescriptionTrigger : MonoBehaviour, IPointerEnterHandler, ISelectHandler
-        {
-            public string Text;
-            public Action<string> Show;
-
-            public void OnPointerEnter(PointerEventData eventData) => Show?.Invoke(Text);
-            public void OnSelect(BaseEventData eventData) => Show?.Invoke(Text);
-        }
+        // [CHANGED] Keyboard / gamepad: the selected control shows the tooltip (mouse hover is handled by the row).
+        private static void AddDescription(GameObject go, Setting setting) =>
+            Kit.Kit.AddTooltip(go, setting.Description, onHover: false, onSelect: true);
     }
 }

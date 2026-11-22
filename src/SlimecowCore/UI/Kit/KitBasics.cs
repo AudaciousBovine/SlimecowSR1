@@ -138,6 +138,30 @@ namespace SlimecowCore.UI.Kit
             return toggle;
         }
 
+        // ---- Tooltips --------------------------------------------------------------------------------------------
+
+        /// <summary>
+        /// [CHANGED] Adds a tooltip to an element. <paramref name="onHover"/>: mouse hover (the element or any of its
+        /// raycast-able children). <paramref name="onSelect"/>: keyboard / gamepad selection (for selectables).
+        /// Empty text adds nothing.
+        /// </summary>
+        public static void AddTooltip(GameObject go, string text, bool onHover = true, bool onSelect = true)
+        {
+            if (go == null || string.IsNullOrEmpty(text)) return;
+            var trigger = go.AddComponent<KitTooltipTrigger>();
+            trigger.Text = text;
+            trigger.ShowOnHover = onHover;
+            trigger.ShowOnSelect = onSelect;
+        }
+
+        /// <summary>An invisible full-size hit area, so a whole container reacts to the mouse (e.g. a row's gaps).</summary>
+        public static void HitArea(Component c)
+        {
+            var image = c.GetComponent<Image>() ?? c.gameObject.AddComponent<Image>();
+            image.color = Color.clear;
+            image.raycastTarget = true;
+        }
+
         // ---- Layout helpers --------------------------------------------------------------------------------------
 
         /// <summary>Stretches to the parent with edge insets (left, bottom, right, top; positive = inward).</summary>

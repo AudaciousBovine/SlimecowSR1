@@ -14,19 +14,13 @@ namespace SlimecowCore.UI
     /// <summary>A keycap showing a key name. Create with <see cref="Create"/>.</summary>
     public sealed class KeyCap : MonoBehaviour
     {
-        public const string DefaultFont = "OpenSans SDF";
+        public const string DefaultFont = Kit.UiStyle.FontName;
         private const float SourceWidth = 58f;   // UI_Keycap.png size: width of one 1× key relative to its height
         private const float SourceHeight = 67f;
         private const float LipFraction = 6f / 67f; // bottom lip of the sprite; text sits above it
         private const float MaxFontFraction = 0.5f;  // largest label = half the key height
         private const float MinFontSize = 8f;
         private const float SidePadding = 6f;
-        // [CHANGED] Vanilla button colours (read from the game's close button, 2026-11-21): ColorTint transition,
-        // multiplied with the image tint. Hover / selected #C8C8C8, pressed #B0B0B0, disabled #808080, fade 0.1 s.
-        public static readonly Color VanillaHover = new Color32(0xC8, 0xC8, 0xC8, 0xFF);    // 78.4 %
-        public static readonly Color VanillaPressed = new Color32(0xB0, 0xB0, 0xB0, 0xFF);  // 69 %
-        public static readonly Color VanillaDisabled = new Color32(0x80, 0x80, 0x80, 0xFF); // 50 %
-        public const float VanillaFadeSeconds = 0.1f;
 
         private Image _image;
         private TMP_Text _text;
@@ -55,6 +49,7 @@ namespace SlimecowCore.UI
             cap._image = go.AddComponent<Image>();
             cap._image.sprite = UiSprites.Get(UiSprites.Keycap);
             cap._image.type = Image.Type.Sliced;
+            cap._image.pixelsPerUnitMultiplier = Kit.UiStyle.CornersKeycap; // [CHANGED] rounded square, not a circle
             cap._image.color = tint;
 
             cap._text = CreateText(go.transform, height, textColor);
@@ -84,17 +79,7 @@ namespace SlimecowCore.UI
             var button = gameObject.GetComponent<Button>() ?? gameObject.AddComponent<Button>();
             button.targetGraphic = _image;
 
-            // [CHANGED] Vanilla hover / press darkening (exact values above). Multiplies with the keycap tint.
-            button.transition = Selectable.Transition.ColorTint;
-            var colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = VanillaHover;
-            colors.selectedColor = VanillaHover;
-            colors.pressedColor = VanillaPressed;
-            colors.disabledColor = VanillaDisabled;
-            colors.colorMultiplier = 1f;
-            colors.fadeDuration = VanillaFadeSeconds;
-            button.colors = colors;
+            Kit.UiStyle.ApplyVanillaTransition(button); // [CHANGED] vanilla hover / press colours, shared kit constants
             button.onClick = new Button.ButtonClickedEvent();
             if (onClick != null) button.onClick.AddListener(() => onClick());
             return button;

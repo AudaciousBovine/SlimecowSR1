@@ -22,6 +22,9 @@ namespace SlimecowCore.UI
         public const string ScrollTrack = "UI_Scroll_Back";
         public const string ScrollHandle = "UI_Scroll_Handle";
         public const string Keycap = "UI_Keycap";
+        public const string Checkmark = "UI_EnableCheckmark";   // [CHANGED] the game's green tick (own colours, no tint)
+        public const string DropdownArrow = "UI_DropdownArrow"; // white, tinted by the kit
+        public const string UndoArrow = "UI_UndoArrow";         // [CHANGED] reset buttons (own colours)
 
         public const string MouseBlank = "UI_Mouse_Blank";
         public const string MouseLeft = "UI_Mouse_LeftClick";
@@ -36,12 +39,19 @@ namespace SlimecowCore.UI
         private const string ResourcePrefix = "SlimecowCore.UI.";
         private const float PixelsPerUnit = 100f; // matches the game canvases' reference pixels per unit
 
-        /// <summary>Per sprite: the game's own name (fallback) and 9-slice border (left, bottom, right, top).</summary>
+        /// <summary>
+        /// Per sprite: the game's own name (fallback), 9-slice border (left, bottom, right, top) and an optional crop
+        /// in pixels (x, y from the bottom-left, width, height; zero size = whole image) for icons with empty margins.
+        /// </summary>
         private struct Entry
         {
             public string GameName;
             public Vector4 Border;
-            public Entry(string gameName, Vector4 border) { GameName = gameName; Border = border; }
+            public Rect Crop;
+            public Entry(string gameName, Vector4 border, Rect crop = default)
+            {
+                GameName = gameName; Border = border; Crop = crop;
+            }
         }
 
         private static readonly Dictionary<string, Entry> Table = new Dictionary<string, Entry>
@@ -53,6 +63,10 @@ namespace SlimecowCore.UI
             { ScrollTrack,  new Entry("scroll_back",          new Vector4(39, 39, 39, 39)) },
             { ScrollHandle, new Entry("scroll_slider",        new Vector4(39, 39, 39, 39)) },
             { Keycap,       new Entry("ammo_key",             new Vector4(16, 16, 16, 16)) },
+            // [CHANGED] Crops measured from the PNGs' opaque pixels (+ a few px margin), 2026-11-21.
+            { Checkmark,     new Entry("Checkmark",     Vector4.zero) },                                // 128², already trimmed
+            { DropdownArrow, new Entry("DropdownArrow", Vector4.zero) },
+            { UndoArrow,     new Entry(null,            Vector4.zero, new Rect(0, 20, 128, 88)) },     // 128², trim top/bottom bands
             // Icons: no slicing, no game equivalent.
             { MouseBlank, default }, { MouseLeft, default }, { MouseRight, default }, { MouseMiddle, default },
             { MouseScrollUp, default }, { MouseScrollDown, default }, { MouseScrollWheel, default },
@@ -70,13 +84,13 @@ namespace SlimecowCore.UI
             if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
 
             Table.TryGetValue(name, out var entry);
-            var sprite = LoadBundled(name, entry.Border) ?? FindGameSprite(entry.GameName);
+            var sprite = LoadBundled(name, entry.Border, entry.Crop) ?? FindGameSprite(entry.GameName);
             if (sprite == null) Main.Log.Warn($"UiSprites: '{name}' is neither bundled nor available in the game.");
             Cache[name] = sprite;
             return sprite;
         }
 
-        private static Sprite LoadBundled(string name, Vector4 border)
+        private static Sprite LoadBundled(string name, Vector4 border, Rect crop)
         {
             try
             {
@@ -92,7 +106,8 @@ namespace SlimecowCore.UI
                     texture.wrapMode = TextureWrapMode.Clamp;
                     texture.filterMode = FilterMode.Bilinear;
 
-                    var rect = new Rect(0, 0, texture.width, texture.height);
+                    var rect = crop.width > 0f && crop.height > 0f && crop.xMax <= texture.width && crop.yMax <= texture.height
+                        ? crop : new Rect(0, 0, texture.width, texture.height); // [CHANGED] optional icon crop
                     var sprite = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), PixelsPerUnit, 0,
                                                SpriteMeshType.FullRect, border);
                     sprite.name = name;

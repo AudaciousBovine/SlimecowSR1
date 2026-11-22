@@ -86,3 +86,9 @@
   1x/2x/3x keys, label auto-shrinks. The settings window's close button is now a pink clickable **Esc** keycap.
 - Settings rows (sub-step 3) work with cloned controls for now; headers bold 34 and rows indented 32; controls fixed
   width. They will move to our own kit controls.
+- **UI kit built and in use (2026-11-21):** `UI/Kit/UiStyle.cs` (all look values), `KitBasics.cs` (label, window,
+  panel, slot, capsule button, icon button, tab, layout helpers), `KitInputs.cs` (checkbox with overflowing green tick,
+  slider with fill tucked under the handle, dropdown with rounded-mask popup, text field), `KitScroll.cs`. The
+  settings window uses only kit controls; `UiTemplates` is left for the cloned main-menu button and reading a few
+  numbers (canvas scaling, Esc position). Sprite table supports icon crops. Reset = undo-arrow icon, shown only while
+  a value differs from its default (`Setting.IsDefault`). Keycap corners halved (`CornersKeycap`).

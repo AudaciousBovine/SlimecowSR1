@@ -1,0 +1,79 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SlimecowCore.UI.Kit
+{
+    // [CHANGED] Single source of every UI kit look value (tints, text colours, sizes, vanilla hover / press).
+    // [SOURCE] Tints and button colours read from the game's UI (Slimecow UI dumps + the close button's ColorBlock,
+    //          2026-11-21). Text colour approximated from screenshots (the dump doesn't record text colours).
+    // [PERFORMANCE] Constants only.
+
+    /// <summary>Look constants for the Slimecow UI kit. Change the look here, not in controls.</summary>
+    public static class UiStyle
+    {
+        // ---- Tints (sprites are white / grey, so these are the final colours) -----------------------------------
+        public static readonly Color WindowBlue = new Color32(0x36, 0xC2, 0xEC, 0xFF);   // window_layer00 in Options
+        public static readonly Color PanelBlue = new Color32(0xBA, 0xEB, 0xF4, 0xFF);    // window_layer01
+        public static readonly Color SlotTint = new Color32(0xDC, 0xFB, 0xF5, 0xFF);     // window_layer02 (New Game)
+        public static readonly Color Pink = new Color32(0xEA, 0x61, 0x91, 0xFF);         // pink buttons, close button
+        public static readonly Color TabIdle = new Color32(0x7F, 0xFD, 0xC9, 0xFF);      // tab_capsule
+        public static readonly Color TabSelected = new Color32(0xFF, 0xF1, 0x38, 0xFF);  // tab SelectedImage
+        public static readonly Color DropdownBlue = new Color32(0x61, 0x8B, 0xEA, 0xFF); // dropdowns
+        public static readonly Color ScrollTrack = new Color32(0x08, 0xAB, 0xDB, 0xFF);  // scroll_back
+        public static readonly Color ScrollHandle = new Color32(0x5C, 0xB5, 0xFF, 0xFF); // scroll_slider
+        public static readonly Color MenuWhite = Color.white;                             // menu buttons, fields
+        public static readonly Color SliderTrack = new Color32(0xD5, 0xDE, 0xE2, 0xFF);
+        public static readonly Color SliderFill = Color.white;
+
+        // ---- Text ------------------------------------------------------------------------------------------------
+        public const string FontName = "OpenSans SDF";                                      // the game's UI font
+        public static readonly Color TextDark = new Color32(0x2D, 0x48, 0x55, 0xFF);        // labels, titles
+        public static readonly Color TextLight = Color.white;                               // on pink / blue
+        public const float TitleSize = 40f;
+        public const float HeaderSize = 34f;
+        public const float BodySize = 24f;
+        public const float SmallSize = 20f;
+
+        // ---- Vanilla button colours (ColorTint, multiplied with the tint) ---------------------------------------
+        public static readonly Color Hover = new Color32(0xC8, 0xC8, 0xC8, 0xFF);    // 78.4 %
+        public static readonly Color Pressed = new Color32(0xB0, 0xB0, 0xB0, 0xFF);  // 69 %
+        public static readonly Color Disabled = new Color32(0x80, 0x80, 0x80, 0xFF); // 50 %
+        public const float FadeSeconds = 0.1f;
+
+        // ---- Sizes -----------------------------------------------------------------------------------------------
+        public const float RowHeight = 50f;
+        public const float ControlWidth = 300f;
+        public const float CheckboxSize = 32f;
+        public const float CheckmarkScale = 1.5f;                              // tick size vs. box (overflows)
+        public static readonly Vector2 CheckmarkOffset = new Vector2(3f, 4f);  // nudge up-right
+        public static readonly Vector2 IconButtonSize = new Vector2(54f, 36f); // e.g. the reset undo arrow
+        public const float SliderTrackHeight = 20f;
+        public const float SliderHandleWidth = 22f;
+        public const float ScrollbarWidth = 30f;
+        public const float Spacing = 16f;
+
+        /// <summary>
+        /// Corner size multipliers: the source sprites are large (28 px corners), so small controls scale their
+        /// corners down via Image.pixelsPerUnitMultiplier (higher = smaller corners).
+        /// </summary>
+        public const float CornersLarge = 1f;   // windows, panels
+        public const float CornersSmall = 2.5f; // checkboxes, fields, small panels
+        public const float CornersCapsule = 3f; // capsule buttons at ~50 px height
+        public const float CornersKeycap = 2f;  // [CHANGED] keycaps: 8 px corners (16 px source looked round)
+
+        /// <summary>Applies vanilla hover / press / disabled colours to a control.</summary>
+        public static void ApplyVanillaTransition(Selectable selectable)
+        {
+            selectable.transition = Selectable.Transition.ColorTint;
+            var colors = selectable.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Hover;
+            colors.selectedColor = Hover;
+            colors.pressedColor = Pressed;
+            colors.disabledColor = Disabled;
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = FadeSeconds;
+            selectable.colors = colors;
+        }
+    }
+}

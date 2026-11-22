@@ -39,6 +39,9 @@ namespace SlimecowCore.Settings
         /// <summary>Resets to the default value (fires change events if it differs).</summary>
         public abstract void Reset();
 
+        /// <summary>[CHANGED] True while the value equals its default (e.g. to hide reset buttons).</summary>
+        public abstract bool IsDefault { get; }
+
         internal abstract JToken ToJson();
 
         /// <summary>Loads a stored value without firing events. Returns false (and an error) if it was unusable.</summary>
@@ -96,6 +99,8 @@ namespace SlimecowCore.Settings
         }
 
         public override void Reset() => Value = Default;
+
+        public override bool IsDefault => EqualityComparer<T>.Default.Equals(_value, Default);
 
         /// <summary>Makes a value valid (clamp, fix nulls). Default: unchanged.</summary>
         protected virtual T Sanitize(T value) => value;

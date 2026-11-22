@@ -1,14 +1,14 @@
 using SlimecowCore.Settings;
-using TMPro;
+using SlimecowCore.UI.Kit;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SlimecowCore.UI
 {
-    // [CHANGED] The Slimecow settings window (sub-step 2: empty shell). A BaseUI, so the game's menus can wait on it
-    // (MainMenuUI / PauseMenu hide themselves and come back on close) and Escape closes it.
-    // [SOURCE] BaseUI decompile (Close, onDestroy, Escape via SRInput.PauseActions.cancel); window panel cloned from
-    //          the Options prefab (UiTemplates) while inactive, so none of the Options logic runs.
+    // [CHANGED] The Slimecow settings window, built from the Slimecow UI kit (no cloned game controls). A BaseUI, so
+    // the game's menus can wait on it (they hide themselves and come back on close) and Escape closes it.
+    // [SOURCE] BaseUI decompile (Close, onDestroy, Escape via SRInput.PauseActions.cancel). Window size, canvas
+    //          scaling and the Esc key position are read from the game's Options prefab when available (numbers only).
     // [PERFORMANCE] Built on open, destroyed on close. BaseUI.Update reads one key per frame while open.
 
     /// <summary>Game-styled settings window. Create with <see cref="Create"/>; saves all settings when closed.</summary>
@@ -16,50 +16,49 @@ namespace SlimecowCore.UI
     {
         private const string WindowName = "Slimecow Settings";
         private const string TitleText = "Slimecow";
+        private static readonly Vector2 WindowSize = new Vector2(1200f, 850f); // the game's Options MainPanel size
+        private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
 
-        /// <summary>
-        /// Builds the window (active). Returns null if the game's templates aren't available (logged).
-        /// The caller hooks it into the current menu (see MenuButtons).
-        /// </summary>
-        public static SettingsWindow Create()
-        {
-            var prefab = UiTemplates.OptionsPrefab;
-            var panelTemplate = UiTemplates.Options(UiTemplates.MainPanel);
-            if (prefab == null || panelTemplate == null) return null;
-
-            var root = new GameObject(WindowName);
-            root.SetActive(false); // build while inactive: cloned game scripts don't Awake until we're done
-            CopyCanvas(prefab, root);
-
-            var panel = Instantiate(panelTemplate.gameObject, root.transform, false);
-            panel.name = UiTemplates.MainPanel;
-            StripPanel(panel.transform);
-
-            var window = root.AddComponent<SettingsWindow>();
-            window.SetupTitle(panel.transform);
-            window.SetupCloseButton(panel.transform);
-
-            root.SetActive(true);
-
-            // [CHANGED] Content: module list + setting rows. Built while active so layout can compute sizes.
-            try { SettingsLayout.Build(panel.transform, window._cleanup); }
-            catch (System.Exception e) { Main.Log.Error("SettingsWindow: building the content failed: " + e); }
-            return window;
-        }
+        // Esc keycap instead of the game's × (Mistress's design): shows the key that closes the window; clickable.
+        private const string CloseKeyLabel = "Esc";
+        private const float CloseKeyHeight = 52f;
+        private static readonly Vector2 CloseKeyFallbackPosition = new Vector2(-10f, -10f); // used if no prefab data
 
         // Unsubscribe actions for every setting event the rows subscribed to; run on close.
         private readonly System.Collections.Generic.List<System.Action> _cleanup = new System.Collections.Generic.List<System.Action>();
 
-        // Canvas, scaler and input lock like the Options window, so it layers and scales the same way.
-        private static void CopyCanvas(GameObject prefab, GameObject root)
+        /// <summary>Builds the window (active). The caller hooks it into the current menu (see MenuButtons).</summary>
+        public static SettingsWindow Create()
         {
-            var srcCanvas = prefab.GetComponent<Canvas>();
+            var root = new GameObject(WindowName);
+            root.SetActive(false); // add BaseUI etc. before anything Awakes
+            SetupCanvas(root);
+            var window = root.AddComponent<SettingsWindow>();
+
+            var frame = Kit.Kit.Window(root.transform, TitleText, WindowSize);
+            window.SetupCloseKey(frame);
+            root.SetActive(true);
+
+            // Content: module tabs + setting rows. Built while active so layout can compute sizes.
+            try { SettingsLayout.Build(frame, window._cleanup); }
+            catch (System.Exception e) { Main.Log.Error("SettingsWindow: building the content failed: " + e); }
+            return window;
+        }
+
+        // Overlay canvas scaled like the game's windows; input lock like the Options window.
+        private static void SetupCanvas(GameObject root)
+        {
+            var prefab = UiTemplates.OptionsPrefab; // only read for its numbers, nothing is cloned
+            var srcCanvas = prefab != null ? prefab.GetComponent<Canvas>() : null;
+            var srcScaler = prefab != null ? prefab.GetComponent<CanvasScaler>() : null;
+
             var canvas = root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             if (srcCanvas != null) canvas.sortingOrder = srcCanvas.sortingOrder;
 
-            var srcScaler = prefab.GetComponent<CanvasScaler>();
             var scaler = root.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = ReferenceResolution;
             if (srcScaler != null)
             {
                 scaler.uiScaleMode = srcScaler.uiScaleMode;
@@ -72,55 +71,26 @@ namespace SlimecowCore.UI
             root.AddComponent<UIInputLocker>();
         }
 
-        // Removes the Options-specific content; keeps the panel, title and close button.
-        private static void StripPanel(Transform panel)
+        private void SetupCloseKey(RectTransform frame)
         {
-            DestroyChild(panel, UiTemplates.TabsPanelName);
-            DestroyChild(panel, UiTemplates.ContentPanelName);
-        }
+            var key = KeyCap.Create(frame, CloseKeyLabel, CloseKeyHeight, UiStyle.Pink, UiStyle.TextLight);
+            key.MakeClickable(Close);
+            var rect = (RectTransform)key.transform;
 
-        private static void DestroyChild(Transform parent, string name)
-        {
-            var child = parent.Find(name);
-            if (child != null) DestroyImmediate(child.gameObject);
-        }
-
-        private void SetupTitle(Transform panel)
-        {
-            var title = panel.Find(UiTemplates.Title);
-            if (title == null) { Main.Log.Warn("SettingsWindow: no title in template."); return; }
-            var xlate = title.GetComponent<XlateText>();
-            if (xlate != null) DestroyImmediate(xlate); // would replace our text with the "Options" translation
-            var text = title.GetComponent<TMP_Text>();
-            if (text != null) text.text = TitleText;
-        }
-
-        // [CHANGED] The game's × is replaced by an "Esc" keycap in the same spot and the same pink (Mistress's design):
-        // it shows the key that closes the window, and clicking it closes too.
-        private const string CloseKeyLabel = "Esc";
-        private const float CloseKeyHeight = 52f;
-        private static readonly Color CloseKeyTint = new Color32(0xEA, 0x61, 0x91, 0xFF); // the × circle's pink
-        private static readonly Color CloseKeyText = Color.white;
-
-        private void SetupCloseButton(Transform panel)
-        {
-            var close = panel.Find(UiTemplates.CloseButton) as RectTransform;
-
-            var key = KeyCap.Create(panel, CloseKeyLabel, CloseKeyHeight, CloseKeyTint, CloseKeyText);
-            key.MakeClickable(Close); // vanilla hover / press colours (KeyCap constants)
-            var keyRect = (RectTransform)key.transform;
-            if (close != null)
+            // Same spot as the game's × (position read from the Options prefab), else a fixed corner offset.
+            var vanilla = UiTemplates.Options(UiTemplates.MainPanel + "/" + UiTemplates.CloseButton) as RectTransform;
+            if (vanilla != null)
             {
-                keyRect.anchorMin = close.anchorMin;
-                keyRect.anchorMax = close.anchorMax;
-                keyRect.pivot = close.pivot;
-                keyRect.anchoredPosition = close.anchoredPosition;
-                DestroyImmediate(close.gameObject);
+                rect.anchorMin = vanilla.anchorMin;
+                rect.anchorMax = vanilla.anchorMax;
+                rect.pivot = vanilla.pivot;
+                rect.anchoredPosition = vanilla.anchoredPosition;
             }
             else
             {
-                keyRect.anchorMin = keyRect.anchorMax = keyRect.pivot = Vector2.one;
-                Main.Log.Warn("SettingsWindow: no close button in template; Esc key placed at the top-right corner.");
+                rect.anchorMin = rect.anchorMax = Vector2.one;
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = CloseKeyFallbackPosition;
             }
         }
 

@@ -152,6 +152,17 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
   Rebuilt on language change (selector triggers it) or new other-mod keys. Lesson: Unity skips OnDestroy on objects
   never active, so cached content unsubscribes its rows explicitly (`Discard`).
 
+## Save Manager + New Game / Edit Save (done and tested 2026-11-22)
+- **Save Manager** (`UI/SaveManager.cs`, `UI/SaveCard.cs`): replaces Load Game (main menu Load button). Play / Edit /
+  hold-to-Delete along the top; cards (big save icon + two rows: name, day, ranch, zones, last played · created /
+  mode, money, slimes, discoveries, version), most recent first, click selects (no double-click). Ranch upgrades,
+  slimes, zones, created show "–" until Slimecow save data exists. Copy: later.
+- **New Game / Edit Save** (`UI/SaveSetupWindow.cs`): one window; two equal columns (Save Name + Save Icon grid |
+  Gamemode Description + Gamemode in Adventure [Classic, Casual] / Special [Rush] categories). "To The Ranch!" →
+  `AutoSaveDirector.LoadNewGame`; Edit "Save" → `Saves/SaveEditor.cs` (GameV12 read / write via StorageProvider,
+  newest save file only, `.sav.bak` only on mode change, allowed-change table: Classic ↔ Casual, Rush locked; future
+  Survival / Hardcore rules noted). "Adventure" is shown as "Classic" (`SaveCard.ModeName`).
+
 ### Next (ask Mistress)
-- **Load Game** (next, 2026-11-22): richer save cards etc. (`docs/plan.md` → "Front-end remake").
+- **Slimecow save data** (next, 2026-11-22): per-save data (fills the card's ranch, slimes, zones, created; play time).
 - Gamepad bindings. Maybe hide the language selector on the loading screen. Menu Proceed has no use yet.

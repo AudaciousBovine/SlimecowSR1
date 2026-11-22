@@ -16,9 +16,9 @@ Focus: **building SlimecowCore**. Architecture decided (`docs/plan.md` → "Visi
 "Module division" (12 modules), "Core upgrade stations"): settings in JSON (Newtonsoft from SRML/Libs), settings
 UI from main + pause menu buttons, Survival keeps its name (needs + statuses), Core is built first.
 **First ask Mistress which is next:**
-1. Next: **Load Game** (front-end remake step 2). Done and tested 2026-11-22: the unified Settings window (Main /
-   Game / Controls tabs, key bindings, cached: opens in ~5 ms), main menu and pause menu look, shared language
-   selector. Feature dependencies: only when the first dependent feature arrives. Event bus: only as needed. Details in `status/Core.md`.
+1. Next: **Slimecow save data** (per-save data; fills the Save Manager's missing values). Done and tested
+   2026-11-22: unified Settings (cached), main + pause menu look, language selector, Save Manager, New Game / Edit
+   Save. Feature dependencies: only when the first dependent feature arrives. Event bus: only as needed. Details in `status/Core.md`.
    Plan and discuss before each step.
 2. Build order after Core: decided as we go. Front-end remake planned (`docs/plan.md` → "Front-end remake"):
    Settings → Load Game → save data + New Game → Main Menu.
@@ -40,7 +40,7 @@ Rules agreed this session (details in `status/Core.md`):
 
 | Area | State | Status file |
 |---|---|---|
-| **Core** (hub, shared API, build) | Unified Settings (incl. key bindings), main menu look, language selector, pause menu done and tested | `status/Core.md` |
+| **Core** (hub, shared API, build) | Settings, menus, language selector, Save Manager, New Game / Edit Save done and tested | `status/Core.md` |
 | **Core QoL** (former SlimecowQoL) | FPS Counter done and tested | `status/QoL.md` |
 | **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
 | **Survival** | Crouch done and tested; needs/statuses planned | `status/Survival.md` |

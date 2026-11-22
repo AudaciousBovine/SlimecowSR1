@@ -122,6 +122,26 @@
   when a key was built). `KeyCap.CloseKey` = the one Esc key for every window.
 - **JsonFile:** shared safe read / atomic write (SettingsGroup and ColorPresets).
 
+## Unified Settings window + main menu (done and tested 2026-11-22)
+Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
+- **Game-backed settings** (`.Bind(get, set)`, `PullFromGame`, saved via `CoreSettings.SaveGameProfileIfChanged`):
+  `Settings/MainSettings.cs`, `GameplaySettings.cs`, `ControlSettings.cs`. `ShowIn(tab, subtab, section)` shows a
+  module's setting in another tab too (e.g. Survival's Hold to Crouch and Crouch key under Controls → Movement).
+- **Display:** `DisplayResolution.cs` (vanilla-style list, Apply button, keep / revert dialog `KitDialog`, 15 s).
+  Vanilla fullscreen = borderless (FullScreenWindow). Sensitivity setters NRE on the main menu, so backing fields
+  are set there.
+- **Reset Options** = hold button in the footer (`AutoSaveDirector.ResetProfile` parts that work on the main menu).
+- **Key bindings:** `KeyBindSetting` (two keyboard / mouse slots, reset = the action's defaults, IsDefault compares
+  slot by slot by type + name: profile-loaded bindings aren't equal objects), `UI/KeyRebinder.cs` (listen like the
+  game's BindingLineUI; Esc cancels; right-click clears, row redraws next frame). InControl is publicized for
+  `defaultBindings`.
+- **Main menu:** `MainMenuStyle` (bubble layers from Mistress's art: Mask / Shade split at load, see
+  `SpriteLayers`), Title choice (`UI_Title_Slimecow`, original's width, top-aligned), column lowered.
+- **Language:** `UI/LanguageCorner.cs`: the game's dropdown cloned once onto our own DontDestroyOnLoad canvas
+  (sorting 500); shown in the main menu scene and while the pause UI is on (watcher component on `pauseUI`,
+  re-checked next frame; it stays on while pause windows hide the PauseMenu object).
+- Slider values are text boxes (wheel steps when focused). Labels wrap.
+
 ### Next (ask Mistress)
-- Unified Settings window (game settings, input, help tabs; needs OptionsUI / BindingLineUI / OptionsData).
-- Pause-menu entry + keyboard / gamepad navigation. Menu Proceed has no use yet.
+- **Pause menu in the main menu's look** (next, 2026-11-22), then the pause-menu entry to Settings.
+- Gamepad bindings. Maybe hide the language selector on the loading screen. Menu Proceed has no use yet.

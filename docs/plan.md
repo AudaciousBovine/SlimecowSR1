@@ -105,7 +105,7 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
 |---|---|
 | **SlimecowCore** | Hub (event bus, settings + settings UI, save data, UI kit, icons), shop + upgrade framework, QoL + UI: FPS counter, HUD scale/colour/position (incl. new stamina / shield / status bars), popup control, UI hierarchy dump. Absorbs SlimecowQoL. |
 | **SlimecowSurvival** | The rancher's body: **organic stats** (stamina, health), **needs** (hunger, fatigue, eating at home), statuses (heat, cold, wetness, radiation), movement (crouch, crouch-jump). Reports crouching / moving quietly via Core. |
-| **SlimecowVacpack** | The suit: **vacpack stats** (energy, shield), deeper tiers of vanilla personal upgrades, extra vac slots, VacBack remake, vacpack energy use, jetpack launch. |
+| **SlimecowVacpack** | The suit: **vacpack stats** (energy, shield), the **gear system** (equipment, modules, budget; see "Gear"), VacBack remake (hotbars), vacpack energy use, jetpack launch. |
 | **SlimecowEcology** | The wild: zone populations, persistence, emergence limit, species behaviour, sleep, **stealth detection** (reads the player's crouch / quiet state), wild Gordos, Tarr (origin, dormancy, mitosis, night strength), scarcity cycle, Slime Scaling. |
 | **SlimecowWeather** | Environment: per-zone weather (re-enable vanilla rain / storms), fog, moon phases and night darkness. Others read it via Core (Ecology for Tarr / slimes, Production for rain-watered gardens, Survival for statuses). |
 | **SlimecowRanching** | Ranch slimes: **taming (all of it; Ecology reads it for wild slimes)**, corral Gordo breeding, Gordo Snare tiers, new slime emotions (extend vanilla; check how emotions are saved). |
@@ -160,6 +160,69 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
   upgrade station once unlocked (the terminal is otherwise idle). The **main ranch area** gets a new terminal
   **opposite the existing upgrade spot, on the other side of the stairs**. Fits Construction's per-area zones.
 
+### Gear: equipment and modules (theorising, 2026-11-21)
+**Replaces vanilla personal upgrades entirely.** Upgrades are bought as **module items** and fitted into equipment.
+
+**Equipment pieces** (physical gear the rancher carries; models don't change). Each piece has **native stats** and
+a number of **module slots** set by its tier; better pieces are separate items you equip.
+
+| Piece | Holds |
+|---|---|
+| **Vac gun** | Suction speed, suction energy drain, pulse, quick move, liquid vac, velocity, Minimizer, Tarr compatibility, Gold/Lucky compatibility |
+| **Core** | **Generators** and **Processors** as items; several of each stack. They share the Core's slots (power vs processing is the Core's trade-off) |
+| **Pack** | **Bay modules**, which create slots for **tanks** (item tank, liquid tank, secure tank); auto loader, extended loader |
+| **Boots** | Jump boost, stamina cost reduction, sprint speed, movement speed |
+| **Jetpack** | Acceleration, energy cost reduction, speed, height, jetpack jump, jetpack sprint |
+| **Body** | Not settled. Likely Health (max, regen) and Stamina (max, regen) |
+| **Clothing** | Resistances (radiation, heat, cold) for Survival, damage reduction, stamina regen ("airy"), attract / scare slimes. Shield possibly here (not settled) |
+| **Slimepedia** | Cheap **interface modules**: turn on / customise HUD elements |
+
+**Modules**
+- A module can give one effect or several. Only some come in Mk tiers. The same module **can stack**.
+- Cost mostly rises linearly with Mk; specialised variants have different trade-offs.
+- Module details:
+  - **Generators:** Solar, Lunar, Aqua and Kinetic affect **regen only, never max energy**. Liquid cooling uses tank
+    water to cool heat and slow energy use.
+  - **Quick move:** moves a tank's contents into or out of receptacles instantly.
+  - **Velocity:** fires things faster and harder.
+  - **Minimizer:** lets you vac largos.
+  - **Auto loader:** refills tanks from the pack as they empty.
+  - **Secure tank:** escape-prone slimes (feral, mischievous, Lucky, Gold, Tarr) can't escape it. This needs a new
+    **escape mechanic**.
+  - **Extended loader:** more hotbar slots (name may change).
+- Vanilla equivalents to reuse: pulse = `AIR_BURST`, liquid tank = `LIQUID_SLOT`, Gold/Lucky = Golden Sureshot.
+
+**Budget** (the generator limits your loadout)
+- **Slots are free.** Every fitted module costs **processing**, a hard cap that is the sum of the Processors, and a
+  **flat cut to max energy**.
+- **One shared energy pool** for the vac, jetpack and shield.
+- **Emergency power:** if max energy reaches 0 or below, **all modules go offline**. You keep weak suction and
+  firing, and you can't switch slots.
+- Storage and power compete **only through the budget** (decided for now). If storage turns out too cheap, raise
+  the bay costs.
+
+**Swapping**
+- **Modules:** only at a **station**. Reuse existing stations, e.g. the personal upgrade terminal (see Core upgrade
+  stations), or place one on the ranch.
+- **Tanks** (in the Pack's bays) and **Slimepedia modules:** anywhere.
+- **Hotbars:** a hotkey swaps between them (could map to custom ammo modes, as in the VacBack fake-AmmoMode idea).
+- **Equipment screen:** opened with a key (e.g. B). A paper doll with the pieces around a silhouette; selecting a
+  piece shows its slots. Drag and drop to rearrange.
+
+**Architecture and performance**
+- The budget and stats are recalculated **only when equipment or tanks change**, never per frame.
+- Generators that depend on a condition (time of day, water, movement) update on events or a slow timer (about 1 s).
+- Escape checks run on a timer every few seconds, only while an escape-prone slime is in the pack.
+- Cross-module links go through Core:
+  - Liquid cooling → Survival's heat.
+  - Attract / scare → a player "presence" value that Ecology's slime AI reads.
+  - Slimepedia modules unlock HUD widgets that other modules register.
+
+**Open**
+- What exactly goes in Body vs Clothing; where the Shield lives.
+- Do equipment pieces themselves cost energy or processing?
+- dnSpy: `FleeThreats`, `SlimeEmotions` (slime reactions to the player); the personal upgrade terminal's class.
+
 **Design principle (all modules):** never slow the player down or make them wait around. Use cooldowns or
 "pass the day" (sleep) instead.
 
@@ -191,7 +254,8 @@ themed later, e.g. from Slimepedia vocabulary (Plortonomics, Slimeology, Rancher
 - Colour caveat: tinting multiplies the sprite colour; white/grey sprites recolour cleanly.
 
 ### Spending: more upgrades
-- Personal: deeper tiers of vanilla upgrades plus new ones (crouch jump, jetpack launch, …).
+- Personal: ~~deeper tiers of vanilla upgrades~~ **superseded by Gear: equipment and modules** (crouch jump,
+  jetpack launch etc. become modules).
 - Plots: deeper tiers **and** new branches. Garden (growth, yield, auto-harvest), coop (capacity, breeding,
   auto-collect), corral (capacity, collection, feeding), silo (slots, stack size).
 - Late-game gadget resources feed into plot upgrades.
@@ -345,3 +409,19 @@ from vanilla.
 - **New Game:** per-save choices (e.g. base building, which is new-games-only; later survival / ecology options).
   Needs Core save data first.
 - Research (dnSpy): NewGameUI, LoadGameUI, OptionsUI (have it), AutoSaveDirector (list / start / load / delete saves).
+- **Load Game details:** layout, rename the slot and change its icon, show money and day, show the game mode and
+  game settings.
+- **Core save data:** SRML's save system (`SRML.SR.SaveSystem`) if it turns out good enough.
+- **Settings controls:** mostly sliders. The settings UI is rebuilt to support more element types.
+- **Popups:** smaller, or re-anchored, or a compact notification style instead of the big info panel.
+
+### Game modes (decided 2026-11-21)
+- Vanilla: **Casual**, **Adventure**, **Rush**. New: **Survival** (Adventure + survival mechanics),
+  **Hardcore Survival**, **Hardcore Adventure** (hardcore without survival mechanics).
+- **Hardcore:** dying **locks the save** until its mode is lowered.
+- **Lowering is permanent**, never raised:
+  - Hardcore Survival → Survival → Adventure → Casual
+  - Hardcore Adventure → Adventure → Casual
+- Recommendation: the game's own mode stays **Adventure** for the new modes; the Slimecow mode lives in Core save
+  data.
+- Shown on the Load Game cards; chosen in New Game.

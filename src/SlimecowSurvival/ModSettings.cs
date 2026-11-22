@@ -17,9 +17,6 @@ namespace SlimecowSurvival
 
         internal static readonly SettingsGroup Group = CoreSettings.For(ModId, Main.Log);
 
-        internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
-            "Debug logging", "Extra log lines for troubleshooting.", Debug);
-
         internal static readonly BoolSetting CrouchEnabled = Group.Bool("crouchEnabled", true,
             "Crouch", "Re-enables the game's crouch. Key: \"Crouch\" in the controls menu (default Left Ctrl).", Movement).InSection("Crouch");
 
@@ -31,5 +28,9 @@ namespace SlimecowSurvival
 
         internal static readonly FloatSetting CrouchCameraHeight = Group.Float("crouchCameraHeight", 0.5f, 0.1f, 1f, 0.05f,
             "Crouch camera height", "Camera height while crouched, as a fraction of normal.", Movement).InSection("Crouch");
+
+        // [CHANGED] Declared last so Debug is the last subtab (Mistress).
+        internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
+            "Debug logging", "Extra log lines for troubleshooting.", Debug);
     }
 }

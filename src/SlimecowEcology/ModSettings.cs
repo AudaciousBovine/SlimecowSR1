@@ -20,9 +20,6 @@ namespace SlimecowEcology
 
         internal static readonly SettingsGroup Group = CoreSettings.For(ModId, Main.Log);
 
-        internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
-            "Debug logging", "Extra log lines for troubleshooting.", Debug);
-
         internal static readonly BoolSetting ScalingEnabled = Group.Bool("slimeScalingEnabled", true,
             "Slime scaling", "Resize slimes, largos and plorts. Tarr and Gordos are never resized.", Scaling).InSection("Sizes");
 
@@ -40,5 +37,9 @@ namespace SlimecowEcology
 
         internal static readonly FloatSetting MassExponent = Group.Float("massExponent", 1f, 0f, 3f, 0.5f,
             "Mass scaling", "Mass × size^value: 0 = unchanged, 1 = linear, 3 = realistic.", Scaling).InSection("Physics");
+
+        // [CHANGED] Declared last so Debug is the last subtab (Mistress).
+        internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
+            "Debug logging", "Extra log lines for troubleshooting.", Debug);
     }
 }

@@ -332,7 +332,9 @@ from vanilla.
   - **Slime Rancher 2 announcement box: shown by default.** A General setting (e.g. "Hide Slime Rancher 2
     announcement", default off) lets players remove it only if they specifically choose to; not removed by default
     out of respect for Monomi Park's new game.
-- **Settings:** one window for everything: a "Game" main tab (subtabs Video, Audio, Input, Gamepad, Other) plus one
+- **Settings main tabs (decided):** **Game settings**, **Input**, **Help**, then a small gap, then the **mod settings**
+  (Core, Ecology, Survival, …). Within a module, the **Debug** subtab is last (done: debug settings declared last).
+- **Settings:** one window for everything: game tabs (subtabs e.g. Video, Audio, …) plus one
   main tab per Slimecow module. Key rebinding shows keycaps / mouse icons.
 - **Load Game:** richer save cards (day, money, play time, last played; later Slimecow info such as skill levels,
   base mode, active modules), sorting, proper delete confirmation.

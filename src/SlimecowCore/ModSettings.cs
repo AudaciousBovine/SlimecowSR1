@@ -20,9 +20,6 @@ namespace SlimecowCore
         // Group must be declared first: static fields initialise in order.
         internal static readonly SettingsGroup Group = CoreSettings.For(ModId, Main.Log);
 
-        internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
-            "Debug logging", "Extra log lines for troubleshooting.", Debug);
-
         internal static readonly BoolSetting FpsEnabled = Group.Bool("fpsCounterEnabled", true,
             "Show FPS counter", "Frames per second overlay, in menus and in game.", Fps).InSection("Display");
 
@@ -58,5 +55,9 @@ namespace SlimecowCore
 
         internal static readonly StringSetting FpsFontName = Group.String("fpsFontName", "OpenSans SDF",
             "Font", "Game font name (the game's UI font is OpenSans SDF); empty = auto-detect.", Fps).InSection("Text");
+
+        // [CHANGED] Declared last so Debug is the last subtab (Mistress).
+        internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
+            "Debug logging", "Extra log lines for troubleshooting.", Debug);
     }
 }

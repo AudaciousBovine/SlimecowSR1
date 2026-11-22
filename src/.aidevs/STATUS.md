@@ -16,8 +16,9 @@ Focus: **building SlimecowCore**. Architecture decided (`docs/plan.md` → "Visi
 "Module division" (12 modules), "Core upgrade stations"): settings in JSON (Newtonsoft from SRML/Libs), settings
 UI from main + pause menu buttons, Survival keeps its name (needs + statuses), Core is built first.
 **First ask Mistress which is next:**
-1. Next: settings sub-step 3 (feature dependencies), then settings UI, save data,
-   upgrade stations (order agreed; event bus only as needed). Details in `status/Core.md`.
+1. Next: finish the settings UI (pending in-game check of subtabs + section headers; Debug subtab order),
+   then the front-end remake starting with the unified Settings window. Feature dependencies: only when the first
+   dependent feature arrives. Event bus: only as needed. Details in `status/Core.md`.
    Plan and discuss before each step.
 2. Build order after Core: decided as we go. Front-end remake planned (`docs/plan.md` → "Front-end remake"):
    Settings → Load Game → save data + New Game → Main Menu.

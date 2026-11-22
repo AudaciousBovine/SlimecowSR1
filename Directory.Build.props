@@ -20,7 +20,7 @@
     <Reference Include="$(ManagedPath)\Assembly-CSharp.dll" Publicize="true" Private="false" />
     <Reference Include="$(ManagedPath)\Assembly-CSharp-firstpass.dll" Private="false" />
     <Reference Include="$(ManagedPath)\SRML.dll" Private="false" />
-    <Reference Include="$(ManagedPath)\InControl.dll" Private="false" />
+    <Reference Include="$(ManagedPath)\InControl.dll" Publicize="true" Private="false" /> <!-- [CHANGED] key rows read each action's default bindings -->
     <Reference Include="$(ManagedPath)\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(SrmlPath)\Libs\0Harmony.dll" Private="false" />
     <Reference Include="$(SrmlPath)\Libs\Newtonsoft.Json.dll" Private="false" /> <!-- [CHANGED] ships with SRML; Core settings JSON -->

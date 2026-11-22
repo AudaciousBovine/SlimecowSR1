@@ -92,6 +92,27 @@ namespace SlimecowCore.Settings
         public ActionSetting Action(string key, Action onClick, string label = null, string description = null, string category = null)
             => Add(new ActionSetting(key, onClick, label, description, category));
 
+        /// <summary>
+        /// [CHANGED] A key binding row for a rebindable action (resolved lazily; see KeyBindSetting.Named for SRML ids).
+        /// </summary>
+        public KeyBindSetting KeyBind(string key, Func<InControl.PlayerAction> action, string label = null,
+                                      string description = null, string category = null)
+            => Add(new KeyBindSetting(key, action, label, description, category));
+
+        /// <summary>
+        /// [CHANGED] Adds a setting later (e.g. rows for other mods' keys found when the window opens), placed before
+        /// <paramref name="anchor"/> (appended if null or not in this group). Returns the setting.
+        /// </summary>
+        internal TSetting AddBefore<TSetting>(TSetting setting, Setting anchor) where TSetting : Setting
+        {
+            Add(setting);
+            int at = anchor != null ? _settings.IndexOf(anchor) : -1;
+            if (at < 0 || _settings[_settings.Count - 1] != setting) return setting;
+            _settings.RemoveAt(_settings.Count - 1);
+            _settings.Insert(at, setting);
+            return setting;
+        }
+
         private TSetting Add<TSetting>(TSetting setting) where TSetting : Setting
         {
             if (_byKey.ContainsKey(setting.Key))

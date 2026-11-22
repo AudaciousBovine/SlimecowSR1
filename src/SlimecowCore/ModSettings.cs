@@ -54,6 +54,13 @@ namespace SlimecowCore
         internal static readonly ColorSetting FpsOutlineColor = Group.Color("fpsOutlineColor", Color.white,
             "Outline colour", null, Fps).InSection("Outline");
 
+        // [CHANGED] The toggle key, here and under Controls → Other (Mistress). The game saves it, not this file.
+        internal static readonly KeyBindSetting FpsToggleKey = Group.KeyBind("fpsToggleKey",
+                KeyBindSetting.Named(Features.FpsCounter.BindingId), Features.FpsCounter.BindingLabel,
+                "Shows / hides the counter. Right-click a key to clear it.", Fps)
+            .WithLabelKey(Features.FpsCounter.BindingLabelKey).InSection("Display")
+            .ShowIn(CoreSettings.ControlsTab, "Other");
+
         // [CHANGED] Dropdown of the game's fonts; stored as the font name, so existing files still load.
         internal static readonly StringSetting FpsFontName = Group.String("fpsFontName", GameFonts.OpenSans,
             "Font", "One of the game's fonts. Open Sans is the game's UI font.", Fps)
@@ -64,6 +71,13 @@ namespace SlimecowCore
         // [CHANGED] Slimecow's pink bubble buttons on the main menu (Mistress; default on). Off = the game's own.
         internal static readonly BoolSetting BubbleMenuButtons = Group.Bool("bubbleMenuButtons", true,
             "Main Menu Buttons", "Pink bubble buttons on the main menu. Off: the game's original buttons.", MainMenu)
+            .ShowIn(CoreSettings.MainTab, "General", MainMenu);
+
+        // [CHANGED] Main menu logo (Mistress): the game's or one of the Slimecow versions. Stored as the sprite name
+        // ("" = the game's own), so more versions are one entry each in MenuButtons.TitleNames / TitleLabels.
+        internal static readonly StringSetting Title = Group.String("title", UI.UiSprites.TitleLogo,
+            "Title", "The logo on the main menu.", MainMenu)
+            .WithChoices(UI.MenuButtons.TitleNames, UI.MenuButtons.TitleLabels)
             .ShowIn(CoreSettings.MainTab, "General", MainMenu);
 
         // [CHANGED] Shown under Main Settings → General in a "Main Menu" section; short labels (Mistress).

@@ -36,6 +36,8 @@ namespace SlimecowCore.UI
         public const string UndoArrow = "UI_UndoArrow";         // [CHANGED] reset buttons (own colours)
 
         public const string LanguageIcon = "Icon_Language"; // [CHANGED] white globe (Assets/Icons), tinted by the kit
+        // [CHANGED] Main menu logo (Mistress's art, 2000 wide), picked by the Title setting.
+        public const string TitleLogo = "UI_Title_Slimecow";
 
         public const string MouseBlank = "UI_Mouse_Blank";
         public const string MouseLeft = "UI_Mouse_LeftClick";
@@ -94,6 +96,7 @@ namespace SlimecowCore.UI
             { UndoArrow,     new Entry(null,            Vector4.zero, new Rect(0, 20, 128, 88)) },     // 128², trim top/bottom bands
             // Icons: no slicing, no game equivalent.
             { LanguageIcon, default },
+            { TitleLogo, default }, // [CHANGED] no slicing
             { MouseBlank, default }, { MouseLeft, default }, { MouseRight, default }, { MouseMiddle, default },
             { MouseScrollUp, default }, { MouseScrollDown, default }, { MouseScrollWheel, default },
             { MouseBack, default }, { MouseForward, default },

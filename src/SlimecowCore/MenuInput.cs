@@ -16,9 +16,9 @@ namespace SlimecowCore
     /// <summary>The shared menu keys. Each window makes its own <see cref="MenuKey"/> from these actions.</summary>
     public static class MenuKeys
     {
-        private const string BackId = "key.slimecow_menu_back";
-        private const string ProceedId = "key.slimecow_menu_proceed";
-        private const string DeleteId = "key.slimecow_menu_delete";
+        internal const string BackId = "key.slimecow_menu_back"; // [CHANGED] internal: settings key rows use the ids
+        internal const string ProceedId = "key.slimecow_menu_proceed";
+        internal const string DeleteId = "key.slimecow_menu_delete";
 
         /// <summary>Menu Back action (default Q). Null before <see cref="Register"/>.</summary>
         public static PlayerAction Back { get; private set; }

@@ -22,7 +22,14 @@ namespace SlimecowSurvival
 
         internal static readonly BoolSetting CrouchHoldMode = Group.Bool("crouchHoldMode", false,
             "Hold to crouch", "Off = press to toggle, on = hold the key.", Movement).InSection("Crouch")
-            .ShowIn(CoreSettings.ControlsTab, "General", "Movement"); // [CHANGED] also under Controls → General → Movement (Mistress)
+            .ShowIn(CoreSettings.ControlsTab, "Movement"); // [CHANGED] also under Controls → Movement (Mistress)
+
+        // [CHANGED] The crouch key, here and under Controls → Movement (Mistress). The game saves it, not this file.
+        internal static readonly KeyBindSetting CrouchKey = Group.KeyBind("crouchKey",
+                KeyBindSetting.Named(Features.Crouch.BindingId), Features.Crouch.BindingLabel,
+                "Right-click a key to clear it.", Movement)
+            .WithLabelKey(Features.Crouch.BindingLabelKey).InSection("Crouch")
+            .ShowIn(CoreSettings.ControlsTab, "Movement");
 
         internal static readonly FloatSetting CrouchSpeedMultiplier = Group.Float("crouchSpeedMultiplier", 0.75f, 0.1f, 1f, 0.05f,
             "Crouch speed", "Movement speed while crouched, as a fraction of normal.", Movement).InSection("Crouch");

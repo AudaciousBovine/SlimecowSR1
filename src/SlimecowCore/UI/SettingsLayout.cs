@@ -215,8 +215,12 @@ namespace SlimecowCore.UI
             foreach (var section in sections)
             {
                 if (!string.IsNullOrEmpty(section)) _rows.Header(page, section);
-                foreach (var e in entries)
-                    if (e.Category == category && e.Section == section) TryRow(page, e.Setting);
+                // [CHANGED] Options first, then key rows, so a module's option shown here (e.g. Hold to Crouch) sits
+                // with the tab's own options instead of after the keys.
+                for (int pass = 0; pass < 2; pass++)
+                    foreach (var e in entries)
+                        if (e.Category == category && e.Section == section && (e.Setting is KeyBindSetting) == (pass == 1))
+                            TryRow(page, e.Setting);
             }
             return page.gameObject;
         }

@@ -32,6 +32,7 @@ namespace SlimecowCore.UI
         private const string LinksName = "ContactPanel";             // forum + support links
         private const string TitleCanvasName = "TitleUI";             // [CHANGED] holds the logo + version text
         private const string WatermarkName = "Watermark";             // the version text
+        private const string TitleImageName = "TitleImage";           // [CHANGED] the logo (sprite logoTitle)
         private const float CornerMargin = 40f; // [CHANGED] from the screen's left / right edge (canvas pixels)
         private const float VersionMargin = 8f; // [CHANGED] version text: from the right and bottom edges
 
@@ -52,6 +53,7 @@ namespace SlimecowCore.UI
             ModSettings.HideSr2Advert.Changed += _ => ApplyOptionalParts();
             ModSettings.HideMenuLinks.Changed += _ => ApplyOptionalParts();
             ModSettings.BubbleMenuButtons.Changed += _ => ApplyOptionalParts(); // [CHANGED]
+            ModSettings.Title.Changed += _ => ApplyOptionalParts();             // [CHANGED]
         }
 
         private static MainMenuUI _menu; // the current main menu (null / destroyed outside it)
@@ -64,6 +66,70 @@ namespace SlimecowCore.UI
             SetChildActive(_menu.transform, LinksName, !ModSettings.HideMenuLinks.Value);
             var column = _menu.standardModePanel != null ? _menu.standardModePanel.transform : null;
             MainMenuStyle.Apply(column, LanguageDropdown(column)); // [CHANGED]
+            ApplyTitle(); // [CHANGED]
+        }
+
+        // [CHANGED] Slimecow logo (Mistress). The original sprite and placement are saved per menu load and restored
+        // before each apply, so toggling is clean. [SOURCE] UI dump: TitleUI/TitleImage (logoTitle 2000×764).
+        // [PERFORMANCE] One sprite swap per menu load / toggle; the texture (≈8 MB) is decoded once and cached.
+        /// <summary>Title setting choices: "" = the game's logo, else a <see cref="UiSprites"/> name.</summary>
+        internal static readonly string[] TitleNames = { "", UiSprites.TitleLogo };
+        internal static readonly string[] TitleLabels = { "Slime Rancher", "Slimecow" };
+
+        private static Image _title;
+        private static Sprite _titleOriginal;
+        private static Vector2 _titleSize, _titlePosition;
+        private static bool _titlePreserveAspect;
+
+        private static void CaptureTitle(MainMenuUI menu)
+        {
+            var rt = FindInSceneRoots(menu.gameObject.scene, TitleCanvasName, TitleImageName);
+            _title = rt != null ? rt.GetComponent<Image>() : null;
+            if (_title == null) { Main.Log.Warn("MenuButtons: title image not found; logo left as is."); return; }
+            _titleOriginal = _title.sprite;
+            _titleSize = rt.sizeDelta;
+            _titlePosition = rt.anchoredPosition;
+            _titlePreserveAspect = _title.preserveAspect;
+        }
+
+        private static void ApplyTitle()
+        {
+            if (_title == null) return; // not found, or the menu is gone
+            var rt = _title.rectTransform;
+            rt.sizeDelta = _titleSize;
+            rt.anchoredPosition = _titlePosition;
+            _title.sprite = _titleOriginal;
+            _title.preserveAspect = _titlePreserveAspect;
+            string choice = ModSettings.Title.Value;
+            if (string.IsNullOrEmpty(choice) || _titleOriginal == null) return; // "" = the game's own title
+
+            var ours = UiSprites.Get(choice);
+            if (ours == null) return; // logged by UiSprites
+            FitBelowOriginalTop(rt, _titleOriginal, ours);
+            _title.sprite = ours;
+            _title.preserveAspect = false; // the box now has our art's exact shape
+        }
+
+        // Our logo is drawn as wide as the original was drawn, with the same top edge and centre; it is taller, so it
+        // extends further down (Mistress: same width, longer).
+        private static void FitBelowOriginalTop(RectTransform rt, Sprite original, Sprite ours)
+        {
+            var box = rt.rect;
+            float drawnW = box.width, drawnH = box.height;
+            if (_titlePreserveAspect) // the original is fitted inside its box, centred
+            {
+                float scale = Mathf.Min(box.width / original.rect.width, box.height / original.rect.height);
+                drawnW = original.rect.width * scale;
+                drawnH = original.rect.height * scale;
+            }
+            float top = box.center.y + drawnH / 2f;
+            float centreX = box.center.x;
+
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, drawnW);
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, drawnW * ours.rect.height / ours.rect.width);
+            var now = rt.rect; // same pivot, new size
+            var shift = new Vector2(centreX - now.center.x, top - now.yMax);
+            rt.anchoredPosition += Vector2.Scale(shift, rt.localScale);
         }
 
         // [CHANGED] The language dropdown: in the bottom-left corner (moved there), else still in the column.
@@ -116,6 +182,7 @@ namespace SlimecowCore.UI
 
             MoveLanguageToCorner(menu, container);
             MoveVersionToCorner(menu);
+            CaptureTitle(menu); // [CHANGED]
             _menu = menu;
             ApplyOptionalParts();
         }
@@ -129,12 +196,33 @@ namespace SlimecowCore.UI
             if (language == null || quit == null || canvas == null)
             {
                 Main.Log.Warn("MenuButtons: language row or Quit button not found; language selector left in place.");
+                LowerColumn(column, quit, canvas);
                 return;
             }
 
             language.SetParent(canvas, false); // first, so the column re-lays out without it
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)column);
+            LowerColumn(column, quit, canvas); // [CHANGED] before pinning: the language selector follows Quit
             PinToCorner(language, quit, right: false);
+        }
+
+        // [CHANGED] Button column moved down so Quit's bottom edge is CornerMargin above the screen bottom, the same
+        // margin as the language selector's from the side (Mistress: less padding at the bottom; always).
+        // [PERFORMANCE] Once per main-menu load.
+        private static void LowerColumn(Transform column, RectTransform quit, RectTransform canvas)
+        {
+            if (quit == null || canvas == null || !(column is RectTransform rt)) return;
+            float shift = CornerMargin - BottomInCanvas(quit, canvas);
+            var world = canvas.TransformVector(new Vector3(0f, shift, 0f)); // canvas units → the column's parent's
+            rt.anchoredPosition += new Vector2(0f, rt.parent.InverseTransformVector(world).y);
+        }
+
+        // An item's bottom edge, measured up from the bottom of a full-screen canvas (works across canvases).
+        private static float BottomInCanvas(RectTransform item, RectTransform canvas)
+        {
+            var corners = new Vector3[4];
+            item.GetWorldCorners(corners); // [0] = bottom-left
+            return canvas.InverseTransformPoint(corners[0]).y - canvas.rect.yMin;
         }
 
         // [CHANGED] Version text (one TMP text on the TitleUI canvas, "Slime Rancher v…\nSRML v…") to the bottom-right
@@ -171,9 +259,7 @@ namespace SlimecowCore.UI
         private static void PinToCorner(RectTransform item, RectTransform quit, bool right)
         {
             var canvas = (RectTransform)item.parent;
-            var corners = new Vector3[4];
-            quit.GetWorldCorners(corners); // [0] = bottom-left
-            float quitBottom = canvas.InverseTransformPoint(corners[0]).y - canvas.rect.yMin;
+            float quitBottom = BottomInCanvas(quit, canvas); // [CHANGED] shared helper
 
             var corner = new Vector2(right ? 1f : 0f, 0f);
             item.anchorMin = item.anchorMax = item.pivot = corner;

@@ -18,9 +18,9 @@ namespace SlimecowCore.Features
     /// </summary>
     internal sealed class FpsCounter : FeatureBase, IPreLoadFeature
     {
-        private const string BindingId = "key.slimecow_fps";
-        private const string BindingLabelKey = "key." + BindingId;
-        private const string BindingLabel = "Toggle FPS Counter";
+        internal const string BindingId = "key.slimecow_fps"; // [CHANGED] internal: the settings key row finds the action by it
+        internal const string BindingLabelKey = "key." + BindingId;
+        internal const string BindingLabel = "Toggle FPS Counter";
         private const float BaseFontSize = 24f;
         private const int SortingOrder = 32000; // above the game's UI
 

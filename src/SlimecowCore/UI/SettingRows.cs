@@ -73,6 +73,7 @@ namespace SlimecowCore.UI
                 case StringSetting s: StringControl(control, s); break; // before IEnumSetting: StringSetting implements it
                 case IEnumSetting e: DropdownControl(control, setting, e); break;
                 case ColorSetting c: ColorControl(control, c); break;
+                case KeyBindSetting k: KeyBindControl(control, k); break; // [CHANGED]
                 default: Main.Log.Warn($"SettingRows: no control for setting type {setting.GetType().Name} ('{setting.Key}')."); break;
             }
             ResetButton(row, setting);
@@ -188,6 +189,26 @@ namespace SlimecowCore.UI
 
         // [CHANGED] [Preset dropdown] [Swatch] [Hex] (Mistress's design). The dropdown shows "Custom" when the colour
         // matches no preset; the hex shows alpha only when it isn't opaque. The swatch opens the picker (next step).
+        // [CHANGED] Key binding: [primary slot] [secondary slot] filling the control column (Mistress). Redraws when the
+        // game reports changed keys (any row's change can move another's, e.g. Reset Options).
+        // [PERFORMANCE] One onKeysChanged subscription per key row, undone on close; redraws only on key changes.
+        private void KeyBindControl(Transform column, KeyBindSetting setting)
+        {
+            float width = (UiStyle.ControlWidth + ValueWidth) / 2f; // two slots + one gap = the column width
+            var slots = new KeyBindSlot[KeyBindSetting.Slots.Length];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                slots[i] = KeyBindSlot.Create(column, width, setting, KeyBindSetting.Slots[i]);
+                AddDescription(slots[i].gameObject, setting);
+            }
+            Subscribe(setting, () => { foreach (var s in slots) if (s != null) s.Refresh(); });
+
+            var input = SRSingleton<GameContext>.Instance.InputDirector;
+            InputDirector.OnKeysChanged onKeys = setting.Refresh;
+            input.onKeysChanged += onKeys;
+            _cleanup.Add(() => { if (input != null) input.onKeysChanged -= onKeys; });
+        }
+
         private void ColorControl(Transform column, ColorSetting setting)
         {
             var presets = ColorPresets.All; // live list: includes the player's presets

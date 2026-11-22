@@ -38,6 +38,7 @@ namespace SlimecowCore.UI
             // [CHANGED] One colour picker per window, shared by all colour rows (drawn above the window).
             window._picker = KitColorPicker.Create(root.transform);
             window.Dialog = KitDialog.Create(root.transform); // [CHANGED] confirm dialog (e.g. keep resolution)
+            window.Rebinder = root.AddComponent<KeyRebinder>(); // [CHANGED] "press a key" for key rows
             window._back = new MenuKey(MenuKeys.Back);
             Current = window;
 
@@ -51,6 +52,9 @@ namespace SlimecowCore.UI
 
         /// <summary>[CHANGED] This window's confirm dialog (drawn above everything in it).</summary>
         internal KitDialog Dialog { get; private set; }
+
+        /// <summary>[CHANGED] This window's key rebinder (one slot at a time).</summary>
+        internal KeyRebinder Rebinder { get; private set; }
         private MenuKey _back;
 
         /// <summary>[CHANGED] The open settings window, or null.</summary>
@@ -109,6 +113,7 @@ namespace SlimecowCore.UI
             bool back = _back != null && _back.WasPressed(); // read every frame: MenuKey tracks the previous frame
             bool cancel = SRInput.PauseActions.cancel.WasPressed;
             if (!(back || cancel) || MenuKeys.TypingInTextField()) return;
+            if (Rebinder != null && Rebinder.IsListening) return; // [CHANGED] the key goes to the binding (Esc cancels it)
 
             if (Dialog != null && Dialog.IsOpen) Dialog.Cancel(); // [CHANGED] frontmost popup first
             else if (_picker != null && _picker.IsOpen) _picker.Close();

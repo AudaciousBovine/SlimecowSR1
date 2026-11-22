@@ -13,9 +13,9 @@ namespace SlimecowSurvival.Features
     /// <summary>Crouch: hold or toggle (config), default key Left Ctrl. Stealth comes later.</summary>
     internal sealed class Crouch : FeatureBase, IPreLoadFeature
     {
-        private const string BindingId = "key.slimecow_crouch";
-        private const string BindingLabelKey = "key." + BindingId;
-        private const string BindingLabel = "Crouch";
+        internal const string BindingId = "key.slimecow_crouch"; // [CHANGED] internal: the settings key row finds the action by it
+        internal const string BindingLabelKey = "key." + BindingId;
+        internal const string BindingLabel = "Crouch";
 
         public override string Name => "Crouch";
         public override bool ConfigEnabled => ModSettings.CrouchEnabled.Value;

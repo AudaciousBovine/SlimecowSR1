@@ -22,6 +22,7 @@ namespace SlimecowCore.UI
         private const float HeaderHeight = 64f;
         private const int RowIndent = 32;
         private const float ValueWidth = 90f;
+        private const float DefaultWheelSteps = 100f; // [CHANGED] wheel step = range / this, for floats without a step
         private const float SwatchSize = 40f;
         private const float HexFieldWidth = UiStyle.ControlWidth - SwatchSize - UiStyle.Spacing; // swatch + hex = control width
         private const float LineGap = 8f; // between the lines of a multi-line control
@@ -109,32 +110,53 @@ namespace SlimecowCore.UI
             }
 
             var slider = KitInputs.Slider(column);
-            var valueText = Kit.Kit.Label(column, "", UiStyle.BodySize, UiStyle.TextDark, TextAlignmentOptions.MidlineRight);
-            Kit.Kit.Layout(valueText, ValueWidth);
             AddDescription(slider.gameObject, setting);
 
+            // [CHANGED] The value is an editable text box (Mistress): type a number and confirm (Enter / click away);
+            // while it's being edited the mouse wheel steps the value up / down. Invalid input reverts.
+            var field = KitInputs.TextField(column, KeyboardTitleKey(setting), ValueWidth);
+            field.contentType = whole ? InputField.ContentType.IntegerNumber : InputField.ContentType.DecimalNumber;
+            AddDescription(field.gameObject, setting);
+
             string format = whole || step >= 1f ? "0" : step >= 0.1f ? "0.0" : "0.00";
+            float wheelStep = whole ? 1f : step > 0f ? step : (max - min) / DefaultWheelSteps;
             bool syncing = false;
             slider.minValue = min;
             slider.maxValue = max;
             slider.wholeNumbers = whole;
             slider.value = get();
-            valueText.text = get().ToString(format);
+            field.text = Format(get(), format);
 
-            slider.onValueChanged.AddListener(v =>
+            void Apply(float v)
             {
-                if (syncing) return;
+                v = Mathf.Clamp(v, min, max);
                 if (!whole && step > 0f) v = Mathf.Round(v / step) * step;
                 set(v);
+            }
+
+            slider.onValueChanged.AddListener(v => { if (!syncing) Apply(v); });
+            field.onEndEdit.AddListener(text =>
+            {
+                if (TryParse(text, out float typed)) Apply(typed);
+                field.text = Format(get(), format); // also reverts invalid input
             });
+            KitInputs.WheelStep.Add(field, steps => Apply(get() + steps * wheelStep));
+
             Subscribe(setting, () =>
             {
                 syncing = true;
                 slider.value = get();
                 syncing = false;
-                valueText.text = get().ToString(format);
+                field.text = Format(get(), format);
             });
         }
+
+        // [CHANGED] Numbers in the value boxes: invariant culture (a "." decimal point), and "," accepted when typing.
+        private static string Format(float v, string format) => v.ToString(format, System.Globalization.CultureInfo.InvariantCulture);
+
+        private static bool TryParse(string text, out float value) =>
+            float.TryParse((text ?? "").Replace(',', '.'), System.Globalization.NumberStyles.Float,
+                           System.Globalization.CultureInfo.InvariantCulture, out value);
 
         private void DropdownControl(Transform column, Setting setting, IEnumSetting enumSetting)
         {

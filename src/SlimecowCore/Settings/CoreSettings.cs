@@ -15,6 +15,12 @@ namespace SlimecowCore.Settings
         /// <summary>[CHANGED] Id of the "Main Settings" main tab (the game's own options), for ShowIn.</summary>
         public const string MainTab = "slimecow_main";
 
+        /// <summary>[CHANGED] Id of the "Game Settings" main tab (interface, camera), for ShowIn.</summary>
+        public const string GameTab = "slimecow_game";
+
+        /// <summary>[CHANGED] Id of the "Controls" main tab, for ShowIn.</summary>
+        public const string ControlsTab = "slimecow_controls";
+
         private static readonly List<SettingsGroup> _groups = new List<SettingsGroup>();
         private static bool _quitHooked;
 

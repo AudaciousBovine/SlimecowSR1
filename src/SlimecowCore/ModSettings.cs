@@ -61,13 +61,14 @@ namespace SlimecowCore
 
         // [CHANGED] Main menu (Mistress). Off by default: the SR2 announcement is only removed if the player chooses
         // to (out of respect for Monomi Park's new game). Also shown under Main Settings → General.
+        // [CHANGED] Shown under Main Settings → General in a "Main Menu" section; short labels (Mistress).
         internal static readonly BoolSetting HideSr2Advert = Group.Bool("hideSr2Advert", false,
-            "Hide Slime Rancher 2 announcement", "Hides the \"Available Now!\" box on the main menu.", MainMenu)
-            .ShowIn(CoreSettings.MainTab, "General");
+            "Hide Advertisement", "Hides the Slime Rancher 2 announcement (\"Available Now!\") on the main menu.", MainMenu)
+            .ShowIn(CoreSettings.MainTab, "General", MainMenu);
 
         internal static readonly BoolSetting HideMenuLinks = Group.Bool("hideMenuLinks", false,
-            "Hide main menu links", "Hides the forum and support links on the main menu.", MainMenu)
-            .ShowIn(CoreSettings.MainTab, "General");
+            "Hide Links", "Hides the media links (forum and support) on the main menu.", MainMenu)
+            .ShowIn(CoreSettings.MainTab, "General", MainMenu);
 
         // [CHANGED] Declared last so Debug is the last subtab (Mistress).
         internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,

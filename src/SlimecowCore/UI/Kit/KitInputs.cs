@@ -235,5 +235,40 @@ namespace SlimecowCore.UI.Kit
             rect.offsetMin = new Vector2(inset, -height / 2f);
             rect.offsetMax = new Vector2(-inset, height / 2f);
         }
+
+        /// <summary>
+        /// [CHANGED] Mouse wheel over a text field that is being edited calls <c>onStep(+1 / -1)</c> (wheel up / down)
+        /// (Mistress: numeric value boxes). When the field isn't being edited the wheel passes on to the parent, so the
+        /// page still scrolls.
+        /// [SOURCE] Unity EventSystems IScrollHandler; forwarding like ScrollRect-in-ScrollRect setups (general practice).
+        /// [PERFORMANCE] Event-driven: runs only on wheel events over the field. No per-frame work.
+        /// </summary>
+        public sealed class WheelStep : MonoBehaviour, UnityEngine.EventSystems.IScrollHandler
+        {
+            private InputField _field;
+            private System.Action<int> _onStep;
+
+            /// <summary>Adds wheel stepping to <paramref name="field"/>.</summary>
+            public static void Add(InputField field, System.Action<int> onStep)
+            {
+                var wheel = field.gameObject.AddComponent<WheelStep>();
+                wheel._field = field;
+                wheel._onStep = onStep;
+            }
+
+            public void OnScroll(UnityEngine.EventSystems.PointerEventData data)
+            {
+                if (_field != null && _field.isFocused && data.scrollDelta.y != 0f)
+                {
+                    try { _onStep?.Invoke(data.scrollDelta.y > 0f ? 1 : -1); }
+                    catch (System.Exception e) { Main.Log.Error("WheelStep: step failed: " + e); }
+                    return;
+                }
+                // Not editing: let the scroll list behind handle the wheel.
+                if (transform.parent != null)
+                    UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(transform.parent.gameObject, data,
+                        UnityEngine.EventSystems.ExecuteEvents.scrollHandler);
+            }
+        }
     }
 }

@@ -4,16 +4,17 @@ using Level = SRQualitySettings.Level;
 
 namespace SlimecowCore.Settings
 {
-    // [CHANGED] The game's own options as Slimecow settings (unified settings window, "Game settings" main tab).
+    // [CHANGED] The game's own options as Slimecow settings: the "Main Settings" main tab (General, Video, Audio).
     // Each is bound to the game system vanilla's Options window uses, with vanilla's translated label and default.
-    // Subtab order = declaration order: General, Video, Audio (Mistress: General first).
+    // Subtab order = declaration order (Mistress: General first). Interface / camera options live in
+    // GameplaySettings, controls in ControlSettings.
     // [SOURCE] OptionsUI decompile (which system each control drives), defaults from OptionsDirector.ResetProfile /
     //          SetDefaultVolumes and SRQualitySettings (Level.DEFAULT row); label keys from the UI dump.
     // [PERFORMANCE] Values are read when the settings window opens and after a game setting changes; each read is a
     //          field / property access (the audio buses are looked up once and cached).
 
     /// <summary>The game's options (General, Video, Audio), bound to the game.</summary>
-    internal static class GameSettings
+    internal static class MainSettings
     {
         internal const string Id = CoreSettings.MainTab;
         private const string TabName = "Main Settings"; // [CHANGED] (Mistress)
@@ -23,10 +24,9 @@ namespace SlimecowCore.Settings
         private const string Quality = "Quality";
         private const string Display = "Display";
         private const string Volume = "Volume";
-        private const float FovMin = 50f, FovMax = 110f; // replaced by the game's own slider range when available
         private const string MusicBus = "Music", SfxBus = "SFX"; // OptionsDirector.SetDefaultVolumes bus names
 
-        static GameSettings() { } // see CLAUDE.md lessons (field initialisers use Main.Log)
+        static MainSettings() { } // see CLAUDE.md lessons (field initialisers use Main.Log)
 
         internal static readonly SettingsGroup Group = CoreSettings.ForGame(Id, TabName, Main.Log);
 
@@ -50,32 +50,19 @@ namespace SlimecowCore.Settings
             .WithOptionKeys("l.lang_").WithLabelKey("l.language")
             .Bind(CurrentLanguage, v => SRSingleton<GameContext>.Instance.MessageDirector.SetCulture(v));
 
-        internal static readonly EnumSetting<OptionsDirector.EnabledTutorials> Tutorials = Group.Enum("tutorials", OptionsDirector.EnabledTutorials.ALL, "Tutorials", null, General)
-            .WithOptionKeys("l.tutorials.").WithLabelKey("l.tutorials")
-            .Bind(() => Options.enabledTutorials, v => Options.enabledTutorials = v);
-
-        internal static readonly BoolSetting DisableCameraBob = Group.Bool("disableCameraBob", true, "Disable Camera Bob", null, General)
-            .WithLabelKey("l.disable_camera_bob")
-            .Bind(() => Options.disableCameraBob, v => Options.disableCameraBob = v);
-
-        internal static readonly BoolSetting MinimalHud = Group.Bool("minimalHud", false, "Minimal HUD", null, General)
-            .WithLabelKey("l.minimal_hud")
-            .Bind(() => Options.GetShowMinimalHUD(), v => Options.SetShowMinimalHUD(v));
-
-        internal static readonly BoolSetting BufferForGif = Group.Bool("bufferForGif", true, "Buffer Video for Gif Capture", null, General)
-            .WithLabelKey("l.buffer_for_gif")
+        // [CHANGED] Own shorter label (Mistress), so not the game's translation.
+        internal static readonly BoolSetting BufferForGif = Group.Bool("bufferForGif", true, "Buffer Video",
+                "Keeps the last few seconds of gameplay in memory for the game's GIF capture. Off saves memory.", General)
             .Bind(() => Options.bufferForGif, v => Options.bufferForGif = v);
 
-        internal static readonly BoolSetting ToggleGrip = Group.Bool("vacLockOnHold", true, "Enable Toggle Grip", null, General)
-            .WithLabelKey("l.lock_vac")
-            .Bind(() => Options.vacLockOnHold, v => Options.vacLockOnHold = v);
-
-        internal static readonly BoolSetting SprintHold = Group.Bool("sprintHold", false, "Hold to Sprint", null, General)
-            .WithLabelKey("l.sprint_hold")
-            .Bind(() => Options.sprintHold, v => Options.sprintHold = v);
-
         // ---- Video ------------------------------------------------------------------------------------------------
-        // Defaults: the Level.DEFAULT row of SRQualitySettings.
+        // [CHANGED] Display section first (Mistress); resolution / fullscreen come in the next step.
+
+        internal static readonly BoolSetting Vsync = Group.Bool("vsync", true, "Enable VSync", null, Video)
+            .WithLabelKey("l.enable_vsync").InSection(Display)
+            .Bind(() => Options.enableVsync, v => Options.SetVsync(v));
+
+        // Quality defaults: the Level.DEFAULT row of SRQualitySettings.
 
         internal static readonly EnumSetting<Level> OverallQuality = Group.Enum("quality", Level.DEFAULT, "Master Graphics Quality", null, Video)
             .WithOptionKeys("l.quality_").WithLabelKey("l.quality").InSection(Quality)
@@ -117,14 +104,6 @@ namespace SlimecowCore.Settings
             .WithLabelKey("l.bloom").InSection(Quality)
             .Bind(() => SRQualitySettings.Bloom, v => SRQualitySettings.Bloom = v);
 
-        internal static readonly FloatSetting Fov = Group.Float("fov", 75f, FovMin, FovMax, 1f, "Field of View", null, Video)
-            .WithLabelKey("l.fov").InSection(Display)
-            .Bind(() => Options.GetFOV(), v => Options.SetFOV(v));
-
-        internal static readonly BoolSetting Vsync = Group.Bool("vsync", true, "Enable VSync", null, Video)
-            .WithLabelKey("l.enable_vsync").InSection(Display)
-            .Bind(() => Options.enableVsync, v => Options.SetVsync(v));
-
         // ---- Audio (0–100 %, the game stores 0–1) ----------------------------------------------------------------
 
         internal static readonly IntSetting MasterVolume = Group.Int("masterVolume", 80, 0, 100, "Master", null, Audio)
@@ -140,19 +119,10 @@ namespace SlimecowCore.Settings
             .Bind(() => ToPercent(ChildBus(SfxBus)), v => SetVolume(ChildBus(SfxBus), v));
 
         /// <summary>Forces the static fields to initialise (Core PreLoad), so the group exists before the UI opens.</summary>
-        internal static void Init() => Main.Log.Debug($"Game settings: {Group.All.Count} options.");
+        internal static void Init() => Main.Log.Debug($"Main settings: {Group.All.Count} options.");
 
-        /// <summary>
-        /// Before the settings window shows them: slider ranges from the game's own Options window (numbers only),
-        /// then the current values.
-        /// </summary>
-        internal static void PrepareForWindow()
-        {
-            var options = UI.UiTemplates.OptionsPrefab;
-            var ui = options != null ? options.GetComponent<OptionsUI>() : null;
-            if (ui != null && ui.fovSlider != null) Fov.SetRange(ui.fovSlider.minValue, ui.fovSlider.maxValue);
-            Group.PullFromGame(false);
-        }
+        /// <summary>Before the settings window shows them: the current values.</summary>
+        internal static void PrepareForWindow() => Group.PullFromGame(false);
 
         // ---- Helpers ----------------------------------------------------------------------------------------------
 

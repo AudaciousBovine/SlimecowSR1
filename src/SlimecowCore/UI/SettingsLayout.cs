@@ -48,7 +48,12 @@ namespace SlimecowCore.UI
         {
             var layout = new SettingsLayout(cleanup, picker);
             // [CHANGED] Current values of the game's own options (they can change outside our window).
-            try { GameSettings.PrepareForWindow(); }
+            try
+            {
+                MainSettings.PrepareForWindow();
+                GameplaySettings.PrepareForWindow();
+                ControlSettings.PrepareForWindow();
+            }
             catch (Exception e) { Main.Log.Error("SettingsLayout: reading the game's options failed: " + e); }
             var body = Kit.Kit.NewRect(window, "Body");
             Kit.Kit.Fill(body, SidePadding, BottomOffset, SidePadding, TopOffset);

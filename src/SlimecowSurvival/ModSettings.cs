@@ -21,7 +21,8 @@ namespace SlimecowSurvival
             "Crouch", "Re-enables the game's crouch. Key: \"Crouch\" in the controls menu (default Left Ctrl).", Movement).InSection("Crouch");
 
         internal static readonly BoolSetting CrouchHoldMode = Group.Bool("crouchHoldMode", false,
-            "Hold to crouch", "Off = press to toggle, on = hold the key.", Movement).InSection("Crouch");
+            "Hold to crouch", "Off = press to toggle, on = hold the key.", Movement).InSection("Crouch")
+            .ShowIn(CoreSettings.ControlsTab, "General", "Movement"); // [CHANGED] also under Controls → General → Movement (Mistress)
 
         internal static readonly FloatSetting CrouchSpeedMultiplier = Group.Float("crouchSpeedMultiplier", 0.75f, 0.1f, 1f, 0.05f,
             "Crouch speed", "Movement speed while crouched, as a fraction of normal.", Movement).InSection("Crouch");

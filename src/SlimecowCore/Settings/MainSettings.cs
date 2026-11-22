@@ -46,9 +46,7 @@ namespace SlimecowCore.Settings
         internal static readonly ActionSetting About = Group.Action("about",
             UI.SettingsWindow.OpenAbout, "About", null, General).WithLabelKey("b.about");
 
-        internal static readonly EnumSetting<MessageDirector.Lang> Language = Group.Enum("language", MessageDirector.Lang.EN, "Language", null, General)
-            .WithOptionKeys("l.lang_").WithLabelKey("l.language")
-            .Bind(CurrentLanguage, v => SRSingleton<GameContext>.Instance.MessageDirector.SetCulture(v));
+        // [CHANGED] No Language row (Mistress): the main menu's language dropdown is the one place to pick it.
 
         // [CHANGED] Own shorter label (Mistress), so not the game's translation.
         internal static readonly BoolSetting BufferForGif = Group.Bool("bufferForGif", true, "Buffer Video",
@@ -141,15 +139,6 @@ namespace SlimecowCore.Settings
         }
 
         // ---- Helpers ----------------------------------------------------------------------------------------------
-
-        // Same match vanilla uses: the enum name equals the culture's two-letter language code.
-        private static MessageDirector.Lang CurrentLanguage()
-        {
-            string code = SRSingleton<GameContext>.Instance.MessageDirector.GetCulture().TwoLetterISOLanguageName;
-            foreach (MessageDirector.Lang lang in Enum.GetValues(typeof(MessageDirector.Lang)))
-                if (lang.ToString().ToLowerInvariant() == code) return lang;
-            return MessageDirector.Lang.EN;
-        }
 
         private static SECTR_AudioBus _master, _music, _sfx;
 

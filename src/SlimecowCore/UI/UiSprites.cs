@@ -93,7 +93,7 @@ namespace SlimecowCore.UI
             // [CHANGED] Crops measured from the PNGs' opaque pixels (+ a few px margin), 2026-11-21.
             { Checkmark,     new Entry("Checkmark",     Vector4.zero) },                                // 128², already trimmed
             { DropdownArrow, new Entry("DropdownArrow", Vector4.zero) },
-            { UndoArrow,     new Entry(null,            Vector4.zero, new Rect(0, 20, 128, 88)) },     // 128², trim top/bottom bands
+            { UndoArrow,     new Entry(null,            Vector4.zero, new Rect(0, 10, 128, 92)) },     // [CHANGED] 128², new art: visible rows 28–116 (+2 px)
             // Icons: no slicing, no game equivalent.
             { LanguageIcon, default },
             { TitleLogo, default }, // [CHANGED] no slicing

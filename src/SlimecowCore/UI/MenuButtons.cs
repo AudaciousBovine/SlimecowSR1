@@ -49,6 +49,7 @@ namespace SlimecowCore.UI
             _runner = go.AddComponent<Runner>();
 
             SceneManager.sceneLoaded += OnSceneLoaded; // lives for the whole session, so no unregister needed
+            LanguageCorner.Init(); // [CHANGED] shared language selector in all menus (Mistress)
             // [CHANGED] Live: re-apply when the toggles change (no-op while no main menu exists).
             ModSettings.HideSr2Advert.Changed += _ => ApplyOptionalParts();
             ModSettings.HideMenuLinks.Changed += _ => ApplyOptionalParts();
@@ -61,11 +62,12 @@ namespace SlimecowCore.UI
         // [CHANGED] Shows / hides the SR2 announcement and the links per the settings (Mistress).
         private static void ApplyOptionalParts()
         {
+            MainMenuStyle.Apply(null, LanguageCorner.Dropdown); // [CHANGED] the shared selector (exists in game too)
             if (_menu == null) return;
             SetChildActive(_menu.transform, AdvertName, !ModSettings.HideSr2Advert.Value);
             SetChildActive(_menu.transform, LinksName, !ModSettings.HideMenuLinks.Value);
             var column = _menu.standardModePanel != null ? _menu.standardModePanel.transform : null;
-            MainMenuStyle.Apply(column, LanguageDropdown(column)); // [CHANGED]
+            MainMenuStyle.Apply(column, null); // [CHANGED]
             ApplyTitle(); // [CHANGED]
         }
 
@@ -132,13 +134,6 @@ namespace SlimecowCore.UI
             rt.anchoredPosition += Vector2.Scale(shift, rt.localScale);
         }
 
-        // [CHANGED] The language dropdown: in the bottom-left corner (moved there), else still in the column.
-        private static Selectable LanguageDropdown(Transform column)
-        {
-            var row = _menu.transform.Find(LanguageRowName) ?? (column != null ? column.Find(LanguageRowName) : null);
-            return row != null ? row.GetComponentInChildren<TMPro.TMP_Dropdown>(true) : null;
-        }
-
         private static void SetChildActive(Transform parent, string name, bool active)
         {
             var child = parent.Find(name);
@@ -187,7 +182,7 @@ namespace SlimecowCore.UI
             ApplyOptionalParts();
         }
 
-        // [CHANGED] Language selector: out of the button column, bottom-left, bottom edge level with Quit's.
+        // [CHANGED] Language selector: out of the button column (so it re-lays out), then handed to LanguageCorner.
         private static void MoveLanguageToCorner(MainMenuUI menu, Transform column)
         {
             var language = column.Find(LanguageRowName) as RectTransform;
@@ -202,8 +197,9 @@ namespace SlimecowCore.UI
 
             language.SetParent(canvas, false); // first, so the column re-lays out without it
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)column);
-            LowerColumn(column, quit, canvas); // [CHANGED] before pinning: the language selector follows Quit
-            PinToCorner(language, quit, right: false);
+            LowerColumn(column, quit, canvas); // [CHANGED] first: the language selector is placed level with Quit
+            // [CHANGED] The shared selector (all menus) replaces the game's; same corner, bottom level with Quit's.
+            LanguageCorner.TakeOver(language, menu.GetComponent<Canvas>(), CornerMargin, BottomInCanvas(quit, canvas));
         }
 
         // [CHANGED] Button column moved down so Quit's bottom edge is CornerMargin above the screen bottom, the same
@@ -252,18 +248,6 @@ namespace SlimecowCore.UI
             foreach (var root in scene.GetRootGameObjects())
                 if (root.name == rootName) return root.transform.Find(childName) as RectTransform;
             return null;
-        }
-
-        // [CHANGED] Corner placement: bottom-left or bottom-right of the item's (full-screen) canvas, the item's
-        // bottom edge level with Quit's. Works across canvases (compares via world space).
-        private static void PinToCorner(RectTransform item, RectTransform quit, bool right)
-        {
-            var canvas = (RectTransform)item.parent;
-            float quitBottom = BottomInCanvas(quit, canvas); // [CHANGED] shared helper
-
-            var corner = new Vector2(right ? 1f : 0f, 0f);
-            item.anchorMin = item.anchorMax = item.pivot = corner;
-            item.anchoredPosition = new Vector2(right ? -CornerMargin : CornerMargin, quitBottom);
         }
 
         private static Button CloneButton(Transform template, Transform parent, int siblingIndex)

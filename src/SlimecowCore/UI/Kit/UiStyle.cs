@@ -31,6 +31,9 @@ namespace SlimecowCore.UI.Kit
         public static readonly Color ChannelAlpha = new Color32(0x9E, 0x9E, 0x9E, 0xFF);
         public static readonly Color ModalShade = new Color(0f, 0f, 0f, 0.35f); // behind popups; click it to close
 
+        /// <summary>[CHANGED] A darker shade of a tint (hold-button fill and keycap), same factor as vanilla "pressed".</summary>
+        public static Color Darker(Color tint) => new Color(tint.r * Pressed.r, tint.g * Pressed.g, tint.b * Pressed.b, tint.a);
+
         // ---- Text ------------------------------------------------------------------------------------------------
         public const string FontName = "OpenSans SDF";                                      // the game's UI font
         public static readonly Color TextDark = new Color32(0x2D, 0x48, 0x55, 0xFF);        // labels, titles

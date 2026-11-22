@@ -154,11 +154,17 @@ namespace SlimecowCore.UI
         // matches no preset; the hex shows alpha only when it isn't opaque. The swatch opens the picker (next step).
         private void ColorControl(Transform column, ColorSetting setting)
         {
-            var presets = ColorPresets.All;
+            var presets = ColorPresets.All; // live list: includes the player's presets
             var names = new List<string>(presets.Count + 1);
-            for (int i = 0; i < presets.Count; i++) names.Add(presets[i].Name);
-            names.Add(CustomPresetLabel); // last option
-            int customIndex = names.Count - 1;
+            int customIndex = 0;
+            void FillNames()
+            {
+                names.Clear();
+                for (int i = 0; i < presets.Count; i++) names.Add(presets[i].Name);
+                names.Add(CustomPresetLabel); // last option
+                customIndex = names.Count - 1;
+            }
+            FillNames();
 
             var dropdown = KitInputs.Dropdown(column, names);          // line 1, same width as other controls
             var line = ControlLine(column);                             // line 2
@@ -182,7 +188,7 @@ namespace SlimecowCore.UI
                 syncing = true;
                 field.text = ColorSetting.ToHex(setting.Value);
                 swatch.color = setting.Value;
-                int index = ColorPresets.IndexOf(setting.Value);
+                int index = ColorPresets.IndexFor(setting.Value, dropdown.value);
                 dropdown.value = index >= 0 ? index : customIndex;
                 dropdown.RefreshShownValue();
                 syncing = false;
@@ -201,6 +207,19 @@ namespace SlimecowCore.UI
                 Show(); // normalise the text, or revert an invalid entry
             });
             Subscribe(setting, Show);
+
+            // [CHANGED] Presets saved / deleted in the picker: rebuild this dropdown's list (matching unsubscribe).
+            Action presetsChanged = () =>
+            {
+                FillNames();
+                syncing = true;
+                dropdown.ClearOptions();
+                dropdown.AddOptions(names);
+                syncing = false;
+                Show();
+            };
+            ColorPresets.Changed += presetsChanged;
+            _cleanup.Add(() => ColorPresets.Changed -= presetsChanged);
         }
 
         private void ResetButton(Transform row, Setting setting)

@@ -18,6 +18,7 @@ namespace SlimecowCore
     {
         private const string BackId = "key.slimecow_menu_back";
         private const string ProceedId = "key.slimecow_menu_proceed";
+        private const string DeleteId = "key.slimecow_menu_delete";
 
         /// <summary>Menu Back action (default Q). Null before <see cref="Register"/>.</summary>
         public static PlayerAction Back { get; private set; }
@@ -25,9 +26,29 @@ namespace SlimecowCore
         /// <summary>Menu Proceed action (default E). Null before <see cref="Register"/>.</summary>
         public static PlayerAction Proceed { get; private set; }
 
+        /// <summary>[CHANGED] Menu Delete action (default X), e.g. hold to delete a preset. Null before Register.</summary>
+        public static PlayerAction Delete { get; private set; }
+
+        /// <summary>
+        /// [CHANGED] Short display name of the action's first keyboard / mouse binding (e.g. "X"), for keycaps.
+        /// "?" when unbound.
+        /// </summary>
+        public static string KeyName(PlayerAction action)
+        {
+            if (action == null) return "?";
+            var bindings = action.Bindings;
+            for (int i = 0; i < bindings.Count; i++)
+                if (bindings[i] is KeyBindingSource || bindings[i] is MouseBindingSource) return bindings[i].Name;
+            return "?";
+        }
+
         /// <summary>Registers the actions. PreLoad only (SRML bindings can't be added later).</summary>
         internal static void Register()
         {
+            Delete = BindingRegistry.RegisterBindedAction(DeleteId);
+            Delete.AddDefaultBinding(Key.X);
+            TranslationPatcher.AddUITranslation("key." + DeleteId, "Menu Delete");
+
             Back = BindingRegistry.RegisterBindedAction(BackId);
             Back.AddDefaultBinding(Key.Q);
             TranslationPatcher.AddUITranslation("key." + BackId, "Menu Back");
@@ -83,6 +104,9 @@ namespace SlimecowCore
             _wasDown = down;
             return pressed;
         }
+
+        /// <summary>[CHANGED] True while the key is held (any number of calls per frame).</summary>
+        public bool IsHeld => IsDown();
 
         private bool IsDown()
         {

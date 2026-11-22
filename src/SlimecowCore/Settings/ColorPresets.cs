@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SlimecowCore.Settings
 {
     // [CHANGED] Named colours offered by every colour setting's preset dropdown (Mistress's colour picker design).
-    // Built-ins live in code; saving / deleting your own presets comes in a later step.
+    // Built-ins live in code; the player's own presets are saved to a JSON file.
     // [SOURCE] Game tints from UiStyle (read from the game's UI); basics are general practice.
     // [PERFORMANCE] A small static list; IndexOf is a linear scan of ~15 entries, run only when a colour changes.
 
@@ -47,19 +47,141 @@ namespace SlimecowCore.Settings
             BuiltIn("Grey", new Color32(0x9E, 0x9E, 0x9E, 0xFF)),
         };
 
-        /// <summary>All presets, built-ins first.</summary>
+        // ---- User presets ------------------------------------------------------------------------------------------
+        // [CHANGED] Saved to SRML/Config/slimecow_core/color_presets.json as { "name": "#RRGGBB[AA]" }, written on
+        // every save / delete. Unreadable file: backed up, built-ins only, never overwritten this session.
+        private const string FileName = "color_presets.json";
+        private const string AutoNamePrefix = "Custom ";
+        private static bool _readOnly;
+
+        /// <summary>Fires after a user preset was saved or deleted (dropdowns rebuild their lists).</summary>
+        public static event System.Action Changed;
+
+        private static string FilePath =>
+            System.IO.Path.Combine(System.IO.Path.Combine(CoreSettings.ConfigDirectory, ModSettings.ModId), FileName);
+
+        /// <summary>Loads the user presets (Core PreLoad). Invalid entries are skipped with a warning.</summary>
+        internal static void Load()
+        {
+            var result = JsonFile.TryRead(FilePath, Main.Log, out var json);
+            _readOnly = result == JsonReadResult.Unreadable;
+            if (result != JsonReadResult.Ok) return;
+
+            foreach (var entry in json)
+            {
+                string name = entry.Key?.Trim();
+                if (string.IsNullOrEmpty(name) || IsBuiltInName(name) || Find(name) >= 0
+                    || entry.Value.Type != Newtonsoft.Json.Linq.JTokenType.String
+                    || !ColorSetting.TryParseHex((string)entry.Value, out var color))
+                {
+                    Main.Log.Warn($"{FileName}: skipped invalid entry '{entry.Key}'.");
+                    continue;
+                }
+                _all.Add(new ColorPreset(name, color, false));
+            }
+            Main.Log.Debug($"Loaded {_all.Count - BuiltInCount} colour presets.");
+        }
+
+        /// <summary>
+        /// Saves <paramref name="color"/> as a user preset. Empty name = "Custom N". An existing user preset with that
+        /// name is overwritten. Returns false (nothing saved) for a built-in's name. <paramref name="savedName"/> is the
+        /// name used.
+        /// </summary>
+        public static bool Save(string name, Color color, out string savedName)
+        {
+            savedName = string.IsNullOrEmpty(name?.Trim()) ? NextAutoName() : name.Trim();
+            if (IsBuiltInName(savedName)) return false;
+
+            int index = Find(savedName);
+            var preset = new ColorPreset(savedName, color, false);
+            if (index >= 0) _all[index] = preset;
+            else _all.Add(preset);
+            WriteFile();
+            RaiseChanged();
+            return true;
+        }
+
+        /// <summary>Deletes a user preset by name. Built-ins and unknown names: false.</summary>
+        public static bool Delete(string name)
+        {
+            int index = Find(name);
+            if (index < 0 || _all[index].BuiltIn) return false;
+            _all.RemoveAt(index);
+            WriteFile();
+            RaiseChanged();
+            return true;
+        }
+
+        private static int BuiltInCount
+        {
+            get { int n = 0; foreach (var p in _all) if (p.BuiltIn) n++; return n; }
+        }
+
+        private static int Find(string name)
+        {
+            for (int i = 0; i < _all.Count; i++)
+                if (string.Equals(_all[i].Name, name, System.StringComparison.OrdinalIgnoreCase)) return i;
+            return -1;
+        }
+
+        private static bool IsBuiltInName(string name)
+        {
+            int i = Find(name);
+            return i >= 0 && _all[i].BuiltIn;
+        }
+
+        private static string NextAutoName()
+        {
+            for (int n = 1; ; n++)
+                if (Find(AutoNamePrefix + n) < 0) return AutoNamePrefix + n;
+        }
+
+        private static void WriteFile()
+        {
+            if (_readOnly)
+            {
+                Main.Log.Warn($"{FileName} was unreadable at startup, so it is not overwritten (preset changes this " +
+                              "session are not saved). Fix or delete the file and restart.");
+                return;
+            }
+            var json = new Newtonsoft.Json.Linq.JObject();
+            foreach (var p in _all)
+                if (!p.BuiltIn) json[p.Name] = ColorSetting.ToHex(p.Color);
+            JsonFile.WriteAtomic(FilePath, json, Main.Log);
+        }
+
+        private static void RaiseChanged()
+        {
+            try { Changed?.Invoke(); }
+            catch (System.Exception e) { Main.Log.Error("ColorPresets: change handler failed: " + e); }
+        }
+
+        /// <summary>All presets, built-ins first, then the user's in save order.</summary>
         public static IReadOnlyList<ColorPreset> All => _all;
 
-        /// <summary>Index of the preset with exactly this colour (compared as 8-bit RGBA), or -1.</summary>
+        /// <summary>Index of the first preset with exactly this colour (compared as 8-bit RGBA), or -1.</summary>
         public static int IndexOf(Color color)
         {
-            Color32 c = color;
             for (int i = 0; i < _all.Count; i++)
-            {
-                Color32 p = _all[i].Color;
-                if (p.r == c.r && p.g == c.g && p.b == c.b && p.a == c.a) return i;
-            }
+                if (SameColor(_all[i].Color, color)) return i;
             return -1;
+        }
+
+        /// <summary>
+        /// [CHANGED] Index to show for a colour: <paramref name="current"/> if that preset has this colour (keeps a
+        /// chosen preset selected when two share a colour), else <see cref="IndexOf"/>.
+        /// </summary>
+        public static int IndexFor(Color color, int current) =>
+            current >= 0 && current < _all.Count && SameColor(_all[current].Color, color) ? current : IndexOf(color);
+
+        /// <summary>[CHANGED] Index of the preset with this name (case-insensitive), or -1.</summary>
+        public static int IndexOfName(string name) => Find(name);
+
+        /// <summary>True if both colours are equal as 8-bit RGBA.</summary>
+        public static bool SameColor(Color a, Color b)
+        {
+            Color32 x = a, y = b;
+            return x.r == y.r && x.g == y.g && x.b == y.b && x.a == y.a;
         }
 
         private static ColorPreset BuiltIn(string name, Color color) => new ColorPreset(name, color, true);

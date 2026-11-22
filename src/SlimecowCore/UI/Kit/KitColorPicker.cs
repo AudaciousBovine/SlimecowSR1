@@ -9,7 +9,7 @@ namespace SlimecowCore.UI.Kit
 {
     // [CHANGED] Colour picker overlay (Mistress's layout):
     //   [Original | Current] [Preset dropdown] [Hex]
-    //   [Save Preset] [Delete Preset]            (disabled until user presets exist)
+    //   [Name] [Save] [Delete (hold, Menu Delete key)]
     //   R / G / B / A: [slider] [value]          (fills in the channel's colour)
     // Changes apply live through the callback. Clicking "Original" reverts. Closes on Esc / Menu Back (handled by the
     // owning window), the Esc keycap, or a click outside the window.
@@ -30,6 +30,10 @@ namespace SlimecowCore.UI.Kit
         private const float ChannelLabelWidth = 30f;
         private const float ChannelValueWidth = 90f;
         private const float CloseKeyHeight = 44f;
+        private const float NameWidth = 220f;   // name + save + delete + 2 gaps = 544, the panel's inner width
+        private const float SaveWidth = 130f;
+        private const float DeleteWidth = 162f;
+        private const int NameMaxLength = 24;
         private const string CloseKeyLabel = "Esc";
         private const string CustomPresetLabel = "Custom";
         private static readonly string[] ChannelNames = { "R", "G", "B", "A" };
@@ -43,6 +47,9 @@ namespace SlimecowCore.UI.Kit
         private readonly Slider[] _sliders = new Slider[4];
         private readonly InputField[] _values = new InputField[4];
         private readonly List<string> _presetNames = new List<string>();
+        private InputField _name;
+        private Image _nameBox;
+        private KitHoldButton _delete;
 
         private Color _original;
         private Color _current;
@@ -109,9 +116,10 @@ namespace SlimecowCore.UI.Kit
                 _sliders[i].value = v;
                 _values[i].text = v.ToString();
             }
-            int preset = ColorPresets.IndexOf(color);
+            int preset = ColorPresets.IndexFor(color, _presets.value);
             _presets.value = preset >= 0 ? preset : _presetNames.Count - 1;
             _presets.RefreshShownValue();
+            if (_delete != null) _delete.Interactable = preset >= 0 && !ColorPresets.All[preset].BuiltIn;
             _syncing = false;
         }
 
@@ -224,16 +232,52 @@ namespace SlimecowCore.UI.Kit
             });
         }
 
-        private static void BuildPresetButtons(Transform parent)
+        // [CHANGED] [Name] [Save] [Delete (hold)]. Empty name = "Custom N"; an existing name of yours is overwritten;
+        // a built-in's name is refused (name box turns pink until edited). Delete: only for your own presets.
+        private void BuildPresetButtons(Transform parent)
         {
-            // Saving / deleting your own presets comes in the next step; shown now so the layout is final.
             var line = Line(parent);
-            var save = Kit.CapsuleButton(line, "Save Preset", UiStyle.TabIdle, UiStyle.TextDark, null);
-            Kit.Layout(save, 220f, UiStyle.RowHeight);
-            save.interactable = false;
-            var delete = Kit.CapsuleButton(line, "Delete Preset", UiStyle.Pink, UiStyle.TextLight, null);
-            Kit.Layout(delete, 220f, UiStyle.RowHeight);
-            delete.interactable = false;
+            _name = KitInputs.TextField(line, null, NameWidth);
+            _name.characterLimit = NameMaxLength;
+            _nameBox = _name.GetComponent<Image>();
+            _name.onValueChanged.AddListener(_ => _nameBox.color = UiStyle.MenuWhite);
+            Kit.AddTooltip(_name.gameObject, "Preset name. Empty = \"Custom 1\", \"Custom 2\", …", onHover: true, onSelect: true);
+
+            var save = Kit.CapsuleButton(line, "Save", UiStyle.TabIdle, UiStyle.TextDark, SavePreset);
+            Kit.Layout(save, SaveWidth, UiStyle.RowHeight);
+
+            _delete = KitHoldButton.Create(line, "Delete", UiStyle.Pink, UiStyle.TextLight, MenuKeys.Delete,
+                DeleteSelectedPreset, DeleteWidth);
+            Kit.AddTooltip(_delete.gameObject, "Hold to delete the selected preset (your own presets only).",
+                onHover: true, onSelect: true);
+        }
+
+        private void SavePreset()
+        {
+            if (!ColorPresets.Save(_name.text, _current, out string saved))
+            {
+                _nameBox.color = UiStyle.Pink; // built-in name: refused
+                return;
+            }
+            Main.Log.Debug($"Saved colour preset '{saved}'.");
+            _name.text = "";
+            RefreshPresetOptions();
+            _syncing = true;
+            _presets.value = ColorPresets.IndexOfName(saved); // select it, even if a built-in has the same colour
+            _syncing = false;
+            Show(_current);
+        }
+
+        private void DeleteSelectedPreset()
+        {
+            var presets = ColorPresets.All;
+            int i = _presets.value;
+            if (i < 0 || i >= presets.Count || presets[i].BuiltIn) return;
+            string name = presets[i].Name;
+            if (!ColorPresets.Delete(name)) return;
+            Main.Log.Debug($"Deleted colour preset '{name}'.");
+            RefreshPresetOptions();
+            Show(_current); // now "Custom" (or another preset with the same colour)
         }
 
         private void BuildChannel(Transform parent, int channel)

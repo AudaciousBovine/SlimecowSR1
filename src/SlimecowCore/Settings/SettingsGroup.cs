@@ -79,19 +79,21 @@ namespace SlimecowCore.Settings
         /// </summary>
         public void Load()
         {
-            if (!File.Exists(FilePath))
+            // [CHANGED] File access through the shared JsonFile helper (same rules as before).
+            _readOnly = false;
+            var result = JsonFile.TryRead(FilePath, _log, out _raw);
+            if (result == JsonReadResult.Missing)
             {
                 foreach (var s in _settings) s.LoadInitial();
                 _log?.Info($"No {FileName} yet; created from current values.");
                 Save();
                 return;
             }
-
-            _readOnly = false;
-            if (!TryReadFile(out _raw))
+            if (result == JsonReadResult.Unreadable)
             {
                 foreach (var s in _settings) s.ResetSilently();
-                _readOnly = true; // [CHANGED] never overwrite a file the player can still fix
+                _readOnly = true; // never overwrite a file the player can still fix
+                _log?.Warn($"Using defaults for {ModId} this session.");
                 return;
             }
 
@@ -119,37 +121,8 @@ namespace SlimecowCore.Settings
                 return;
             }
 
-            try
-            {
-                foreach (var s in _settings) _raw[s.Key] = s.ToJson();
-                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                string temp = FilePath + ".tmp";
-                File.WriteAllText(temp, _raw.ToString(Formatting.Indented));
-                if (File.Exists(FilePath)) File.Delete(FilePath);
-                File.Move(temp, FilePath);
-                _log?.Debug($"Saved settings to {FilePath}.");
-            }
-            catch (Exception e)
-            {
-                _log?.Error($"Could not save {FilePath}: {e.Message}");
-            }
-        }
-
-        private bool TryReadFile(out JObject json)
-        {
-            try
-            {
-                json = JObject.Parse(File.ReadAllText(FilePath));
-                return true;
-            }
-            catch (Exception e)
-            {
-                json = new JObject();
-                try { File.Copy(FilePath, FilePath + ".bak", true); } catch { /* best effort */ }
-                _log?.Error($"{FileName} is unreadable ({e.Message}); backed up to {FileName}.bak, using defaults " +
-                            "for this session. The file is left untouched so it can be fixed.");
-                return false;
-            }
+            foreach (var s in _settings) _raw[s.Key] = s.ToJson();
+            if (JsonFile.WriteAtomic(FilePath, _raw, _log)) _log?.Debug($"Saved settings to {FilePath}.");
         }
     }
 }

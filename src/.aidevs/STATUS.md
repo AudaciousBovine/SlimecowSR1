@@ -19,7 +19,8 @@ UI from main + pause menu buttons, Survival keeps its name (needs + statuses), C
 1. Next: settings sub-step 3 (feature dependencies), then settings UI, save data,
    upgrade stations (order agreed; event bus only as needed). Details in `status/Core.md`.
    Plan and discuss before each step.
-2. Build order after Core: decided as we go (no fixed roadmap).
+2. Build order after Core: decided as we go. Front-end remake planned (`docs/plan.md` → "Front-end remake"):
+   Settings → Load Game → save data + New Game → Main Menu.
 → `status/Core.md`
 
 Don't get ahead: discuss and get approval before structural changes.

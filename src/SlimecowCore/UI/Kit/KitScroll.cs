@@ -3,48 +3,67 @@ using UnityEngine.UI;
 
 namespace SlimecowCore.UI.Kit
 {
-    // [CHANGED] Scrolling list for the UI kit: light-blue panel viewport, vertical content list, and the game-style
-    // blue scrollbar (ScrollTrack + ScrollHandle sprites).
+    // [CHANGED] Scrolling list for the UI kit: optional light-blue panel viewport, vertical content list, and the
+    // game-style blue scrollbar (ScrollTrack + ScrollHandle sprites), permanent or shown only when content overflows.
     // [SOURCE] Standard Unity ScrollRect + Scrollbar; look like the game's Options → Input bindings list.
     // [PERFORMANCE] Unity's ScrollRect only works while the user scrolls; content lays out on change.
 
     /// <summary>A scroll list. Add children to <see cref="Content"/>; they stack vertically.</summary>
     public sealed class KitScroll
     {
+        private const float BarGap = 10f;
+
         public RectTransform Root { get; private set; }
         public RectTransform Content { get; private set; }
         public ScrollRect Scroll { get; private set; }
 
         /// <summary>Creates the list under parent; position <see cref="Root"/> afterwards.</summary>
-        public static KitScroll Create(Transform parent)
+        /// <param name="background">True: light-blue panel behind the content (rounded clip). False: transparent.</param>
+        /// <param name="autoHideBar">True: scrollbar only appears when the content overflows.</param>
+        /// <param name="padding">Content padding; null = default (16, 16, 12, 12).</param>
+        public static KitScroll Create(Transform parent, bool background = true, bool autoHideBar = false, RectOffset padding = null)
         {
             var list = new KitScroll { Root = Kit.NewRect(parent, "ScrollList") };
 
-            var view = Kit.Panel(list.Root);
-            view.name = "Viewport";
-            Kit.Fill(view.rectTransform, 0f, 0f, UiStyle.ScrollbarWidth + 10f, 0f);
-            view.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            RectTransform view;
+            if (background)
+            {
+                var panel = Kit.Panel(list.Root);
+                panel.name = "Viewport";
+                view = panel.rectTransform;
+                view.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            }
+            else
+            {
+                view = Kit.NewRect(list.Root, "Viewport");
+                view.gameObject.AddComponent<RectMask2D>();
+            }
+            // With auto-hide, ScrollRect itself shrinks the viewport when the bar shows ("expand viewport" mode).
+            Kit.Fill(view, 0f, 0f, autoHideBar ? 0f : UiStyle.ScrollbarWidth + BarGap, 0f);
 
-            var content = Kit.NewRect(view.transform, "Content");
+            var content = Kit.NewRect(view, "Content");
             content.anchorMin = new Vector2(0f, 1f);
             content.anchorMax = new Vector2(1f, 1f);
             content.pivot = new Vector2(0.5f, 1f);
             content.sizeDelta = Vector2.zero;
-            Kit.Column(content, 6f, new RectOffset(16, 16, 12, 12));
+            Kit.Column(content, 6f, padding ?? new RectOffset(16, 16, 12, 12));
             var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             var bar = BuildScrollbar(list.Root);
 
             var scroll = list.Root.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = view.rectTransform;
+            scroll.viewport = view;
             scroll.content = content;
             scroll.horizontal = false;
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 30f;
             scroll.verticalScrollbar = bar;
-            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+            scroll.verticalScrollbarSpacing = BarGap;
+            scroll.verticalScrollbarVisibility = autoHideBar
+                ? ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport
+                : ScrollRect.ScrollbarVisibility.Permanent;
 
             list.Content = content;
             list.Scroll = scroll;

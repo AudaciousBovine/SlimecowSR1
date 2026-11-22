@@ -10,7 +10,7 @@ namespace SlimecowEcology
     internal static class ModSettings
     {
         internal const string ModId = "slimecow_ecology";
-        private const string General = "General";
+        private const string Debug = "Debug"; // [CHANGED] own subtab (Mistress)
         private const string Scaling = "Slime Scaling";
         private const float MinScale = 0.25f;
         private const float MaxScale = 4f;
@@ -21,24 +21,24 @@ namespace SlimecowEcology
         internal static readonly SettingsGroup Group = CoreSettings.For(ModId, Main.Log);
 
         internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
-            "Debug logging", "Extra log lines for troubleshooting.", General);
+            "Debug logging", "Extra log lines for troubleshooting.", Debug);
 
         internal static readonly BoolSetting ScalingEnabled = Group.Bool("slimeScalingEnabled", true,
-            "Slime scaling", "Resize slimes, largos and plorts. Tarr and Gordos are never resized.", Scaling);
+            "Slime scaling", "Resize slimes, largos and plorts. Tarr and Gordos are never resized.", Scaling).InSection("Sizes");
 
         internal static readonly FloatSetting SlimeScale = Group.Float("slimeScale", 0.9f, MinScale, MaxScale, 0.05f,
-            "Slime size", "Normal slimes, including Gold and Lucky.", Scaling);
+            "Slime size", "Normal slimes, including Gold and Lucky.", Scaling).InSection("Sizes");
 
         internal static readonly FloatSetting LargoScale = Group.Float("largoScale", 0.75f, MinScale, MaxScale, 0.05f,
-            "Largo size", null, Scaling);
+            "Largo size", null, Scaling).InSection("Sizes");
 
         internal static readonly FloatSetting PlortScale = Group.Float("plortScale", 0.9f, MinScale, MaxScale, 0.05f,
-            "Plort size", "Ignored while \"Plorts match slime size\" is on.", Scaling);
+            "Plort size", "Ignored while \"Plorts match slime size\" is on.", Scaling).InSection("Sizes");
 
         internal static readonly BoolSetting PlortMatchesSlimeScale = Group.Bool("plortMatchesSlimeScale", false,
-            "Plorts match slime size", "Plorts use the slime size instead of their own.", Scaling);
+            "Plorts match slime size", "Plorts use the slime size instead of their own.", Scaling).InSection("Sizes");
 
         internal static readonly FloatSetting MassExponent = Group.Float("massExponent", 1f, 0f, 3f, 0.5f,
-            "Mass scaling", "Mass × size^value: 0 = unchanged, 1 = linear, 3 = realistic.", Scaling);
+            "Mass scaling", "Mass × size^value: 0 = unchanged, 1 = linear, 3 = realistic.", Scaling).InSection("Physics");
     }
 }

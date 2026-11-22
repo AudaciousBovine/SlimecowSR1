@@ -16,7 +16,11 @@ namespace SlimecowCore.Settings
         public string Key { get; }
         public string Label { get; }
         public string Description { get; }
+        /// <summary>The settings UI subtab this setting appears on.</summary>
         public string Category { get; }
+
+        /// <summary>[CHANGED] Optional header within the subtab (set with <see cref="SettingExtensions.InSection"/>).</summary>
+        public string Section { get; internal set; } = "";
 
         /// <summary>
         /// UI hint: minimum seconds between live applies while dragging (0 = every change). For costly reactions.
@@ -144,5 +148,19 @@ namespace SlimecowCore.Settings
         }
 
         internal override void ResetSilently() => _value = Default;
+    }
+}
+
+namespace SlimecowCore.Settings
+{
+    /// <summary>[CHANGED] Fluent helpers for declaring settings.</summary>
+    public static class SettingExtensions
+    {
+        /// <summary>Puts the setting under a header (section) within its subtab. Returns the same setting.</summary>
+        public static T InSection<T>(this T setting, string section) where T : Setting
+        {
+            setting.Section = section ?? "";
+            return setting;
+        }
     }
 }

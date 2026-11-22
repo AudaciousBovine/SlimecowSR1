@@ -316,3 +316,22 @@ Lore source: Slimepedia entries in `docs/Slimepedia/` (gitignored).
   stay event-based (only when eating), so sleeping slimes simply produce nothing. Ranch:
   sleeping slimes less agitated. Stealth can approach sleeping wild slimes.
 - Slimes do **not** flee to water at night.
+
+### Front-end remake (decided 2026-11-21; specifics settled per screen as we go)
+Remake the main menu, settings, new game and load game screens with the Slimecow UI kit, with some differences
+from vanilla.
+
+- **Approach:** our own windows; vanilla buttons open ours, which call the game's own systems (AutoSaveDirector,
+  options directors, …). A Core setting **"Use Slimecow menus"** keeps vanilla's windows available as a fallback.
+- **Order:** 1. Settings (unified window) → 2. Load Game → 3. Core save data, then New Game (per-save choices) →
+  4. Main Menu.
+- **Main menu:** centre column **Continue, Load Game, New Game, Settings, Mods, Quit**. Language selection
+  **bottom left**, credits (vanilla "About") **bottom right**. The separate Slimecow button goes away (Slimecow
+  settings live in Settings). Mods stays where SRML puts it. Open: Manage DLC, forum / support links, SR2 advert box.
+- **Settings:** one window for everything: a "Game" main tab (subtabs Video, Audio, Input, Gamepad, Other) plus one
+  main tab per Slimecow module. Key rebinding shows keycaps / mouse icons.
+- **Load Game:** richer save cards (day, money, play time, last played; later Slimecow info such as skill levels,
+  base mode, active modules), sorting, proper delete confirmation.
+- **New Game:** per-save choices (e.g. base building, which is new-games-only; later survival / ecology options).
+  Needs Core save data first.
+- Research (dnSpy): NewGameUI, LoadGameUI, OptionsUI (have it), AutoSaveDirector (list / start / load / delete saves).

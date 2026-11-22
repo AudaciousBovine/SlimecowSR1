@@ -2,17 +2,19 @@ using System;
 using System.Collections.Generic;
 using SlimecowCore.Settings;
 using SlimecowCore.UI.Kit;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SlimecowCore.UI
 {
-    // [CHANGED] Settings window layout built from the Slimecow UI kit: module tabs on the left, the selected module's
-    // settings in a scroll list on the right (category headers + rows), description line below.
-    // [SOURCE] Layout like SRML's Mods window / the game's Load Game window (list left, details right).
-    // [PERFORMANCE] A module's page is built the first time it's selected, then kept until the window closes
-    //          (switching back just shows it). No per-frame work.
+    // [CHANGED] Settings window layout from the Slimecow UI kit, two levels (Mistress's design):
+    // - main tabs on the left = modules, in a scroll list whose scrollbar only appears when they overflow;
+    // - inside the right panel: subtabs along the top = the module's categories (wrapping onto more rows; hidden when
+    //   the module has only one category), and below them that category's settings in a scroll list, with a
+    //   header wherever a setting's section changes (Setting.Section, via InSection()).
+    // [SOURCE] Layout like SRML's Mods window / the game's Options (tabs on top). Unity GridLayoutGroup for wrapping.
+    // [PERFORMANCE] Each (module, category) page is built the first time it's shown, then kept until the window closes.
+    //          Subtab buttons are rebuilt only when switching modules. No per-frame work.
 
     /// <summary>Builds and drives the settings window's content inside the window frame.</summary>
     internal sealed class SettingsLayout
@@ -22,11 +24,16 @@ namespace SlimecowCore.UI
         private const float Gap = 16f;
         private const float SidePadding = 28f;
         private const float TopOffset = 90f;     // below the title
-        private const float BottomOffset = 30f;  // [CHANGED] description line replaced by tooltips
+        private const float BottomOffset = 30f;
         private const float TabHeight = 50f;
+        private static readonly Vector2 SubtabSize = new Vector2(180f, 44f);
+        private const float SubtabSpacing = 10f;
+        private const int PanelPadding = 16;
 
-        private readonly Dictionary<SettingsGroup, GameObject> _pages = new Dictionary<SettingsGroup, GameObject>();
+        private readonly Dictionary<string, GameObject> _pages = new Dictionary<string, GameObject>();
         private readonly SettingRows _rows;
+        private RectTransform _subtabs;
+        private ToggleGroup _subtabGroup;
         private KitScroll _scroll;
 
         private SettingsLayout(List<Action> cleanup)
@@ -41,35 +48,49 @@ namespace SlimecowCore.UI
             var body = Kit.Kit.NewRect(window, "Body");
             Kit.Kit.Fill(body, SidePadding, BottomOffset, SidePadding, TopOffset);
 
-            var list = BuildModuleList(body);
-            layout.BuildScrollArea(body);
-            layout.BuildTabs(list);
+            var modules = BuildModuleList(body);
+            layout.BuildRightPanel(body);
+            layout.BuildModuleTabs(modules);
             return layout;
         }
 
         // ---- Parts -----------------------------------------------------------------------------------------------
 
+        // Main tabs: transparent scroll list; scrollbar appears only when the tabs overflow.
         private static Transform BuildModuleList(Transform body)
         {
-            var list = Kit.Kit.NewRect(body, "Modules");
-            list.anchorMin = new Vector2(0f, 0f);
-            list.anchorMax = new Vector2(0f, 1f);
-            list.pivot = new Vector2(0f, 1f);
-            list.offsetMin = Vector2.zero;
-            list.offsetMax = new Vector2(ListWidth, 0f);
-            var column = Kit.Kit.Column(list, 10f);
-            column.childAlignment = TextAnchor.UpperCenter;
-            list.gameObject.AddComponent<ToggleGroup>();
-            return list;
+            var list = KitScroll.Create(body, background: false, autoHideBar: true, padding: new RectOffset(2, 2, 2, 2));
+            var root = list.Root;
+            root.anchorMin = new Vector2(0f, 0f);
+            root.anchorMax = new Vector2(0f, 1f);
+            root.pivot = new Vector2(0f, 1f);
+            root.offsetMin = Vector2.zero;
+            root.offsetMax = new Vector2(ListWidth, 0f);
+            list.Content.gameObject.AddComponent<ToggleGroup>();
+            return list.Content;
         }
 
-        private void BuildScrollArea(Transform body)
+        // Right: light panel holding the subtab rows (top) and the settings scroll list (fills the rest).
+        private void BuildRightPanel(Transform body)
         {
-            _scroll = KitScroll.Create(body);
-            Kit.Kit.Fill(_scroll.Root, ListWidth + Gap, 0f, 0f, 0f);
+            var panel = Kit.Kit.Panel(body);
+            Kit.Kit.Fill(panel.rectTransform, ListWidth + Gap, 0f, 0f, 0f);
+            var column = Kit.Kit.Column(panel, SubtabSpacing, new RectOffset(PanelPadding, PanelPadding, PanelPadding, PanelPadding));
+            column.childForceExpandHeight = false;
+
+            _subtabs = Kit.Kit.NewRect(panel.transform, "Subtabs");
+            var grid = _subtabs.gameObject.AddComponent<GridLayoutGroup>();
+            grid.cellSize = SubtabSize;
+            grid.spacing = new Vector2(SubtabSpacing, SubtabSpacing);
+            grid.startAxis = GridLayoutGroup.Axis.Horizontal;
+            grid.constraint = GridLayoutGroup.Constraint.Flexible; // wraps onto more rows when they don't fit
+            _subtabGroup = _subtabs.gameObject.AddComponent<ToggleGroup>();
+
+            _scroll = KitScroll.Create(panel.transform, background: false, padding: new RectOffset(0, 8, 4, 8));
+            Kit.Kit.Layout(_scroll.Root).flexibleHeight = 1f;
         }
 
-        private void BuildTabs(Transform list)
+        private void BuildModuleTabs(Transform list)
         {
             var group = list.GetComponent<ToggleGroup>();
             Toggle first = null;
@@ -80,7 +101,7 @@ namespace SlimecowCore.UI
                 var tab = Kit.Kit.Tab(list, DisplayName(settings.ModId), group);
                 Kit.Kit.Layout(tab, preferredHeight: TabHeight, minHeight: TabHeight);
                 var captured = settings;
-                tab.onValueChanged.AddListener(on => { if (on) Select(captured); });
+                tab.onValueChanged.AddListener(on => { if (on) SelectModule(captured); });
                 if (first == null) first = tab;
             }
 
@@ -88,39 +109,75 @@ namespace SlimecowCore.UI
             else Main.Log.Warn("SettingsLayout: no modules with settings.");
         }
 
-        // ---- Pages -----------------------------------------------------------------------------------------------
+        // ---- Selection -------------------------------------------------------------------------------------------
 
-        private void Select(SettingsGroup settings)
+        private void SelectModule(SettingsGroup settings)
         {
-            if (_scroll == null) return;
+            for (int i = _subtabs.childCount - 1; i >= 0; i--) UnityEngine.Object.DestroyImmediate(_subtabs.GetChild(i).gameObject);
+
+            var categories = Categories(settings);
+            _subtabs.gameObject.SetActive(categories.Count > 1); // hidden when there's only one category
+
+            Toggle first = null;
+            foreach (var category in categories)
+            {
+                var tab = Kit.Kit.Tab(_subtabs, string.IsNullOrEmpty(category) ? "General" : category, _subtabGroup);
+                var captured = category;
+                tab.onValueChanged.AddListener(on => { if (on) SelectCategory(settings, captured); });
+                if (first == null) first = tab;
+            }
+
+            if (first != null) first.isOn = true;
+            else SelectCategory(settings, categories.Count > 0 ? categories[0] : "");
+        }
+
+        private void SelectCategory(SettingsGroup settings, string category)
+        {
             foreach (var page in _pages.Values) page.SetActive(false);
 
-            if (!_pages.TryGetValue(settings, out var current))
+            string key = settings.ModId + "/" + category;
+            if (!_pages.TryGetValue(key, out var current))
             {
-                current = BuildPage(settings);
-                _pages[settings] = current;
+                current = BuildPage(settings, category);
+                _pages[key] = current;
             }
             current.SetActive(true);
             LayoutRebuilder.ForceRebuildLayoutImmediate(_scroll.Content);
             _scroll.Scroll.verticalNormalizedPosition = 1f; // top
         }
 
-        private GameObject BuildPage(SettingsGroup settings)
+        private GameObject BuildPage(SettingsGroup settings, string category)
         {
-            var page = Kit.Kit.NewRect(_scroll.Content, "Page " + settings.ModId);
+            var page = Kit.Kit.NewRect(_scroll.Content, "Page " + settings.ModId + " " + category);
             Kit.Kit.Column(page, 6f);
+            // [CHANGED] Grouped by section (in order of each section's first appearance, settings in declaration order
+            // within it), so a section's header appears once even if its settings are declared apart. No header for
+            // settings without a section.
+            var sections = new List<string>();
+            foreach (var s in settings.All)
+                if ((s.Category ?? "") == category && !sections.Contains(s.Section)) sections.Add(s.Section);
 
-            string category = null;
-            foreach (var setting in settings.All) // declaration order; a header whenever the category changes
+            foreach (var section in sections)
             {
-                if (setting.Category != category)
-                {
-                    category = setting.Category;
-                    if (!string.IsNullOrEmpty(category)) _rows.Header(page, category);
-                }
-                _rows.Row(page, setting);
+                if (!string.IsNullOrEmpty(section)) _rows.Header(page, section);
+                foreach (var setting in settings.All)
+                    if ((setting.Category ?? "") == category && setting.Section == section) _rows.Row(page, setting);
             }
             return page.gameObject;
+        }
+
+        // ---- Helpers ---------------------------------------------------------------------------------------------
+
+        /// <summary>The module's categories in order of first appearance.</summary>
+        private static List<string> Categories(SettingsGroup settings)
+        {
+            var list = new List<string>();
+            foreach (var s in settings.All)
+            {
+                string c = s.Category ?? "";
+                if (!list.Contains(c)) list.Add(c);
+            }
+            return list;
         }
 
         /// <summary>"slimecow_survival" → "Survival".</summary>

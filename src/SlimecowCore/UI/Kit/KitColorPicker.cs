@@ -29,12 +29,10 @@ namespace SlimecowCore.UI.Kit
         private const float HexWidth = 170f;
         private const float ChannelLabelWidth = 30f;
         private const float ChannelValueWidth = 90f;
-        private const float CloseKeyHeight = 44f;
         private const float NameWidth = 220f;   // name + save + delete + 2 gaps = 544, the panel's inner width
         private const float SaveWidth = 130f;
         private const float DeleteWidth = 162f;
         private const int NameMaxLength = 24;
-        private const string CloseKeyLabel = "Esc";
         private const string CustomPresetLabel = "Custom";
         private static readonly string[] ChannelNames = { "R", "G", "B", "A" };
 
@@ -165,12 +163,7 @@ namespace SlimecowCore.UI.Kit
 
             var frame = Kit.Window(root, "", WindowSize);
             _title = frame.GetComponentInChildren<TMP_Text>();
-            var closeKey = KeyCap.Create(frame, CloseKeyLabel, CloseKeyHeight, UiStyle.Pink, UiStyle.TextLight);
-            closeKey.MakeClickable(Close);
-            var keyRect = (RectTransform)closeKey.transform;
-            keyRect.anchorMin = keyRect.anchorMax = Vector2.one;
-            keyRect.pivot = new Vector2(0.5f, 0.5f);
-            keyRect.anchoredPosition = new Vector2(-10f, -10f); // on the corner, like the settings window's
+            KeyCap.CloseKey(frame, Close); // [CHANGED] same Esc key as every other window
 
             var body = Kit.Panel(frame);
             Kit.Fill(body.rectTransform, Padding, Padding, Padding, TitleSpace);

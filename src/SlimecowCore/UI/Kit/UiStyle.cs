@@ -69,7 +69,13 @@ namespace SlimecowCore.UI.Kit
         public const float CornersSmall = 2.5f; // checkboxes, fields, small panels
         public const float CornersCapsule = 3f; // capsule buttons at ~50 px height
         public const float CornersSliderFill = 2.8f; // [CHANGED] Slot's 28 px corners → 10 px = half the 20 px track: a capsule
-        public const float CornersKeycap = 2f;  // [CHANGED] keycaps: 8 px corners (16 px source looked round)
+        public const float CornersKeycap = 2f;
+
+        // [CHANGED] Keycap sizes (Mistress: fixed constants so every keycap of a size looks identical).
+        public const float KeycapHeight = 52f;          // window close keys and standalone keys
+        public const float KeycapFontSize = 20f;
+        public const float KeycapSmallHeight = 36f;     // keys inside buttons (e.g. hold-to-delete)
+        public const float KeycapSmallFontSize = 14f;  // [CHANGED] keycaps: 8 px corners (16 px source looked round)
 
         /// <summary>Applies vanilla hover / press / disabled colours to a control.</summary>
         public static void ApplyVanillaTransition(Selectable selectable)

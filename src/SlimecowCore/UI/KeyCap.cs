@@ -11,6 +11,15 @@ namespace SlimecowCore.UI
     //          TextMeshPro auto-size fits the label; Unity Button for the clickable variant.
     // [PERFORMANCE] Layout and text fitting only when created or relabelled. Nothing per frame.
 
+    /// <summary>[CHANGED] Keycap size presets; heights and font sizes are constants in UiStyle.</summary>
+    public enum KeyCapSize
+    {
+        /// <summary>UiStyle.KeycapHeight / KeycapFontSize (window close keys, standalone keys).</summary>
+        Normal,
+        /// <summary>UiStyle.KeycapSmallHeight / KeycapSmallFontSize (keys inside buttons).</summary>
+        Small
+    }
+
     /// <summary>A keycap showing a key name. Create with <see cref="Create"/>.</summary>
     public sealed class KeyCap : MonoBehaviour
     {
@@ -18,8 +27,6 @@ namespace SlimecowCore.UI
         private const float SourceWidth = 58f;   // UI_Keycap.png size: width of one 1× key relative to its height
         private const float SourceHeight = 67f;
         private const float LipFraction = 6f / 67f; // bottom lip of the sprite; text sits above it
-        private const float MaxFontFraction = 0.5f;  // largest label = half the key height
-        private const float MinFontSize = 8f;
         private const float SidePadding = 6f;
 
         private Image _image;
@@ -34,12 +41,16 @@ namespace SlimecowCore.UI
         /// Creates a keycap under <paramref name="parent"/>.
         /// </summary>
         /// <param name="label">Key name, e.g. "Esc", "Shift", "Space".</param>
-        /// <param name="height">Key height in canvas pixels; width follows from the size class.</param>
+        /// <param name="size">Normal or Small: fixed height and font size (UiStyle); width follows from the size class.</param>
         /// <param name="tint">Keycap colour (the sprite is white, so this is the final colour).</param>
         /// <param name="textColor">Label colour.</param>
         /// <param name="widthUnits">1, 2 or 3; 0 = pick from the label (<see cref="SizeFor"/>).</param>
-        public static KeyCap Create(Transform parent, string label, float height, Color tint, Color textColor, int widthUnits = 0)
+        public static KeyCap Create(Transform parent, string label, KeyCapSize size, Color tint, Color textColor, int widthUnits = 0)
         {
+            bool small = size == KeyCapSize.Small;
+            float height = small ? Kit.UiStyle.KeycapSmallHeight : Kit.UiStyle.KeycapHeight;
+            float fontSize = small ? Kit.UiStyle.KeycapSmallFontSize : Kit.UiStyle.KeycapFontSize;
+
             var go = new GameObject("KeyCap " + label, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var cap = go.AddComponent<KeyCap>();
@@ -52,9 +63,40 @@ namespace SlimecowCore.UI
             cap._image.pixelsPerUnitMultiplier = Kit.UiStyle.CornersKeycap; // [CHANGED] rounded square, not a circle
             cap._image.color = tint;
 
-            cap._text = CreateText(go.transform, height, textColor);
+            cap._text = CreateText(go.transform, height, fontSize, textColor);
             cap.SetLabel(label, widthUnits);
             return cap;
+        }
+
+        // ---- Close key (shared by every Slimecow window) ------------------------------------------------------------
+        // [CHANGED] One helper so all windows show the same Esc key in the same spot (Mistress). Esc keycap instead of
+        // the game's × (Mistress's design): shows the key that closes the window; clickable.
+        // [SOURCE] Position read from the game's Options prefab CloseButton (numbers only), else a corner offset.
+        private const string CloseKeyLabel = "Esc";
+        private static readonly Vector2 CloseKeyFallbackPosition = new Vector2(-10f, -10f);
+
+        /// <summary>Adds the pink Esc close key to a window frame's top-right corner; clicking it calls onClose.</summary>
+        public static KeyCap CloseKey(RectTransform frame, Action onClose)
+        {
+            var key = Create(frame, CloseKeyLabel, KeyCapSize.Normal, Kit.UiStyle.Pink, Kit.UiStyle.TextLight);
+            key.MakeClickable(onClose);
+            var rect = (RectTransform)key.transform;
+
+            var vanilla = UiTemplates.Options(UiTemplates.MainPanel + "/" + UiTemplates.CloseButton) as RectTransform;
+            if (vanilla != null)
+            {
+                rect.anchorMin = vanilla.anchorMin;
+                rect.anchorMax = vanilla.anchorMax;
+                rect.pivot = vanilla.pivot;
+                rect.anchoredPosition = vanilla.anchoredPosition;
+            }
+            else
+            {
+                rect.anchorMin = rect.anchorMax = Vector2.one;
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = CloseKeyFallbackPosition;
+            }
+            return key;
         }
 
         /// <summary>Changes the label (and size class, unless one is given).</summary>
@@ -97,7 +139,9 @@ namespace SlimecowCore.UI
             return label.Length <= 3 ? 1 : label.Length <= 6 ? 2 : 3;
         }
 
-        private static TMP_Text CreateText(Transform parent, float height, Color color)
+        // [CHANGED] Fixed font size from UiStyle (no auto-size / measuring: both varied with when the key was built,
+        // e.g. inside a hidden window). Wider labels get wider keys via SizeFor instead of smaller text.
+        private static TMP_Text CreateText(Transform parent, float height, float fontSize, Color color)
         {
             var go = new GameObject("Label", typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -114,9 +158,8 @@ namespace SlimecowCore.UI
             text.alignment = TextAlignmentOptions.Center;
             text.fontStyle = FontStyles.Bold;
             text.enableWordWrapping = false;
-            text.enableAutoSizing = true;
-            text.fontSizeMin = MinFontSize;
-            text.fontSizeMax = height * MaxFontFraction;
+            text.enableAutoSizing = false;
+            text.fontSize = fontSize;
             text.raycastTarget = false;
             return text;
         }

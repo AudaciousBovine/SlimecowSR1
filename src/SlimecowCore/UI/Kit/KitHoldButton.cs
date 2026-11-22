@@ -18,7 +18,6 @@ namespace SlimecowCore.UI.Kit
     public sealed class KitHoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         public const float HoldSeconds = 1f;
-        private const float KeyCapHeight = 36f;
         private const float KeyCapInset = 10f;
 
         private Selectable _selectable;
@@ -82,7 +81,7 @@ namespace SlimecowCore.UI.Kit
             float labelLeft = 0f;
             if (key != null)
             {
-                var cap = KeyCap.Create(image.transform, MenuKeys.KeyName(key), KeyCapHeight, UiStyle.Darker(tint), textColor);
+                var cap = KeyCap.Create(image.transform, MenuKeys.KeyName(key), KeyCapSize.Small, UiStyle.Darker(tint), textColor);
                 var cr = (RectTransform)cap.transform;
                 cr.anchorMin = cr.anchorMax = new Vector2(0f, 0.5f);
                 cr.pivot = new Vector2(0f, 0.5f);

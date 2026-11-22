@@ -19,11 +19,6 @@ namespace SlimecowCore.UI
         private static readonly Vector2 WindowSize = new Vector2(1200f, 850f); // the game's Options MainPanel size
         private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
 
-        // Esc keycap instead of the game's × (Mistress's design): shows the key that closes the window; clickable.
-        private const string CloseKeyLabel = "Esc";
-        private const float CloseKeyHeight = 52f;
-        private static readonly Vector2 CloseKeyFallbackPosition = new Vector2(-10f, -10f); // used if no prefab data
-
         // Unsubscribe actions for every setting event the rows subscribed to; run on close.
         private readonly System.Collections.Generic.List<System.Action> _cleanup = new System.Collections.Generic.List<System.Action>();
 
@@ -36,7 +31,7 @@ namespace SlimecowCore.UI
             var window = root.AddComponent<SettingsWindow>();
 
             var frame = Kit.Kit.Window(root.transform, TitleText, WindowSize);
-            window.SetupCloseKey(frame);
+            KeyCap.CloseKey(frame, window.Close); // [CHANGED] shared close key (same size / spot in every window)
             root.SetActive(true);
 
             // [CHANGED] One colour picker per window, shared by all colour rows (drawn above the window).
@@ -90,29 +85,6 @@ namespace SlimecowCore.UI
 
             root.AddComponent<GraphicRaycaster>();
             root.AddComponent<UIInputLocker>();
-        }
-
-        private void SetupCloseKey(RectTransform frame)
-        {
-            var key = KeyCap.Create(frame, CloseKeyLabel, CloseKeyHeight, UiStyle.Pink, UiStyle.TextLight);
-            key.MakeClickable(Close);
-            var rect = (RectTransform)key.transform;
-
-            // Same spot as the game's × (position read from the Options prefab), else a fixed corner offset.
-            var vanilla = UiTemplates.Options(UiTemplates.MainPanel + "/" + UiTemplates.CloseButton) as RectTransform;
-            if (vanilla != null)
-            {
-                rect.anchorMin = vanilla.anchorMin;
-                rect.anchorMax = vanilla.anchorMax;
-                rect.pivot = vanilla.pivot;
-                rect.anchoredPosition = vanilla.anchoredPosition;
-            }
-            else
-            {
-                rect.anchorMin = rect.anchorMax = Vector2.one;
-                rect.pivot = new Vector2(0.5f, 0.5f);
-                rect.anchoredPosition = CloseKeyFallbackPosition;
-            }
         }
 
         /// <summary>Always closeable (BaseUI's default check needs SceneContext, which the main menu doesn't have).</summary>

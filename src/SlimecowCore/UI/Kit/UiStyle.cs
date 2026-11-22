@@ -23,7 +23,7 @@ namespace SlimecowCore.UI.Kit
         public static readonly Color ScrollHandle = new Color32(0x5C, 0xB5, 0xFF, 0xFF); // scroll_slider
         public static readonly Color MenuWhite = Color.white;                             // menu buttons, fields
         public static readonly Color SliderTrack = new Color32(0xD5, 0xDE, 0xE2, 0xFF);
-        public static readonly Color SliderFill = Color.white;
+        public static readonly Color SliderFill = Pink; // [CHANGED] slime pink (Mistress)
 
         // ---- Text ------------------------------------------------------------------------------------------------
         public const string FontName = "OpenSans SDF";                                      // the game's UI font
@@ -59,6 +59,7 @@ namespace SlimecowCore.UI.Kit
         public const float CornersLarge = 1f;   // windows, panels
         public const float CornersSmall = 2.5f; // checkboxes, fields, small panels
         public const float CornersCapsule = 3f; // capsule buttons at ~50 px height
+        public const float CornersSliderFill = 2.8f; // [CHANGED] Slot's 28 px corners → 10 px = half the 20 px track: a capsule
         public const float CornersKeycap = 2f;  // [CHANGED] keycaps: 8 px corners (16 px source looked round)
 
         /// <summary>Applies vanilla hover / press / disabled colours to a control.</summary>

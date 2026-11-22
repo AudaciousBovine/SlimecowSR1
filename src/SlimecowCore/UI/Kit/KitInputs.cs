@@ -60,7 +60,8 @@ namespace SlimecowCore.UI.Kit
             float halfHandle = UiStyle.SliderHandleWidth / 2f;
             var fillArea = Kit.NewRect(root, "Fill Area");
             CentreBand(fillArea, UiStyle.SliderTrackHeight, halfHandle);
-            var fill = Kit.Picture(fillArea, "Fill", UiSprites.ScrollTrack, UiStyle.SliderFill, UiStyle.CornersCapsule);
+            // [CHANGED] White Slot sprite: tints multiply with the sprite, and the shaded ScrollTrack made the pink dark.
+            var fill = Kit.Picture(fillArea, "Fill", UiSprites.Slot, UiStyle.SliderFill, UiStyle.CornersSliderFill);
             fill.rectTransform.offsetMin = new Vector2(-halfHandle, 0f);
             fill.rectTransform.offsetMax = Vector2.zero;
 

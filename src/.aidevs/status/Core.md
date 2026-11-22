@@ -142,6 +142,16 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
   re-checked next frame; it stays on while pause windows hide the PauseMenu object).
 - Slider values are text boxes (wheel steps when focused). Labels wrap.
 
+## Pause menu + Settings caching (done and tested 2026-11-22)
+- **Pause menu** (`MenuButtons`, "Pause menu" section): bubble buttons (same setting), Settings clone in place of
+  Options (opens via `PauseMenu.WaitFor`), Report an Issue + Screenshot hidden, Save & Quit renamed "Quit To Menu",
+  new "Quit To Desktop" (`SaveAllNow` + `OnSessionEnded`, quits only if the save worked). Labels English-only.
+- **Settings caching** (`UI/SettingsContent.cs`): measured 90 ms (menu) / 260 ms (game) per open, all our build.
+  Content built once, hidden on a DontDestroyOnLoad holder, prebuilt at main menu load (first page, then one page
+  per frame); `SettingsWindow` is a per-open BaseUI shell the content moves into. Open ~5 ms; last tab kept.
+  Rebuilt on language change (selector triggers it) or new other-mod keys. Lesson: Unity skips OnDestroy on objects
+  never active, so cached content unsubscribes its rows explicitly (`Discard`).
+
 ### Next (ask Mistress)
-- **Pause menu in the main menu's look** (next, 2026-11-22), then the pause-menu entry to Settings.
+- **Load Game** (next, 2026-11-22): richer save cards etc. (`docs/plan.md` → "Front-end remake").
 - Gamepad bindings. Maybe hide the language selector on the loading screen. Menu Proceed has no use yet.

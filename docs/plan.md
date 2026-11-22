@@ -405,7 +405,8 @@ from vanilla.
   - Settings main tabs: **Main Settings** (General, Video, Audio), **Game Settings** (Interface, Camera),
     **Controls** (General, Gameplay, Menu, Movement, Vacpack, Other; keyboard / mouse rebinding with keycaps and
     mouse icons; other mods' keys under Other → Other Mods), then the module tabs. Footer: Reset Options (hold).
-  - Next: the pause menu in the main menu's look, then the pause-menu entry to Settings; gamepad bindings later.
+  - Pause menu: bubble buttons, Settings in place of Options, Report / Screenshot hidden, Quit To Menu / Quit To
+    Desktop. Next: Load Game; gamepad bindings later.
 - **Settings main tabs (decided):** **Game settings**, **Input**, **Help**, then a small gap, then the **mod settings**
   (Core, Ecology, Survival, …). Within a module, the **Debug** subtab is last (done: debug settings declared last).
   - **Game settings** subtabs: Video, Audio, Other, General (General holds the SR2 announcement opt-out).

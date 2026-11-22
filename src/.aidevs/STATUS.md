@@ -5,7 +5,7 @@ live in each area's own status file (below); read the one for the area being wor
 session): update that area's file, then the one-liners here. Facts live in one place only: here is a summary and a
 pointer, never the details.
 
-_Last updated: 2026-11-21, end of session (Question numbers restart at 1 each session; Q-numbers in the status files are
+_Last updated: 2026-11-22 (Question numbers restart at 1 each session; Q-numbers in the status files are
 history)_
 
 ---
@@ -16,8 +16,8 @@ Focus: **building SlimecowCore**. Architecture decided (`docs/plan.md` → "Visi
 "Module division" (12 modules), "Core upgrade stations"): settings in JSON (Newtonsoft from SRML/Libs), settings
 UI from main + pause menu buttons, Survival keeps its name (needs + statuses), Core is built first.
 **First ask Mistress which is next:**
-1. Next: finish the settings UI (pending in-game check of subtabs + section headers; Debug subtab order),
-   then the front-end remake starting with the unified Settings window. Feature dependencies: only when the first
+1. Next: the front-end remake, starting with the unified Settings window (settings UI polish and the colour
+   picker are done and tested 2026-11-22). Feature dependencies: only when the first
    dependent feature arrives. Event bus: only as needed. Details in `status/Core.md`.
    Plan and discuss before each step.
 2. Build order after Core: decided as we go. Front-end remake planned (`docs/plan.md` → "Front-end remake"):
@@ -40,7 +40,7 @@ Rules agreed this session (details in `status/Core.md`):
 
 | Area | State | Status file |
 |---|---|---|
-| **Core** (hub, shared API, build) | Step 1 done: Core DLL + modules depend on it | `status/Core.md` |
+| **Core** (hub, shared API, build) | Settings UI + kit + colour picker done and tested | `status/Core.md` |
 | **Core QoL** (former SlimecowQoL) | FPS Counter done and tested | `status/QoL.md` |
 | **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
 | **Survival** | Crouch done and tested; needs/statuses planned | `status/Survival.md` |

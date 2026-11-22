@@ -96,3 +96,32 @@
   the cursor (doesn't follow), hides on exit; keyboard / gamepad: immediately beside the selected control; flips /
   clamps to stay on screen. `Kit.AddTooltip(go, text, onHover, onSelect)`, `Kit.HitArea(c)`. The settings window's
   description line is replaced by tooltips (whole-row hover, selected controls). No default / range extras (decided).
+
+## Settings UI polish + colour picker (done and tested 2026-11-22)
+- **Subtabs / section headers / Debug-last** checked in game.
+- **Text boxes are the game's `SRInputField` + legacy Text** (font read from the New Game name box). Why: the game's
+  `SRStandaloneInputModule.UpdateModule` deselects any mouse-selected object without a legacy `InputField`, so
+  TMP_InputField never got focus; a disabled InputField marker is impossible (one Selectable per GameObject); a
+  Harmony patch was rejected in favour of plain text boxes (Mistress). Bonus: Steam on-screen keyboard on gamepad
+  (title = the setting's label via TranslationPatcher; untested).
+- **StringSetting.WithChoices** → dropdown (FPS font picks from `GameFonts.Names`; stored as the font name).
+- FPS counter applies changes in place (no rebuild, never blank). Scroll lists have an invisible hit area (wheel
+  works over gaps / headers); transparent hit areas are culled. Rows build fail-soft (`TryRow`).
+- Look: pink slider fill (white Slot sprite, `CornersSliderFill`), selected dropdown item pink (no tick).
+- **Colour settings:** two lines, `[preset dropdown]` / `[swatch] [hex]`; hex shows alpha only when not opaque.
+  Swatch opens **`KitColorPicker`** (one per window): split original/current swatch (click original = revert),
+  presets, hex, RGBA sliders in channel colours with value boxes, live apply; closes on Esc / Menu Back / keycap /
+  click outside.
+- **ColorPresets:** 15 built-ins + the player's own in `SRML/Config/slimecow_core/color_presets.json` (written on
+  every save / delete; empty name → "Custom N"; built-in names refused).
+- **KitHoldButton:** hold mouse or its key 1 s to confirm; darker fill from the left; darker Small keycap shows
+  the key; no press tint. Spacing: `UiStyle.ButtonKeycapInset` / `ButtonKeycapGap`.
+- **Menu keys** (`MenuKeys` in `MenuInput.cs`): Menu Back (Q), Menu Proceed (E, unused yet), Menu Delete (X);
+  ignored while typing. Settings window: Esc / Back closes the picker first, then the window.
+- **Keycaps:** `KeyCapSize.Normal` (52 / font 20) and `Small` (36 / 14), constants in UiStyle (auto-size varied with
+  when a key was built). `KeyCap.CloseKey` = the one Esc key for every window.
+- **JsonFile:** shared safe read / atomic write (SettingsGroup and ColorPresets).
+
+### Next (ask Mistress)
+- Unified Settings window (game settings, input, help tabs; needs OptionsUI / BindingLineUI / OptionsData).
+- Pause-menu entry + keyboard / gamepad navigation. Menu Proceed has no use yet.

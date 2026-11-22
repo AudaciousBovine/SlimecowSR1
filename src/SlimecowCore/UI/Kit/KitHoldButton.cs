@@ -18,7 +18,6 @@ namespace SlimecowCore.UI.Kit
     public sealed class KitHoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         public const float HoldSeconds = 1f;
-        private const float KeyCapInset = 10f;
 
         private Selectable _selectable;
         private CanvasGroup _group;
@@ -78,18 +77,22 @@ namespace SlimecowCore.UI.Kit
             fr.offsetMax = new Vector2(width, 0f);
             fill.raycastTarget = false;
 
+            // [CHANGED] With a key: keycap at the left (UiStyle.ButtonKeycapInset), text left-aligned a fixed gap after
+            // it (UiStyle.ButtonKeycapGap). Without: text centred.
             float labelLeft = 0f;
+            var align = TextAlignmentOptions.Center;
             if (key != null)
             {
                 var cap = KeyCap.Create(image.transform, MenuKeys.KeyName(key), KeyCapSize.Small, UiStyle.Darker(tint), textColor);
                 var cr = (RectTransform)cap.transform;
                 cr.anchorMin = cr.anchorMax = new Vector2(0f, 0.5f);
                 cr.pivot = new Vector2(0f, 0.5f);
-                cr.anchoredPosition = new Vector2(KeyCapInset, 2f); // sits on the capsule face, above its lip
-                labelLeft = KeyCapInset + cr.sizeDelta.x;
+                cr.anchoredPosition = new Vector2(UiStyle.ButtonKeycapInset, 2f); // on the capsule face, above its lip
+                labelLeft = UiStyle.ButtonKeycapInset + cr.sizeDelta.x + UiStyle.ButtonKeycapGap;
+                align = TextAlignmentOptions.MidlineLeft;
             }
 
-            var label = Kit.Label(image.transform, text, UiStyle.BodySize, textColor, TextAlignmentOptions.Center);
+            var label = Kit.Label(image.transform, text, UiStyle.BodySize, textColor, align);
             Kit.Fill(label.rectTransform, labelLeft, 6f, 0f, 0f);
             return button;
         }

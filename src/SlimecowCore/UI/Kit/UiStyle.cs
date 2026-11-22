@@ -75,7 +75,9 @@ namespace SlimecowCore.UI.Kit
         public const float KeycapHeight = 52f;          // window close keys and standalone keys
         public const float KeycapFontSize = 20f;
         public const float KeycapSmallHeight = 36f;     // keys inside buttons (e.g. hold-to-delete)
-        public const float KeycapSmallFontSize = 14f;  // [CHANGED] keycaps: 8 px corners (16 px source looked round)
+        public const float KeycapSmallFontSize = 14f;
+        public const float ButtonKeycapInset = 18f;     // keycap inside a button: from the button's left end
+        public const float ButtonKeycapGap = 10f;       // keycap inside a button: space before the button's text  // [CHANGED] keycaps: 8 px corners (16 px source looked round)
 
         /// <summary>Applies vanilla hover / press / disabled colours to a control.</summary>
         public static void ApplyVanillaTransition(Selectable selectable)

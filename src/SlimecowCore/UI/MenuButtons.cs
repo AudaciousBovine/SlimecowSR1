@@ -25,6 +25,7 @@ namespace SlimecowCore.UI
         private const string ButtonLabel = "Settings";
         private const string OptionsButtonName = "OptionsButton";
         private const string QuitButtonName = "QuitButton";
+        private const string LoadButtonName = "LoadGameButton"; // [CHANGED] opens the Save Manager
         private const string LanguageRowName = "LanguageRow";
         private const string AboutButtonName = "AboutButton";        // opened from Settings → General instead
         private const string DlcButtonName = "Manage DLC Button";    // opened from Settings → General instead
@@ -244,6 +245,7 @@ namespace SlimecowCore.UI
             // button's visibility; it has already run (we inject a frame after load).
             SetChildActive(container, AboutButtonName, false);
             SetChildActive(container, DlcButtonName, false);
+            HookLoadButton(menu, container); // [CHANGED]
 
             MoveLanguageToCorner(menu, container);
             MoveVersionToCorner(menu);
@@ -345,12 +347,28 @@ namespace SlimecowCore.UI
         }
 
         // Same as MainMenuUI.InstantiateAndWaitForDestroy: hide the menu while the window is open.
-        internal static void OpenFromMainMenu(MainMenuUI menu)
+        internal static void OpenFromMainMenu(MainMenuUI menu) => WaitOnMainMenu(menu, SettingsWindow.Create());
+
+        // [CHANGED] Shared by Settings and the Save Manager: the menu hides until the window is destroyed.
+        private static void WaitOnMainMenu(MainMenuUI menu, BaseUI window)
         {
-            var window = SettingsWindow.Create();
-            if (window == null) return;
+            if (window == null || menu == null) return;
             menu.gameObject.SetActive(false);
             window.onDestroy += () => { if (menu != null) menu.gameObject.SetActive(true); };
+        }
+
+        // [CHANGED] The Load button opens the Save Manager instead of the game's Load Game window (Mistress).
+        private static void HookLoadButton(MainMenuUI menu, Transform column)
+        {
+            var load = column.Find(LoadButtonName);
+            var button = load != null ? load.GetComponent<Button>() : null;
+            if (button == null) { Main.Log.Warn("MenuButtons: Load button not found; the game's Load Game stays."); return; }
+            button.onClick = new Button.ButtonClickedEvent(); // drop the game's persistent listener (MainMenuUI.LoadGame)
+            button.onClick.AddListener(() =>
+            {
+                try { WaitOnMainMenu(menu, SaveManager.Create()); }
+                catch (System.Exception e) { Main.Log.Error("MenuButtons: opening the Save Manager failed: " + e); }
+            });
         }
 
         /// <summary>Hosts coroutines for static code.</summary>

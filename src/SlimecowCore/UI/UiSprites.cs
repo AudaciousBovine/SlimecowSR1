@@ -35,6 +35,17 @@ namespace SlimecowCore.UI
         public const string DropdownArrow = "UI_DropdownArrow"; // white, tinted by the kit
         public const string UndoArrow = "UI_UndoArrow";         // [CHANGED] reset buttons (own colours)
 
+        // [CHANGED] Save Manager icons (Mistress's art, Assets/Icons): card stats and the game modes.
+        public const string SaveDays = "Icon_Save_Days";
+        public const string SaveMoney = "Icon_Save_Money";
+        public const string SaveRanch = "Icon_Save_Ranch";
+        public const string SaveSlimes = "Icon_Save_Slimes";
+        public const string SaveZones = "Icon_Save_Zones";
+        public const string SaveDiscoveries = "Icon_Save_Discoveries";
+        public const string ModeAdventure = "Icon_Mode_Adventure";
+        public const string ModeCasual = "Icon_Mode_Casual";
+        public const string ModeRush = "Icon_Mode_Rush";
+
         public const string LanguageIcon = "Icon_Language"; // [CHANGED] white globe (Assets/Icons), tinted by the kit
         // [CHANGED] Main menu logo (Mistress's art, 2000 wide), picked by the Title setting.
         public const string TitleLogo = "UI_Title_Slimecow";
@@ -96,6 +107,9 @@ namespace SlimecowCore.UI
             { UndoArrow,     new Entry(null,            Vector4.zero, new Rect(0, 10, 128, 92)) },     // [CHANGED] 128², new art: visible rows 28–116 (+2 px)
             // Icons: no slicing, no game equivalent.
             { LanguageIcon, default },
+            { SaveDays, default }, { SaveMoney, default }, { SaveRanch, default }, { SaveSlimes, default }, // [CHANGED]
+            { SaveZones, default }, { SaveDiscoveries, default },
+            { ModeAdventure, default }, { ModeCasual, default }, { ModeRush, default },
             { TitleLogo, default }, // [CHANGED] no slicing
             { MouseBlank, default }, { MouseLeft, default }, { MouseRight, default }, { MouseMiddle, default },
             { MouseScrollUp, default }, { MouseScrollDown, default }, { MouseScrollWheel, default },

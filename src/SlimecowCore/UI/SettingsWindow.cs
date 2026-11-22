@@ -119,7 +119,7 @@ namespace SlimecowCore.UI
         }
 
         // Overlay canvas scaled like the game's windows; input lock like the Options window.
-        private static void SetupCanvas(GameObject root)
+        internal static void SetupCanvas(GameObject root) // [CHANGED] internal: the Save Manager uses it too
         {
             var prefab = UiTemplates.OptionsPrefab; // only read for its numbers, nothing is cloned
             var srcCanvas = prefab != null ? prefab.GetComponent<Canvas>() : null;

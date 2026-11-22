@@ -52,12 +52,44 @@ namespace SlimecowCore.Settings
         }
     }
 
-    public sealed class StringSetting : Setting<string>
+    /// <summary>
+    /// Text setting. With <see cref="WithChoices"/> it becomes a pick-one-of list (dropdown in the settings UI); the
+    /// stored value is still the plain string, so a setting can switch between free text and choices without
+    /// breaking saved files (a value not in the list resets to the default, with a warning).
+    /// </summary>
+    public sealed class StringSetting : Setting<string>, IEnumSetting
     {
+        // [CHANGED] Optional choices (Mistress: font as a dropdown). [SOURCE] Same idea as EnumSetting, string-backed.
+        public string[] Choices { get; private set; }
+        public string[] ChoiceLabels { get; private set; }
+        public bool HasChoices => Choices != null && Choices.Length > 0;
+
         public StringSetting(string key, string def, string label, string description, string category, Func<string> legacy)
             : base(key, def ?? "", label, description, category, legacy) { }
 
-        protected override string Sanitize(string value) => value ?? "";
+        /// <summary>Limits the value to <paramref name="values"/>. <paramref name="labels"/> (same length, optional)
+        /// are shown instead of the raw values. Call at declaration, before the settings load. Returns this.</summary>
+        public StringSetting WithChoices(string[] values, string[] labels = null)
+        {
+            Choices = values;
+            ChoiceLabels = labels != null && values != null && labels.Length == values.Length ? labels : values;
+            return this;
+        }
+
+        protected override string Sanitize(string value)
+        {
+            value = value ?? "";
+            if (HasChoices && Array.IndexOf(Choices, value) < 0) return Default;
+            return value;
+        }
+
+        string[] IEnumSetting.OptionNames => ChoiceLabels ?? new string[0];
+
+        int IEnumSetting.SelectedIndex
+        {
+            get => HasChoices ? Array.IndexOf(Choices, Value) : -1;
+            set { if (HasChoices && value >= 0 && value < Choices.Length) Value = Choices[value]; }
+        }
 
         protected override bool Deserialize(JToken token, out string value)
         {

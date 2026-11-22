@@ -10,6 +10,19 @@ namespace SlimecowCore
     /// <summary>Lookup for the game's TextMeshPro fonts.</summary>
     public static class GameFonts
     {
+        // [CHANGED] The game's TMP fonts by asset name (from the UI dump), for settings with a font dropdown.
+        public const string OpenSans = "OpenSans SDF";               // the game's UI font
+        public const string FlopDesign = "FLOPDesignFont SDF";       // titles / special
+        public const string OpenSansCyrillic = "OpenSans SDF Cyrillic";
+        public const string NotoSansCjk = "NotoSansCJKsc-Regular SDF"; // Chinese / Korean
+        public const string LiberationSans = "LiberationSans SDF";   // TMP default
+
+        /// <summary>Font asset names, for <see cref="Settings.StringSetting.WithChoices"/>.</summary>
+        public static readonly string[] Names = { OpenSans, FlopDesign, OpenSansCyrillic, NotoSansCjk, LiberationSans };
+
+        /// <summary>Display names matching <see cref="Names"/>.</summary>
+        public static readonly string[] Labels = { "Open Sans", "FLOP Design", "Open Sans Cyrillic", "Noto Sans CJK", "Liberation Sans" };
+
         private static TMP_FontAsset _uiFont;
 
         /// <summary>

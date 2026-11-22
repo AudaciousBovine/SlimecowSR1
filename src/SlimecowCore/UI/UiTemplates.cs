@@ -34,6 +34,7 @@ namespace SlimecowCore.UI
 
         // ---- New Game prefab paths --------------------------------------------------------------------------------
         public const string InputField = "Panel/InfoPanel/GameName";
+        public const string InputFieldText = "Text"; // relative to InputField (legacy Text)
 
         private static GameObject _optionsPrefab;
         private static GameObject _newGamePrefab;

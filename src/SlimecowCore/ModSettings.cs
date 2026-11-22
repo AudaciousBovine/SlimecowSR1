@@ -53,8 +53,10 @@ namespace SlimecowCore
         internal static readonly ColorSetting FpsOutlineColor = Group.Color("fpsOutlineColor", Color.white,
             "Outline colour", null, Fps).InSection("Outline");
 
-        internal static readonly StringSetting FpsFontName = Group.String("fpsFontName", "OpenSans SDF",
-            "Font", "Game font name (the game's UI font is OpenSans SDF); empty = auto-detect.", Fps).InSection("Text");
+        // [CHANGED] Dropdown of the game's fonts; stored as the font name, so existing files still load.
+        internal static readonly StringSetting FpsFontName = Group.String("fpsFontName", GameFonts.OpenSans,
+            "Font", "One of the game's fonts. Open Sans is the game's UI font.", Fps)
+            .WithChoices(GameFonts.Names, GameFonts.Labels).InSection("Text");
 
         // [CHANGED] Declared last so Debug is the last subtab (Mistress).
         internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,

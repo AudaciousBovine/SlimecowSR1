@@ -26,7 +26,11 @@ namespace SlimecowCore.Features
 
         private static PlayerAction _toggle;
         private GameObject _root;
-        private Material _material; // own copy for the outline; null when no outline
+        private TextMeshProUGUI _text;
+        private FpsCounterView _view;
+        private string _fontName;          // font name last applied (avoids repeated font searches)
+        private Material _material;        // own copy for the outline; null when no outline
+        private TMP_FontAsset _materialFont; // font the outline copy was made from
 
         public override string Name => "FpsCounter";
         public override bool ConfigEnabled => ModSettings.FpsEnabled.Value;
@@ -48,21 +52,20 @@ namespace SlimecowCore.Features
         protected override void OnEnable()
         {
             Build();
-            foreach (var s in LookSettings) s.AnyChanged += Rebuild; // [CHANGED] live changes
+            Apply();
+            foreach (var s in LookSettings) s.AnyChanged += Apply; // [CHANGED] live changes, applied in place
         }
 
         protected override void OnDisable()
         {
-            foreach (var s in LookSettings) s.AnyChanged -= Rebuild; // matching unregister
+            foreach (var s in LookSettings) s.AnyChanged -= Apply; // matching unregister
             Teardown();
         }
 
-        private void Rebuild()
-        {
-            Teardown();
-            Build();
-        }
-
+        // [CHANGED] Builds the objects once; Apply() sets their look. Previously every setting change destroyed and
+        // rebuilt the counter, which left it blank until the next update interval (the "delay" Mistress saw).
+        // [PERFORMANCE] Apply is a handful of property sets; no objects are created except the outline material
+        //          when the outline is first turned on or the font changes.
         private void Build()
         {
             _root = new GameObject("Slimecow FPS Counter");
@@ -75,50 +78,83 @@ namespace SlimecowCore.Features
             var textObject = new GameObject("Text", typeof(RectTransform));
             textObject.transform.SetParent(_root.transform, false);
 
-            var text = textObject.AddComponent<TextMeshProUGUI>();
-            var font = GameFonts.Get(ModSettings.FpsFontName.Value);
-            if (font != null) text.font = font;
-            text.fontSize = BaseFontSize * ModSettings.FpsScale.Value;
-            text.enableWordWrapping = false;
-            text.raycastTarget = false;
-            text.alignment = UiAnchor.ToTextAlignment(ModSettings.FpsAnchor.Value);
-            text.color = ModSettings.FpsColor.Value;
-            if (ModSettings.FpsBold.Value) text.fontStyle = FontStyles.Bold;
-            ApplyOutline(text);
+            _text = textObject.AddComponent<TextMeshProUGUI>();
+            _text.enableWordWrapping = false;
+            _text.raycastTarget = false;
 
-            var rect = (RectTransform)textObject.transform;
-            rect.sizeDelta = new Vector2(text.fontSize * 12f, text.fontSize * 1.5f); // room for "999 FPS (99.9 ms)"
+            _view = _root.AddComponent<FpsCounterView>();
+            _view.Text = _text;
+            _view.Toggle = new MenuKey(_toggle); // [CHANGED] toggle works on the main menu too
+        }
+
+        private void Apply()
+        {
+            if (_text == null) return; // stale: torn down
+
+            ApplyFont();
+            _text.fontSize = BaseFontSize * ModSettings.FpsScale.Value;
+            _text.alignment = UiAnchor.ToTextAlignment(ModSettings.FpsAnchor.Value);
+            _text.color = ModSettings.FpsColor.Value;
+            _text.fontStyle = ModSettings.FpsBold.Value ? FontStyles.Bold : FontStyles.Normal;
+            ApplyOutline();
+
+            var rect = _text.rectTransform;
+            rect.sizeDelta = new Vector2(_text.fontSize * 12f, _text.fontSize * 1.5f); // room for "999 FPS (99.9 ms)"
             UiAnchor.Apply(rect, ModSettings.FpsAnchor.Value,
                 new Vector2(ModSettings.FpsPaddingX.Value, ModSettings.FpsPaddingY.Value));
 
-            var view = _root.AddComponent<FpsCounterView>();
-            view.Text = text;
-            view.Interval = ModSettings.FpsUpdateInterval.Value;
-            view.ShowFrameTime = ModSettings.FpsShowFrameTime.Value;
-            view.Toggle = new MenuKey(_toggle); // [CHANGED] toggle works on the main menu too
+            _view.Interval = ModSettings.FpsUpdateInterval.Value;
+            _view.ShowFrameTime = ModSettings.FpsShowFrameTime.Value;
+            _view.RefreshSoon(); // [CHANGED] format / interval changes show at once, not at the next interval
+        }
+
+        // [CHANGED] Font lookup (searches all fonts) only when the font name actually changed.
+        private void ApplyFont()
+        {
+            string name = ModSettings.FpsFontName.Value;
+            if (_fontName == name && _text.font != null) return;
+            _fontName = name;
+            var font = GameFonts.Get(name);
+            if (font != null) _text.font = font; // resets the text's material to the font's own
         }
 
         // Outline on our own material copy, so the game's text sharing the font material is untouched.
         // [SOURCE] TextMeshPro SDF shader properties (ShaderUtilities.ID_OutlineWidth / ID_OutlineColor, OUTLINE_ON).
-        // [PERFORMANCE] One material copy per build; destroyed in Teardown.
-        private void ApplyOutline(TMP_Text text)
+        // [PERFORMANCE] The copy is made once and reused; remade only when the font changes.
+        private void ApplyOutline()
         {
             float width = ModSettings.FpsOutlineWidth.Value;
-            if (width <= 0f) return;
+            if (width <= 0f) { DropMaterial(); return; }
 
-            _material = new Material(text.fontSharedMaterial);
+            if (_material == null || _materialFont != _text.font)
+            {
+                DropMaterial();
+                _material = new Material(_text.font.material);
+                _materialFont = _text.font;
+            }
             _material.EnableKeyword(ShaderUtilities.Keyword_Outline);
             _material.SetFloat(ShaderUtilities.ID_OutlineWidth, width);
             _material.SetColor(ShaderUtilities.ID_OutlineColor, ModSettings.FpsOutlineColor.Value);
-            text.fontSharedMaterial = _material;
+            _text.fontSharedMaterial = _material;
+        }
+
+        private void DropMaterial()
+        {
+            if (_material == null) return;
+            if (_text != null && _text.font != null) _text.fontSharedMaterial = _text.font.material;
+            Object.Destroy(_material);
+            _material = null;
+            _materialFont = null;
         }
 
         private void Teardown()
         {
+            DropMaterial();
             if (_root != null) Object.Destroy(_root);
-            if (_material != null) Object.Destroy(_material);
             _root = null;
-            _material = null;
+            _text = null;
+            _view = null;
+            _fontName = null;
         }
     }
 }

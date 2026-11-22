@@ -161,9 +161,22 @@ namespace SlimecowCore.UI
             {
                 if (!string.IsNullOrEmpty(section)) _rows.Header(page, section);
                 foreach (var setting in settings.All)
-                    if ((setting.Category ?? "") == category && setting.Section == section) _rows.Row(page, setting);
+                    if ((setting.Category ?? "") == category && setting.Section == section) TryRow(page, setting);
             }
             return page.gameObject;
+        }
+
+        // [CHANGED] Fail soft: a row whose control throws is logged and removed; the rest of the page still builds
+        // (previously the exception aborted the page, which was then rebuilt and duplicated on every visit).
+        private void TryRow(Transform page, Setting setting)
+        {
+            int before = page.childCount;
+            try { _rows.Row(page, setting); }
+            catch (Exception e)
+            {
+                Main.Log.Error($"Settings UI: row '{setting.Key}' failed to build: {e}");
+                for (int i = page.childCount - 1; i >= before; i--) UnityEngine.Object.Destroy(page.GetChild(i).gameObject);
+            }
         }
 
         // ---- Helpers ---------------------------------------------------------------------------------------------

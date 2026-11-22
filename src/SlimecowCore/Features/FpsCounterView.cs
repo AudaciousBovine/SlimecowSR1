@@ -22,6 +22,15 @@ namespace SlimecowCore.Features
 
         private int _frames;
         private float _elapsed;
+        private bool _shown;
+
+        /// <summary>[CHANGED] Shows a fresh reading next frame (after a settings change, e.g. frame time toggled).</summary>
+        public void RefreshSoon()
+        {
+            _frames = 0;
+            _elapsed = 0f;
+            _shown = false;
+        }
 
         private void Update()
         {
@@ -29,7 +38,9 @@ namespace SlimecowCore.Features
 
             _frames++;
             _elapsed += Time.unscaledDeltaTime;
-            if (_elapsed < Interval) return;
+            // [CHANGED] First reading straight away (after one frame), so the counter never starts blank.
+            if (_elapsed < Interval && _shown) return;
+            _shown = true;
 
             float fps = _frames / _elapsed;
             if (ShowFrameTime) Text.SetText(FormatFpsMs, fps, 1000f * _elapsed / _frames);

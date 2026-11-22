@@ -37,6 +37,9 @@ namespace SlimecowCore.UI.Kit
             {
                 view = Kit.NewRect(list.Root, "Viewport");
                 view.gameObject.AddComponent<RectMask2D>();
+                // [CHANGED] Invisible hit area: without a raycast target, the wheel over headers or the gaps between
+                // rows reached the panel behind instead of the ScrollRect ("sticky" scrolling).
+                Kit.HitArea(view);
             }
             // With auto-hide, ScrollRect itself shrinks the viewport when the bar shows ("expand viewport" mode).
             Kit.Fill(view, 0f, 0f, autoHideBar ? 0f : UiStyle.ScrollbarWidth + BarGap, 0f);

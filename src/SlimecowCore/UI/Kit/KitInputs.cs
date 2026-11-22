@@ -164,7 +164,18 @@ namespace SlimecowCore.UI.Kit
         // ---- Text field ------------------------------------------------------------------------------------------
 
         /// <summary>A single-line text field (white rounded box, dark text).</summary>
-        public static TMP_InputField TextField(Transform parent, float width = UiStyle.ControlWidth)
+        // [CHANGED] Text fields use the game's SRInputField with legacy Text (Mistress's choice) instead of
+        // TMP_InputField: the game's input module (SRStandaloneInputModule.UpdateModule) deselects any mouse-selected
+        // object that isn't an InputField, so TMP fields could never take focus. SRInputField also opens the Steam
+        // on-screen keyboard on gamepad submit, titled with the translated descKey.
+        // [SOURCE] SRStandaloneInputModule / SRInputField decompiles; vanilla New Game name box (UI dump).
+        // [PERFORMANCE] Built once per page; the font is read once from the New Game prefab and cached.
+
+        /// <summary>
+        /// A single-line text field (white rounded box) like the game's own text boxes.
+        /// </summary>
+        /// <param name="descKey">"ui" bundle key for the Steam on-screen keyboard's title (gamepad). May be null.</param>
+        public static InputField TextField(Transform parent, string descKey = null, float width = UiStyle.ControlWidth)
         {
             var box = Kit.Picture(parent, "TextField", UiSprites.Slot, UiStyle.MenuWhite, UiStyle.CornersSmall);
             Kit.Layout(box, width, UiStyle.RowHeight);
@@ -173,21 +184,45 @@ namespace SlimecowCore.UI.Kit
             Kit.Fill(area, 14f, 6f, 14f, 6f);
             area.gameObject.AddComponent<RectMask2D>();
 
-            var text = Kit.Label(area, "", UiStyle.BodySize, UiStyle.TextDark);
-            Kit.Fill(text.rectTransform, 0f, 0f, 0f, 0f);
+            var textRect = Kit.NewRect(area, "Text");
+            Kit.Fill(textRect, 0f, 0f, 0f, 0f);
+            var text = textRect.gameObject.AddComponent<Text>();
+            text.font = LegacyFont();
+            text.fontSize = Mathf.RoundToInt(UiStyle.BodySize);
+            text.color = UiStyle.TextDark;
+            text.alignment = TextAnchor.MiddleLeft;
+            text.supportRichText = false;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-            // Inactive while wiring, so TMP_InputField initialises with its references in place.
+            // Inactive while wiring, so the field initialises with its references in place.
             box.gameObject.SetActive(false);
-            var field = box.gameObject.AddComponent<TMP_InputField>();
-            field.textViewport = area;
+            var field = box.gameObject.AddComponent<SRInputField>();
             field.textComponent = text;
-            field.fontAsset = text.font;
-            field.pointSize = UiStyle.BodySize;
-            field.lineType = TMP_InputField.LineType.SingleLine;
+            field.lineType = InputField.LineType.SingleLine;
+            field.caretColor = UiStyle.TextDark;
+            field.descKey = descKey ?? "";
             field.targetGraphic = box;
             UiStyle.ApplyVanillaTransition(field);
             box.gameObject.SetActive(true);
             return field;
+        }
+
+        private static Font _legacyFont;
+
+        // The game's text-box font: read from the vanilla New Game name box (legacy Text), else Unity's built-in Arial.
+        private static Font LegacyFont()
+        {
+            if (_legacyFont != null) return _legacyFont;
+            var vanilla = UiTemplates.NewGame(UiTemplates.InputField + "/" + UiTemplates.InputFieldText);
+            var vanillaText = vanilla != null ? vanilla.GetComponent<Text>() : null;
+            _legacyFont = vanillaText != null ? vanillaText.font : null;
+            if (_legacyFont == null)
+            {
+                Main.Log.Warn("KitInputs: vanilla text-box font not found, using Arial.");
+                _legacyFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            }
+            else Main.Log.Debug("KitInputs: text-box font " + _legacyFont.name);
+            return _legacyFont;
         }
 
         // ---- Helpers ---------------------------------------------------------------------------------------------

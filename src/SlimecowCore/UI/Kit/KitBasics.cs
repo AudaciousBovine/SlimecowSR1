@@ -160,6 +160,8 @@ namespace SlimecowCore.UI.Kit
             var image = c.GetComponent<Image>() ?? c.gameObject.AddComponent<Image>();
             image.color = Color.clear;
             image.raycastTarget = true;
+            // [PERFORMANCE] Fully transparent, so skip drawing it (it only needs to catch the mouse).
+            image.canvasRenderer.cullTransparentMesh = true;
         }
 
         // ---- Layout helpers --------------------------------------------------------------------------------------

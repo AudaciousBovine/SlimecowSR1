@@ -23,6 +23,7 @@ namespace SlimecowCore.UI
         private const int RowIndent = 32;
         private const float ValueWidth = 90f;
         private const float SwatchSize = 40f;
+        private const string KeyboardTitlePrefix = "m.slimecow.setting.";
 
         private readonly List<Action> _cleanup;
 
@@ -54,9 +55,10 @@ namespace SlimecowCore.UI
                 case BoolSetting b: BoolControl(control, b); break;
                 case IntSetting i: SliderControl(control, i, i.Min, i.Max, 1f, true, () => i.Value, v => i.Value = Mathf.RoundToInt(v)); break;
                 case FloatSetting f: SliderControl(control, f, f.Min, f.Max, f.Step, false, () => f.Value, v => f.Value = v); break;
+                case StringSetting s when s.HasChoices: DropdownControl(control, setting, s); break; // [CHANGED]
+                case StringSetting s: StringControl(control, s); break; // before IEnumSetting: StringSetting implements it
                 case IEnumSetting e: DropdownControl(control, setting, e); break;
                 case ColorSetting c: ColorControl(control, c); break;
-                case StringSetting s: StringControl(control, s); break;
                 default: Main.Log.Warn($"SettingRows: no control for setting type {setting.GetType().Name} ('{setting.Key}')."); break;
             }
             ResetButton(row, setting);
@@ -132,7 +134,7 @@ namespace SlimecowCore.UI
 
         private void StringControl(Transform column, StringSetting setting)
         {
-            var field = KitInputs.TextField(column);
+            var field = KitInputs.TextField(column, KeyboardTitleKey(setting));
             AddDescription(field.gameObject, setting);
 
             field.text = setting.Value;
@@ -144,7 +146,7 @@ namespace SlimecowCore.UI
         {
             var swatch = Kit.Kit.Picture(column, "Swatch", UiSprites.Slot, setting.Value, UiStyle.CornersSmall * 2f);
             Kit.Kit.Layout(swatch, SwatchSize, SwatchSize);
-            var field = KitInputs.TextField(column, UiStyle.ControlWidth - SwatchSize - UiStyle.Spacing);
+            var field = KitInputs.TextField(column, KeyboardTitleKey(setting), UiStyle.ControlWidth - SwatchSize - UiStyle.Spacing);
             AddDescription(field.gameObject, setting);
 
             void Show()
@@ -203,6 +205,21 @@ namespace SlimecowCore.UI
             Kit.Kit.Row(column, UiStyle.Spacing);
             Kit.Kit.Layout(column, UiStyle.ControlWidth + UiStyle.Spacing + ValueWidth, UiStyle.RowHeight);
             return column;
+        }
+
+        // [CHANGED] "ui" bundle key holding the setting's label, used as the Steam on-screen keyboard title (gamepad).
+        // Registered once per setting. [SOURCE] SRML TranslationPatcher, as for keybind labels.
+        private static readonly HashSet<string> RegisteredKeys = new HashSet<string>();
+
+        private static string KeyboardTitleKey(Setting setting)
+        {
+            string key = KeyboardTitlePrefix + setting.ModId + "." + setting.Key;
+            if (RegisteredKeys.Add(key))
+            {
+                try { SRML.SR.TranslationPatcher.AddUITranslation(key, setting.Label); }
+                catch (Exception e) { Main.Log.Warn($"SettingRows: keyboard title for '{setting.Key}' not registered: {e.Message}"); }
+            }
+            return key;
         }
 
         private void Subscribe(Setting setting, Action refresh)

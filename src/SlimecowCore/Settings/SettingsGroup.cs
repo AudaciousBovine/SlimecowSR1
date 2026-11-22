@@ -64,6 +64,7 @@ namespace SlimecowCore.Settings
                 return setting;
             }
             setting.Log = _log;
+            setting.ModId = ModId;
             _settings.Add(setting);
             _byKey[setting.Key] = setting;
             return setting;

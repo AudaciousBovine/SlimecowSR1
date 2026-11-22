@@ -32,6 +32,9 @@ namespace SlimecowCore.Settings
 
         internal ModLog Log;
 
+        /// <summary>[CHANGED] Id of the module whose group holds this setting (set when added to a group).</summary>
+        public string ModId { get; internal set; } = "";
+
         protected Setting(string key, string label, string description, string category)
         {
             Key = key;

@@ -36,6 +36,7 @@ namespace SlimecowCore.UI
         private const int Padding = 8;
         private const string Missing = "–"; // not in the game's summary yet
         private const string ModeKeyPrefix = "m.gamemode_";
+        private const string ClassicName = "Classic"; // [CHANGED] the game's Adventure mode (Mistress)
         private const string CreatedLabel = " · Created ";
         private static readonly Color Selected = new Color32(0xF6, 0xFF, 0xA1, 0xFF); // vanilla selected card
 
@@ -154,10 +155,24 @@ namespace SlimecowCore.UI
             var e = Kit.Kit.Layout(cell, NameColumnMin, RowHeight, 1f);
             e.minWidth = NameColumnMin;
             Kit.Kit.Row(cell, 6f);
-            Icon(cell, ModeIcons.TryGetValue(mode, out var sprite) ? sprite : UiSprites.ModeAdventure);
-            string name = mode.ToString().ToLowerInvariant();
-            var label = Kit.Kit.Label(cell, GameText.Get(ModeKeyPrefix + name, mode.ToString()), ValueSize, UiStyle.TextDark);
+            Icon(cell, ModeIcon(mode));
+            var label = Kit.Kit.Label(cell, ModeName(mode), ValueSize, UiStyle.TextDark);
             Kit.Kit.Layout(label, flexibleWidth: 1f);
+        }
+
+        /// <summary>[CHANGED] A mode's icon (Mistress's art); unknown modes get Classic's.</summary>
+        internal static string ModeIcon(PlayerState.GameMode mode) =>
+            ModeIcons.TryGetValue(mode, out var sprite) ? sprite : UiSprites.ModeAdventure;
+
+        /// <summary>
+        /// [CHANGED] A mode's name as Slimecow shows it: the game's text, except Adventure, which is "Classic" here
+        /// (Mistress; "Adventure" names the category). Both Rush versions read as Rush.
+        /// </summary>
+        internal static string ModeName(PlayerState.GameMode mode)
+        {
+            if (mode == PlayerState.GameMode.CLASSIC) return ClassicName;
+            if (mode == PlayerState.GameMode.TIME_LIMIT) mode = PlayerState.GameMode.TIME_LIMIT_V2;
+            return GameText.Get(ModeKeyPrefix + mode.ToString().ToLowerInvariant(), mode.ToString());
         }
 
         private static void Icon(Transform cell, string sprite)

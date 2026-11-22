@@ -26,6 +26,7 @@ namespace SlimecowCore.UI
         private const string OptionsButtonName = "OptionsButton";
         private const string QuitButtonName = "QuitButton";
         private const string LoadButtonName = "LoadGameButton"; // [CHANGED] opens the Save Manager
+        private const string NewGameButtonName = "NewGameButton"; // [CHANGED] opens our New Game
         private const string LanguageRowName = "LanguageRow";
         private const string AboutButtonName = "AboutButton";        // opened from Settings → General instead
         private const string DlcButtonName = "Manage DLC Button";    // opened from Settings → General instead
@@ -245,7 +246,7 @@ namespace SlimecowCore.UI
             // button's visibility; it has already run (we inject a frame after load).
             SetChildActive(container, AboutButtonName, false);
             SetChildActive(container, DlcButtonName, false);
-            HookLoadButton(menu, container); // [CHANGED]
+            HookSaveButtons(menu, container); // [CHANGED] Load + New Game open ours
 
             MoveLanguageToCorner(menu, container);
             MoveVersionToCorner(menu);
@@ -357,17 +358,24 @@ namespace SlimecowCore.UI
             window.onDestroy += () => { if (menu != null) menu.gameObject.SetActive(true); };
         }
 
-        // [CHANGED] The Load button opens the Save Manager instead of the game's Load Game window (Mistress).
-        private static void HookLoadButton(MainMenuUI menu, Transform column)
+        // [CHANGED] Load opens the Save Manager and New Game our New Game window, instead of the game's (Mistress).
+        private static void HookSaveButtons(MainMenuUI menu, Transform column)
         {
-            var load = column.Find(LoadButtonName);
-            var button = load != null ? load.GetComponent<Button>() : null;
-            if (button == null) { Main.Log.Warn("MenuButtons: Load button not found; the game's Load Game stays."); return; }
-            button.onClick = new Button.ButtonClickedEvent(); // drop the game's persistent listener (MainMenuUI.LoadGame)
+            Redirect(menu, column, LoadButtonName, "Save Manager", () => SaveManager.Create());
+            Redirect(menu, column, NewGameButtonName, "New Game", () => SaveSetupWindow.CreateNew());
+        }
+
+        // A main menu button opens our window instead of the game's (its persistent listener is dropped).
+        private static void Redirect(MainMenuUI menu, Transform column, string buttonName, string what, System.Func<BaseUI> open)
+        {
+            var found = column.Find(buttonName);
+            var button = found != null ? found.GetComponent<Button>() : null;
+            if (button == null) { Main.Log.Warn($"MenuButtons: '{buttonName}' not found; the game's {what} stays."); return; }
+            button.onClick = new Button.ButtonClickedEvent();
             button.onClick.AddListener(() =>
             {
-                try { WaitOnMainMenu(menu, SaveManager.Create()); }
-                catch (System.Exception e) { Main.Log.Error("MenuButtons: opening the Save Manager failed: " + e); }
+                try { WaitOnMainMenu(menu, open()); }
+                catch (System.Exception e) { Main.Log.Error($"MenuButtons: opening {what} failed: {e}"); }
             });
         }
 

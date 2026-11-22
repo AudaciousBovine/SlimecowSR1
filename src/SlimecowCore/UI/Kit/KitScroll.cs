@@ -11,7 +11,7 @@ namespace SlimecowCore.UI.Kit
     /// <summary>A scroll list. Add children to <see cref="Content"/>; they stack vertically.</summary>
     public sealed class KitScroll
     {
-        private const float BarGap = 10f;
+        internal const float BarGap = 10f; // [CHANGED] internal: grids size their cells to the viewport
 
         public RectTransform Root { get; private set; }
         public RectTransform Content { get; private set; }

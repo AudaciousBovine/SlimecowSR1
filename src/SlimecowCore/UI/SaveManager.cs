@@ -10,8 +10,7 @@ namespace SlimecowCore.UI
 {
     // [CHANGED] The Save Manager (Mistress; replaces the game's Load Game window, opened from the main menu's Load
     // button). Like the Settings window: buttons along the top (Play, Edit, gap, hold-to-Delete), save cards
-    // in the panel below, most recently played first. Edit is disabled until saves can be written (its dialog:
-    // name, icon, game mode, modifiers); Copy comes later.
+    // in the panel below, most recently played first. Edit opens Edit Save (name, icon, game mode, modifiers: SaveSetupWindow); Copy comes later.
     // [SOURCE] LoadGameUI decompile (AvailableGamesByDisplayName()[..][0], BeginLoad with an error callback that shows
     //          the window again, DeleteGame, play disabled for invalid / game-over saves, "m.no_saved_games").
     // [PERFORMANCE] Built on open (one card per save); the game reads the summaries. No per-frame work besides
@@ -77,8 +76,7 @@ namespace SlimecowCore.UI
             Kit.Kit.Row(row, ButtonGap);
 
             _play = TopButton(row, PlayText, PlaySelected);
-            _edit = TopButton(row, EditText, null);
-            _edit.interactable = false; // its dialog needs save writing (later step)
+            _edit = TopButton(row, EditText, EditSelected); // [CHANGED] Edit Save window
             Kit.Kit.Layout(Kit.Kit.NewRect(row, "Gap"), flexibleWidth: 1f); // pushes Delete to the right
             _delete = KitHoldButton.Create(row, DeleteText, UiStyle.Pink, UiStyle.TextLight, null, DeleteSelected,
                                            ButtonWidth);
@@ -142,6 +140,7 @@ namespace SlimecowCore.UI
             var s = card != null ? card.Summary : null;
             _play.interactable = s != null && !s.isInvalid && !s.gameOver && !_saves.IsLoadingGame();
             _delete.Interactable = s != null;
+            _edit.interactable = s != null && !s.isInvalid; // [CHANGED] an unreadable save can't be edited
         }
 
         // Same as LoadGameUI.LoadGame: hide while loading; the error callback shows the window again.
@@ -156,6 +155,16 @@ namespace SlimecowCore.UI
                 Main.Log.Error($"SaveManager: loading '{s.displayName}' failed: {e}");
                 gameObject.SetActive(true);
             }
+        }
+
+        // [CHANGED] Edit Save over this window (hidden meanwhile); the cards refresh after a successful edit.
+        private void EditSelected()
+        {
+            if (_selected == null) return;
+            var editor = SaveSetupWindow.CreateEdit(_selected.Summary, () => { if (this != null) Refresh(); });
+            if (editor == null) return;
+            gameObject.SetActive(false);
+            editor.onDestroy += () => { if (this != null) gameObject.SetActive(true); };
         }
 
         private void DeleteSelected()

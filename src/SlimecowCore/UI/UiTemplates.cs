@@ -64,6 +64,21 @@ namespace SlimecowCore.UI
         /// <summary>A part of the Options prefab by exact path. Null if missing (logged).</summary>
         public static Transform Options(string path) => Part(OptionsPrefab, path, "Options");
 
+        /// <summary>
+        /// [CHANGED] The save icons the game offers for a new game (its New Game prefab's list), or an empty array if
+        /// no main menu was seen yet (logged).
+        /// </summary>
+        public static Identifiable.Id[] NewGameIconIds
+        {
+            get
+            {
+                var ui = _newGamePrefab != null ? _newGamePrefab.GetComponent<NewGameUI>() : null;
+                if (ui != null && ui.availIconIds != null) return ui.availIconIds;
+                Main.Log.Warn("UiTemplates: the New Game icon list is not available.");
+                return new Identifiable.Id[0];
+            }
+        }
+
         /// <summary>A part of the New Game prefab by exact path. Null if missing (logged).</summary>
         public static Transform NewGame(string path) => Part(_newGamePrefab, path, "New Game");
 

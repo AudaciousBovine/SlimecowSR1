@@ -10,6 +10,7 @@ namespace SlimecowCore.UI
     // - a "Settings" button (our unified settings window) in place of the game's Options button, which is hidden
     //   (vanilla Options stays reachable from Settings → Game settings → General);
     // - the language selector moved out of the button column to the bottom-left corner, its bottom level with Quit's;
+    // - the version text tucked into the bottom-right corner (game version at the bottom, SRML's above);
     // - About and Manage DLC hidden (opened from Settings → General); optional: hide the SR2 announcement and links.
     // [SOURCE] Clones the game's own OptionsButton, as SRML does for its Mods button (UI dump: ModsButton is an
     //          Options clone). Opening mirrors MainMenuUI.InstantiateAndWaitForDestroy (hide menu, show again on close).
@@ -29,7 +30,10 @@ namespace SlimecowCore.UI
         private const string DlcButtonName = "Manage DLC Button";    // opened from Settings → General instead
         private const string AdvertName = "MessageOfTheDay";         // the SR2 "Available Now!" box
         private const string LinksName = "ContactPanel";             // forum + support links
-        private const float LanguageLeftMargin = 40f; // from the screen's left edge (canvas pixels)
+        private const string TitleCanvasName = "TitleUI";             // [CHANGED] holds the logo + version text
+        private const string WatermarkName = "Watermark";             // the version text
+        private const float CornerMargin = 40f; // [CHANGED] from the screen's left / right edge (canvas pixels)
+        private const float VersionMargin = 8f; // [CHANGED] version text: from the right and bottom edges
 
         private static bool _initialized;
         private static Runner _runner;
@@ -101,6 +105,7 @@ namespace SlimecowCore.UI
             SetChildActive(container, DlcButtonName, false);
 
             MoveLanguageToCorner(menu, container);
+            MoveVersionToCorner(menu);
             _menu = menu;
             ApplyOptionalParts();
         }
@@ -119,13 +124,50 @@ namespace SlimecowCore.UI
 
             language.SetParent(canvas, false); // first, so the column re-lays out without it
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)column);
+            PinToCorner(language, quit, right: false);
+        }
+
+        // [CHANGED] Version text (one TMP text on the TitleUI canvas, "Slime Rancher v…\nSRML v…") to the bottom-right
+        // corner, lines reversed so the game's version is at the bottom with SRML's above it (Mistress).
+        // Its XlateText is removed so the game doesn't rewrite it in the original order (the text is version numbers;
+        // only "v" would be translated). [SOURCE] UI dump: TitleUI/Watermark, key l.version_watermark.
+        private static void MoveVersionToCorner(MainMenuUI menu)
+        {
+            var watermark = FindInSceneRoots(menu.gameObject.scene, TitleCanvasName, WatermarkName);
+            var text = watermark != null ? watermark.GetComponent<TMP_Text>() : null;
+            if (text == null) { Main.Log.Warn("MenuButtons: version text not found; left in place."); return; }
+
+            var xlate = watermark.GetComponent<XlateText>();
+            if (xlate != null) Object.DestroyImmediate(xlate);
+            var lines = text.text.Split('\n');
+            System.Array.Reverse(lines);
+            text.text = string.Join("\n", lines);
+            text.alignment = TextAlignmentOptions.BottomRight;
+
+            // [CHANGED] Tucked into the corner with a small margin (Mistress), not level with Quit.
+            watermark.anchorMin = watermark.anchorMax = watermark.pivot = new Vector2(1f, 0f);
+            watermark.anchoredPosition = new Vector2(-VersionMargin, VersionMargin);
+        }
+
+        private static RectTransform FindInSceneRoots(Scene scene, string rootName, string childName)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+                if (root.name == rootName) return root.transform.Find(childName) as RectTransform;
+            return null;
+        }
+
+        // [CHANGED] Corner placement: bottom-left or bottom-right of the item's (full-screen) canvas, the item's
+        // bottom edge level with Quit's. Works across canvases (compares via world space).
+        private static void PinToCorner(RectTransform item, RectTransform quit, bool right)
+        {
+            var canvas = (RectTransform)item.parent;
             var corners = new Vector3[4];
             quit.GetWorldCorners(corners); // [0] = bottom-left
             float quitBottom = canvas.InverseTransformPoint(corners[0]).y - canvas.rect.yMin;
 
-            language.anchorMin = language.anchorMax = Vector2.zero;
-            language.pivot = Vector2.zero;
-            language.anchoredPosition = new Vector2(LanguageLeftMargin, quitBottom);
+            var corner = new Vector2(right ? 1f : 0f, 0f);
+            item.anchorMin = item.anchorMax = item.pivot = corner;
+            item.anchoredPosition = new Vector2(right ? -CornerMargin : CornerMargin, quitBottom);
         }
 
         private static Button CloneButton(Transform template, Transform parent, int siblingIndex)

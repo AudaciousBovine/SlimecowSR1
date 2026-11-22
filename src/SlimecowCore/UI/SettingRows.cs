@@ -56,8 +56,11 @@ namespace SlimecowCore.UI
             // [CHANGED] Colour rows take two lines: [preset dropdown] / [swatch] [hex] (Mistress's layout).
             int lines = setting is ColorSetting ? 2 : 1;
             var row = NewRow(parent, setting, lines);
+            // [CHANGED] Label wraps within the space left of the control (preferred width 0 = never pushes the control);
+            // the row grows to fit a wrapped label (Mistress: option a).
             var label = Kit.Kit.Label(row, setting.Label);
-            Kit.Kit.Layout(label, flexibleWidth: 1f);
+            label.enableWordWrapping = true;
+            Kit.Kit.Layout(label, preferredWidth: 0f, flexibleWidth: 1f);
 
             var control = ControlColumn(row, lines);
             switch (setting)
@@ -261,8 +264,9 @@ namespace SlimecowCore.UI
         {
             var row = Kit.Kit.NewRect(parent, "Row " + setting.Key);
             Kit.Kit.Row(row, UiStyle.Spacing, new RectOffset(RowIndent, 0, 0, 0)); // indented under the header
-            float height = RowHeightFor(lines);
-            Kit.Kit.Layout(row, preferredHeight: height, minHeight: height);
+            // [CHANGED] Min height only: the row's layout group supplies the preferred height, so a wrapped label
+            // makes the row taller. [PERFORMANCE] Measured once when the page is built.
+            Kit.Kit.Layout(row, minHeight: RowHeightFor(lines));
             // [CHANGED] Tooltip on the whole row (invisible hit area covers the gaps), so moving between label,
             // control and undo arrow doesn't make it blink.
             Kit.Kit.HitArea(row);

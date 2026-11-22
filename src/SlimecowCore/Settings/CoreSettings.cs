@@ -70,6 +70,45 @@ namespace SlimecowCore.Settings
         /// [CHANGED] If a game option changed, saves the game's profile (where vanilla keeps its options), like the
         /// game's Options window does when it closes. [SOURCE] OptionsUI.Close decompile.
         /// </summary>
+        // [CHANGED] The game's "Reset Options & Achievements", split in two (Mistress). Each does its half of
+        // AutoSaveDirector.ResetProfile, then saves the profile like it does.
+        // [SOURCE] AutoSaveDirector.ResetProfile decompile.
+
+        /// <summary>
+        /// Resets the game's options (quality, options, input incl. key bindings, language), saves the profile and
+        /// re-reads every game-backed setting so open rows show the defaults.
+        /// </summary>
+        internal static void ResetGameOptions()
+        {
+            var game = SRSingleton<GameContext>.Instance;
+            try
+            {
+                SRQualitySettings.ResetProfile();
+                game.OptionsDirector.ResetProfile();
+                game.InputDirector.ResetProfile();
+                game.MessageDirector.SetCulture(game.MessageDirector.defaultLang);
+                game.AutoSaveDirector.SaveProfile();
+            }
+            catch (Exception e) { Main.Log.Error("Resetting the game's options failed: " + e); }
+            foreach (var g in _groups)
+                if (g.IsGameBacked) g.PullFromGame(true);
+        }
+
+        /// <summary>True when achievements can be reset (in a game: they live in the SceneContext).</summary>
+        internal static bool CanResetAchievements => SRSingleton<SceneContext>.Instance != null;
+
+        /// <summary>Resets the achievements and saves the profile. Does nothing outside a game (logged).</summary>
+        internal static void ResetAchievements()
+        {
+            if (!CanResetAchievements) { Main.Log.Warn("Achievements can only be reset in a game."); return; }
+            try
+            {
+                SRSingleton<SceneContext>.Instance.AchievementsDirector.ResetProfile();
+                SRSingleton<GameContext>.Instance.AutoSaveDirector.SaveProfile();
+            }
+            catch (Exception e) { Main.Log.Error("Resetting achievements failed: " + e); }
+        }
+
         public static void SaveGameProfileIfChanged()
         {
             bool changed = false;

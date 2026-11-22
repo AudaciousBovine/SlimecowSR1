@@ -99,6 +99,23 @@ namespace SlimecowCore.UI
             return key;
         }
 
+        /// <summary>
+        /// [CHANGED] A small keycap at the left end of a capsule button (UiStyle.ButtonKeycapInset), in a darker shade of
+        /// the button. Returns where the button's text should start (after the keycap + UiStyle.ButtonKeycapGap).
+        /// Shared by hold buttons and dialog buttons.
+        /// </summary>
+        public static float PlaceInButton(Transform button, string keyName, Color buttonTint, Color textColor)
+        {
+            var cap = Create(button, keyName, KeyCapSize.Small, Kit.UiStyle.Darker(buttonTint), textColor);
+            var rect = (RectTransform)cap.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(Kit.UiStyle.ButtonKeycapInset, ButtonFaceOffset);
+            return Kit.UiStyle.ButtonKeycapInset + rect.sizeDelta.x + Kit.UiStyle.ButtonKeycapGap;
+        }
+
+        private const float ButtonFaceOffset = 2f; // on the capsule's face, above its lip
+
         /// <summary>Changes the label (and size class, unless one is given).</summary>
         public void SetLabel(string label, int widthUnits = 0)
         {

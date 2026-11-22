@@ -61,6 +61,11 @@ namespace SlimecowCore
 
         // [CHANGED] Main menu (Mistress). Off by default: the SR2 announcement is only removed if the player chooses
         // to (out of respect for Monomi Park's new game). Also shown under Main Settings → General.
+        // [CHANGED] Slimecow's pink bubble buttons on the main menu (Mistress; default on). Off = the game's own.
+        internal static readonly BoolSetting BubbleMenuButtons = Group.Bool("bubbleMenuButtons", true,
+            "Main Menu Buttons", "Pink bubble buttons on the main menu. Off: the game's original buttons.", MainMenu)
+            .ShowIn(CoreSettings.MainTab, "General", MainMenu);
+
         // [CHANGED] Shown under Main Settings → General in a "Main Menu" section; short labels (Mistress).
         internal static readonly BoolSetting HideSr2Advert = Group.Bool("hideSr2Advert", false,
             "Hide Advertisement", "Hides the Slime Rancher 2 announcement (\"Available Now!\") on the main menu.", MainMenu)

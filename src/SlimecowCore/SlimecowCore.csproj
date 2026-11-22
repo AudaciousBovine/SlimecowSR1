@@ -8,5 +8,7 @@
   <!-- [CHANGED] Bundled UI sprites, loaded by UI/UiSprites.cs as "SlimecowCore.UI.<FileName>.png". -->
   <ItemGroup>
     <EmbeddedResource Include="Assets\UI\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
+    <!-- [CHANGED] Icons, same resource prefix so UiSprites loads them by file name too. -->
+    <EmbeddedResource Include="Assets\Icons\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

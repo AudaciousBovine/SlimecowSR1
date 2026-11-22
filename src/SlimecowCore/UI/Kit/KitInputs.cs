@@ -108,6 +108,17 @@ namespace SlimecowCore.UI.Kit
             return dropdown;
         }
 
+        /// <summary>
+        /// [CHANGED] Gives an existing dropdown (e.g. one of the game's) the kit's popup list: builds it under the
+        /// dropdown and makes it the dropdown's template + item text. Returns the new template (the caller keeps the old
+        /// one to restore). The caption is left as it is.
+        /// </summary>
+        public static GameObject AttachKitList(TMP_Dropdown dropdown)
+        {
+            BuildDropdownTemplate(dropdown, dropdown.transform);
+            return dropdown.template.gameObject;
+        }
+
         // Popup: Template (panel + ScrollRect) > Viewport (mask) > Content > Item (Toggle: background, tick, label).
         private static void BuildDropdownTemplate(TMP_Dropdown dropdown, Transform parent)
         {

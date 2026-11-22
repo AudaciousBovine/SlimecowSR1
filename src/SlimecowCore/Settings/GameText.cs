@@ -28,6 +28,17 @@ namespace SlimecowCore.Settings
             return string.IsNullOrEmpty(text) || text.Contains(key) ? fallback : text;
         }
 
+        /// <summary>
+        /// [CHANGED] A translated text with {0}-style placeholders filled in (e.g. "m.resolution" → "1920 x 1080").
+        /// Uses <paramref name="fallbackFormat"/> when the key is unknown or the game isn't ready.
+        /// </summary>
+        public static string Format(string key, string fallbackFormat, params object[] args)
+        {
+            string format = Get(key, fallbackFormat);
+            try { return string.Format(format, args); }
+            catch (FormatException) { return string.Format(fallbackFormat, args); }
+        }
+
         /// <summary>Like <see cref="Get"/>, without vanilla's trailing ":" (labels in our rows have none).</summary>
         public static string Label(string key, string fallback)
         {

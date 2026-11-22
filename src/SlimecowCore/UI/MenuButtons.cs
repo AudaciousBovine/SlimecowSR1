@@ -51,6 +51,7 @@ namespace SlimecowCore.UI
             // [CHANGED] Live: re-apply when the toggles change (no-op while no main menu exists).
             ModSettings.HideSr2Advert.Changed += _ => ApplyOptionalParts();
             ModSettings.HideMenuLinks.Changed += _ => ApplyOptionalParts();
+            ModSettings.BubbleMenuButtons.Changed += _ => ApplyOptionalParts(); // [CHANGED]
         }
 
         private static MainMenuUI _menu; // the current main menu (null / destroyed outside it)
@@ -61,6 +62,15 @@ namespace SlimecowCore.UI
             if (_menu == null) return;
             SetChildActive(_menu.transform, AdvertName, !ModSettings.HideSr2Advert.Value);
             SetChildActive(_menu.transform, LinksName, !ModSettings.HideMenuLinks.Value);
+            var column = _menu.standardModePanel != null ? _menu.standardModePanel.transform : null;
+            MainMenuStyle.Apply(column, LanguageDropdown(column)); // [CHANGED]
+        }
+
+        // [CHANGED] The language dropdown: in the bottom-left corner (moved there), else still in the column.
+        private static Selectable LanguageDropdown(Transform column)
+        {
+            var row = _menu.transform.Find(LanguageRowName) ?? (column != null ? column.Find(LanguageRowName) : null);
+            return row != null ? row.GetComponentInChildren<TMPro.TMP_Dropdown>(true) : null;
         }
 
         private static void SetChildActive(Transform parent, string name, bool active)

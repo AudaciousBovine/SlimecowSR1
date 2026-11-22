@@ -24,7 +24,11 @@ namespace SlimecowCore.UI
         private const float Gap = 16f;
         private const float SidePadding = 28f;
         private const float TopOffset = 90f;     // below the title
-        private const float BottomOffset = 30f;
+        private const float BottomOffset = 30f + FooterHeight + FooterGap; // [CHANGED] room for the footer
+        private const float FooterHeight = UiStyle.RowHeight;
+        private const float FooterGap = 16f;
+        private const float ResetButtonWidth = 300f;
+        private const string ResetOptionsText = "Reset Options"; // [CHANGED] options only (Mistress)
         private const float TabHeight = 50f;
         private const float TabGap = 24f; // [CHANGED] between the game tabs and the mod tabs
         private static readonly Vector2 SubtabSize = new Vector2(180f, 44f);
@@ -61,7 +65,34 @@ namespace SlimecowCore.UI
             var modules = BuildModuleList(body);
             layout.BuildRightPanel(body);
             layout.BuildModuleTabs(modules);
+            BuildFooter(window);
             return layout;
+        }
+
+        // [CHANGED] Footer, bottom right (Mistress): the options half of the game's "Reset Options & Achievements" as a
+        // hold button (no key). Resetting achievements gets its own place later (Mistress; CoreSettings.ResetAchievements).
+        // [SOURCE] OptionsUI.ResetProfile / AutoSaveDirector.ResetProfile decompiles (vanilla asks with a dialog).
+        private static void BuildFooter(Transform window)
+        {
+            FooterButton(window, ResetOptionsText, ResetGameOptions, 0);
+        }
+
+        // Footer buttons from the right: slot 0 is rightmost.
+        private static KitHoldButton FooterButton(Transform window, string label, Action onConfirm, int slot)
+        {
+            var button = KitHoldButton.Create(window, label, UiStyle.Pink, UiStyle.TextLight, null, onConfirm, ResetButtonWidth);
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0f);
+            rect.sizeDelta = new Vector2(ResetButtonWidth, FooterHeight);
+            float right = SidePadding + slot * (ResetButtonWidth + FooterGap);
+            rect.anchoredPosition = new Vector2(-right, BottomOffset - FooterHeight - FooterGap);
+            return button;
+        }
+
+        private static void ResetGameOptions()
+        {
+            CoreSettings.ResetGameOptions();
+            DisplayResolution.Refresh(); // the reset may have changed the screen mode
         }
 
         // ---- Parts -----------------------------------------------------------------------------------------------

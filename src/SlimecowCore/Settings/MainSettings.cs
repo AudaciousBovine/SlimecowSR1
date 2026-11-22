@@ -56,7 +56,19 @@ namespace SlimecowCore.Settings
             .Bind(() => Options.bufferForGif, v => Options.bufferForGif = v);
 
         // ---- Video ------------------------------------------------------------------------------------------------
-        // [CHANGED] Display section first (Mistress); resolution / fullscreen come in the next step.
+        // [CHANGED] Display section first (Mistress). Resolution / Fullscreen are pending until Apply (DisplayResolution).
+
+        internal static readonly StringSetting Resolution = Group.String("resolution", "", "Resolution",
+                "Applies when you press Apply.", Video)
+            .WithLabelKey("l.resolution").InSection(Display);
+
+        internal static readonly BoolSetting Fullscreen = Group.Bool("fullscreen", true, "Fullscreen",
+                "Applies when you press Apply.", Video)
+            .WithLabelKey("l.fullscreen").InSection(Display);
+
+        internal static readonly ActionSetting ApplyDisplay = Group.Action("applyDisplay", DisplayResolution.Apply, "Apply",
+                "Switches to the chosen resolution and fullscreen setting, then asks whether to keep it.", Video)
+            .WithLabelKey("b.apply").InSection(Display);
 
         internal static readonly BoolSetting Vsync = Group.Bool("vsync", true, "Enable VSync", null, Video)
             .WithLabelKey("l.enable_vsync").InSection(Display)
@@ -122,7 +134,11 @@ namespace SlimecowCore.Settings
         internal static void Init() => Main.Log.Debug($"Main settings: {Group.All.Count} options.");
 
         /// <summary>Before the settings window shows them: the current values.</summary>
-        internal static void PrepareForWindow() => Group.PullFromGame(false);
+        internal static void PrepareForWindow()
+        {
+            Group.PullFromGame(false);
+            DisplayResolution.Refresh(); // [CHANGED]
+        }
 
         // ---- Helpers ----------------------------------------------------------------------------------------------
 

@@ -37,6 +37,7 @@ namespace SlimecowCore.UI
 
             // [CHANGED] One colour picker per window, shared by all colour rows (drawn above the window).
             window._picker = KitColorPicker.Create(root.transform);
+            window.Dialog = KitDialog.Create(root.transform); // [CHANGED] confirm dialog (e.g. keep resolution)
             window._back = new MenuKey(MenuKeys.Back);
             Current = window;
 
@@ -47,6 +48,9 @@ namespace SlimecowCore.UI
         }
 
         private KitColorPicker _picker;
+
+        /// <summary>[CHANGED] This window's confirm dialog (drawn above everything in it).</summary>
+        internal KitDialog Dialog { get; private set; }
         private MenuKey _back;
 
         /// <summary>[CHANGED] The open settings window, or null.</summary>
@@ -106,7 +110,8 @@ namespace SlimecowCore.UI
             bool cancel = SRInput.PauseActions.cancel.WasPressed;
             if (!(back || cancel) || MenuKeys.TypingInTextField()) return;
 
-            if (_picker != null && _picker.IsOpen) _picker.Close();
+            if (Dialog != null && Dialog.IsOpen) Dialog.Cancel(); // [CHANGED] frontmost popup first
+            else if (_picker != null && _picker.IsOpen) _picker.Close();
             else Close();
         }
 
@@ -144,6 +149,8 @@ namespace SlimecowCore.UI
             if (Current == this) Current = null;
             foreach (var undo in _cleanup) undo(); // matching unregister for every row subscription
             _cleanup.Clear();
+            // [CHANGED] Unanswered question = cancel (e.g. revert the resolution). After the rows unsubscribed.
+            if (Dialog != null && Dialog.IsOpen) Dialog.Cancel();
             CoreSettings.SaveAll(); // agreed: save when the settings UI closes (and on quit)
             CoreSettings.SaveGameProfileIfChanged(); // [CHANGED] the game's own options, like vanilla's Options close
             base.OnDestroy();

@@ -83,12 +83,7 @@ namespace SlimecowCore.UI.Kit
             var align = TextAlignmentOptions.Center;
             if (key != null)
             {
-                var cap = KeyCap.Create(image.transform, MenuKeys.KeyName(key), KeyCapSize.Small, UiStyle.Darker(tint), textColor);
-                var cr = (RectTransform)cap.transform;
-                cr.anchorMin = cr.anchorMax = new Vector2(0f, 0.5f);
-                cr.pivot = new Vector2(0f, 0.5f);
-                cr.anchoredPosition = new Vector2(UiStyle.ButtonKeycapInset, 2f); // on the capsule face, above its lip
-                labelLeft = UiStyle.ButtonKeycapInset + cr.sizeDelta.x + UiStyle.ButtonKeycapGap;
+                labelLeft = KeyCap.PlaceInButton(image.transform, MenuKeys.KeyName(key), tint, textColor); // [CHANGED] shared
                 align = TextAlignmentOptions.MidlineLeft;
             }
 

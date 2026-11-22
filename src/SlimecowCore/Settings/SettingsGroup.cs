@@ -65,6 +65,9 @@ namespace SlimecowCore.Settings
 
         internal void ClearGameChanged() => GameChanged = false;
 
+        /// <summary>[CHANGED] The game's options were changed outside a bound setting (e.g. Apply resolution): save them.</summary>
+        internal void MarkGameChanged() => GameChanged = true;
+
         // ---- Factories ------------------------------------------------------------------------------------------
 
         public BoolSetting Bool(string key, bool def, string label = null, string description = null, string category = null, Func<bool> legacy = null)

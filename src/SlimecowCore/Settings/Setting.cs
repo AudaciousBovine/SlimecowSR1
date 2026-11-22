@@ -133,7 +133,18 @@ namespace SlimecowCore.Settings
             RaiseAnyChanged();
         }
 
-        public T Default { get; }
+        public T Default { get; private set; }
+
+        /// <summary>
+        /// [CHANGED] Sets both the default and the value (e.g. a pending choice whose "default" is what's applied now,
+        /// so the reset arrow shows unapplied changes and reverts them). Always refreshes the UI.
+        /// </summary>
+        internal void SetDefaultAndValue(T value)
+        {
+            Default = Sanitize(value);
+            _value = Default;
+            RaiseChanged(_value);
+        }
 
         /// <summary>Fires with the new value after it changed. Exceptions in handlers are caught and logged.</summary>
         public event Action<T> Changed;

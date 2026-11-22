@@ -8,6 +8,37 @@ namespace SlimecowCore.Settings
     // [SOURCE] Colour stored as HTML hex via Unity ColorUtility (same format as the old fpsColor entries).
     // [PERFORMANCE] Sanitize runs only on set/load, never on reads.
 
+    /// <summary>
+    /// [CHANGED] A row that is one full-width button showing the label (e.g. "Vanilla Options window"). Not stored,
+    /// never "changed", no undo arrow. <see cref="Invoke"/> runs the action; exceptions are caught and logged.
+    /// </summary>
+    public sealed class ActionSetting : Setting
+    {
+        private readonly Action _onClick;
+
+        public ActionSetting(string key, Action onClick, string label, string description, string category)
+            : base(key, label, description, category)
+        {
+            _onClick = onClick;
+        }
+
+        public void Invoke()
+        {
+            try { _onClick?.Invoke(); }
+            catch (Exception e) { Log?.Error($"Setting '{Key}': action failed: {e}"); }
+        }
+
+        internal override bool Stored => false;
+        public override bool IsBound => false;
+        public override bool IsDefault => true;
+        public override void Reset() { }
+        internal override bool PullFromGame(bool notify) => false;
+        internal override JToken ToJson() => JValue.CreateNull();
+        internal override bool TryLoad(JToken token, out string error) { error = null; return true; }
+        internal override void LoadInitial() { }
+        internal override void ResetSilently() { }
+    }
+
     public sealed class BoolSetting : Setting<bool>
     {
         public BoolSetting(string key, bool def, string label, string description, string category, Func<bool> legacy)
@@ -33,9 +64,17 @@ namespace SlimecowCore.Settings
     /// <summary>Float setting, clamped to [Min, Max]; Step is a UI hint (0 = free). NaN/infinity reset to default.</summary>
     public sealed class FloatSetting : Setting<float>
     {
-        public float Min { get; }
-        public float Max { get; }
+        public float Min { get; private set; }
+        public float Max { get; private set; }
         public float Step { get; }
+
+        /// <summary>[CHANGED] Updates the range (e.g. read from the game's own slider); call before pulling the value.</summary>
+        internal void SetRange(float min, float max)
+        {
+            if (!(max > min)) return;
+            Min = min;
+            Max = max;
+        }
 
         public FloatSetting(string key, float def, float min, float max, float step, string label, string description, string category, Func<float> legacy)
             : base(key, Mathf.Clamp(def, min, max), label, description, category, legacy)
@@ -120,7 +159,30 @@ namespace SlimecowCore.Settings
         /// <summary>All allowed values, in declaration order (for dropdowns).</summary>
         public TEnum[] Options => _values;
 
-        public string[] OptionNames => _names;
+        private string _optionKeyPrefix;
+
+        /// <summary>
+        /// [CHANGED] Option display names: the game's translations of prefix + lower-case enum name when
+        /// <see cref="WithOptionKeys"/> was used (e.g. "l.quality_" + "default"), otherwise the enum names.
+        /// </summary>
+        public string[] OptionNames
+        {
+            get
+            {
+                if (_optionKeyPrefix == null) return _names;
+                var labels = new string[_names.Length];
+                for (int i = 0; i < _names.Length; i++)
+                    labels[i] = GameText.Get(_optionKeyPrefix + _names[i].ToLowerInvariant(), _names[i]);
+                return labels;
+            }
+        }
+
+        /// <summary>[CHANGED] Translate option names through the game's "ui" bundle (vanilla's pattern). Returns this.</summary>
+        public EnumSetting<TEnum> WithOptionKeys(string prefix)
+        {
+            _optionKeyPrefix = prefix;
+            return this;
+        }
 
         public int SelectedIndex
         {

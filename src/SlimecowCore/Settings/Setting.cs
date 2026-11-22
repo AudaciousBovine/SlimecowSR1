@@ -14,13 +14,43 @@ namespace SlimecowCore.Settings
     {
         /// <summary>JSON key, unique within the module. Never rename once shipped (breaks saved files).</summary>
         public string Key { get; }
-        public string Label { get; }
+
+        private readonly string _label;
+
+        /// <summary>
+        /// [CHANGED] Display label: the game's translation of <see cref="LabelKey"/> when set (current language),
+        /// otherwise the label given at declaration.
+        /// </summary>
+        public string Label => LabelKey != null ? GameText.Label(LabelKey, _label) : _label;
+
+        /// <summary>[CHANGED] Optional key in the game's "ui" bundle for the label (e.g. "l.fov"). Null = none.</summary>
+        public string LabelKey { get; internal set; }
+
+        /// <summary>[CHANGED] The group this setting belongs to (set when added).</summary>
+        internal SettingsGroup Group;
+
+        /// <summary>[CHANGED] True if the value lives in the game (see <c>Setting&lt;T&gt;.Bind</c>), not in our JSON.</summary>
+        public abstract bool IsBound { get; }
+
+        /// <summary>[CHANGED] False for entries without a value to save (e.g. button rows).</summary>
+        internal virtual bool Stored => true;
+
+        /// <summary>
+        /// [CHANGED] Re-reads a bound value from the game. With <paramref name="notify"/>, change events fire if it
+        /// differs (so UI rows update). Never writes to the game. Returns true if the value changed.
+        /// </summary>
+        internal abstract bool PullFromGame(bool notify);
         public string Description { get; }
         /// <summary>The settings UI subtab this setting appears on.</summary>
         public string Category { get; }
 
         /// <summary>[CHANGED] Optional header within the subtab (set with <see cref="SettingExtensions.InSection"/>).</summary>
         public string Section { get; internal set; } = "";
+
+        /// <summary>[CHANGED] Extra places this setting also shows (see <see cref="SettingExtensions.ShowIn"/>).</summary>
+        public IReadOnlyList<SettingPlacement> AlsoShownIn => _alsoShownIn;
+        private readonly List<SettingPlacement> _alsoShownIn = new List<SettingPlacement>();
+        internal void AddPlacement(SettingPlacement placement) => _alsoShownIn.Add(placement);
 
         /// <summary>
         /// UI hint: minimum seconds between live applies while dragging (0 = every change). For costly reactions.
@@ -38,7 +68,7 @@ namespace SlimecowCore.Settings
         protected Setting(string key, string label, string description, string category)
         {
             Key = key;
-            Label = string.IsNullOrEmpty(label) ? key : label;
+            _label = string.IsNullOrEmpty(label) ? key : label;
             Description = description ?? "";
             Category = category ?? "";
         }
@@ -72,6 +102,36 @@ namespace SlimecowCore.Settings
     {
         private T _value;
         private readonly Func<T> _legacy;
+        private Func<T> _get;   // [CHANGED] game-backed: read from the game
+        private Action<T> _set; // [CHANGED] game-backed: write to the game
+
+        public override bool IsBound => _get != null;
+
+        /// <summary>[CHANGED] See <see cref="SettingExtensions.Bind"/>.</summary>
+        internal void SetBinding(Func<T> get, Action<T> set)
+        {
+            _get = get;
+            _set = set;
+        }
+
+        internal override bool PullFromGame(bool notify)
+        {
+            if (_get == null) return false;
+            T fresh;
+            try { fresh = Sanitize(_get()); }
+            catch (Exception e) { Log?.Warn($"Setting '{Key}': reading the game's value failed: {e.Message}"); return false; }
+            if (EqualityComparer<T>.Default.Equals(fresh, _value)) return false;
+            _value = fresh;
+            if (notify) RaiseChanged(fresh);
+            return true;
+        }
+
+        private void RaiseChanged(T value)
+        {
+            try { Changed?.Invoke(value); }
+            catch (Exception e) { Log?.Error($"Setting '{Key}': change handler failed: {e}"); }
+            RaiseAnyChanged();
+        }
 
         public T Default { get; }
 
@@ -87,9 +147,8 @@ namespace SlimecowCore.Settings
                 T clean = Sanitize(value);
                 if (EqualityComparer<T>.Default.Equals(clean, _value)) return;
                 _value = clean;
-                try { Changed?.Invoke(clean); }
-                catch (Exception e) { Log?.Error($"Setting '{Key}': change handler failed: {e}"); }
-                RaiseAnyChanged();
+                if (_set != null) PushToGame(clean); // [CHANGED] game-backed
+                RaiseChanged(clean);
             }
         }
 
@@ -103,6 +162,15 @@ namespace SlimecowCore.Settings
             Default = defaultValue;
             _value = Default;
             _legacy = legacy;
+        }
+
+        // Applies to the game, then lets the group re-read its other bound settings (one game change can move others,
+        // e.g. the master quality level sets every quality setting).
+        private void PushToGame(T value)
+        {
+            try { _set(value); }
+            catch (Exception e) { Log?.Error($"Setting '{Key}': applying to the game failed: {e}"); }
+            Group?.OnGameSettingChanged(this);
         }
 
         public override void Reset() => Value = Default;
@@ -156,6 +224,21 @@ namespace SlimecowCore.Settings
 
 namespace SlimecowCore.Settings
 {
+    /// <summary>[CHANGED] An extra place a setting is shown: main tab (group id), subtab (category), header (section).</summary>
+    public struct SettingPlacement
+    {
+        public readonly string TabId;
+        public readonly string Category;
+        public readonly string Section;
+
+        public SettingPlacement(string tabId, string category, string section)
+        {
+            TabId = tabId;
+            Category = category;
+            Section = section;
+        }
+    }
+
     /// <summary>[CHANGED] Fluent helpers for declaring settings.</summary>
     public static class SettingExtensions
     {
@@ -163,6 +246,37 @@ namespace SlimecowCore.Settings
         public static T InSection<T>(this T setting, string section) where T : Setting
         {
             setting.Section = section ?? "";
+            return setting;
+        }
+
+        /// <summary>
+        /// [CHANGED] Binds the value to the game: <paramref name="get"/> reads it (when the settings window opens and
+        /// after another game setting changes), <paramref name="set"/> applies each change. A bound setting is never
+        /// saved to our JSON (the game saves it). Call at declaration. Returns the same setting.
+        /// </summary>
+        public static TSetting Bind<TSetting, T>(this TSetting setting, Func<T> get, Action<T> set)
+            where TSetting : Setting<T>
+        {
+            setting.SetBinding(get, set);
+            return setting;
+        }
+
+        /// <summary>
+        /// [CHANGED] Also shows the setting in another main tab / subtab (e.g. Survival's "Hold to crouch" under
+        /// Controls → General), besides its own module's tab (Mistress: both places, so it feels vanilla and you can
+        /// still see which module it belongs to). The owning module still stores it; both rows stay in sync.
+        /// Tab ids: <see cref="CoreSettings.MainTab"/> etc. Returns the same setting.
+        /// </summary>
+        public static T ShowIn<T>(this T setting, string tabId, string category, string section = "") where T : Setting
+        {
+            setting.AddPlacement(new SettingPlacement(tabId, category ?? "", section ?? ""));
+            return setting;
+        }
+
+        /// <summary>[CHANGED] Uses the game's translation of <paramref name="key"/> as the label. Returns the same setting.</summary>
+        public static T WithLabelKey<T>(this T setting, string key) where T : Setting
+        {
+            setting.LabelKey = key;
             return setting;
         }
     }

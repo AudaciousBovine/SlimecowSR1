@@ -1,3 +1,4 @@
+using System;
 using SlimecowCore.Settings;
 using SlimecowCore.UI.Kit;
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace SlimecowCore.UI
     public sealed class SettingsWindow : BaseUI
     {
         private const string WindowName = "Slimecow Settings";
-        private const string TitleText = "Slimecow";
+        private const string TitleText = "Settings"; // [CHANGED] (Mistress) game + mod settings in one window
         private static readonly Vector2 WindowSize = new Vector2(1200f, 850f); // the game's Options MainPanel size
         private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
 
@@ -37,6 +38,7 @@ namespace SlimecowCore.UI
             // [CHANGED] One colour picker per window, shared by all colour rows (drawn above the window).
             window._picker = KitColorPicker.Create(root.transform);
             window._back = new MenuKey(MenuKeys.Back);
+            Current = window;
 
             // Content: module tabs + setting rows. Built while active so layout can compute sizes.
             try { SettingsLayout.Build(frame, window._cleanup, window._picker); }
@@ -46,6 +48,53 @@ namespace SlimecowCore.UI
 
         private KitColorPicker _picker;
         private MenuKey _back;
+
+        /// <summary>[CHANGED] The open settings window, or null.</summary>
+        internal static SettingsWindow Current { get; private set; }
+
+        /// <summary>[CHANGED] Opens the game's own Options window; Settings reopens when it closes.</summary>
+        internal static void OpenVanillaOptions() =>
+            OpenGameWindow(m => m.optionsUI, p => p.optionsUI, "Options");
+
+        /// <summary>[CHANGED] Opens the game's Manage DLC window (main menu only); Settings reopens when it closes.</summary>
+        internal static void OpenManageDlc() => OpenGameWindow(m => m.manageDLCUI, null, "Manage DLC");
+
+        /// <summary>[CHANGED] Opens the game's About window (main menu only); Settings reopens when it closes.</summary>
+        internal static void OpenAbout() => OpenGameWindow(m => m.creditsUI, null, "About");
+
+        /// <summary>
+        /// [CHANGED] Closes this window, opens a game window the way its menu button does, and reopens Settings when
+        /// that window closes (Mistress). The game window opens after ours is destroyed (once the menu is shown again),
+        /// so the menu hides correctly; ours reopens after the menu re-shows itself for the game window.
+        /// [SOURCE] MainMenuUI.InstantiateAndWaitForDestroy / PauseMenu.InstantiateAndWait decompiles.
+        /// </summary>
+        private static void OpenGameWindow(Func<MainMenuUI, GameObject> fromMainMenu, Func<PauseMenu, GameObject> fromPause,
+                                           string what)
+        {
+            void Open()
+            {
+                var mainMenu = FindObjectOfType<MainMenuUI>();
+                var pause = SRSingleton<PauseMenu>.Instance;
+                GameObject opened = null;
+                if (mainMenu != null && fromMainMenu != null) opened = mainMenu.InstantiateAndWaitForDestroy(fromMainMenu(mainMenu));
+                else if (pause != null && fromPause != null) opened = pause.InstantiateAndWait(fromPause(pause));
+                else { Main.Log.Warn($"SettingsWindow: {what} can't be opened here."); return; }
+
+                var ui = opened != null ? opened.GetComponent<BaseUI>() : null;
+                if (ui != null) ui.onDestroy += () => Reopen(mainMenu);
+            }
+
+            var window = Current;
+            if (window == null) { Open(); return; }
+            window.onDestroy += Open;
+            window.Close();
+        }
+
+        private static void Reopen(MainMenuUI mainMenu)
+        {
+            if (mainMenu != null) MenuButtons.OpenFromMainMenu(mainMenu);
+            else Create(); // pause menu: entry point comes in a later step
+        }
 
         // [CHANGED] Esc (the game's cancel) or Menu Back steps out one level: the picker first, then the window.
         // Ignored while typing, so a "q" in a text box (or Esc leaving it) doesn't close anything.
@@ -92,9 +141,11 @@ namespace SlimecowCore.UI
 
         public override void OnDestroy()
         {
+            if (Current == this) Current = null;
             foreach (var undo in _cleanup) undo(); // matching unregister for every row subscription
             _cleanup.Clear();
             CoreSettings.SaveAll(); // agreed: save when the settings UI closes (and on quit)
+            CoreSettings.SaveGameProfileIfChanged(); // [CHANGED] the game's own options, like vanilla's Options close
             base.OnDestroy();
         }
     }

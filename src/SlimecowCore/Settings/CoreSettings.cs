@@ -12,6 +12,9 @@ namespace SlimecowCore.Settings
     /// <summary>Entry point for module settings: <c>CoreSettings.For(modId, log)</c>.</summary>
     public static class CoreSettings
     {
+        /// <summary>[CHANGED] Id of the "Main Settings" main tab (the game's own options), for ShowIn.</summary>
+        public const string MainTab = "slimecow_main";
+
         private static readonly List<SettingsGroup> _groups = new List<SettingsGroup>();
         private static bool _quitHooked;
 
@@ -37,10 +40,42 @@ namespace SlimecowCore.Settings
             return group;
         }
 
+        /// <summary>
+        /// [CHANGED] Creates (or returns) a group mirroring the game's own options (settings bound to the game, see
+        /// SettingExtensions.Bind). Shown before the mod tabs; saved by the game, not to JSON.
+        /// </summary>
+        public static SettingsGroup ForGame(string id, string displayName, ModLog log)
+        {
+            foreach (var g in _groups)
+                if (g.ModId == id) return g;
+
+            var group = new SettingsGroup(id, ConfigDirectory, log, gameBacked: true) { DisplayName = displayName };
+            _groups.Add(group);
+            return group;
+        }
+
         /// <summary>Saves every module's settings. Called on quit, and later when the settings UI closes.</summary>
         public static void SaveAll()
         {
             foreach (var g in _groups) g.Save(); // Save catches and logs its own errors
+        }
+
+        /// <summary>
+        /// [CHANGED] If a game option changed, saves the game's profile (where vanilla keeps its options), like the
+        /// game's Options window does when it closes. [SOURCE] OptionsUI.Close decompile.
+        /// </summary>
+        public static void SaveGameProfileIfChanged()
+        {
+            bool changed = false;
+            foreach (var g in _groups)
+            {
+                if (!g.GameChanged) continue;
+                changed = true;
+                g.ClearGameChanged();
+            }
+            if (!changed) return;
+            try { SRSingleton<GameContext>.Instance.AutoSaveDirector.SaveProfile(); }
+            catch (Exception e) { Main.Log.Error("Saving the game's profile failed: " + e); }
         }
 
         private static void HookQuit()

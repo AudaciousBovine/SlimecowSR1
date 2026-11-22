@@ -26,6 +26,7 @@ namespace SlimecowCore.UI
         private const float TopOffset = 90f;     // below the title
         private const float BottomOffset = 30f;
         private const float TabHeight = 50f;
+        private const float TabGap = 24f; // [CHANGED] between the game tabs and the mod tabs
         private static readonly Vector2 SubtabSize = new Vector2(180f, 44f);
         private const float SubtabSpacing = 10f;
         private const int PanelPadding = 16;
@@ -46,6 +47,9 @@ namespace SlimecowCore.UI
         public static SettingsLayout Build(Transform window, List<Action> cleanup, KitColorPicker picker)
         {
             var layout = new SettingsLayout(cleanup, picker);
+            // [CHANGED] Current values of the game's own options (they can change outside our window).
+            try { GameSettings.PrepareForWindow(); }
+            catch (Exception e) { Main.Log.Error("SettingsLayout: reading the game's options failed: " + e); }
             var body = Kit.Kit.NewRect(window, "Body");
             Kit.Kit.Fill(body, SidePadding, BottomOffset, SidePadding, TopOffset);
 
@@ -91,22 +95,35 @@ namespace SlimecowCore.UI
             Kit.Kit.Layout(_scroll.Root).flexibleHeight = 1f;
         }
 
+        // [CHANGED] Game tabs first (the game's own options), a small gap, then the mod tabs (Mistress's layout).
         private void BuildModuleTabs(Transform list)
         {
             var group = list.GetComponent<ToggleGroup>();
             Toggle first = null;
+            bool anyGame = false, gapAdded = false;
 
-            foreach (var settings in CoreSettings.Groups)
+            for (int pass = 0; pass < 2; pass++)
             {
-                if (settings.All.Count == 0) continue;
-                var tab = Kit.Kit.Tab(list, DisplayName(settings.ModId), group);
-                Kit.Kit.Layout(tab, preferredHeight: TabHeight, minHeight: TabHeight);
-                var captured = settings;
-                tab.onValueChanged.AddListener(on => { if (on) SelectModule(captured); });
-                if (first == null) first = tab;
+                bool gamePass = pass == 0;
+                foreach (var settings in CoreSettings.Groups)
+                {
+                    if (settings.IsGameBacked != gamePass || Entries(settings).Count == 0) continue;
+                    if (gamePass) anyGame = true;
+                    else if (anyGame && !gapAdded)
+                    {
+                        Kit.Kit.Layout(Kit.Kit.NewRect(list, "Gap"), preferredHeight: TabGap, minHeight: TabGap);
+                        gapAdded = true;
+                    }
+
+                    var tab = Kit.Kit.Tab(list, settings.DisplayName ?? DisplayName(settings.ModId), group);
+                    Kit.Kit.Layout(tab, preferredHeight: TabHeight, minHeight: TabHeight);
+                    var captured = settings;
+                    tab.onValueChanged.AddListener(on => { if (on) SelectModule(captured); });
+                    if (first == null) first = tab;
+                }
             }
 
-            if (first != null) first.isOn = true; // selects the first module
+            if (first != null) first.isOn = true; // selects the first tab
             else Main.Log.Warn("SettingsLayout: no modules with settings.");
         }
 
@@ -153,18 +170,45 @@ namespace SlimecowCore.UI
             Kit.Kit.Column(page, 6f);
             // [CHANGED] Grouped by section (in order of each section's first appearance, settings in declaration order
             // within it), so a section's header appears once even if its settings are declared apart. No header for
-            // settings without a section.
+            // settings without a section. Includes settings other modules show here (ShowIn), after the tab's own.
+            var entries = Entries(settings);
             var sections = new List<string>();
-            foreach (var s in settings.All)
-                if ((s.Category ?? "") == category && !sections.Contains(s.Section)) sections.Add(s.Section);
+            foreach (var e in entries)
+                if (e.Category == category && !sections.Contains(e.Section)) sections.Add(e.Section);
 
             foreach (var section in sections)
             {
                 if (!string.IsNullOrEmpty(section)) _rows.Header(page, section);
-                foreach (var setting in settings.All)
-                    if ((setting.Category ?? "") == category && setting.Section == section) TryRow(page, setting);
+                foreach (var e in entries)
+                    if (e.Category == category && e.Section == section) TryRow(page, e.Setting);
             }
             return page.gameObject;
+        }
+
+        // [CHANGED] What a main tab shows: its own settings where they're declared, then other groups' settings
+        // placed into it with ShowIn. [PERFORMANCE] Built per page / subtab list, only when the UI builds.
+        private struct Entry
+        {
+            public Setting Setting;
+            public string Category;
+            public string Section;
+        }
+
+        private static List<Entry> Entries(SettingsGroup tab)
+        {
+            var list = new List<Entry>();
+            foreach (var s in tab.All)
+                list.Add(new Entry { Setting = s, Category = s.Category ?? "", Section = s.Section ?? "" });
+
+            foreach (var group in CoreSettings.Groups)
+            {
+                if (group == tab) continue;
+                foreach (var s in group.All)
+                    foreach (var p in s.AlsoShownIn)
+                        if (p.TabId == tab.ModId)
+                            list.Add(new Entry { Setting = s, Category = p.Category, Section = p.Section });
+            }
+            return list;
         }
 
         // [CHANGED] Fail soft: a row whose control throws is logged and removed; the rest of the page still builds
@@ -186,11 +230,8 @@ namespace SlimecowCore.UI
         private static List<string> Categories(SettingsGroup settings)
         {
             var list = new List<string>();
-            foreach (var s in settings.All)
-            {
-                string c = s.Category ?? "";
-                if (!list.Contains(c)) list.Add(c);
-            }
+            foreach (var e in Entries(settings)) // [CHANGED] includes settings shown here from other modules
+                if (!list.Contains(e.Category)) list.Add(e.Category);
             return list;
         }
 

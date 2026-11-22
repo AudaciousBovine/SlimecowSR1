@@ -6,19 +6,30 @@ using UnityEngine.UI;
 
 namespace SlimecowCore.UI
 {
-    // [CHANGED] Adds a "Slimecow" button to the main menu that opens the settings window. (Pause menu: later step.)
+    // [CHANGED] Main menu changes (Mistress, ahead of the full main menu remake):
+    // - a "Settings" button (our unified settings window) in place of the game's Options button, which is hidden
+    //   (vanilla Options stays reachable from Settings → Game settings → General);
+    // - the language selector moved out of the button column to the bottom-left corner, its bottom level with Quit's;
+    // - About and Manage DLC hidden (opened from Settings → General); optional: hide the SR2 announcement and links.
     // [SOURCE] Clones the game's own OptionsButton, as SRML does for its Mods button (UI dump: ModsButton is an
     //          Options clone). Opening mirrors MainMenuUI.InstantiateAndWaitForDestroy (hide menu, show again on close).
+    //          Menu object names from the UI dump.
     // [PERFORMANCE] Runs once per main-menu load (one frame later, so SRML's Mods button exists). Nothing per frame.
 
     /// <summary>Injects Slimecow entry buttons into the game's menus. Call <see cref="Init"/> once from PreLoad.</summary>
     public static class MenuButtons
     {
         private const string MainMenuScene = "MainMenu";
-        private const string ButtonName = "SlimecowButton";
-        private const string ButtonLabel = "Slimecow";
+        private const string ButtonName = "SlimecowSettingsButton";
+        private const string ButtonLabel = "Settings";
         private const string OptionsButtonName = "OptionsButton";
-        private const string ModsButtonName = "ModsButton";
+        private const string QuitButtonName = "QuitButton";
+        private const string LanguageRowName = "LanguageRow";
+        private const string AboutButtonName = "AboutButton";        // opened from Settings → General instead
+        private const string DlcButtonName = "Manage DLC Button";    // opened from Settings → General instead
+        private const string AdvertName = "MessageOfTheDay";         // the SR2 "Available Now!" box
+        private const string LinksName = "ContactPanel";             // forum + support links
+        private const float LanguageLeftMargin = 40f; // from the screen's left edge (canvas pixels)
 
         private static bool _initialized;
         private static Runner _runner;
@@ -33,6 +44,26 @@ namespace SlimecowCore.UI
             _runner = go.AddComponent<Runner>();
 
             SceneManager.sceneLoaded += OnSceneLoaded; // lives for the whole session, so no unregister needed
+            // [CHANGED] Live: re-apply when the toggles change (no-op while no main menu exists).
+            ModSettings.HideSr2Advert.Changed += _ => ApplyOptionalParts();
+            ModSettings.HideMenuLinks.Changed += _ => ApplyOptionalParts();
+        }
+
+        private static MainMenuUI _menu; // the current main menu (null / destroyed outside it)
+
+        // [CHANGED] Shows / hides the SR2 announcement and the links per the settings (Mistress).
+        private static void ApplyOptionalParts()
+        {
+            if (_menu == null) return;
+            SetChildActive(_menu.transform, AdvertName, !ModSettings.HideSr2Advert.Value);
+            SetChildActive(_menu.transform, LinksName, !ModSettings.HideMenuLinks.Value);
+        }
+
+        private static void SetChildActive(Transform parent, string name, bool active)
+        {
+            var child = parent.Find(name);
+            if (child != null) child.gameObject.SetActive(active);
+            else Main.Log.Warn($"MenuButtons: main menu part '{name}' not found.");
         }
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -58,10 +89,43 @@ namespace SlimecowCore.UI
             if (template == null) { Main.Log.Warn("MenuButtons: main menu OptionsButton not found."); return; }
             if (container.Find(ButtonName) != null) return; // already added
 
-            var anchor = container.Find(ModsButtonName) ?? template;
-            var button = CloneButton(template, container, anchor.GetSiblingIndex() + 1);
+            // [CHANGED] Our Settings button takes the Options button's place; Options is hidden.
+            var button = CloneButton(template, container, template.GetSiblingIndex());
             button.onClick.AddListener(() => OpenFromMainMenu(menu));
-            Main.Log.Debug("Slimecow button added to the main menu.");
+            template.gameObject.SetActive(false);
+            Main.Log.Debug("Settings button added to the main menu (vanilla Options hidden).");
+
+            // [CHANGED] About and Manage DLC open from Settings → General now (Mistress). MainMenuUI.Start sets the DLC
+            // button's visibility; it has already run (we inject a frame after load).
+            SetChildActive(container, AboutButtonName, false);
+            SetChildActive(container, DlcButtonName, false);
+
+            MoveLanguageToCorner(menu, container);
+            _menu = menu;
+            ApplyOptionalParts();
+        }
+
+        // [CHANGED] Language selector: out of the button column, bottom-left, bottom edge level with Quit's.
+        private static void MoveLanguageToCorner(MainMenuUI menu, Transform column)
+        {
+            var language = column.Find(LanguageRowName) as RectTransform;
+            var quit = column.Find(QuitButtonName) as RectTransform;
+            var canvas = menu.transform as RectTransform;
+            if (language == null || quit == null || canvas == null)
+            {
+                Main.Log.Warn("MenuButtons: language row or Quit button not found; language selector left in place.");
+                return;
+            }
+
+            language.SetParent(canvas, false); // first, so the column re-lays out without it
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)column);
+            var corners = new Vector3[4];
+            quit.GetWorldCorners(corners); // [0] = bottom-left
+            float quitBottom = canvas.InverseTransformPoint(corners[0]).y - canvas.rect.yMin;
+
+            language.anchorMin = language.anchorMax = Vector2.zero;
+            language.pivot = Vector2.zero;
+            language.anchoredPosition = new Vector2(LanguageLeftMargin, quitBottom);
         }
 
         private static Button CloneButton(Transform template, Transform parent, int siblingIndex)
@@ -80,7 +144,7 @@ namespace SlimecowCore.UI
         }
 
         // Same as MainMenuUI.InstantiateAndWaitForDestroy: hide the menu while the window is open.
-        private static void OpenFromMainMenu(MainMenuUI menu)
+        internal static void OpenFromMainMenu(MainMenuUI menu)
         {
             var window = SettingsWindow.Create();
             if (window == null) return;

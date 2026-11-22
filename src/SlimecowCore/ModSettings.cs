@@ -12,6 +12,7 @@ namespace SlimecowCore
         internal const string ModId = "slimecow_core";
         private const string Debug = "Debug"; // [CHANGED] own subtab (Mistress)
         private const string Fps = "FPS Counter";
+        private const string MainMenu = "Main Menu"; // [CHANGED]
 
         // Explicit static constructor: removes `beforefieldinit`, so the fields below initialise exactly on first use
         // (after Main.Log exists) instead of whenever the runtime likes (Mono did it before PreLoad ran).
@@ -57,6 +58,16 @@ namespace SlimecowCore
         internal static readonly StringSetting FpsFontName = Group.String("fpsFontName", GameFonts.OpenSans,
             "Font", "One of the game's fonts. Open Sans is the game's UI font.", Fps)
             .WithChoices(GameFonts.Names, GameFonts.Labels).InSection("Text");
+
+        // [CHANGED] Main menu (Mistress). Off by default: the SR2 announcement is only removed if the player chooses
+        // to (out of respect for Monomi Park's new game). Also shown under Main Settings → General.
+        internal static readonly BoolSetting HideSr2Advert = Group.Bool("hideSr2Advert", false,
+            "Hide Slime Rancher 2 announcement", "Hides the \"Available Now!\" box on the main menu.", MainMenu)
+            .ShowIn(CoreSettings.MainTab, "General");
+
+        internal static readonly BoolSetting HideMenuLinks = Group.Bool("hideMenuLinks", false,
+            "Hide main menu links", "Hides the forum and support links on the main menu.", MainMenu)
+            .ShowIn(CoreSettings.MainTab, "General");
 
         // [CHANGED] Declared last so Debug is the last subtab (Mistress).
         internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,

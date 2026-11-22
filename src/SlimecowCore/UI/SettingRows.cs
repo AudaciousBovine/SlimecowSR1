@@ -51,6 +51,8 @@ namespace SlimecowCore.UI
         /// <summary>Adds the row for one setting. Unknown types get a label only (logged).</summary>
         public void Row(Transform parent, Setting setting)
         {
+            if (setting is ActionSetting action) { ActionRow(parent, action); return; } // [CHANGED] whole row = button
+
             // [CHANGED] Colour rows take two lines: [preset dropdown] / [swatch] [hex] (Mistress's layout).
             int lines = setting is ColorSetting ? 2 : 1;
             var row = NewRow(parent, setting, lines);
@@ -73,6 +75,15 @@ namespace SlimecowCore.UI
         }
 
         // ---- Controls --------------------------------------------------------------------------------------------
+
+        // [CHANGED] Button rows (Mistress): the whole row (after the indent) is one capsule button showing the label.
+        private void ActionRow(Transform parent, ActionSetting setting)
+        {
+            var row = NewRow(parent, setting, 1);
+            var button = Kit.Kit.CapsuleButton(row, setting.Label, UiStyle.TabIdle, UiStyle.TextDark, setting.Invoke);
+            Kit.Kit.Layout(button, preferredHeight: UiStyle.RowHeight, flexibleWidth: 1f);
+            AddDescription(button.gameObject, setting);
+        }
 
         private void BoolControl(Transform column, BoolSetting setting)
         {

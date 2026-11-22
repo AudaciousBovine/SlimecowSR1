@@ -29,12 +29,41 @@ namespace SlimecowCore.Settings
         public string FilePath { get; }
         public IReadOnlyList<Setting> All => _settings;
 
-        internal SettingsGroup(string modId, string directory, ModLog log)
+        /// <summary>[CHANGED] Main-tab name in the settings window; null = derived from the mod id.</summary>
+        public string DisplayName { get; set; }
+
+        /// <summary>
+        /// [CHANGED] True for groups mirroring the game's own options (all settings bound to the game): never read
+        /// from or written to JSON, listed before the mod tabs.
+        /// </summary>
+        public bool IsGameBacked { get; }
+
+        /// <summary>[CHANGED] A bound setting changed since the last <see cref="ClearGameChanged"/> (the game must save).</summary>
+        public bool GameChanged { get; private set; }
+
+        internal SettingsGroup(string modId, string directory, ModLog log, bool gameBacked = false)
         {
             ModId = modId;
             FilePath = Path.Combine(Path.Combine(directory, modId), FileName);
             _log = log;
+            IsGameBacked = gameBacked;
         }
+
+        // ---- Game-backed settings -----------------------------------------------------------------------------------
+
+        /// <summary>[CHANGED] Re-reads every bound setting from the game (e.g. when the settings window opens).</summary>
+        public void PullFromGame(bool notify)
+        {
+            foreach (var s in _settings) s.PullFromGame(notify);
+        }
+
+        internal void OnGameSettingChanged(Setting source)
+        {
+            GameChanged = true;
+            PullFromGame(true); // other options may have moved with it (e.g. master quality → every quality level)
+        }
+
+        internal void ClearGameChanged() => GameChanged = false;
 
         // ---- Factories ------------------------------------------------------------------------------------------
 
@@ -56,6 +85,10 @@ namespace SlimecowCore.Settings
         public ColorSetting Color(string key, Color def, string label = null, string description = null, string category = null, Func<Color> legacy = null)
             => Add(new ColorSetting(key, def, label, description, category, legacy));
 
+        /// <summary>[CHANGED] A full-width button row showing <paramref name="label"/>; <paramref name="onClick"/> runs when pressed.</summary>
+        public ActionSetting Action(string key, Action onClick, string label = null, string description = null, string category = null)
+            => Add(new ActionSetting(key, onClick, label, description, category));
+
         private TSetting Add<TSetting>(TSetting setting) where TSetting : Setting
         {
             if (_byKey.ContainsKey(setting.Key))
@@ -65,6 +98,7 @@ namespace SlimecowCore.Settings
             }
             setting.Log = _log;
             setting.ModId = ModId;
+            setting.Group = this;
             _settings.Add(setting);
             _byKey[setting.Key] = setting;
             return setting;
@@ -79,6 +113,7 @@ namespace SlimecowCore.Settings
         /// </summary>
         public void Load()
         {
+            if (IsGameBacked) return; // [CHANGED] the game owns these values
             // [CHANGED] File access through the shared JsonFile helper (same rules as before).
             _readOnly = false;
             var result = JsonFile.TryRead(FilePath, _log, out _raw);
@@ -99,6 +134,7 @@ namespace SlimecowCore.Settings
 
             foreach (var s in _settings)
             {
+                if (!s.Stored) continue; // [CHANGED] button rows
                 if (!_raw.TryGetValue(s.Key, out JToken token)) { s.LoadInitial(); continue; }
                 if (s.TryLoad(token, out string error))
                 {
@@ -114,6 +150,7 @@ namespace SlimecowCore.Settings
         /// <summary>Writes all settings to the file (atomic replace). Unknown keys from the loaded file are kept.</summary>
         public void Save()
         {
+            if (IsGameBacked) return; // [CHANGED] the game saves these (CoreSettings.SaveGameProfileIfChanged)
             if (_readOnly)
             {
                 _log?.Warn($"{FileName} was unreadable at startup, so it is not overwritten (changes this session are " +
@@ -121,7 +158,8 @@ namespace SlimecowCore.Settings
                 return;
             }
 
-            foreach (var s in _settings) _raw[s.Key] = s.ToJson();
+            foreach (var s in _settings)
+                if (s.Stored) _raw[s.Key] = s.ToJson(); // [CHANGED] button rows have nothing to save
             if (JsonFile.WriteAtomic(FilePath, _raw, _log)) _log?.Debug($"Saved settings to {FilePath}.");
         }
     }

@@ -107,6 +107,9 @@ namespace SlimecowCore
                     case Text txt:
                         sb.Append($"(\"{Shorten(txt.text)}\")");
                         break;
+                    case XlateText xlate: // [CHANGED] translation key (for reusing the game's labels)
+                        sb.Append($"(key={xlate.key}, bundle={xlate.bundle})");
+                        break;
                 }
             }
         }

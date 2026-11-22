@@ -21,6 +21,7 @@ namespace SlimecowCore
             // [CHANGED] JSON settings: load, then apply debug logging and the live feature toggle.
             ModSettings.Group.Load();
             Settings.ColorPresets.Load(); // [CHANGED] the player's own colour presets
+            Settings.GameSettings.Init();  // [CHANGED] the game's own options as a settings tab
             Log.DebugEnabled = ModSettings.DebugLogging.Value;
             Log.Debug("Debug logging enabled.");
             ModSettings.DebugLogging.Changed += on => { Log.DebugEnabled = on; Features.Refresh(); }; // UiDump follows debug

@@ -14,6 +14,7 @@ namespace SlimecowCore.Settings
         internal const string Id = CoreSettings.GameTab;
         private const string TabName = "Game Settings";
         private const string Interface = "Interface";
+        private const string Hud = "HUD"; // [CHANGED] header in Interface (Mistress)
         private const string Camera = "Camera";
         private const string View = "View";
         private const string Mouse = "Mouse";
@@ -33,11 +34,11 @@ namespace SlimecowCore.Settings
         // ---- Interface --------------------------------------------------------------------------------------------
 
         internal static readonly BoolSetting MinimalHud = Group.Bool("minimalHud", false, "Minimal HUD", null, Interface)
-            .WithLabelKey("l.minimal_hud")
+            .WithLabelKey("l.minimal_hud").InSection(Hud)
             .Bind(() => Options.GetShowMinimalHUD(), v => Options.SetShowMinimalHUD(v));
 
         internal static readonly EnumSetting<OptionsDirector.EnabledTutorials> Tutorials = Group.Enum("tutorials", OptionsDirector.EnabledTutorials.ALL, "Tutorials", null, Interface)
-            .WithOptionKeys("l.tutorials.").WithLabelKey("l.tutorials")
+            .WithOptionKeys("l.tutorials.").WithLabelKey("l.tutorials").InSection(Hud)
             .Bind(() => Options.enabledTutorials, v => Options.enabledTutorials = v);
 
         // ---- Camera: view -----------------------------------------------------------------------------------------

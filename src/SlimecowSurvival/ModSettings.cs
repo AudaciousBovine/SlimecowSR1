@@ -11,6 +11,9 @@ namespace SlimecowSurvival
         internal const string ModId = "slimecow_survival";
         private const string Debug = "Debug"; // [CHANGED] own subtab (Mistress)
         private const string Movement = "Movement"; // [CHANGED] subtab; crouch settings are a section in it
+        // [CHANGED] Where Core's Controls tab shows our rows: subtab + section headers (Core's names; its constants are
+        // internal to Core).
+        private const string ControlsMovement = "Movement", ControlsBehavior = "Behavior", ControlsKeys = "Controls";
 
         // Explicit static constructor: fields initialise on first use, after Main.Log exists (see CLAUDE.md lessons).
         static ModSettings() { }
@@ -22,14 +25,14 @@ namespace SlimecowSurvival
 
         internal static readonly BoolSetting CrouchHoldMode = Group.Bool("crouchHoldMode", false,
             "Hold to crouch", "Off = press to toggle, on = hold the key.", Movement).InSection("Crouch")
-            .ShowIn(CoreSettings.ControlsTab, "Movement"); // [CHANGED] also under Controls → Movement (Mistress)
+            .ShowIn(CoreSettings.ControlsTab, ControlsMovement, ControlsBehavior); // [CHANGED] Controls → Movement (Mistress)
 
         // [CHANGED] The crouch key, here and under Controls → Movement (Mistress). The game saves it, not this file.
         internal static readonly KeyBindSetting CrouchKey = Group.KeyBind("crouchKey",
                 KeyBindSetting.Named(Features.Crouch.BindingId), Features.Crouch.BindingLabel,
                 "Right-click a key to clear it.", Movement)
             .WithLabelKey(Features.Crouch.BindingLabelKey).InSection("Crouch")
-            .ShowIn(CoreSettings.ControlsTab, "Movement");
+            .ShowIn(CoreSettings.ControlsTab, ControlsMovement, ControlsKeys);
 
         internal static readonly FloatSetting CrouchSpeedMultiplier = Group.Float("crouchSpeedMultiplier", 0.75f, 0.1f, 1f, 0.05f,
             "Crouch speed", "Movement speed while crouched, as a fraction of normal.", Movement).InSection("Crouch");

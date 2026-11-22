@@ -59,7 +59,7 @@ namespace SlimecowCore
                 KeyBindSetting.Named(Features.FpsCounter.BindingId), Features.FpsCounter.BindingLabel,
                 "Shows / hides the counter. Right-click a key to clear it.", Fps)
             .WithLabelKey(Features.FpsCounter.BindingLabelKey).InSection("Display")
-            .ShowIn(CoreSettings.ControlsTab, "Other");
+            .ShowIn(CoreSettings.ControlsTab, ControlSettings.Other, ControlSettings.Shortcuts); // [CHANGED] header
 
         // [CHANGED] Dropdown of the game's fonts; stored as the font name, so existing files still load.
         internal static readonly StringSetting FpsFontName = Group.String("fpsFontName", GameFonts.OpenSans,

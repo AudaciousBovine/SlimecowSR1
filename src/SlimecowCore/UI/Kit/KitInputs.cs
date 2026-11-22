@@ -19,6 +19,7 @@ namespace SlimecowCore.UI.Kit
         private const float DropdownListHeight = 220f;
         private const float ArrowSize = 20f;
         private const float DropdownInset = 8f; // list inset inside the popup frame
+        private const float DropdownItemTextInset = 14f; // [CHANGED] item text padding (no tick any more)
         private const float CapsuleTextLift = 3f; // text sits on the capsule face, above its lip
 
         // ---- Checkbox --------------------------------------------------------------------------------------------
@@ -144,16 +145,13 @@ namespace SlimecowCore.UI.Kit
             itemToggle.targetGraphic = itemBack;
             UiStyle.ApplyVanillaTransition(itemToggle);
 
-            var itemTick = Kit.Picture(item, "Item Checkmark", UiSprites.Checkmark, Color.white); // own colours
-            var tr = itemTick.rectTransform;
-            tr.anchorMin = tr.anchorMax = new Vector2(0f, 0.5f);
-            tr.pivot = new Vector2(0f, 0.5f);
-            tr.sizeDelta = new Vector2(24f, 24f);
-            tr.anchoredPosition = new Vector2(10f, 0f);
-            itemToggle.graphic = itemTick;
+            // [CHANGED] Selected item = pink background instead of a tick (Mistress), so the text needs no left gap.
+            var itemSelected = Kit.Picture(item, "Item Selected", UiSprites.Slot, UiStyle.Pink, UiStyle.CornersSmall);
+            Kit.Fill(itemSelected.rectTransform, 0f, 2f, 0f, 2f);
+            itemToggle.graphic = itemSelected;
 
             var itemLabel = Kit.Label(item, "", UiStyle.BodySize, UiStyle.TextDark, TextAlignmentOptions.Left);
-            Kit.Fill(itemLabel.rectTransform, 44f, 0f, 10f, 0f);
+            Kit.Fill(itemLabel.rectTransform, DropdownItemTextInset, 0f, DropdownItemTextInset, 0f);
 
             scroll.viewport = viewport;
             scroll.content = content;

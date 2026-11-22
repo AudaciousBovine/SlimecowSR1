@@ -153,6 +153,13 @@ namespace SlimecowCore.Settings
             return token.Type == JTokenType.String && TryParseHex((string)token, out value);
         }
 
+        /// <summary>[CHANGED] "#RRGGBB", or "#RRGGBBAA" when the colour isn't fully opaque (for display).</summary>
+        public static string ToHex(Color color)
+        {
+            Color32 c = color;
+            return "#" + (c.a == 255 ? ColorUtility.ToHtmlStringRGB(color) : ColorUtility.ToHtmlStringRGBA(color));
+        }
+
         /// <summary>Parses "#RRGGBB" / "#RRGGBBAA"; the "#" is optional.</summary>
         public static bool TryParseHex(string text, out Color color)
         {

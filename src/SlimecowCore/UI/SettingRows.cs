@@ -23,6 +23,9 @@ namespace SlimecowCore.UI
         private const int RowIndent = 32;
         private const float ValueWidth = 90f;
         private const float SwatchSize = 40f;
+        private const float HexFieldWidth = UiStyle.ControlWidth - SwatchSize - UiStyle.Spacing; // swatch + hex = control width
+        private const float LineGap = 8f; // between the lines of a multi-line control
+        private const string CustomPresetLabel = "Custom";
         private const string KeyboardTitlePrefix = "m.slimecow.setting.";
 
         private readonly List<Action> _cleanup;
@@ -45,11 +48,13 @@ namespace SlimecowCore.UI
         /// <summary>Adds the row for one setting. Unknown types get a label only (logged).</summary>
         public void Row(Transform parent, Setting setting)
         {
-            var row = NewRow(parent, setting);
+            // [CHANGED] Colour rows take two lines: [preset dropdown] / [swatch] [hex] (Mistress's layout).
+            int lines = setting is ColorSetting ? 2 : 1;
+            var row = NewRow(parent, setting, lines);
             var label = Kit.Kit.Label(row, setting.Label);
             Kit.Kit.Layout(label, flexibleWidth: 1f);
 
-            var control = ControlColumn(row);
+            var control = ControlColumn(row, lines);
             switch (setting)
             {
                 case BoolSetting b: BoolControl(control, b); break;
@@ -142,20 +147,43 @@ namespace SlimecowCore.UI
             Subscribe(setting, () => field.text = setting.Value);
         }
 
+        // [CHANGED] [Preset dropdown] [Swatch] [Hex] (Mistress's design). The dropdown shows "Custom" when the colour
+        // matches no preset; the hex shows alpha only when it isn't opaque. The swatch opens the picker (next step).
         private void ColorControl(Transform column, ColorSetting setting)
         {
-            var swatch = Kit.Kit.Picture(column, "Swatch", UiSprites.Slot, setting.Value, UiStyle.CornersSmall * 2f);
+            var presets = ColorPresets.All;
+            var names = new List<string>(presets.Count + 1);
+            for (int i = 0; i < presets.Count; i++) names.Add(presets[i].Name);
+            names.Add(CustomPresetLabel); // last option
+            int customIndex = names.Count - 1;
+
+            var dropdown = KitInputs.Dropdown(column, names);          // line 1, same width as other controls
+            var line = ControlLine(column);                             // line 2
+            var swatch = Kit.Kit.Picture(line, "Swatch", UiSprites.Slot, setting.Value, UiStyle.CornersSmall * 2f);
             Kit.Kit.Layout(swatch, SwatchSize, SwatchSize);
-            var field = KitInputs.TextField(column, KeyboardTitleKey(setting), UiStyle.ControlWidth - SwatchSize - UiStyle.Spacing);
+            var field = KitInputs.TextField(line, KeyboardTitleKey(setting), HexFieldWidth);
+            AddDescription(dropdown.gameObject, setting);
             AddDescription(field.gameObject, setting);
 
+            bool syncing = false;
             void Show()
             {
-                field.text = "#" + ColorUtility.ToHtmlStringRGBA(setting.Value);
+                syncing = true;
+                field.text = ColorSetting.ToHex(setting.Value);
                 swatch.color = setting.Value;
+                int index = ColorPresets.IndexOf(setting.Value);
+                dropdown.value = index >= 0 ? index : customIndex;
+                dropdown.RefreshShownValue();
+                syncing = false;
             }
 
             Show();
+            dropdown.onValueChanged.AddListener(i =>
+            {
+                if (syncing) return;
+                if (i >= 0 && i < presets.Count) setting.Value = presets[i].Color;
+                Show(); // "Custom" picked by hand: snap back to what the colour really is
+            });
             field.onEndEdit.AddListener(text =>
             {
                 if (ColorSetting.TryParseHex(text, out var c)) setting.Value = c;
@@ -186,11 +214,14 @@ namespace SlimecowCore.UI
 
         // ---- Helpers ---------------------------------------------------------------------------------------------
 
-        private Transform NewRow(Transform parent, Setting setting)
+        private static float RowHeightFor(int lines) => lines * UiStyle.RowHeight + (lines - 1) * LineGap;
+
+        private Transform NewRow(Transform parent, Setting setting, int lines)
         {
             var row = Kit.Kit.NewRect(parent, "Row " + setting.Key);
             Kit.Kit.Row(row, UiStyle.Spacing, new RectOffset(RowIndent, 0, 0, 0)); // indented under the header
-            Kit.Kit.Layout(row, preferredHeight: UiStyle.RowHeight, minHeight: UiStyle.RowHeight);
+            float height = RowHeightFor(lines);
+            Kit.Kit.Layout(row, preferredHeight: height, minHeight: height);
             // [CHANGED] Tooltip on the whole row (invisible hit area covers the gaps), so moving between label,
             // control and undo arrow doesn't make it blink.
             Kit.Kit.HitArea(row);
@@ -199,12 +230,27 @@ namespace SlimecowCore.UI
         }
 
         // Fixed-width column so every control starts at the same x, whatever its type.
-        private static Transform ControlColumn(Transform row)
+        // Multi-line controls get a vertical stack (children keep their own widths) instead of a row.
+        private static Transform ControlColumn(Transform row, int lines)
         {
             var column = Kit.Kit.NewRect(row, "Control");
-            Kit.Kit.Row(column, UiStyle.Spacing);
-            Kit.Kit.Layout(column, UiStyle.ControlWidth + UiStyle.Spacing + ValueWidth, UiStyle.RowHeight);
+            if (lines > 1)
+            {
+                var stack = Kit.Kit.Column(column, LineGap);
+                stack.childForceExpandWidth = false;
+            }
+            else Kit.Kit.Row(column, UiStyle.Spacing);
+            Kit.Kit.Layout(column, UiStyle.ControlWidth + UiStyle.Spacing + ValueWidth, RowHeightFor(lines));
             return column;
+        }
+
+        // One horizontal line inside a multi-line control.
+        private static Transform ControlLine(Transform column)
+        {
+            var line = Kit.Kit.NewRect(column, "Line");
+            Kit.Kit.Row(line, UiStyle.Spacing);
+            Kit.Kit.Layout(line, UiStyle.ControlWidth, UiStyle.RowHeight);
+            return line;
         }
 
         // [CHANGED] "ui" bundle key holding the setting's label, used as the Steam on-screen keyboard title (gamepad).

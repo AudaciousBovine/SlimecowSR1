@@ -328,12 +328,16 @@ from vanilla.
 - **Main menu:** centre column **Continue, Load Game, New Game, Settings, Mods, Quit**. Language selection
   **bottom left**, credits (vanilla "About") **bottom right**. The separate Slimecow button goes away (Slimecow
   settings live in Settings). Mods stays where SRML puts it.
-  - **Manage DLC** moves into Settings. **Forum / support links** go into a **Help** section in Settings.
+  - **Manage DLC** and the **forum / support links** move into the **Help** tab in Settings.
   - **Slime Rancher 2 announcement box: shown by default.** A General setting (e.g. "Hide Slime Rancher 2
     announcement", default off) lets players remove it only if they specifically choose to; not removed by default
     out of respect for Monomi Park's new game.
 - **Settings main tabs (decided):** **Game settings**, **Input**, **Help**, then a small gap, then the **mod settings**
   (Core, Ecology, Survival, …). Within a module, the **Debug** subtab is last (done: debug settings declared last).
+  - **Game settings** subtabs: Video, Audio, Other, General (General holds the SR2 announcement opt-out).
+  - **Input** subtabs: Keyboard & Mouse, Gamepad. **Mod keybinds mixed in** with the game's (e.g. Crouch with movement).
+  - **Help:** DLC management, forum / support links, maybe guides later.
+  - **Core** stays a mod tab (FPS counter, later HUD / popup options).
 - **Settings:** one window for everything: game tabs (subtabs e.g. Video, Audio, …) plus one
   main tab per Slimecow module. Key rebinding shows keycaps / mouse icons.
 - **Load Game:** richer save cards (day, money, play time, last played; later Slimecow info such as skill levels,

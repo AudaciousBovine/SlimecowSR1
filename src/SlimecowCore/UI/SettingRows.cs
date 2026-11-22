@@ -29,11 +29,14 @@ namespace SlimecowCore.UI
         private const string KeyboardTitlePrefix = "m.slimecow.setting.";
 
         private readonly List<Action> _cleanup;
+        private readonly KitColorPicker _picker;
 
         /// <param name="cleanup">Receives an unsubscribe action for every event subscription made.</param>
-        public SettingRows(List<Action> cleanup)
+        /// <param name="picker">Opened by colour swatches; may be null.</param>
+        public SettingRows(List<Action> cleanup, KitColorPicker picker)
         {
             _cleanup = cleanup;
+            _picker = picker;
         }
 
         // ---- Public builders --------------------------------------------------------------------------------------
@@ -161,6 +164,14 @@ namespace SlimecowCore.UI
             var line = ControlLine(column);                             // line 2
             var swatch = Kit.Kit.Picture(line, "Swatch", UiSprites.Slot, setting.Value, UiStyle.CornersSmall * 2f);
             Kit.Kit.Layout(swatch, SwatchSize, SwatchSize);
+            if (_picker != null)
+            {
+                // [CHANGED] The swatch opens the colour picker; its changes apply live to the setting.
+                var open = swatch.gameObject.AddComponent<Button>();
+                open.targetGraphic = swatch;
+                UiStyle.ApplyVanillaTransition(open);
+                open.onClick.AddListener(() => _picker.Open(setting.Label, setting.Value, c => setting.Value = c));
+            }
             var field = KitInputs.TextField(line, KeyboardTitleKey(setting), HexFieldWidth);
             AddDescription(dropdown.gameObject, setting);
             AddDescription(field.gameObject, setting);

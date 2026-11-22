@@ -36,15 +36,16 @@ namespace SlimecowCore.UI
         private ToggleGroup _subtabGroup;
         private KitScroll _scroll;
 
-        private SettingsLayout(List<Action> cleanup)
+        private SettingsLayout(List<Action> cleanup, KitColorPicker picker)
         {
-            _rows = new SettingRows(cleanup);
+            _rows = new SettingRows(cleanup, picker);
         }
 
         /// <summary>Builds the layout inside <paramref name="window"/> and selects the first module.</summary>
-        public static SettingsLayout Build(Transform window, List<Action> cleanup)
+        /// <param name="picker">Colour picker opened by colour rows' swatches; may be null (swatches then do nothing).</param>
+        public static SettingsLayout Build(Transform window, List<Action> cleanup, KitColorPicker picker)
         {
-            var layout = new SettingsLayout(cleanup);
+            var layout = new SettingsLayout(cleanup, picker);
             var body = Kit.Kit.NewRect(window, "Body");
             Kit.Kit.Fill(body, SidePadding, BottomOffset, SidePadding, TopOffset);
 

@@ -1,7 +1,59 @@
 using InControl;
+using SRML.SR;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace SlimecowCore
 {
+    // [CHANGED] Rebindable menu keys shared by all Slimecow windows (Mistress): Menu Back (Q) steps out of menus,
+    // Menu Proceed (E) confirms / continues dialogues. Both are ignored while the player types in a text field.
+    // [SOURCE] SRML BindingRegistry + TranslationPatcher (as for the FPS / Crouch keys); defaults via InControl
+    //          AddDefaultBinding (as Crouch does).
+    // [PERFORMANCE] TypingInTextField caches the selected object's InputField, so per frame it's one reference
+    //          compare plus one bool read.
+
+    /// <summary>The shared menu keys. Each window makes its own <see cref="MenuKey"/> from these actions.</summary>
+    public static class MenuKeys
+    {
+        private const string BackId = "key.slimecow_menu_back";
+        private const string ProceedId = "key.slimecow_menu_proceed";
+
+        /// <summary>Menu Back action (default Q). Null before <see cref="Register"/>.</summary>
+        public static PlayerAction Back { get; private set; }
+
+        /// <summary>Menu Proceed action (default E). Null before <see cref="Register"/>.</summary>
+        public static PlayerAction Proceed { get; private set; }
+
+        /// <summary>Registers the actions. PreLoad only (SRML bindings can't be added later).</summary>
+        internal static void Register()
+        {
+            Back = BindingRegistry.RegisterBindedAction(BackId);
+            Back.AddDefaultBinding(Key.Q);
+            TranslationPatcher.AddUITranslation("key." + BackId, "Menu Back");
+
+            Proceed = BindingRegistry.RegisterBindedAction(ProceedId);
+            Proceed.AddDefaultBinding(Key.E);
+            TranslationPatcher.AddUITranslation("key." + ProceedId, "Menu Proceed");
+        }
+
+        private static GameObject _lastSelected;
+        private static InputField _lastField;
+
+        /// <summary>True while a text field has keyboard focus (menu keys should then do nothing).</summary>
+        public static bool TypingInTextField()
+        {
+            var es = EventSystem.current;
+            var selected = es != null ? es.currentSelectedGameObject : null;
+            if (selected != _lastSelected)
+            {
+                _lastSelected = selected;
+                _lastField = selected != null ? selected.GetComponent<InputField>() : null;
+            }
+            return _lastField != null && _lastField.isFocused;
+        }
+    }
+
     // [CHANGED] Key presses that also work in menus. SRML-registered bindings live in the game's gameplay input set
     // (SRInput.Actions; menus use SRInput.PauseActions), which doesn't report presses on the main menu.
     // [SOURCE] InControl binding sources (PlayerAction.Bindings, KeyBindingSource / MouseBindingSource.GetState);

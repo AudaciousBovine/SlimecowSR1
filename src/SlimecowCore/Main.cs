@@ -26,6 +26,7 @@ namespace SlimecowCore
             ModSettings.FpsEnabled.Changed += _ => Features.Refresh();
 
             UI.MenuButtons.Init(); // [CHANGED] before the main menu scene finishes loading
+            MenuKeys.Register();   // [CHANGED] Menu Back / Menu Proceed keybinds (PreLoad only)
 
             Features = new FeatureRegistry(HarmonyPrefix, typeof(Main).Assembly, Log);
             Features.PreLoadAll(); // keybinds and other PreLoad-only registrations

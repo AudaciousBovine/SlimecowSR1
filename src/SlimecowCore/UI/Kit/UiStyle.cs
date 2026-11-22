@@ -24,6 +24,12 @@ namespace SlimecowCore.UI.Kit
         public static readonly Color MenuWhite = Color.white;                             // menu buttons, fields
         public static readonly Color SliderTrack = new Color32(0xD5, 0xDE, 0xE2, 0xFF);
         public static readonly Color SliderFill = Pink; // [CHANGED] slime pink (Mistress)
+        // [CHANGED] Colour picker channel sliders (Mistress): each fill in its channel's colour.
+        public static readonly Color ChannelRed = new Color32(0xE5, 0x39, 0x35, 0xFF);
+        public static readonly Color ChannelGreen = new Color32(0x43, 0xA0, 0x47, 0xFF);
+        public static readonly Color ChannelBlue = new Color32(0x1E, 0x88, 0xE5, 0xFF);
+        public static readonly Color ChannelAlpha = new Color32(0x9E, 0x9E, 0x9E, 0xFF);
+        public static readonly Color ModalShade = new Color(0f, 0f, 0f, 0.35f); // behind popups; click it to close
 
         // ---- Text ------------------------------------------------------------------------------------------------
         public const string FontName = "OpenSans SDF";                                      // the game's UI font

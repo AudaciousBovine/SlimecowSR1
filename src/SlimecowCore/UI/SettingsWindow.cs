@@ -39,10 +39,31 @@ namespace SlimecowCore.UI
             window.SetupCloseKey(frame);
             root.SetActive(true);
 
+            // [CHANGED] One colour picker per window, shared by all colour rows (drawn above the window).
+            window._picker = KitColorPicker.Create(root.transform);
+            window._back = new MenuKey(MenuKeys.Back);
+
             // Content: module tabs + setting rows. Built while active so layout can compute sizes.
-            try { SettingsLayout.Build(frame, window._cleanup); }
+            try { SettingsLayout.Build(frame, window._cleanup, window._picker); }
             catch (System.Exception e) { Main.Log.Error("SettingsWindow: building the content failed: " + e); }
             return window;
+        }
+
+        private KitColorPicker _picker;
+        private MenuKey _back;
+
+        // [CHANGED] Esc (the game's cancel) or Menu Back steps out one level: the picker first, then the window.
+        // Ignored while typing, so a "q" in a text box (or Esc leaving it) doesn't close anything.
+        // Replaces BaseUI.Update (which only knows cancel). [SOURCE] BaseUI decompile (Update / OnCancelPressed).
+        // [PERFORMANCE] Per frame while open: two key reads and a cached text-focus check.
+        public override void Update()
+        {
+            bool back = _back != null && _back.WasPressed(); // read every frame: MenuKey tracks the previous frame
+            bool cancel = SRInput.PauseActions.cancel.WasPressed;
+            if (!(back || cancel) || MenuKeys.TypingInTextField()) return;
+
+            if (_picker != null && _picker.IsOpen) _picker.Close();
+            else Close();
         }
 
         // Overlay canvas scaled like the game's windows; input lock like the Options window.

@@ -198,5 +198,18 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
 ### Next (agreed)
 - Button feel: `KitBounce` (hover 1.05×, press 0.95×) on main + pause menu buttons, staggered column fade-in.
 - Continue hover → save card as the tooltip (`KitTooltip` shows content).
-- Static / Animated menu background setting (static: 3D roots + FPSCamera off, `loading_bg` behind the menu).
+- ~~Static / Animated menu background~~ (done).
 - Dropped: Slimecow-menus fallback, credits corner, gamepad (unless published and requested).
+
+## Static menu background + dropdown fixes (2026-11-22, tested)
+- **Menu Background** setting (Animated / Static, default Animated, live; Main Settings → General → Main Menu).
+  Static (`MenuScene`): FPSCamera's Camera components off (AudioListener stays: music plays), roots Art, Slimes,
+  Fallthrough Net, Range Lights deactivated, `loading_bg` on a canvas at -2 in the MainMenu scene. Back to Animated
+  re-enables only what we switched off. Deactivate, not unload (menu scene is unloaded on game load anyway).
+  FPS looked unchanged at 144 = V-Sync cap; the gain shows as GPU usage.
+- `MenuCover.AddLoadingImage`: shared loading image, crop to fill (AspectRatioFitter EnvelopeParent).
+- **KitDropdownPlacer** (all kit dropdowns + attached kit lists): list moved to the root canvas (unclipped), height
+  corrected (TMP shrinks a short list ignoring the viewport inset: last row was cut), opens up when it doesn't fit
+  below; hides the tooltip. Rule for all dropdowns: up to 5 rows visible.
+- **Tooltips:** own canvas at `UiStyle.TooltipSorting` 30001 (above TMP lists at 30000); select-tooltip only for
+  keyboard / gamepad selection (mouse clicks flashed it).

@@ -40,7 +40,7 @@ Rules agreed this session (details in `status/Core.md`):
 
 | Area | State | Status file |
 |---|---|---|
-| **Core** (hub, shared API, build) | Settings, menus, Save Manager, New Game / Edit Save, loading cover + menu character done; menu polish in progress | `status/Core.md` |
+| **Core** (hub, shared API, build) | Settings, menus, Save Manager, New Game / Edit Save, loading cover, menu character, static background done; menu polish in progress | `status/Core.md` |
 | **Core QoL** (former SlimecowQoL) | FPS Counter done and tested | `status/QoL.md` |
 | **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
 | **Survival** | Crouch done and tested; needs/statuses planned | `status/Survival.md` |

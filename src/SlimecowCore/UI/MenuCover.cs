@@ -43,7 +43,7 @@ namespace SlimecowCore.UI
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = SortingOrder;
                 root.AddComponent<GraphicRaycaster>(); // swallows clicks meant for the menu below
-                AddBackground(root.transform);
+                AddLoadingImage(root.transform);
                 _cover = root.AddComponent<Cover>();
                 _cover.Begin(lift, hide);
             }
@@ -56,19 +56,30 @@ namespace SlimecowCore.UI
             if (_cover != null) _cover.BeginHide();
         }
 
-        private static void AddBackground(Transform parent)
+        /// <summary>
+        /// Adds the game's loading image under <paramref name="parent"/> (a full-screen rect), cropped to fill: aspect
+        /// kept, edges trimmed on screens that aren't 16:9 (Mistress). Plain colour when the image isn't found.
+        /// Shared by the cover and the static menu background, so both look identical.
+        /// </summary>
+        internal static Image AddLoadingImage(Transform parent)
         {
             var go = new GameObject(BackgroundName, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var image = go.AddComponent<Image>();
-            Kit.Kit.Fill(image.rectTransform, 0f, 0f, 0f, 0f);
+            image.raycastTarget = false;
             var sprite = LoadingSprite();
-            if (sprite != null) image.sprite = sprite;
-            else
+            if (sprite == null)
             {
+                Kit.Kit.Fill(image.rectTransform, 0f, 0f, 0f, 0f);
                 image.color = FallbackColor;
                 Main.Log.Warn("MenuCover: loading image not found; plain colour used.");
+                return image;
             }
+            image.sprite = sprite;
+            var fitter = go.AddComponent<AspectRatioFitter>(); // [SOURCE] Unity UI: EnvelopeParent = crop to fill
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = sprite.rect.width / sprite.rect.height;
+            return image;
         }
 
         // The game's loading image, read from its LoadingUI template.

@@ -49,6 +49,10 @@ namespace SlimecowCore.UI.Kit
         public static readonly Color Disabled = new Color32(0x80, 0x80, 0x80, 0xFF); // 50 %
         public const float FadeSeconds = 0.1f;
 
+        // ---- Draw order ------------------------------------------------------------------------------------------
+        // [CHANGED] TMP_Dropdown gives open lists their own canvas at 30000; tooltips must be above them.
+        public const int TooltipSorting = 30001;
+
         // ---- Sizes -----------------------------------------------------------------------------------------------
         public const float RowHeight = 50f;
         public const float ControlWidth = 300f;

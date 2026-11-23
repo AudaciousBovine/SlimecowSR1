@@ -80,6 +80,12 @@ namespace SlimecowCore
             .WithChoices(UI.MenuButtons.TitleNames, UI.MenuButtons.TitleLabels)
             .ShowIn(CoreSettings.MainTab, "General", MainMenu);
 
+        // [CHANGED] Main menu background (Mistress): the 3D scene, or only the loading image (no 3D rendered). Live.
+        internal static readonly EnumSetting<UI.MenuBackground> MenuBackground = Group.Enum("menuBackground",
+                UI.MenuBackground.Animated, "Menu Background",
+                "Animated: the 3D scene. Static: the loading image only (lighter on the graphics card).", MainMenu)
+            .ShowIn(CoreSettings.MainTab, "General", MainMenu);
+
         // [CHANGED] Shown under Main Settings → General in a "Main Menu" section; short labels (Mistress).
         internal static readonly BoolSetting HideSr2Advert = Group.Bool("hideSr2Advert", false,
             "Hide Advertisement", "Hides the Slime Rancher 2 announcement (\"Available Now!\") on the main menu.", MainMenu)

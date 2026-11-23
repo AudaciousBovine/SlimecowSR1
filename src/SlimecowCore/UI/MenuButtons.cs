@@ -52,6 +52,7 @@ namespace SlimecowCore.UI
 
             SceneManager.sceneLoaded += OnSceneLoaded; // lives for the whole session, so no unregister needed
             LanguageCorner.Init(); // [CHANGED] shared language selector in all menus (Mistress)
+            MenuScene.Init();      // [CHANGED] Menu Background setting (live)
             // [CHANGED] Live: re-apply when the toggles change (no-op while no main menu exists).
             ModSettings.HideSr2Advert.Changed += _ => ApplyOptionalParts();
             ModSettings.HideMenuLinks.Changed += _ => ApplyOptionalParts();

@@ -169,6 +169,7 @@ namespace SlimecowCore.UI.Kit
             dropdown.template = template;
             dropdown.itemText = itemLabel;
             template.gameObject.SetActive(false); // TMP_Dropdown shows clones of it
+            KitDropdownPlacer.AddTo(dropdown); // [CHANGED] unclipped list, opens up when there's no room below
         }
 
         // ---- Text field ------------------------------------------------------------------------------------------

@@ -49,6 +49,12 @@ namespace SlimecowCore.UI.Kit
             tooltip._text.enableWordWrapping = true;
             Kit.Fill(tooltip._text.rectTransform, Padding, Padding, Padding, Padding);
 
+            // [CHANGED] Own sorting canvas above everything, incl. TMP dropdown lists (Mistress: it drew under them).
+            // Set while the box is still active (a nested canvas can drop overrideSorting set while inactive).
+            var sorting = box.gameObject.AddComponent<Canvas>();
+            sorting.overrideSorting = true;
+            sorting.sortingOrder = UiStyle.TooltipSorting;
+
             box.gameObject.SetActive(false);
             return tooltip;
         }
@@ -146,7 +152,12 @@ namespace SlimecowCore.UI.Kit
 
         public void OnPointerEnter(PointerEventData e) { if (ShowOnHover) KitTooltip.For(transform)?.ShowAtCursor(Text); }
         public void OnPointerExit(PointerEventData e) { if (ShowOnHover) KitTooltip.For(transform)?.Hide(); }
-        public void OnSelect(BaseEventData e) { if (ShowOnSelect) KitTooltip.For(transform)?.ShowBeside((RectTransform)transform, Text); }
+        // [CHANGED] Keyboard / gamepad selection only: a mouse click also selects, which flashed the tooltip (e.g. as a
+        // dropdown opened). Mouse users get the hover tooltip.
+        public void OnSelect(BaseEventData e)
+        {
+            if (ShowOnSelect && !(e is PointerEventData)) KitTooltip.For(transform)?.ShowBeside((RectTransform)transform, Text);
+        }
         public void OnDeselect(BaseEventData e) { if (ShowOnSelect) KitTooltip.For(transform)?.Hide(); }
 
         private void OnDisable() => KitTooltip.For(transform)?.Hide(); // e.g. page switched while hovering

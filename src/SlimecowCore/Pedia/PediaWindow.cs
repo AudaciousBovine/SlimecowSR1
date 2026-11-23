@@ -23,13 +23,14 @@ namespace SlimecowCore.Pedia
     internal sealed class PediaWindow : BaseUI
     {
         /// <summary>The device's top-level categories (Mistress's order).</summary>
-        internal enum Category { Codex, Gadgets, Info, Market, Map }
+        internal enum Category { Codex, Gadgets, Info, Market, Achievements, Map } // [CHANGED] Achievements (Mistress)
 
         private const string WindowName = "Slimecow Slimepedia";
         private static readonly Vector2 WindowSize = new Vector2(1600f, 1000f); // [CHANGED] taller: room for the header
-        private static readonly string[] CategoryLabels = { "Codex", "Gadgets", "Info", "Market", "Map" };
+        private static readonly string[] CategoryLabels = { "Codex", "Gadgets", "Info", "Market", "Achievements", "Map" };
         private static readonly string[] CategoryIcons =
-            { UiSprites.PediaTabCodex, UiSprites.PediaTabGadgets, UiSprites.PediaTabInfo, UiSprites.PediaTabMarket, UiSprites.PediaTabMap };
+            { UiSprites.PediaTabCodex, UiSprites.PediaTabGadgets, UiSprites.PediaTabInfo, UiSprites.PediaTabMarket,
+              UiSprites.PediaTabAchievements, UiSprites.PediaTabMap };
         private const float Inset = 34f;            // frame edge (art margin + lip) to content
         private const float BottomInset = 30f;      // [CHANGED] was 48: less empty space under the tabs (Mistress)
         private static readonly Vector2 TabSize = new Vector2(110f, 84f); // [CHANGED] icon tabs
@@ -56,6 +57,8 @@ namespace SlimecowCore.Pedia
         private RectTransform _listPanel;
         private TextMeshProUGUI _placeholder; // Market / Map until steps 4–5
         private PediaPage _page;
+        private RectTransform _infoPanel;
+        private PediaAchievements _achievements; // [CHANGED]
         private GameObject _hints; // [CHANGED] filter click hints (bottom left)
         private MenuKey _back;
         private MenuKey _pediaKey; // the Slimepedia key closes it too (Mistress)
@@ -79,6 +82,7 @@ namespace SlimecowCore.Pedia
 
             bool plainKey = id == PediaDirector.DEFAULT_PEDIA_ENTRY; // the key asks for BASICS: reopen the last category
             window.Show(plainKey ? _lastCategory : PediaCatalog.CategoryOf(id), plainKey ? (PediaDirector.Id?)null : id);
+
             return window;
         }
 
@@ -127,7 +131,9 @@ namespace SlimecowCore.Pedia
             _grid = new PediaGrid(_listPanel, PanelPadding, ShowEntry);
             _placeholder = Kit.Label(panels, "", UiStyle.HeaderSize, UiStyle.TextDark, TextAlignmentOptions.Center);
             Kit.Fill(_placeholder.rectTransform, 0f, 0f, 0f, 0f);
-            _page = new PediaPage(Panel(panels, "Info", false), PanelPadding); // [CHANGED] step 3: the full page
+            _infoPanel = Panel(panels, "Info", false);
+            _page = new PediaPage(_infoPanel, PanelPadding); // step 3: the full page
+            _achievements = new PediaAchievements(panels, PanelPadding); // [CHANGED] whole-screen achievements
         }
 
         // Category tabs along the bottom, centred (Mistress): icon buttons, the open one shown pressed.
@@ -144,11 +150,18 @@ namespace SlimecowCore.Pedia
             var normal = new KitFrameButton.Look(UiSprites.FrameBoxy, UiStyle.FrameOrange);
             var hover = new KitFrameButton.Look(UiSprites.FrameBoxyGlow, UiStyle.FrameHover);
             var pressed = new KitFrameButton.Look(UiSprites.FrameBoxy, UiStyle.FramePressed);
+            // [CHANGED] Map sits on its own at the right end of the bar (Mistress); the others stay centred.
+            var mapSlot = Kit.NewRect(body, "Map Tab");
+            mapSlot.anchorMin = mapSlot.anchorMax = mapSlot.pivot = new Vector2(1f, 0f);
+            mapSlot.sizeDelta = TabSize;
+            Kit.Row(mapSlot, 0f);
+
             var categories = (Category[])Enum.GetValues(typeof(Category));
             for (int i = 0; i < categories.Length; i++)
             {
                 var category = categories[i];
-                var tab = KitFrameButton.Create(row, "Tab " + CategoryLabels[i], UiSprites.Get(CategoryIcons[i]), TabSize,
+                var parent = category == Category.Map ? mapSlot : row;
+                var tab = KitFrameButton.Create(parent, "Tab " + CategoryLabels[i], UiSprites.Get(CategoryIcons[i]), TabSize,
                                                 normal, hover, pressed, TabCorners, TabIconInset, CategoryLabels[i]);
                 tab.Clicked += button => { if (button == PointerEventData.InputButton.Left) Show(category, null); };
                 _tabs[i] = tab;
@@ -262,18 +275,24 @@ namespace SlimecowCore.Pedia
             {
                 _category = category;
                 for (int i = 0; i < _tabs.Length; i++) _tabs[i].Selected = i == (int)category;
-                if (category == Category.Market || category == Category.Map)
+                if (category == Category.Market || category == Category.Achievements || category == Category.Map)
                 {
                     // [TEMPORARY] steps 4–5 (market prices, opening the map).
                     _listPanel.gameObject.SetActive(false);
+                    bool achievements = category == Category.Achievements;
+                    _infoPanel.gameObject.SetActive(!achievements); // [CHANGED] Achievements: one panel over the whole screen
+                    if (achievements) _achievements.Show(this); else _achievements.Hide();
                     _hints.SetActive(false);
-                    _placeholder.text = category == Category.Market ? "Market: coming in step 4" : "Map: coming in step 5";
+                    _placeholder.text = category == Category.Market ? "Market: coming in step 4"
+                        : category == Category.Achievements ? "" : "Map: coming in step 5";
                     ShowEntry(null);
                     return;
                 }
                 _lastCategory = category;
                 _placeholder.text = "";
                 _listPanel.gameObject.SetActive(true);
+                _infoPanel.gameObject.SetActive(true);
+                _achievements.Hide();
                 _hints.SetActive(true);
                 _grid.Show(category, select);
             }

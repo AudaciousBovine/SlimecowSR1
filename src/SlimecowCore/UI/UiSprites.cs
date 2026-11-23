@@ -37,6 +37,7 @@ namespace SlimecowCore.UI
         public const string PediaTabMarket = "Icon_Pedia_Tab_Market";
         public const string PediaTabMap = "Icon_Pedia_Tab_Map";
         public const string PediaTabContacts = "Icon_Pedia_Tab_Contacts"; // later (Mistress)
+        public const string PediaTabAchievements = "Icon_Pedia_Tab_Achievements"; // [CHANGED]
         public const string PediaHintContains = "Icon_Pedia_Hint_Contains";  // [CHANGED] filter click hints (Mistress)
         public const string PediaHintIncludes = "Icon_Pedia_Hint_Includes";
         public const string PediaHintExclude = "Icon_Pedia_Hint_Exclude";
@@ -126,7 +127,7 @@ namespace SlimecowCore.UI
             // [CHANGED] 123×143: 7 px margin (Glow: its glow), ~10 px corners, shaded lip in the bottom ~30 rows
             // (measured 2026-11-22).
             { PediaTabCodex, default }, { PediaTabGadgets, default }, { PediaTabInfo, default },
-            { PediaTabMarket, default }, { PediaTabMap, default }, { PediaTabContacts, default },
+            { PediaTabMarket, default }, { PediaTabMap, default }, { PediaTabContacts, default }, { PediaTabAchievements, default },
             { PediaHintContains, default }, { PediaHintIncludes, default }, { PediaHintExclude, default },
             { PediaHintAdd, default },
             { FrameBoxy,     new Entry(null, BoxyBorder) },

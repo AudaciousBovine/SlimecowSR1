@@ -229,6 +229,10 @@ namespace SlimecowCore.UI
             // [CHANGED] Fewer buttons, clearer quit choices (Mistress).
             SetChildActive(column, PauseReportName, false);
             SetChildActive(column, PauseScreenshotName, false);
+            // [CHANGED] Achievements live in the Slimecow Slimepedia now (Mistress); PauseMenu.Awake only shows it once.
+            if (pause.achievementsButton != null) pause.achievementsButton.gameObject.SetActive(false);
+            // [CHANGED] Not needed: the Slimepedia has its own key (Mistress). It also opened the game's own window directly.
+            if (pause.pediaButton != null) pause.pediaButton.gameObject.SetActive(false);
             var quit = column.Find(QuitButtonName);
             if (quit != null)
             {
@@ -291,12 +295,22 @@ namespace SlimecowCore.UI
             MoveVersionToCorner(menu);
             _menu = menu;
             ApplyOptionalParts();
-            SettingsContent.Prewarm(); // [CHANGED] settings window ready before it's opened (no-op when already built)
+            // [CHANGED] Settings pre-build waits until the menu intro has played (it took frames from the cascade).
+            _runner.StartCoroutine(PrewarmSettingsLater());
             _mainStagger = AddMotion(container, playOnEnable: false); // [CHANGED] intro played by the cover's fade
         }
 
         // ---- Motion ([CHANGED] Mistress: button feel) ---------------------------------------------------------------
         private static Kit.KitStagger _mainStagger; // the main menu column's intro (null / destroyed outside it)
+        private const float SettingsPrewarmDelay = 1.5f; // [CHANGED] seconds after the menu shows: after its intro
+
+        // [CHANGED] Pre-builds the Settings window once the main menu intro has played (no-op when already built;
+        // opening Settings earlier just builds it then).
+        private static IEnumerator PrewarmSettingsLater()
+        {
+            yield return new WaitForSecondsRealtime(SettingsPrewarmDelay);
+            SettingsContent.Prewarm();
+        }
 
         // Bounce on every button of a column, plus a staggered intro for the column. Fail soft.
         private static Kit.KitStagger AddMotion(Transform column, bool playOnEnable)
@@ -312,12 +326,14 @@ namespace SlimecowCore.UI
             catch (System.Exception e) { Main.Log.Error("MenuButtons: adding button motion failed: " + e); return null; }
         }
 
-        // The cover starts fading: the column, then the language selector, appear one after another.
+        // The cover starts fading: the buttons wait (invisible) until it has gone, then cascade in like the pause menu's,
+        // then the language selector. [CHANGED] Mistress: starting with the fade hid most of the cascade behind the cover.
         private static void PlayMainMenuIntro()
         {
             if (_mainStagger == null) return;
+            _mainStagger.StartDelay = MenuCover.FadeSeconds;
             _mainStagger.Play();
-            LanguageCorner.PlayIntro();
+            LanguageCorner.PlayIntro(MenuCover.FadeSeconds);
         }
 
         // [CHANGED] Language selector: out of the button column (so it re-lays out), then handed to LanguageCorner.

@@ -25,6 +25,7 @@ namespace SlimecowCore.UI.Kit
         public const float Stiffness = 320f;  // spring strength
         public const float Damping = 18f;     // below critical (~36): a small overshoot
         public const float MaxStep = 1f / 30f; // larger frame steps are split (stable on hitches)
+        public const float MaxFrameStep = 1f / 30f; // [CHANGED] time a single frame may advance an animation
         public const float SettleDistance = 0.001f, SettleSpeed = 0.01f;
 
         /// <summary>Advances a damped spring towards <paramref name="target"/> by <paramref name="dt"/> seconds.</summary>
@@ -117,7 +118,9 @@ namespace SlimecowCore.UI.Kit
         {
             while (true)
             {
-                float dt = Time.unscaledDeltaTime;
+                // [CHANGED] At most one normal step per frame: a long frame (e.g. just after a scene load) no longer skips
+                // the fade / spring, so intros stay visible (Mistress: main menu buttons "popped" instead of animating).
+                float dt = Mathf.Min(Time.unscaledDeltaTime, KitMotion.MaxFrameStep);
                 if (!IntroStep(dt))
                 {
                     float target = Target();

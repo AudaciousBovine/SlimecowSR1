@@ -22,7 +22,7 @@ namespace SlimecowCore.UI
         private const string BackgroundName = "Background"; // child of the LoadingUI template (UI dump)
         private const int SortingOrder = 1000;              // above the game's LoadingUI (999) and LanguageCorner (500)
         private const float MinSeconds = 0.5f;              // Mistress
-        private const float FadeSeconds = 0.25f;            // Mistress
+        internal const float FadeSeconds = 0.25f;           // Mistress (internal: the menu intro waits for the fade)
         private const float TimeoutSeconds = 5f;            // hide anyway if Hide is never called
         private static readonly Color FallbackColor = new Color(0.1f, 0.1f, 0.14f, 1f); // template missing
 

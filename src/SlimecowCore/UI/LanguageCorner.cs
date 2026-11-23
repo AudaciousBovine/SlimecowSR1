@@ -40,9 +40,12 @@ namespace SlimecowCore.UI
         private static Kit.KitStagger _stagger;
 
         /// <summary>[CHANGED] Replays the selector's intro (the main menu's, when the loading cover fades).</summary>
-        internal static void PlayIntro()
+        internal static void PlayIntro(float extraDelay = 0f) // [CHANGED] extraDelay: e.g. wait for the menu cover's fade
         {
-            if (_stagger != null && _content != null && _content.activeInHierarchy) _stagger.Play();
+            if (_stagger == null || _content == null || !_content.activeInHierarchy) return;
+            _stagger.StartDelay = IntroDelay + extraDelay;
+            _stagger.Play();
+            _stagger.StartDelay = IntroDelay; // back to normal for the pause menu
         }
 
         private static MenuPlacement _placement; // [CHANGED] Core settings "Language Selector" (Mistress), all menus

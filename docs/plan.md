@@ -408,7 +408,8 @@ from vanilla.
   - Pause menu: bubble buttons, Settings in place of Options, Report / Screenshot hidden, Quit To Menu / Quit To
     Desktop.
   - **Save Manager** (replaces Load Game) with save cards; **New Game / Edit Save** share one window (name, icon,
-    mode in categories; Edit writes the save, mode changes limited). Next: Slimecow save data; Copy and gamepad
+    mode in categories; Edit writes the save, mode changes limited). Save info file per game (created, play time, ranch level, zones, corral slimes, discoveries). Next: in-game
+    save data via SRML world data when a feature needs it; Copy and gamepad
     bindings later.
 - **Settings main tabs (decided):** **Game settings**, **Input**, **Help**, then a small gap, then the **mod settings**
   (Core, Ecology, Survival, …). Within a module, the **Debug** subtab is last (done: debug settings declared last).
@@ -425,7 +426,8 @@ from vanilla.
 - Research (dnSpy): NewGameUI, LoadGameUI, OptionsUI (have it), AutoSaveDirector (list / start / load / delete saves).
 - **Load Game details:** layout, rename the slot and change its icon, show money and day, show the game mode and
   game settings.
-- **Core save data:** SRML's save system (`SRML.SR.SaveSystem`) if it turns out good enough.
+- **Core save data (decided 2026-11-22):** main-menu info in our own `<game>.slimecow.json` (written from SRML's save
+  callback); in-game Slimecow state in SRML's world data (`SaveRegistry` delegates), which travels with each save.
 - **Settings controls:** mostly sliders. The settings UI is rebuilt to support more element types.
 - **Popups:** smaller, or re-anchored, or a compact notification style instead of the big info panel.
 

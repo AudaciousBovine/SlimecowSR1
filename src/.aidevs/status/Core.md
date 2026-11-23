@@ -163,6 +163,20 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
   newest save file only, `.sav.bak` only on mode change, allowed-change table: Classic ↔ Casual, Rush locked; future
   Survival / Hardcore rules noted). "Adventure" is shown as "Classic" (`SaveCard.ModeName`).
 
+## Save info for the Save Manager (done and tested 2026-11-22)
+- `Saves/SaveInfo.cs`: `<game>.slimecow.json` next to the saves (FileStorageProvider.SavePath), keyed by the game's
+  name (save files rotate). Written from SRML's `SaveRegistry.RegisterWorldDataSaveDelegate` (fires on every game
+  save; no patch); `SRCallbacks.OnSaveGameLoaded` marks the play-time start. Deleted with the save.
+- Values: created (first save), play time (`Time.time` between load and saves: stops while paused), ranch level
+  (1 + `ProgressDirector.HasProgress(UNLOCK_OVERGROWTH/GROTTO/DOCKS/LAB)`), zones (1 + Slimepedia REEF, QUARRY, MOSS,
+  DESERT, RUINS, WILDS, VALLEY entered), corral slimes (`Identifiable.IsSlime` actors where `CorralRegion.IsWithin`),
+  discoveries (Slimepedia unlocked minus `GetInitUnlocked`; saves without info: game count − 26).
+- Card: day + 1 (the game counts from 0); right column "play time · last played" / "Created date · version".
+  Older saves show "–" until saved once (Mistress: fine).
+- Lessons: the Slimepedia starts with the ranch expansions, The Ranch and the Slime Sea unlocked, so it can't measure
+  purchases (use ProgressDirector). SRML's own per-save data (`<save>.mod`) is only readable while a game loads, so
+  main-menu info needs our own file; Slimecow's in-game state will use SRML world data.
+
 ### Next (ask Mistress)
-- **Slimecow save data** (next, 2026-11-22): per-save data (fills the card's ranch, slimes, zones, created; play time).
-- Gamepad bindings. Maybe hide the language selector on the loading screen. Menu Proceed has no use yet.
+- Options: **Copy** in the Save Manager; Slimecow's in-game save data via SRML world data (modifiers, Survival);
+  gamepad bindings; Main Menu remake; maybe hide the language selector on the loading screen. Menu Proceed has no use.

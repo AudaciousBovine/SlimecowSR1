@@ -131,3 +131,7 @@ Mark recent work in code so it can be reviewed:
 - SRML BindingRegistry actions belong to the gameplay input set (`SRInput.Actions`), which doesn't report presses
   on the main menu (menus use `SRInput.PauseActions`). Use Core's `MenuKey` for keys that must work in menus.
 - New enum values can only be added in `PreLoad`. `GameContext.Instance` is null until `Load`.
+- Unity skips `OnDestroy` on objects that were never active (e.g. UI prebuilt hidden): unsubscribe explicitly before
+  destroying them.
+- Getting a type's real API: read the game / SRML DLLs by reflection (PowerShell `ReflectionOnlyLoad` with an assembly
+  resolver for `SlimeRancher_Data/Managed`) when a decompile isn't at hand.

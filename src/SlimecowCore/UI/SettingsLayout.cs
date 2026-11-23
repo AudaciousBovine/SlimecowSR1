@@ -209,6 +209,9 @@ namespace SlimecowCore.UI
         {
             var page = Kit.Kit.NewRect(_scroll.Content, "Page " + settings.ModId + " " + category);
             Kit.Kit.Column(page, 6f);
+            // [CHANGED] Every later showing (tab switch, window reopened) replays the rows' pop-in (Mistress). Only
+            // animation: nothing is rebuilt. On the first visit the cascade builds and animates them instead.
+            Kit.KitStagger.AddTo(page.gameObject).StepSeconds = UiStyle.CascadeStep;
             // [CHANGED] Grouped by section (in order of each section's first appearance, settings in declaration order
             // within it), so a section's header appears once even if its settings are declared apart. No header for
             // settings without a section. Includes settings other modules show here (ShowIn), after the tab's own.

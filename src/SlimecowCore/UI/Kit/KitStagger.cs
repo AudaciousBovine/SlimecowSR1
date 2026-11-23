@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,6 +21,7 @@ namespace SlimecowCore.UI.Kit
         public bool PlayOnEnable = true;
 
         private static readonly List<KitBounce> Items = new List<KitBounce>(); // reused
+        private static readonly Predicate<KitBounce> IsSwitchedOff = b => !b.enabled || !b.gameObject.activeSelf;
 
         /// <summary>Adds a stagger to <paramref name="go"/> once (returns the existing one if present).</summary>
         public static KitStagger AddTo(GameObject go)
@@ -33,7 +35,11 @@ namespace SlimecowCore.UI.Kit
         /// <summary>Plays the entrance now (elements show at once when motion is off).</summary>
         public void Play()
         {
-            GetComponentsInChildren(false, Items);
+            // [CHANGED] Include objects still being switched on (Play may run from this object's OnEnable before its
+            // children count as active); skip ones that are switched off themselves (hidden buttons, filtered tiles).
+            GetComponentsInChildren(true, Items);
+            Items.RemoveAll(IsSwitchedOff);
+            if (Main.Log.DebugEnabled) Main.Log.Debug($"KitStagger '{name}': playing {Items.Count} intros."); // [CHANGED] diagnosis
             float delay = StartDelay;
             foreach (var item in Items)
             {

@@ -60,6 +60,9 @@ namespace SlimecowCore.Pedia
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = Columns;
             grid.childAlignment = TextAnchor.UpperCenter;
+            _replay = KitStagger.AddTo(_grid.gameObject); // [CHANGED] replays the pop-in on later visits
+            _replay.PlayOnEnable = false;
+            _replay.StepSeconds = UiStyle.CascadeStep;
 
             _group = _panel.gameObject.AddComponent<CanvasGroup>(); // [CHANGED] hidden by alpha (see SetVisible)
             SetVisible(false);
@@ -73,7 +76,12 @@ namespace SlimecowCore.Pedia
         internal void Show(MonoBehaviour host)
         {
             SetVisible(true);
-            if (_cascade != null) return; // already built or building
+            if (_cascade != null) // already built or building
+            {
+                // [CHANGED] Coming back to the tab replays the cards' pop-in (Mistress); only animation, nothing rebuilt.
+                if (!_cascade.Busy) _replay.Play();
+                return;
+            }
             try
             {
                 var director = SRSingleton<SceneContext>.Instance.AchievementsDirector;
@@ -99,6 +107,7 @@ namespace SlimecowCore.Pedia
         private static readonly AchievementsDirector.Achievement[] All =
             (AchievementsDirector.Achievement[])Enum.GetValues(typeof(AchievementsDirector.Achievement));
         private KitCascade _cascade;
+        private KitStagger _replay;
         private CanvasGroup _group;
 
         // One card: icon left (check mark on its corner once earned), name and requirement on the right, progress

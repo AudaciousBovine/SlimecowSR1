@@ -86,7 +86,10 @@ namespace SlimecowCore.UI.Kit
         /// </summary>
         public void PlayIntro(float delay)
         {
-            if (!KitMotion.Enabled || !isActiveAndEnabled) { ShowAtOnce(); return; }
+            // [CHANGED] Only "motion off" shows at once. An element that isn't switched on yet (its parent is being
+            // switched on and called us first, e.g. a settings page replaying its rows) gets its start state now and
+            // starts animating in its own OnEnable (Mistress: the replay "wasn't doing it").
+            if (!KitMotion.Enabled) { ShowAtOnce(); return; }
             if (_fade == null) _fade = GetComponent<CanvasGroup>();
             if (_fade == null) _fade = gameObject.AddComponent<CanvasGroup>(); // alpha only
             _fade.alpha = 0f;
@@ -113,7 +116,18 @@ namespace SlimecowCore.UI.Kit
 
         private void Run()
         {
-            if (_running == null && isActiveAndEnabled) _running = StartCoroutine(Animate());
+            if (_running != null) return;
+            if (isActiveAndEnabled) _running = StartCoroutine(Animate());
+            else _runOnEnable = true; // started by OnEnable
+        }
+
+        private bool _runOnEnable;
+
+        private void OnEnable()
+        {
+            if (!_runOnEnable) return;
+            _runOnEnable = false;
+            _running = StartCoroutine(Animate());
         }
 
         private IEnumerator Animate()
@@ -165,7 +179,9 @@ namespace SlimecowCore.UI.Kit
         private void Apply()
         {
             transform.localScale = _baseScale * _scale;
-            if (Lift) SetLifted(_scale > LiftThreshold);
+            // [CHANGED] Only hover / press lift (then it stays lifted while shrinking back). An intro's spring overshoot
+            // never does: lifted, items scrolled out of view showed over the frame while popping in (Mistress).
+            if (Lift) SetLifted(_scale > LiftThreshold && (Target() > 1f || _lifted));
         }
 
         // ---- Lift ([CHANGED] Mistress: a hovered save card grew and got clipped by its scroll list) --------------------

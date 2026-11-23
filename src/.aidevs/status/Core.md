@@ -278,3 +278,17 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
   Reusable (Mistress: e.g. save icons later).
 - Used on: main menu column (intro on `MenuCover.Fading`), pause menu column (intro on each pause), language
   selector (0.2 s after). Setting "Menu Animations" (Core → Main Menu, also Main Settings → General) → `KitMotion.Enabled`.
+
+## Cascades and motion polish (2026-11-23, tested)
+- `UI/Kit/KitCascade.cs`: one-per-frame build queue, each item popping in (KitBounce intro); `HoverBounce = false`
+  for intro-only items; `Clear()` / `Finish()`. Used by Slimepedia grid tiles, Achievements cards, Save Manager cards,
+  Settings pages (headers + rows on first visit; no prebuild any more; visited pages kept; a page left mid-cascade
+  is finished at once).
+- Replays: Settings pages (KitStagger on each page, PlayOnEnable) and Achievements (on returning to the tab) replay
+  the pop-in at `UiStyle.CascadeStep` (1/60 s); animation only, nothing rebuilt.
+- `KitBounce.Lift`: while hovered / pressed (and until shrunk back) the element draws on its own override-sorting
+  canvas above scroll clipping (save cards, Slimepedia tiles); intro overshoot never lifts.
+- Fixes / lessons: a parent's OnEnable runs before its children count as active (`isActiveAndEnabled` false), so
+  intros started from it now start in the child's own OnEnable, and KitStagger includes children still switching on.
+  Animation steps are capped at 1/30 s per frame (long frames after a scene load skipped the intro). Main menu intro
+  waits for the cover fade; pause menu Slimepedia and Achievements buttons hidden.

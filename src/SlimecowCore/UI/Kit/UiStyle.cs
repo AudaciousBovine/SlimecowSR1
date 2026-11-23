@@ -72,6 +72,7 @@ namespace SlimecowCore.UI.Kit
         public const float BounceIntroScale = 0.9f;
         public const float BounceIntroFade = 0.15f;
         public const float StaggerStep = 0.04f;
+        public const float CascadeStep = 1f / 60f; // [CHANGED] replayed cascades: about one frame apart, like the build
 
         // ---- Draw order ------------------------------------------------------------------------------------------
         // [CHANGED] TMP_Dropdown gives open lists their own canvas at 30000; tooltips must be above them.

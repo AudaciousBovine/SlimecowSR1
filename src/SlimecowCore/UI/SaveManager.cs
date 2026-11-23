@@ -174,6 +174,7 @@ namespace SlimecowCore.UI
             try
             {
                 _saves.DeleteGame(s.name);
+                Saves.SaveInfo.Delete(s.name); // [CHANGED] its Slimecow info too
                 Main.Log.Info($"Save '{s.displayName}' deleted.");
             }
             catch (Exception e) { Main.Log.Error($"SaveManager: deleting '{s.displayName}' failed: {e}"); }

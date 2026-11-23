@@ -31,6 +31,7 @@ namespace SlimecowCore
 
             UI.MenuButtons.Init(); // [CHANGED] before the main menu scene finishes loading
             MenuKeys.Register();   // [CHANGED] Menu Back / Menu Proceed keybinds (PreLoad only)
+            Saves.SaveInfo.Init(); // [CHANGED] per-game info for the Save Manager (SRML save callback; PreLoad)
 
             Features = new FeatureRegistry(HarmonyPrefix, typeof(Main).Assembly, Log);
             Features.PreLoadAll(); // keybinds and other PreLoad-only registrations

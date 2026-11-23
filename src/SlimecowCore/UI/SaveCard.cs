@@ -34,10 +34,13 @@ namespace SlimecowCore.UI
         private const float NameSize = 28f;
         private const float ValueSize = UiStyle.BodySize;
         private const int Padding = 8;
-        private const string Missing = "–"; // not in the game's summary yet
+        private const string Missing = "–"; // unknown (older saves have no Slimecow info until saved once)
+        private const string DateFormat = "d MMM yyyy";
         private const string ModeKeyPrefix = "m.gamemode_";
         private const string ClassicName = "Classic"; // [CHANGED] the game's Adventure mode (Mistress)
-        private const string CreatedLabel = " · Created ";
+        private const string Separator = " · ";
+        private const string CreatedLabel = "Created ";
+        private const int FirstDay = 1; // [CHANGED] the game counts days from 0; shown from Day 1 (Mistress)
         private static readonly Color Selected = new Color32(0xF6, 0xFF, 0xA1, 0xFF); // vanilla selected card
 
         // The game's modes → Mistress's mode icons (the old Rush mode shares Rush's).
@@ -100,20 +103,22 @@ namespace SlimecowCore.UI
             var column = Kit.Kit.Column(info, 0f);
             column.childAlignment = TextAnchor.MiddleLeft;
 
+            var extra = Saves.SaveInfo.Load(summary.name); // [CHANGED] Slimecow's per-game info (null = none yet)
             var r1 = Line(info);
             Text(r1, summary.displayName, NameSize, FontStyles.Bold, NameColumnMin, 1f);
-            Stat(r1, UiSprites.SaveDays, summary.day.ToString());
-            Stat(r1, UiSprites.SaveRanch, Missing);
-            Stat(r1, UiSprites.SaveZones, Missing);
-            Text(r1, LastPlayed(summary.saveTimestamp) + CreatedLabel + Missing, UiStyle.SmallSize, FontStyles.Normal,
+            Stat(r1, UiSprites.SaveDays, (summary.day + FirstDay).ToString());
+            Stat(r1, UiSprites.SaveRanch, Count(extra?.RanchExpansions));
+            Stat(r1, UiSprites.SaveZones, Count(extra?.Zones));
+            // [CHANGED] Right column (Mistress): play time · last played / created · version.
+            Text(r1, PlayTime(extra?.PlaySeconds) + Separator + LastPlayed(summary.saveTimestamp), UiStyle.SmallSize, FontStyles.Normal,
                  RightColumnWidth, 0f, true);
 
             var r2 = Line(info);
             Mode(r2, summary.gameMode);
             Stat(r2, UiSprites.SaveMoney, summary.currency.ToString("N0"));
-            Stat(r2, UiSprites.SaveSlimes, Missing);
-            Stat(r2, UiSprites.SaveDiscoveries, summary.pediaCount.ToString());
-            Text(r2, summary.version, UiStyle.SmallSize, FontStyles.Normal, RightColumnWidth, 0f, true);
+            Stat(r2, UiSprites.SaveSlimes, Count(extra?.CorralSlimes));
+            Stat(r2, UiSprites.SaveDiscoveries, Count(extra?.Discoveries ?? StarterAdjusted(summary.pediaCount)));
+            Text(r2, CreatedLabel + Date(extra?.Created) + Separator + summary.version, UiStyle.SmallSize, FontStyles.Normal, RightColumnWidth, 0f, true);
         }
 
         // ---- Cells ------------------------------------------------------------------------------------------------
@@ -190,6 +195,27 @@ namespace SlimecowCore.UI
             catch (Exception e) { Main.Log.Warn($"SaveCard: icon for '{summary.displayName}' not found: {e.Message}"); return null; }
         }
 
+        // [CHANGED] A value from Slimecow's info, or "–" when unknown (older saves until saved once).
+        private static string Count(int? value) => value.HasValue ? value.Value.ToString() : Missing;
+
+        // [CHANGED] Saves without Slimecow info: the game's count minus the entries every new game starts with (Mistress
+        // counted 26). Saves with info store the exact value (from the game's own starting list).
+        private const int StarterPediaEntries = 26;
+        private static int StarterAdjusted(int pediaCount) => Math.Max(0, pediaCount - StarterPediaEntries);
+
+        // "45m", "3h 05m"; "–" when unknown. Under a minute reads as "<1m".
+        private static string PlayTime(double? seconds)
+        {
+            if (!seconds.HasValue) return Missing;
+            var t = TimeSpan.FromSeconds(seconds.Value);
+            if (t.TotalMinutes < 1d) return "<1m";
+            int hours = (int)t.TotalHours;
+            return hours > 0 ? $"{hours}h {t.Minutes:00}m" : $"{t.Minutes}m";
+        }
+
+        private static string Date(DateTimeOffset? when) =>
+            when.HasValue ? when.Value.ToLocalTime().ToString(DateFormat) : Missing;
+
         /// <summary>"Today", "Yesterday", "N days ago", or the date for older saves (local time).</summary>
         internal static string LastPlayed(DateTimeOffset when)
         {
@@ -199,7 +225,7 @@ namespace SlimecowCore.UI
             if (days <= 0) return "Today";
             if (days == 1) return "Yesterday";
             if (days < 30) return days + " days ago";
-            return local.ToString("d MMM yyyy");
+            return local.ToString(DateFormat);
         }
     }
 }

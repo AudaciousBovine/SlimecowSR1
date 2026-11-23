@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using SlimecowCore.Settings;
 using SlimecowCore.UI;
 using SlimecowCore.UI.Kit;
@@ -68,25 +67,23 @@ namespace SlimecowCore.Pedia
 
         /// <summary>
         /// Shows the panel. [CHANGED] The first time (per device open) the cards cascade in, one per frame, top to bottom
-        /// and left to right, each popping in with the button bounce (Mistress): the build is spread out and it looks
-        /// deliberate. <paramref name="host"/> runs the cascade.
+        /// and left to right, each popping in with the button bounce (Mistress; KitCascade). <paramref name="host"/> runs
+        /// the cascade.
         /// </summary>
         internal void Show(MonoBehaviour host)
         {
             SetVisible(true);
-            if (_cascading || _next >= _all.Length) return;
-            _cascading = true;
-            host.StartCoroutine(Cascade());
-        }
-
-        private IEnumerator Cascade()
-        {
-            while (_next < _all.Length)
+            if (_cascade != null) return; // already built or building
+            try
             {
-                try { BuildNext(); }
-                catch (Exception e) { Main.Log.Error("PediaAchievements: building the cards failed: " + e); yield break; }
-                yield return null;
+                var director = SRSingleton<SceneContext>.Instance.AchievementsDirector;
+                var text = SRSingleton<GameContext>.Instance.MessageDirector.GetBundle(Bundle);
+                director.GetOverallProgress(out int earned, out int total);
+                _overall.text = GameText.Format("m.achieve_overall_progress", "{0} / {1}", earned, total);
+                _cascade = new KitCascade(host);
+                foreach (var achievement in All) _cascade.Add(() => Card(director, text, achievement));
             }
+            catch (Exception e) { Main.Log.Error("PediaAchievements: showing the cards failed: " + e); }
         }
 
         internal void Hide() => SetVisible(false);
@@ -99,25 +96,9 @@ namespace SlimecowCore.Pedia
             _group.blocksRaycasts = visible;
         }
 
-        private void BuildNext()
-        {
-            if (_director == null)
-            {
-                _director = SRSingleton<SceneContext>.Instance.AchievementsDirector;
-                _text = SRSingleton<GameContext>.Instance.MessageDirector.GetBundle(Bundle);
-                _director.GetOverallProgress(out int earned, out int total);
-                _overall.text = GameText.Format("m.achieve_overall_progress", "{0} / {1}", earned, total);
-            }
-            var card = Card(_director, _text, _all[_next++]);
-            KitBounce.AddTo(card).PlayIntro(0f); // pops in (shows at once when Menu Animations is off)
-        }
-
-        private bool _cascading;
-        private static readonly AchievementsDirector.Achievement[] _all =
+        private static readonly AchievementsDirector.Achievement[] All =
             (AchievementsDirector.Achievement[])Enum.GetValues(typeof(AchievementsDirector.Achievement));
-        private int _next;
-        private AchievementsDirector _director;
-        private MessageBundle _text;
+        private KitCascade _cascade;
         private CanvasGroup _group;
 
         // One card: icon left (check mark on its corner once earned), name and requirement on the right, progress

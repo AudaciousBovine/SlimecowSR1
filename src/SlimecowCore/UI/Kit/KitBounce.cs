@@ -53,6 +53,8 @@ namespace SlimecowCore.UI.Kit
         public float PressScale = UiStyle.BouncePress;
         public float IntroScale = UiStyle.BounceIntroScale;
         public float IntroFadeSeconds = UiStyle.BounceIntroFade;
+        /// <summary>[CHANGED] Draw above clipping (scroll lists) while enlarged, e.g. cards in a list. See SetLifted.</summary>
+        public bool Lift;
 
         private Vector3 _baseScale;
         private float _scale = 1f, _velocity;
@@ -160,7 +162,40 @@ namespace SlimecowCore.UI.Kit
             Apply();
         }
 
-        private void Apply() => transform.localScale = _baseScale * _scale;
+        private void Apply()
+        {
+            transform.localScale = _baseScale * _scale;
+            if (Lift) SetLifted(_scale > LiftThreshold);
+        }
+
+        // ---- Lift ([CHANGED] Mistress: a hovered save card grew and got clipped by its scroll list) --------------------
+        // While enlarged, the element draws on its own canvas (override sorting, just above its window): a RectMask2D
+        // doesn't clip graphics below a nested override-sorting canvas, so it can bounce out over the frame. Back at
+        // normal size it drops into the list again (clipped as usual). The nested canvas needs its own raycaster.
+        // [SOURCE] Unity UI MaskUtilities.GetRectMaskForClippable (override-sorting canvases stop RectMask2D clipping).
+        // [PERFORMANCE] A canvas toggle when an element starts / stops being enlarged.
+        private const float LiftThreshold = 1.001f;
+        private const int LiftSorting = 1; // above its window canvas; tooltips (30001) still go over it
+        private Canvas _liftCanvas;
+        private bool _lifted;
+
+        private void SetLifted(bool lifted)
+        {
+            if (lifted == _lifted) return;
+            _lifted = lifted;
+            if (_liftCanvas == null)
+            {
+                if (!lifted) return;
+                _liftCanvas = gameObject.AddComponent<Canvas>();
+                gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+            }
+            _liftCanvas.overrideSorting = lifted;
+            if (lifted)
+            {
+                var root = _liftCanvas.rootCanvas;
+                _liftCanvas.sortingOrder = (root != null ? root.sortingOrder : 0) + LiftSorting;
+            }
+        }
 
         // Never left half-hidden or mid-bounce (e.g. a menu closed during an intro).
         private void OnDisable()

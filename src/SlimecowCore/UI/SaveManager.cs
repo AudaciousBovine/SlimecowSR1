@@ -105,17 +105,33 @@ namespace SlimecowCore.UI
         // ---- Saves ------------------------------------------------------------------------------------------------
 
         // (Re)builds the cards, most recently played first, and selects the first.
+        // [CHANGED] Cards pop in one per frame with the bounce (Mistress; KitCascade); the first is selected once built.
         private void Refresh()
         {
+            if (_cascade == null) _cascade = new KitCascade(this);
+            _cascade.Clear();
             foreach (var card in _cards) if (card != null) Destroy(card.gameObject);
             _cards.Clear();
-            _selected = null;
+            Select(null);
 
-            foreach (var summary in LatestSummaries())
-                _cards.Add(SaveCard.Create(_list, summary, Select));
-            _empty.gameObject.SetActive(_cards.Count == 0);
-            Select(_cards.Count > 0 ? _cards[0] : null);
+            var summaries = LatestSummaries();
+            _empty.gameObject.SetActive(summaries.Count == 0);
+            for (int i = 0; i < summaries.Count; i++)
+            {
+                var summary = summaries[i];
+                bool first = i == 0;
+                _cascade.Add(() =>
+                {
+                    var card = SaveCard.Create(_list, summary, Select);
+                    KitBounce.AddTo(card.gameObject).Lift = true; // [CHANGED] bounces out over the list's edge
+                    _cards.Add(card);
+                    if (first) Select(card);
+                    return card.gameObject;
+                });
+            }
         }
+
+        private KitCascade _cascade;
 
         // One summary per game (its newest save), newest first. [SOURCE] LoadGameUI: [0] of each display name's list.
         private List<GameData.Summary> LatestSummaries()

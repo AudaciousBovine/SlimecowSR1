@@ -128,7 +128,7 @@ namespace SlimecowCore.Pedia
             Kit.Fill(panels, ScreenPadding, ScreenPadding, ScreenPadding, ScreenPadding);
 
             _listPanel = Panel(panels, "List", true);
-            _grid = new PediaGrid(_listPanel, PanelPadding, ShowEntry);
+            _grid = new PediaGrid(this, _listPanel, PanelPadding, ShowEntry);
             _placeholder = Kit.Label(panels, "", UiStyle.HeaderSize, UiStyle.TextDark, TextAlignmentOptions.Center);
             Kit.Fill(_placeholder.rectTransform, 0f, 0f, 0f, 0f);
             _infoPanel = Panel(panels, "Info", false);

@@ -20,7 +20,8 @@ namespace SlimecowCore.Pedia
     // Tiles: icon only, 5 per row, no backing (green on hover, dark green selected), name in a tooltip; locked
     // entries show as "???" and can be selected too (as vanilla). Modes are kept per category while the device is open.
     // [SOURCE] Mistress's filter design; kit (KitFrameButton, KitScroll, GridLayoutGroup).
-    // [PERFORMANCE] A category switch rebuilds its chips and tiles (~25–60); a filter click only toggles chips' and
+    // [PERFORMANCE] A category switch rebuilds its chips at once and its tiles one per frame (KitCascade); a filter click
+    //               only toggles chips' and
     //               tiles' active state. Nothing per frame.
 
     /// <summary>Filter chips + entry grid in a panel. Owned by <see cref="PediaWindow"/>.</summary>
@@ -48,9 +49,10 @@ namespace SlimecowCore.Pedia
         private KitFrameButton _selected;
 
         /// <summary>Builds the empty filter frame and grid inside <paramref name="panel"/>.</summary>
-        internal PediaGrid(RectTransform panel, float padding, Action<PediaEntry> onSelect)
+        internal PediaGrid(MonoBehaviour host, RectTransform panel, float padding, Action<PediaEntry> onSelect)
         {
             _onSelect = onSelect;
+            _cascade = new KitCascade(host); // [CHANGED] tiles pop in one per frame
             Kit.Column(panel, Gap, new RectOffset((int)padding, (int)padding, (int)padding, (int)padding));
 
             // The chips sit in a frame of their own that grows / shrinks with their rows (Mistress).
@@ -82,28 +84,33 @@ namespace SlimecowCore.Pedia
             return row;
         }
 
-        /// <summary>Shows a category's chips and entries; selects <paramref name="select"/> if shown, else the first.</summary>
+        /// <summary>
+        /// Shows a category's chips and entries; selects <paramref name="select"/> if shown, else the first.
+        /// [CHANGED] Tiles cascade in one per frame with the bounce (Mistress; KitCascade); the selection and filters
+        /// work on the entries, so they don't wait for the tiles.
+        /// </summary>
         internal void Show(PediaWindow.Category category, PediaDirector.Id? select)
         {
             _category = category;
+            _cascade.Clear();
             Clear();
             if (!_modes.ContainsKey(category)) _modes[category] = new Dictionary<string, FilterMode>();
 
             var filters = PediaCatalog.FiltersFor(category);
             foreach (var filter in filters) if (!filter.IsAlways) AddChip(filter);
-            foreach (var filter in filters) if (filter.IsAlways) AddChip(filter); // [CHANGED] end of the subfilter row
-            foreach (var entry in PediaCatalog.EntriesFor(category)) AddTile(entry);
+            foreach (var filter in filters) if (filter.IsAlways) AddChip(filter); // end of the subfilter row
             Refresh();
 
-            KeyValuePair<PediaEntry, KitFrameButton>? first = null;
-            foreach (var t in _tiles)
+            var entries = PediaCatalog.EntriesFor(category);
+            PediaEntry first = null, wanted = null;
+            foreach (var entry in entries)
             {
-                if (!t.Value.gameObject.activeSelf) continue;
-                if (first == null) first = t;
-                if (select.HasValue && t.Key.Id == select.Value) { Select(t.Key, t.Value); return; }
+                if (!IsShown(entry)) continue;
+                if (first == null) first = entry;
+                if (select.HasValue && entry.Id == select.Value) wanted = entry;
             }
-            if (first.HasValue) Select(first.Value.Key, first.Value.Value);
-            else _onSelect(null);
+            Select(wanted ?? first, null);
+            foreach (var entry in entries) _cascade.Add(() => AddTile(entry));
         }
 
         // Removes the previous category's chips and tiles (hidden at once: Destroy only happens at the frame's end).
@@ -232,26 +239,40 @@ namespace SlimecowCore.Pedia
         private static readonly KitFrameButton.Look TileLook = new KitFrameButton.Look(UiSprites.FrameBoxy, Color.clear);
         private static readonly KitFrameButton.Look TileSelected = new KitFrameButton.Look(UiSprites.FrameBoxy, UiStyle.TileSelected);
 
-        private void AddTile(PediaEntry entry)
+        // [CHANGED] Built by the cascade: shown / hidden by the current filters and marked if it's the selected entry.
+        private GameObject AddTile(PediaEntry entry)
         {
             var tile = KitFrameButton.Create(_tileGrid, "Entry " + entry.Id, entry.Icon, new Vector2(TileSize, TileSize),
                 TileLook, HoverLook, TileSelected, TileCorners, TileInset, entry.Name);
             tile.Clicked += button => { if (button == PointerEventData.InputButton.Left) Select(entry, tile); };
+            KitBounce.AddTo(tile.gameObject).Lift = true; // [CHANGED] edge tiles bounce out instead of being clipped
             _tiles.Add(new KeyValuePair<PediaEntry, KitFrameButton>(entry, tile));
+            tile.gameObject.SetActive(IsShown(entry));
+            if (entry == _selectedEntry) { _selected = tile; tile.Selected = true; }
+            return tile.gameObject;
         }
 
         private void Select(PediaEntry entry, KitFrameButton tile)
         {
             if (_selected != null) _selected.Selected = false;
             _selected = tile;
-            tile.Selected = true;
+            _selectedEntry = entry;
+            if (tile != null) tile.Selected = true;
             _onSelect(entry);
         }
 
-        // Shows / hides tiles by the category's filter modes.
-        // [CHANGED] Undiscovered entries always show unless excluded (Mistress): they only carry their group tag, so for
-        // them only main filters and always-shown subfilters (Undiscovered itself) count; detail subfilters are ignored.
+        // Shows / hides the built tiles by the category's filter modes (tiles still queued apply them when built).
         private void ApplyTiles()
+        {
+            UpdateFilterSets();
+            foreach (var t in _tiles)
+            {
+                bool shown = IsShown(t.Key);
+                if (t.Value.gameObject.activeSelf != shown) t.Value.gameObject.SetActive(shown);
+            }
+        }
+
+        private void UpdateFilterSets()
         {
             _include.Clear(); _contains.Clear(); _exclude.Clear();
             _includeMain.Clear(); _containsMain.Clear();
@@ -263,17 +284,20 @@ namespace SlimecowCore.Pedia
                 else if (mode == FilterMode.Contains) { _contains.Add(c.Key.Tag); if (main) _containsMain.Add(c.Key.Tag); }
                 else if (mode == FilterMode.Exclude) _exclude.Add(c.Key.Tag);
             }
-            foreach (var t in _tiles)
-            {
-                var tags = t.Key.Tags;
-                var include = t.Key.Unlocked ? _include : _includeMain;
-                var contains = t.Key.Unlocked ? _contains : _containsMain;
-                bool shown = (include.Count == 0 || tags.Overlaps(include)) && tags.IsSupersetOf(contains)
-                             && !tags.Overlaps(_exclude);
-                if (t.Value.gameObject.activeSelf != shown) t.Value.gameObject.SetActive(shown);
-            }
+        }
+
+        // [CHANGED] Undiscovered entries always show unless excluded (Mistress): they only carry their group tag, so for
+        // them only main filters and always-shown subfilters (Undiscovered itself) count; detail subfilters are ignored.
+        private bool IsShown(PediaEntry entry)
+        {
+            var tags = entry.Tags;
+            var include = entry.Unlocked ? _include : _includeMain;
+            var contains = entry.Unlocked ? _contains : _containsMain;
+            return (include.Count == 0 || tags.Overlaps(include)) && tags.IsSupersetOf(contains) && !tags.Overlaps(_exclude);
         }
 
         private readonly HashSet<string> _includeMain = new HashSet<string>(), _containsMain = new HashSet<string>(); // reused
+        private PediaEntry _selectedEntry; // may not have its tile yet (cascade)
+        private readonly KitCascade _cascade;
     }
 }

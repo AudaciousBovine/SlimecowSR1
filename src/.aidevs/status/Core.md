@@ -180,3 +180,23 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
 ### Next (ask Mistress)
 - Options: **Copy** in the Save Manager; Slimecow's in-game save data via SRML world data (modifiers, Survival);
   gamepad bindings; Main Menu remake; maybe hide the language selector on the loading screen. Menu Proceed has no use.
+
+## Main menu polish (2026-11-22, tested)
+- **Loading cover** (`UI/MenuCover.cs`): on every MainMenu scene load the game's loading image (`loading_bg`, read
+  from `GameContext.UITemplates.loadingUI`'s "Background") covers the screen (overlay sorting 1000) until our menu
+  changes are in, min 0.5 s, then fades out 0.25 s; 5 s safety timeout; plain colour if the image is missing. The
+  real TitleUI canvas is lifted above the cover (logo can't jump); the version text waits invisible and fades in.
+  The title is now swapped at `sceneLoaded` (the original never shows on the menu). The StandaloneStart screen
+  before the menu still shows the game's logo (loads before mods; accepted).
+- Lesson: don't toggle `CanvasGroup.interactable` and then remove the group: Selectables cache it and stay disabled.
+- **Character** (`UI/MenuScene.cs`): Beatrix (`Art/BeatrixMainMenu`) mirrored across the camera's centre plane to
+  the left, facing the centre, feet raycast to the ground. Always on. Static background will live here too.
+- Title offset was the art's cropping (Mistress's art with ReSlimed on the right lines up); no code change.
+- `[TEMPORARY]` scene dump on every scene load in `UiDump.cs` (all roots, cameras / canvases): keep until the
+  Static background is done, then delete.
+
+### Next (agreed)
+- Button feel: `KitBounce` (hover 1.05×, press 0.95×) on main + pause menu buttons, staggered column fade-in.
+- Continue hover → save card as the tooltip (`KitTooltip` shows content).
+- Static / Animated menu background setting (static: 3D roots + FPSCamera off, `loading_bg` behind the menu).
+- Dropped: Slimecow-menus fallback, credits corner, gamepad (unless published and requested).

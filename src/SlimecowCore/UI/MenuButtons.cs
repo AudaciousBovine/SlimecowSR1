@@ -86,9 +86,9 @@ namespace SlimecowCore.UI
         private static Vector2 _titleSize, _titlePosition;
         private static bool _titlePreserveAspect;
 
-        private static void CaptureTitle(MainMenuUI menu)
+        private static void CaptureTitle(Scene scene) // [CHANGED] at scene load, before the first frame
         {
-            var rt = FindInSceneRoots(menu.gameObject.scene, TitleCanvasName, TitleImageName);
+            var rt = FindInSceneRoots(scene, TitleCanvasName, TitleImageName);
             _title = rt != null ? rt.GetComponent<Image>() : null;
             if (_title == null) { Main.Log.Warn("MenuButtons: title image not found; logo left as is."); return; }
             _titleOriginal = _title.sprite;
@@ -146,8 +146,33 @@ namespace SlimecowCore.UI
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name == MainMenuScene) _runner.StartCoroutine(InjectMainMenuNextFrame());
-            else _runner.StartCoroutine(InjectPauseMenuNextFrame()); // [CHANGED]
+            if (scene.name == MainMenuScene)
+            {
+                CoverMainMenu(scene); // [CHANGED] no vanilla flash before our changes
+                MenuScene.Apply(scene); // [CHANGED] the 3D scene (character on the left)
+                _runner.StartCoroutine(InjectMainMenuNextFrame());
+            }
+            else _runner.StartCoroutine(InjectPauseMenuNextFrame()); // [CHANGED] pause UI is hidden until paused: no flash
+        }
+
+        // [CHANGED] Mistress: the vanilla menu showed for a moment, then our changes popped in. Now the loading image
+        // covers it until they're in (MenuCover). The logo is swapped here already (before the first frame) and its
+        // canvas is lifted above the cover; the version text waits under the cover (it is moved on injection).
+        private static void CoverMainMenu(Scene scene)
+        {
+            Canvas titleCanvas = null;
+            GameObject watermark = null;
+            try
+            {
+                CaptureTitle(scene);
+                ApplyTitle();
+                foreach (var root in scene.GetRootGameObjects())
+                    if (root.name == TitleCanvasName) titleCanvas = root.GetComponent<Canvas>();
+                var mark = titleCanvas != null ? titleCanvas.transform.Find(WatermarkName) : null;
+                if (mark != null) watermark = mark.gameObject;
+            }
+            catch (System.Exception e) { Main.Log.Error("MenuButtons: preparing the title failed: " + e); }
+            MenuCover.Show(titleCanvas, watermark);
         }
 
         // ---- Pause menu ([CHANGED] Mistress: same look as the main menu, Settings in place of Options) -------------
@@ -223,6 +248,7 @@ namespace SlimecowCore.UI
             yield return null; // let SRML add its Mods button first, so ours goes after it
             try { InjectMainMenu(); }
             catch (System.Exception e) { Main.Log.Error("MenuButtons: main menu injection failed: " + e); }
+            MenuCover.Hide(); // [CHANGED] always, even if the injection failed (fail soft)
         }
 
         private static void InjectMainMenu()
@@ -250,7 +276,6 @@ namespace SlimecowCore.UI
 
             MoveLanguageToCorner(menu, container);
             MoveVersionToCorner(menu);
-            CaptureTitle(menu); // [CHANGED]
             _menu = menu;
             ApplyOptionalParts();
             SettingsContent.Prewarm(); // [CHANGED] settings window ready before it's opened (no-op when already built)

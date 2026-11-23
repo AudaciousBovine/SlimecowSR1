@@ -38,7 +38,33 @@ namespace SlimecowCore
         {
             _key = BindingRegistry.RegisterBindedAction(BindingId); // no default binding
             TranslationPatcher.AddUITranslation(BindingLabelKey, BindingLabel);
+            SceneManager.sceneLoaded += DumpOnSceneLoad; // [TEMPORARY] scene dump (see below)
         }
+
+        // ==== [TEMPORARY] BEGIN scene dump: research for the loading cover + static menu background (Mistress,
+        // 2026-11-22). On every scene load, appends ALL roots (not only UI) to slimecow_uidump.txt: non-UI roots two
+        // levels deep, with cameras / canvases detailed. Runs regardless of debug logging. Delete this block, its
+        // sceneLoaded line in PreLoad and the `full` parameter of DumpScene once done.
+        // [PERFORMANCE] One hierarchy walk + file write per scene load while it exists.
+        private const int FullDumpDepth = 2;
+
+        private static void DumpOnSceneLoad(Scene scene, LoadSceneMode mode)
+        {
+            try
+            {
+                var sb = new StringBuilder(64 * 1024);
+                _seenSprites.Clear();
+                for (int i = 0; i < SceneManager.sceneCount; i++) DumpScene(sb, SceneManager.GetSceneAt(i), true);
+                var probe = new GameObject("Slimecow scene probe");
+                Object.DontDestroyOnLoad(probe);
+                DumpScene(sb, probe.scene, true);
+                Object.Destroy(probe);
+                AppendSpriteData(sb);
+                WriteSection($"scene loaded: {scene.name}", sb);
+            }
+            catch (System.Exception e) { Main.Log.Error("UiDump: scene dump failed: " + e); }
+        }
+        // ==== [TEMPORARY] END scene dump
 
         protected override void OnEnable()
         {
@@ -62,31 +88,41 @@ namespace SlimecowCore
             for (int i = 0; i < SceneManager.sceneCount; i++) DumpScene(sb, SceneManager.GetSceneAt(i));
             if (_listener != null) DumpScene(sb, _listener.scene); // the DontDestroyOnLoad scene
             AppendSpriteData(sb);
-
-            // Each press appends a numbered section; the file starts fresh once per game launch.
-            _dumpCount++;
-            string header = $"########## Dump {_dumpCount} (game time {Time.realtimeSinceStartup:0}s) ##########\n";
-            if (_dumpCount == 1) File.WriteAllText(DumpPath, header + sb);
-            else File.AppendAllText(DumpPath, "\n" + header + sb);
-            Log.Info($"UI dump {_dumpCount} written to {DumpPath}");
+            WriteSection("key press", sb); // [CHANGED] shared with the scene dump
         }
 
-        private static void DumpScene(StringBuilder sb, Scene scene)
+        // Each dump appends a numbered section; the file starts fresh once per game launch.
+        private static void WriteSection(string reason, StringBuilder sb)
+        {
+            _dumpCount++;
+            string header = $"########## Dump {_dumpCount}, {reason} (game time {Time.realtimeSinceStartup:0}s) ##########\n";
+            if (_dumpCount == 1) File.WriteAllText(DumpPath, header + sb);
+            else File.AppendAllText(DumpPath, "\n" + header + sb);
+            Main.Log.Info($"UI dump {_dumpCount} written to {DumpPath}");
+        }
+
+        // full ([TEMPORARY]): every root; non-UI roots only FullDumpDepth levels deep.
+        private static void DumpScene(StringBuilder sb, Scene scene, bool full = false)
         {
             if (!scene.IsValid()) return;
             sb.Append("===== Scene: ").Append(scene.name).AppendLine(" =====");
             foreach (var root in scene.GetRootGameObjects())
-                if (root.GetComponentInChildren<Canvas>(true) != null) DumpObject(sb, root.transform, 0);
+            {
+                bool ui = root.GetComponentInChildren<Canvas>(true) != null;
+                if (ui) DumpObject(sb, root.transform, 0, int.MaxValue);
+                else if (full) DumpObject(sb, root.transform, 0, FullDumpDepth);
+            }
         }
 
-        private static void DumpObject(StringBuilder sb, Transform t, int depth)
+        private static void DumpObject(StringBuilder sb, Transform t, int depth, int maxDepth)
         {
             sb.Append(' ', depth * 2).Append(t.name);
             if (!t.gameObject.activeSelf) sb.Append(" [inactive]");
             if (t is RectTransform rt) sb.Append($" ({rt.rect.width:0}x{rt.rect.height:0})");
             AppendComponents(sb, t);
             sb.AppendLine();
-            for (int i = 0; i < t.childCount; i++) DumpObject(sb, t.GetChild(i), depth + 1);
+            if (depth >= maxDepth) { if (t.childCount > 0) sb.Append(' ', depth * 2 + 2).AppendLine($"… {t.childCount} children"); return; }
+            for (int i = 0; i < t.childCount; i++) DumpObject(sb, t.GetChild(i), depth + 1, maxDepth);
         }
 
         private static void AppendComponents(StringBuilder sb, Transform t)
@@ -103,6 +139,15 @@ namespace SlimecowCore
                         break;
                     case TMP_Text tmp:
                         sb.Append($"(\"{Shorten(tmp.text)}\", font={(tmp.font != null ? tmp.font.name : "none")}, size={tmp.fontSize:0})");
+                        break;
+                    case RawImage raw: // [CHANGED] e.g. full-screen backgrounds
+                        sb.Append($"(texture={(raw.texture != null ? raw.texture.name : "none")})");
+                        break;
+                    case Camera cam: // [CHANGED] for the static menu background
+                        sb.Append($"(depth={cam.depth}, clear={cam.clearFlags}, mask=0x{cam.cullingMask:X}, enabled={cam.enabled})");
+                        break;
+                    case Canvas canvas: // [CHANGED] draw order of overlays
+                        sb.Append($"(mode={canvas.renderMode}, sorting={canvas.sortingOrder}, enabled={canvas.enabled})");
                         break;
                     case Text txt:
                         sb.Append($"(\"{Shorten(txt.text)}\")");

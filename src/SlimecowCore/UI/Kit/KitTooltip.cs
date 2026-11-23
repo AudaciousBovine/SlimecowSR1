@@ -23,8 +23,13 @@ namespace SlimecowCore.UI.Kit
 
         private RectTransform _canvasRect;
         private RectTransform _rect;
+        private Image _box;
         private TextMeshProUGUI _text;
         private Coroutine _pending;
+        // [CHANGED] Content mode (Mistress: the Continue button shows a save card): a borrowed panel is shown instead of
+        // text, on its own (no box), and handed back to where it came from when hidden.
+        private RectTransform _content;
+        private Transform _contentHome;
 
         /// <summary>The tooltip for the canvas containing <paramref name="element"/> (created on first use). Null if no canvas.</summary>
         public static KitTooltip For(Transform element)
@@ -42,6 +47,7 @@ namespace SlimecowCore.UI.Kit
 
             var box = Kit.Picture(canvas.transform, "Tooltip", UiSprites.Slot, UiStyle.MenuWhite, UiStyle.CornersSmall * 2f);
             box.raycastTarget = false; // never steals hover from what's underneath
+            tooltip._box = box;
             tooltip._rect = box.rectTransform;
             tooltip._rect.anchorMin = tooltip._rect.anchorMax = new Vector2(0.5f, 0.5f);
 
@@ -60,17 +66,31 @@ namespace SlimecowCore.UI.Kit
         }
 
         /// <summary>Shows <paramref name="text"/> next to the mouse after <see cref="Delay"/>.</summary>
-        public void ShowAtCursor(string text)
-        {
-            CancelPending();
-            _pending = StartCoroutine(ShowLater(text));
-        }
+        public void ShowAtCursor(string text) => ShowAtCursor(text, null);
+
+        /// <summary>
+        /// [CHANGED] Shows <paramref name="content"/> (a panel with a fixed size, owned by the caller) next to the mouse
+        /// after <see cref="Delay"/>, on its own. It is borrowed and returned to its parent, inactive, when hidden.
+        /// Its graphics should not be raycast targets (it would take the hover from the element underneath).
+        /// </summary>
+        public void ShowContentAtCursor(RectTransform content) => ShowAtCursor(null, content);
 
         /// <summary>Shows <paramref name="text"/> immediately beside <paramref name="target"/> (keyboard / gamepad).</summary>
-        public void ShowBeside(RectTransform target, string text)
+        public void ShowBeside(RectTransform target, string text) => ShowBeside(target, text, null);
+
+        /// <summary>[CHANGED] Shows <paramref name="content"/> immediately beside <paramref name="target"/> (see above).</summary>
+        public void ShowContentBeside(RectTransform target, RectTransform content) => ShowBeside(target, null, content);
+
+        private void ShowAtCursor(string text, RectTransform content)
         {
             CancelPending();
-            Fill(text);
+            _pending = StartCoroutine(ShowLater(text, content));
+        }
+
+        private void ShowBeside(RectTransform target, string text, RectTransform content)
+        {
+            CancelPending();
+            Fill(text, content);
             var corners = new Vector3[4];
             target.GetWorldCorners(corners); // overlay canvas: world = screen
             Vector2 right = Local(new Vector2(corners[2].x, (corners[0].y + corners[1].y) / 2f));
@@ -81,27 +101,63 @@ namespace SlimecowCore.UI.Kit
         public void Hide()
         {
             CancelPending();
+            ReleaseContent();
             if (_rect != null) _rect.gameObject.SetActive(false);
         }
 
-        private IEnumerator ShowLater(string text)
+        private IEnumerator ShowLater(string text, RectTransform content)
         {
             yield return new WaitForSecondsRealtime(Delay); // real time: works while the game is paused
             _pending = null;
-            Fill(text);
+            Fill(text, content);
             Vector2 cursor = Local(Input.mousePosition);
             Place(cursor + CursorOffset, new Vector2(0f, 1f), cursor - CursorOffset);
         }
 
-        // Sets text and sizes the box: natural width up to MaxWidth, then wrapped height.
-        private void Fill(string text)
+        // Text: sets it and sizes the box (natural width up to MaxWidth, then wrapped height).
+        // [CHANGED] Content: borrows the panel and takes its size; the box itself isn't drawn.
+        private void Fill(string text, RectTransform content)
         {
-            _text.text = text;
-            float inner = Mathf.Min(_text.GetPreferredValues(text).x, MaxWidth);
-            float height = _text.GetPreferredValues(text, inner, 0f).y;
-            _rect.sizeDelta = new Vector2(inner + Padding * 2f, height + Padding * 2f);
+            ReleaseContent();
+            if (content != null) FillContent(content);
+            else
+            {
+                _box.enabled = true;
+                _text.gameObject.SetActive(true);
+                _text.text = text;
+                float inner = Mathf.Min(_text.GetPreferredValues(text).x, MaxWidth);
+                float height = _text.GetPreferredValues(text, inner, 0f).y;
+                _rect.sizeDelta = new Vector2(inner + Padding * 2f, height + Padding * 2f);
+            }
             _rect.SetAsLastSibling(); // on top of everything in the window
             _rect.gameObject.SetActive(true);
+        }
+
+        private void FillContent(RectTransform content)
+        {
+            var size = content.rect.size; // its own fixed size, before it is stretched into the box
+            _content = content;
+            _contentHome = content.parent;
+            _box.enabled = false;
+            _text.gameObject.SetActive(false);
+            content.SetParent(_rect, false);
+            Kit.Fill(content, 0f, 0f, 0f, 0f);
+            _rect.sizeDelta = size;
+            content.gameObject.SetActive(true);
+        }
+
+        // Hands borrowed content back (inactive, its own size again). Safe if it was destroyed meanwhile.
+        private void ReleaseContent()
+        {
+            var content = _content;
+            _content = null;
+            if (content == null) return;
+            var size = _rect.sizeDelta;
+            content.gameObject.SetActive(false);
+            if (_contentHome != null) content.SetParent(_contentHome, false);
+            content.anchorMin = content.anchorMax = content.pivot = new Vector2(0.5f, 0.5f);
+            content.sizeDelta = size;
+            _contentHome = null;
         }
 
         // Places the box with the given pivot at `preferred`; flips to `alternative` (mirrored pivot) if it would
@@ -149,14 +205,28 @@ namespace SlimecowCore.UI.Kit
         public string Text;
         public bool ShowOnHover = true;
         public bool ShowOnSelect = true;
+        /// <summary>[CHANGED] Optional panel shown instead of <see cref="Text"/> (see KitTooltip.ShowContentAtCursor).</summary>
+        public RectTransform Content;
 
-        public void OnPointerEnter(PointerEventData e) { if (ShowOnHover) KitTooltip.For(transform)?.ShowAtCursor(Text); }
+        public void OnPointerEnter(PointerEventData e)
+        {
+            if (!ShowOnHover) return;
+            var tooltip = KitTooltip.For(transform);
+            if (tooltip == null) return;
+            if (Content != null) tooltip.ShowContentAtCursor(Content);
+            else if (!string.IsNullOrEmpty(Text)) tooltip.ShowAtCursor(Text);
+        }
+
         public void OnPointerExit(PointerEventData e) { if (ShowOnHover) KitTooltip.For(transform)?.Hide(); }
         // [CHANGED] Keyboard / gamepad selection only: a mouse click also selects, which flashed the tooltip (e.g. as a
         // dropdown opened). Mouse users get the hover tooltip.
         public void OnSelect(BaseEventData e)
         {
-            if (ShowOnSelect && !(e is PointerEventData)) KitTooltip.For(transform)?.ShowBeside((RectTransform)transform, Text);
+            if (!ShowOnSelect || e is PointerEventData) return;
+            var tooltip = KitTooltip.For(transform);
+            if (tooltip == null) return;
+            if (Content != null) tooltip.ShowContentBeside((RectTransform)transform, Content);
+            else if (!string.IsNullOrEmpty(Text)) tooltip.ShowBeside((RectTransform)transform, Text);
         }
         public void OnDeselect(BaseEventData e) { if (ShowOnSelect) KitTooltip.For(transform)?.Hide(); }
 

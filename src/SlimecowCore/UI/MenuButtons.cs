@@ -280,6 +280,7 @@ namespace SlimecowCore.UI
             SetChildActive(container, AboutButtonName, false);
             SetChildActive(container, DlcButtonName, false);
             HookSaveButtons(menu, container); // [CHANGED] Load + New Game open ours
+            ContinuePreview.Attach(menu);     // [CHANGED] Continue shows its save card as a tooltip (Mistress)
 
             MoveLanguageToCorner(menu, container);
             MoveVersionToCorner(menu);
@@ -382,6 +383,15 @@ namespace SlimecowCore.UI
         {
             if (window == null || menu == null) return;
             KeepBehind(menu.gameObject, null, window);
+            // [CHANGED] The game re-checks Continue only when the menu is switched on, which no longer happens: do it
+            // here (a save may have been deleted or added), and rebuild Continue's save card.
+            window.onDestroy += () =>
+            {
+                if (menu == null) return;
+                try { menu.MaybeShowContinue(); }
+                catch (System.Exception e) { Main.Log.Error("MenuButtons: refreshing Continue failed: " + e); }
+                ContinuePreview.Refresh();
+            };
         }
 
         // [CHANGED] A menu stays visible behind one of our windows (main menu and pause menu, Mistress):

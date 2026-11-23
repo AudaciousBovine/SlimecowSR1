@@ -89,10 +89,28 @@ namespace SlimecowCore.UI
             var button = back.gameObject.AddComponent<Button>();
             button.targetGraphic = back;
             UiStyle.ApplyVanillaTransition(button);
-            button.onClick.AddListener(() => onClick(card));
+            if (onClick != null) button.onClick.AddListener(() => onClick(card));
 
             card.Info(back.transform, summary); // [CHANGED] builds the icon slot too (under row 1)
             return card;
+        }
+
+        /// <summary>
+        /// [CHANGED] A display-only card (e.g. the Continue button's tooltip, Mistress): no button, no icon tooltips and
+        /// no raycast targets, so it never takes the mouse from what's under it. Fixed <paramref name="width"/>, the
+        /// card's own height. Returns its rect (owned by the caller).
+        /// </summary>
+        public static RectTransform CreatePreview(Transform parent, GameData.Summary summary, float width)
+        {
+            var card = Create(parent, summary, null);
+            var button = card.GetComponent<Button>();
+            if (button != null) DestroyImmediate(button);
+            foreach (var tip in card.GetComponentsInChildren<KitTooltipTrigger>(true)) DestroyImmediate(tip);
+            foreach (var graphic in card.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
+            var rect = (RectTransform)card.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(width, CardHeight);
+            return rect;
         }
 
         /// <summary>Shows the card as selected (yellow) or not.</summary>
@@ -226,13 +244,17 @@ namespace SlimecowCore.UI
         }
 
         private static readonly Dictionary<string, float> Measured = new Dictionary<string, float>();
+        private const float MinMeasured = 4f; // below this, a measurement failed
 
         // A sample's width in a label's font and size (+1 for rounding), measured once per sample.
         private static float Measure(TMP_Text label, string sample)
         {
             if (Measured.TryGetValue(sample, out var width)) return width;
             width = Mathf.Ceil(label.GetPreferredValues(sample).x) + 1f;
-            Measured[sample] = width;
+            // [CHANGED] Only real measurements are kept: TMP returns ~0 on inactive objects, which collapsed the columns
+            // of every later card too (Mistress's test).
+            if (width > MinMeasured) Measured[sample] = width;
+            else Main.Log.Warn($"SaveCard: measuring '{sample}' failed (label inactive?); column may be too narrow.");
             return width;
         }
 

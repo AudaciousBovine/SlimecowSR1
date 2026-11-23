@@ -247,7 +247,7 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
 - `[TEMPORARY]` scene dump removed from `UiDump.cs` (camera / canvas / RawImage details kept in the key dump).
 
 ### Next (ask Mistress)
-- Button feel (`KitBounce`), Continue → save-card tooltip, modifier icons on the save card (with Survival etc.).
+- Button feel (`KitBounce`), ~~Continue → save-card tooltip~~ (done), modifier registry + icons on the save card.
 
 ## Save card: three rows (2026-11-22, tested)
 - Layout (Mistress): row 1 = save name (from the card's left edge) · Day · Money · [Played] play time; save icon
@@ -259,3 +259,14 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
   flexibleWidth 0 explicitly; rows with different left parts then misaligned the columns.
 - Modifiers (planned): only changed ones, icons hinting direction (+ / −), "+N" chip with a tooltip for overflow;
   modules register them with Core (id, icon, label, default, value format); values from per-save data.
+
+## Continue tooltip (2026-11-22, tested)
+- `UI/ContinuePreview.cs`: the main menu's Continue button shows the save it loads
+  (`AutoSaveDirector.GetSaveToContinue`) as a display-only save card (`SaveCard.CreatePreview`: no button, no icon
+  tooltips, no raycasts), on its own, 1120 wide. Built per menu load, rebuilt when one of our windows closes.
+- `KitTooltip` content mode: a trigger's `Content` panel is borrowed into the tooltip (no box) and handed back when
+  hidden. Same delay / placement / clamping as text tooltips.
+- Since menus stay visible behind our windows, `MainMenuUI.MaybeShowContinue()` is called when they close (the game
+  only re-checks Continue when the menu is switched on).
+- Lesson: TMP measures ~0 on inactive objects: build measured UI while active (the preview's holder is activated for
+  the build and hidden in the same frame); `SaveCard.Measure` only caches real measurements.

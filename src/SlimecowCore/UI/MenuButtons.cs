@@ -295,22 +295,11 @@ namespace SlimecowCore.UI
             MoveVersionToCorner(menu);
             _menu = menu;
             ApplyOptionalParts();
-            // [CHANGED] Settings pre-build waits until the menu intro has played (it took frames from the cascade).
-            _runner.StartCoroutine(PrewarmSettingsLater());
             _mainStagger = AddMotion(container, playOnEnable: false); // [CHANGED] intro played by the cover's fade
         }
 
         // ---- Motion ([CHANGED] Mistress: button feel) ---------------------------------------------------------------
         private static Kit.KitStagger _mainStagger; // the main menu column's intro (null / destroyed outside it)
-        private const float SettingsPrewarmDelay = 1.5f; // [CHANGED] seconds after the menu shows: after its intro
-
-        // [CHANGED] Pre-builds the Settings window once the main menu intro has played (no-op when already built;
-        // opening Settings earlier just builds it then).
-        private static IEnumerator PrewarmSettingsLater()
-        {
-            yield return new WaitForSecondsRealtime(SettingsPrewarmDelay);
-            SettingsContent.Prewarm();
-        }
 
         // Bounce on every button of a column, plus a staggered intro for the column. Fail soft.
         private static Kit.KitStagger AddMotion(Transform column, bool playOnEnable)

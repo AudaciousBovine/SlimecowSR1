@@ -9,13 +9,14 @@ namespace SlimecowCore.UI
 {
     // [CHANGED] The settings window's content (frame, tabs, pages, colour picker, dialog, key rebinder), built once and
     // reused (Mistress: opening Settings hitched every time, ~90 ms on the main menu / ~260 ms in game, all of it our
-    // build). Prebuilt hidden while the main menu loads, the first page at once and the other pages one per frame.
+    // build). [CHANGED] No prebuild any more (Mistress): the shell is built on the first open and each page on its first
+    // visit, its headers and rows popping in one per frame (KitCascade in SettingsLayout); visited pages are kept.
     // Each open moves it into a fresh SettingsWindow (the small BaseUI shell the game's menus wait on) and each close
     // moves it back, so the last tab stays selected. Rebuilt only when the language changed (every label would be
     // stale) or other mods' keys appeared.
     // [SOURCE] General practice (pooling a costly UI instead of rebuilding it); the timing log of 2026-11-22.
-    // [PERFORMANCE] One full build per session (or language change), spread over frames. Open / close = re-parent
-    //          plus a layout pass. Rows stay subscribed to their settings while hidden (a value update each, cheap).
+    // [PERFORMANCE] Shell once per session (or language change); a page's rows one per frame on its first visit.
+    //          Open / close = re-parent plus a layout pass. Rows stay subscribed to their settings while hidden (cheap).
 
     /// <summary>The cached settings content. Use <see cref="Prewarm"/> and <see cref="Acquire"/>.</summary>
     internal sealed class SettingsContent : MonoBehaviour
@@ -64,6 +65,7 @@ namespace SlimecowCore.UI
         internal void Park()
         {
             EndPopups();
+            if (_layout != null) _layout.FinishBuilding(); // [CHANGED] a page closed mid-cascade is completed
             if (_parked == null || _cached != this) { Discard(); return; } // replaced while open: drop it
             gameObject.SetActive(false); // while still in the window: tooltips hide on the window's canvas
             transform.SetParent(_parked, false);
@@ -116,21 +118,9 @@ namespace SlimecowCore.UI
             c.Picker = KitColorPicker.Create(root);    // one per window, drawn above it, shared by all colour rows
             c.Dialog = KitDialog.Create(root);         // confirm dialog (e.g. keep resolution)
             c.Rebinder = root.gameObject.AddComponent<KeyRebinder>();
-            try { c._layout = SettingsLayout.Build(frame, c._cleanup, c.Picker); }
+            try { c._layout = SettingsLayout.Build(frame, c._cleanup, c.Picker, _host); } // [CHANGED] host: page cascades
             catch (Exception e) { Main.Log.Error("SettingsContent: building the layout failed: " + e); }
             _cached = c;
-            if (c._layout != null) _host.StartCoroutine(c.BuildRemainingPages());
-        }
-
-        // Every other page, one per frame, so no single frame hitches. Stops if this content is replaced.
-        private IEnumerator BuildRemainingPages()
-        {
-            foreach (var _ in _layout.BuildAllPages())
-            {
-                yield return null;
-                if (this == null || _cached != this) yield break;
-            }
-            Main.Log.Debug("SettingsContent: all pages prebuilt.");
         }
 
         private static void EnsureHolder()

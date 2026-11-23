@@ -26,6 +26,12 @@ namespace SlimecowCore.UI.Kit
         /// <param name="host">Runs the cascade (must stay active while it builds).</param>
         public KitCascade(MonoBehaviour host) { _host = host; }
 
+        /// <summary>
+        /// [CHANGED] False: items only get the pop-in, no hover / press bounce afterwards (e.g. settings rows, which
+        /// aren't buttons). True by default.
+        /// </summary>
+        public bool HoverBounce = true;
+
         /// <summary>True while items are still queued.</summary>
         public bool Busy => _queue.Count > 0;
 
@@ -69,7 +75,10 @@ namespace SlimecowCore.UI.Kit
             try
             {
                 var item = build();
-                if (item != null && pop) KitBounce.AddTo(item).PlayIntro(0f);
+                if (item == null || !pop) return;
+                var bounce = KitBounce.AddTo(item);
+                if (!HoverBounce) bounce.HoverScale = bounce.PressScale = 1f;
+                bounce.PlayIntro(0f);
             }
             catch (Exception e) { Main.Log.Error("KitCascade: building an item failed: " + e); }
         }

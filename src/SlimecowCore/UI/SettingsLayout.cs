@@ -41,16 +41,25 @@ namespace SlimecowCore.UI
         private ToggleGroup _subtabGroup;
         private KitScroll _scroll;
 
-        private SettingsLayout(List<Action> cleanup, KitColorPicker picker)
+        private SettingsLayout(List<Action> cleanup, KitColorPicker picker, MonoBehaviour host)
         {
             _rows = new SettingRows(cleanup, picker);
+            // [CHANGED] Pages build on their first visit, headers and rows popping in one per frame (Mistress; replaces
+            // the prebuild of every page). Intro only: rows aren't buttons, so no hover bounce.
+            _cascade = new KitCascade(host) { HoverBounce = false };
         }
+
+        private readonly KitCascade _cascade;
+
+        /// <summary>Builds whatever a page cascade still has queued, at once (e.g. the window closes mid-cascade).</summary>
+        internal void FinishBuilding() => _cascade.Finish();
 
         /// <summary>Builds the layout inside <paramref name="window"/> and selects the first module.</summary>
         /// <param name="picker">Colour picker opened by colour rows' swatches; may be null (swatches then do nothing).</param>
-        public static SettingsLayout Build(Transform window, List<Action> cleanup, KitColorPicker picker)
+        /// <param name="host">Runs the page cascades (an always-active object).</param>
+        public static SettingsLayout Build(Transform window, List<Action> cleanup, KitColorPicker picker, MonoBehaviour host)
         {
-            var layout = new SettingsLayout(cleanup, picker);
+            var layout = new SettingsLayout(cleanup, picker, host);
             // [CHANGED] The game's current values are read on every open by SettingsContent (this is built once).
             var body = Kit.Kit.NewRect(window, "Body");
             Kit.Kit.Fill(body, SidePadding, BottomOffset, SidePadding, TopOffset);
@@ -60,28 +69,6 @@ namespace SlimecowCore.UI
             layout.BuildModuleTabs(modules);
             BuildFooter(window);
             return layout;
-        }
-
-        /// <summary>
-        /// [CHANGED] Builds every page not built yet, hidden, one per step (the caller waits a frame between steps), so
-        /// the cached window has them ready (Mistress: all pages prebuilt).
-        /// </summary>
-        internal IEnumerable<int> BuildAllPages()
-        {
-            var groups = new List<SettingsGroup>(CoreSettings.Groups);
-            foreach (var settings in groups)
-            {
-                if (Entries(settings).Count == 0) continue;
-                foreach (var category in Categories(settings))
-                {
-                    string key = PageKey(settings, category);
-                    if (_pages.ContainsKey(key)) continue; // built meanwhile (the player opened it)
-                    var page = BuildPage(settings, category);
-                    page.SetActive(false);
-                    _pages[key] = page;
-                    yield return 0;
-                }
-            }
         }
 
         private static string PageKey(SettingsGroup settings, string category) => settings.ModId + "/" + category;
@@ -204,6 +191,7 @@ namespace SlimecowCore.UI
 
         private void SelectCategory(SettingsGroup settings, string category)
         {
+            _cascade.Finish(); // [CHANGED] a page left mid-cascade is completed, never kept half-built
             foreach (var page in _pages.Values) page.SetActive(false);
 
             string key = PageKey(settings, category);
@@ -231,13 +219,20 @@ namespace SlimecowCore.UI
 
             foreach (var section in sections)
             {
-                if (!string.IsNullOrEmpty(section)) _rows.Header(page, section);
+                if (!string.IsNullOrEmpty(section))
+                {
+                    var title = section; // [CHANGED] headers and rows are queued: they pop in one per frame
+                    _cascade.Add(() => { int before = page.childCount; _rows.Header(page, title); return LastBuilt(page, before); });
+                }
                 // [CHANGED] Options first, then key rows, so a module's option shown here (e.g. Hold to Crouch) sits
                 // with the tab's own options instead of after the keys.
                 for (int pass = 0; pass < 2; pass++)
                     foreach (var e in entries)
                         if (e.Category == category && e.Section == section && (e.Setting is KeyBindSetting) == (pass == 1))
-                            TryRow(page, e.Setting);
+                        {
+                            var setting = e.Setting;
+                            _cascade.Add(() => TryRow(page, setting));
+                        }
             }
             return page.gameObject;
         }
@@ -270,16 +265,21 @@ namespace SlimecowCore.UI
 
         // [CHANGED] Fail soft: a row whose control throws is logged and removed; the rest of the page still builds
         // (previously the exception aborted the page, which was then rebuilt and duplicated on every visit).
-        private void TryRow(Transform page, Setting setting)
+        private GameObject TryRow(Transform page, Setting setting) // [CHANGED] returns the row (for the cascade)
         {
             int before = page.childCount;
-            try { _rows.Row(page, setting); }
+            try { _rows.Row(page, setting); return LastBuilt(page, before); }
             catch (Exception e)
             {
                 Main.Log.Error($"Settings UI: row '{setting.Key}' failed to build: {e}");
                 for (int i = page.childCount - 1; i >= before; i--) UnityEngine.Object.Destroy(page.GetChild(i).gameObject);
+                return null;
             }
         }
+
+        // The first object a builder added to page (a row / header root), or null if it added nothing.
+        private static GameObject LastBuilt(Transform page, int before) =>
+            page.childCount > before ? page.GetChild(before).gameObject : null;
 
         // ---- Helpers ---------------------------------------------------------------------------------------------
 

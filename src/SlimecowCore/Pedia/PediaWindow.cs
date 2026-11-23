@@ -163,7 +163,12 @@ namespace SlimecowCore.Pedia
                 var parent = category == Category.Map ? mapSlot : row;
                 var tab = KitFrameButton.Create(parent, "Tab " + CategoryLabels[i], UiSprites.Get(CategoryIcons[i]), TabSize,
                                                 normal, hover, pressed, TabCorners, TabIconInset, CategoryLabels[i]);
-                tab.Clicked += button => { if (button == PointerEventData.InputButton.Left) Show(category, null); };
+                tab.Clicked += button =>
+                {
+                    if (button != PointerEventData.InputButton.Left) return;
+                    if (category == Category.Map) OpenMap(); // [CHANGED] a button that leaves for the map
+                    else Show(category, null);
+                };
                 _tabs[i] = tab;
             }
         }
@@ -275,16 +280,15 @@ namespace SlimecowCore.Pedia
             {
                 _category = category;
                 for (int i = 0; i < _tabs.Length; i++) _tabs[i].Selected = i == (int)category;
-                if (category == Category.Market || category == Category.Achievements || category == Category.Map)
+                if (category == Category.Market || category == Category.Achievements)
                 {
-                    // [TEMPORARY] steps 4–5 (market prices, opening the map).
+                    // [TEMPORARY] step 4 (market prices); Achievements: one whole-screen panel.
                     _listPanel.gameObject.SetActive(false);
                     bool achievements = category == Category.Achievements;
                     _infoPanel.gameObject.SetActive(!achievements); // [CHANGED] Achievements: one panel over the whole screen
                     if (achievements) _achievements.Show(this); else _achievements.Hide();
                     _hints.SetActive(false);
-                    _placeholder.text = category == Category.Market ? "Market: coming in step 4"
-                        : category == Category.Achievements ? "" : "Map: coming in step 5";
+                    _placeholder.text = category == Category.Market ? "Market: coming in step 4" : "";
                     ShowEntry(null);
                     return;
                 }
@@ -301,5 +305,55 @@ namespace SlimecowCore.Pedia
 
         // The right panel for an entry (null clears it).
         private void ShowEntry(PediaEntry entry) => _page.Show(entry);
+
+        // ---- Map ([CHANGED] step 5, Mistress) ------------------------------------------------------------------------
+        // The Map tab leaves the device for the game's own map. Closing the map returns to the game, except with the
+        // Slimepedia key (Tab), which reopens the device on the category it was on.
+        // [SOURCE] Map / MapUI decompiles: Map (SRSingleton) .OpenMap(Zone.NONE) is what the map key does; MapUI
+        //          (a BaseUI) closes itself (map key, Esc) by switching off.
+        // [PERFORMANCE] The watcher exists only while a map opened from the device is showing: one key check per frame.
+
+        private void OpenMap()
+        {
+            if (SRSingleton<Map>.Instance == null) { Main.Log.Warn("PediaWindow: the game's map isn't available here."); return; }
+            new GameObject(MapWatcher.ObjectName).AddComponent<MapWatcher>();
+            Close(); // the map opens next frame, once the device's input lock is released
+        }
+
+        /// <summary>Opens the game's map a frame after the device closed; Tab while it's open brings the device back.</summary>
+        private sealed class MapWatcher : MonoBehaviour
+        {
+            internal const string ObjectName = "Slimecow Map Watcher";
+            private MenuKey _pediaKey;
+            private bool _opened;
+
+            private void Update()
+            {
+                try
+                {
+                    var map = SRSingleton<Map>.Instance;
+                    if (map == null || map.mapUI == null) { Destroy(gameObject); return; }
+                    if (!_opened)
+                    {
+                        _opened = true;
+                        map.OpenMap(ZoneDirector.Zone.NONE); // as the map key does
+                        _pediaKey = new MenuKey(SRInput.Actions.pedia, ignoreHeld: true);
+                        return;
+                    }
+                    if (!map.mapUI.gameObject.activeSelf) { Destroy(gameObject); return; } // closed: back to the game
+                    if (!_pediaKey.WasPressed()) return;
+
+                    map.mapUI.Close();
+                    Destroy(gameObject);
+                    // The game's own way in (our hook opens the device; the plain key request = last category).
+                    SRSingleton<SceneContext>.Instance.PediaDirector.ShowPedia(PediaDirector.DEFAULT_PEDIA_ENTRY);
+                }
+                catch (Exception e)
+                {
+                    Main.Log.Error("PediaWindow: the map watcher failed: " + e);
+                    Destroy(gameObject);
+                }
+            }
+        }
     }
 }

@@ -27,7 +27,7 @@
 - Data read from the game at open time (lists, unlocks, icons, text keys); extras via a Core registry.
 
 ## State
-- Steps 1–3 done and tested (2026-11-23): device shell, catalogue + filters + grid, full entry page. Next: step 4 MARKET.
+- Steps 1–3, 5 (Map) and Achievements done and tested (2026-11-23). Next: step 4 MARKET, step 6 extras registry.
 
 ## Design (Mistress, 2026-11-22)
 - Concept: the **rancher's interface device**: what a rancher uses to look things up and interface with things.
@@ -75,3 +75,15 @@
   Missing: Slimes, Caution, Special, Zones, Wild, Ranch, Science, Gadgets, Ranch Buildings.
 - Lessons: KitScroll viewport pivot top-left (auto-hide bar shrank it from both sides); a Unity pivot change alone
   moves a stretched rect (re-apply offsets).
+
+## Achievements + Map (2026-11-23, tested)
+- **Tabs:** Codex, Gadgets, Info, Market, Achievements centred; Map anchored right. Pause menu Achievements and
+  Slimepedia buttons hidden (`PauseMenu.achievementsButton` / `pediaButton`; Awake only shows them once).
+- **Achievements** (`Pedia/PediaAchievements.cs`): one whole-screen panel; overall progress (ui
+  m.achieve_overall_progress); cards 3 per row in vanilla order, rebuilt in the kit (icon greyed until earned, check
+  mark, name, requirement, progress bar + m.achieve_progress for counted unearned ones). Cards cascade in one per
+  frame on the first visit per device open, replay the pop-in on later visits. Hidden by alpha, not by deactivation
+  (TMP re-sizes texts on re-enable).
+- **Map:** the tab closes the device and a watcher opens `Map.Instance.OpenMap(Zone.NONE)` next frame (as the map
+  key). Map key / Esc return to the game; Tab (Slimepedia key) on that map closes it and reopens the device via
+  `PediaDirector.ShowPedia(BASICS)` (last category). Watcher exists only while that map is open.

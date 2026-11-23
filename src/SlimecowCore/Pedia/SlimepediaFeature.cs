@@ -38,5 +38,52 @@ namespace SlimecowCore.Pedia
                 }
             }
         }
+
+        // [CHANGED] The map opens in the device (Mistress).
+        // [SOURCE] Map decompile: the map key (Map.Update) and map data nodes (MapDataEntry, with the zone to reveal) both
+        //          call Map.OpenMap(zone); the map key / close key call Map.CloseMap. No event or API for either, so
+        //          prefixes on these two single entry points.
+        // [PERFORMANCE] Only when the map is opened / closed.
+        [HarmonyPatch(typeof(Map), nameof(Map.OpenMap))]
+        private static class OpenMapPatch
+        {
+            // Opens the device on its Map tab; the game's own map if that fails (fail soft).
+            private static bool Prefix(Map __instance, ZoneDirector.Zone unlockedZone)
+            {
+                try
+                {
+                    // Queued before the device borrows the map: its refresh plays the reveal, as vanilla's OpenMap does.
+                    if (unlockedZone != ZoneDirector.Zone.NONE) __instance.mapUI.AddZoneToReveal(unlockedZone);
+                    if (PediaWindow.OpenOnMap()) return false;
+                    if (unlockedZone != ZoneDirector.Zone.NONE) __instance.mapUI.zonesToReveal.Remove(unlockedZone); // the original adds it
+                    return true;
+                }
+                catch (Exception e)
+                {
+                    Main.Log.Error("Slimepedia: opening the map in the device failed, using the game's map: " + e);
+                    return true;
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(Map), nameof(Map.CloseMap))]
+        private static class CloseMapPatch
+        {
+            // While the device shows the map, the map / close key closes the device (which gives the map back).
+            private static bool Prefix()
+            {
+                try
+                {
+                    if (PediaMap.Borrowing == null || PediaWindow.Current == null) return true;
+                    PediaWindow.Current.Close();
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    Main.Log.Error("Slimepedia: closing the device from the map key failed: " + e);
+                    return true;
+                }
+            }
+        }
     }
 }

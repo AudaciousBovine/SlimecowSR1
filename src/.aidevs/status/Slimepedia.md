@@ -27,7 +27,8 @@
 - Data read from the game at open time (lists, unlocks, icons, text keys); extras via a Core registry.
 
 ## State
-- Steps 1–3, 5 (Map) and Achievements done and tested (2026-11-23). Next: step 4 MARKET, step 6 extras registry.
+- Steps 1–3, 5 (Map, now inside the device), Achievements and remembered state done and tested (2026-11-23).
+  Next: step 4 MARKET, step 6 extras registry.
 
 ## Design (Mistress, 2026-11-22)
 - Concept: the **rancher's interface device**: what a rancher uses to look things up and interface with things.
@@ -40,7 +41,7 @@
     Chroma).
   - **MARKET**: today's plort prices (icon, price, trend vs yesterday) from the game's economy; maybe locked by an
     upgrade later, open for now.
-  - **MAP**: closes the device and opens the game's map.
+  - **MAP**: the game's map inside the device; the map key opens the device here.
 - **Layout:** categories on top; left = filter row above the entry grid; right = info panel.
 - **Filters are multi-select** (any combination), plus a **"No filters"** button that clears them and shows
   everything.
@@ -84,6 +85,19 @@
   mark, name, requirement, progress bar + m.achieve_progress for counted unearned ones). Cards cascade in one per
   frame on the first visit per device open, replay the pop-in on later visits. Hidden by alpha, not by deactivation
   (TMP re-sizes texts on re-enable).
-- **Map:** the tab closes the device and a watcher opens `Map.Instance.OpenMap(Zone.NONE)` next frame (as the map
-  key). Map key / Esc return to the game; Tab (Slimepedia key) on that map closes it and reopens the device via
-  `PediaDirector.ShowPedia(BASICS)` (last category). Watcher exists only while that map is open.
+- **Map:** superseded by "Map in the device" below.
+
+## Map in the device + remembered state (2026-11-23, tested)
+- **Map tab** (`Pedia/PediaMap.cs`): borrows the live `MapUI`: switched on with its own Canvas disabled (hides frame,
+  title, counts, close button, MapControls); only its `Scroll View` is moved into the device screen (whole screen).
+  Leaving the tab / closing the device puts it back and calls `MapUI.Close()`. Disruption lives inside the scroll
+  content (UI dump), so it comes along. Centring on the player + kept zoom are vanilla (`RefreshMap`).
+- **Info card** top-left over the map: zone name, keys / treasure pods with the game's `map_counter_*` icons (only when
+  the game shows its line); dark sea blue `UiStyle.MapCard`, ~70 % opaque, white text (Mistress).
+- **Hooks** (SlimepediaFeature): prefix `Map.OpenMap` (map key + map data nodes; queues the zone reveal) opens the
+  device on the Map tab, vanilla map if that fails; prefix `Map.CloseMap` closes the device while it shows the map.
+  Esc can't close MapUI meanwhile (`BaseUI.Closeable` = !IsPediaOpen). Old MapWatcher removed.
+- **Map controls:** mouse wheel + drag (and gamepad, vanilla `MapUI.Update`) are enough for now; Mistress may want
+  buttons later (ours or the game's `MapControls`).
+- **Remembered (this game launch):** last tab (any, incl. Market / Achievements / Map); per category: filter modes,
+  selected entry, grid scroll (restored after the tile cascade, as its last queued step; not saved mid-cascade).

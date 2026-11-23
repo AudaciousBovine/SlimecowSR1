@@ -18,7 +18,8 @@ namespace SlimecowCore.Pedia
     //   Choosing a subfilter keeps its main filter; deselecting / hiding a main filter clears its subfilters.
     // - Shown = (no Include set, or the entry has any Include tag) AND every Contains tag AND no Hidden tag.
     // Tiles: icon only, 5 per row, no backing (green on hover, dark green selected), name in a tooltip; locked
-    // entries show as "???" and can be selected too (as vanilla). Modes are kept per category while the device is open.
+    // entries show as "???" and can be selected too (as vanilla). [CHANGED] Modes, the selected entry and the scroll are
+    // kept per category for the session, across device opens (Mistress).
     // [SOURCE] Mistress's filter design; kit (KitFrameButton, KitScroll, GridLayoutGroup).
     // [PERFORMANCE] A category switch rebuilds its chips at once and its tiles one per frame (KitCascade); a filter click
     //               only toggles chips' and
@@ -38,8 +39,15 @@ namespace SlimecowCore.Pedia
         private readonly RectTransform _mainRow, _subRow;
         private readonly RectTransform _tileGrid;
         private readonly Action<PediaEntry> _onSelect;
-        private readonly Dictionary<PediaWindow.Category, Dictionary<string, FilterMode>> _modes =
+        // [CHANGED] Remembered per category for the session, across device opens (Mistress): filter modes, the selected
+        // entry and the grid's scroll offset (pixels from the top).
+        private static readonly Dictionary<PediaWindow.Category, Dictionary<string, FilterMode>> _modes =
             new Dictionary<PediaWindow.Category, Dictionary<string, FilterMode>>();
+        private static readonly Dictionary<PediaWindow.Category, PediaDirector.Id> _selectedIds =
+            new Dictionary<PediaWindow.Category, PediaDirector.Id>();
+        private static readonly Dictionary<PediaWindow.Category, float> _scrolls = new Dictionary<PediaWindow.Category, float>();
+        private readonly KitScroll _scroll;
+        private bool _showing; // a category is shown (its scroll may be saved)
         private readonly List<KeyValuePair<PediaFilter, KitFrameButton>> _chips = new List<KeyValuePair<PediaFilter, KitFrameButton>>();
         private readonly List<KeyValuePair<PediaEntry, KitFrameButton>> _tiles = new List<KeyValuePair<PediaEntry, KitFrameButton>>();
         private readonly HashSet<string> _include = new HashSet<string>(), _contains = new HashSet<string>(),
@@ -65,6 +73,7 @@ namespace SlimecowCore.Pedia
 
             var scroll = KitScroll.Create(panel, background: false, autoHideBar: true, padding: new RectOffset(0, 0, 0, 0));
             Kit.Layout(scroll.Root, flexibleWidth: 1f).flexibleHeight = 1f;
+            _scroll = scroll;
             _tileGrid = Kit.NewRect(scroll.Content, "Entries");
             var tiles = _tileGrid.gameObject.AddComponent<GridLayoutGroup>();
             tiles.cellSize = new Vector2(TileSize, TileSize);
@@ -92,9 +101,12 @@ namespace SlimecowCore.Pedia
         internal void Show(PediaWindow.Category category, PediaDirector.Id? select)
         {
             _category = category;
+            _showing = true;
             _cascade.Clear();
             Clear();
             if (!_modes.ContainsKey(category)) _modes[category] = new Dictionary<string, FilterMode>();
+            if (!select.HasValue && _selectedIds.TryGetValue(category, out var remembered)) select = remembered; // [CHANGED]
+            ScrollTo(0f); // starts at the top while the tiles build
 
             var filters = PediaCatalog.FiltersFor(category);
             foreach (var filter in filters) if (!filter.IsAlways) AddChip(filter);
@@ -111,6 +123,26 @@ namespace SlimecowCore.Pedia
             }
             Select(wanted ?? first, null);
             foreach (var entry in entries) _cascade.Add(() => AddTile(entry));
+            // [CHANGED] Back to the remembered scroll once every tile is built (the layout has its full height by then).
+            if (_scrolls.TryGetValue(category, out float offset) && offset > 0f)
+                _cascade.Add(() => { ScrollTo(offset); return null; });
+        }
+
+        /// <summary>
+        /// [CHANGED] Remembers the shown category's scroll offset (on a category switch / device close). Skipped while
+        /// its tiles are still building, so a half-built grid doesn't overwrite the remembered offset.
+        /// </summary>
+        internal void SaveScroll()
+        {
+            if (!_showing || _cascade.Busy || _scroll == null) return;
+            _scrolls[_category] = _scroll.Content.anchoredPosition.y;
+        }
+
+        private void ScrollTo(float offset)
+        {
+            var content = _scroll.Content;
+            content.anchoredPosition = new Vector2(content.anchoredPosition.x, offset);
+            _scroll.Scroll.velocity = Vector2.zero;
         }
 
         // Removes the previous category's chips and tiles (hidden at once: Destroy only happens at the frame's end).
@@ -257,6 +289,7 @@ namespace SlimecowCore.Pedia
             if (_selected != null) _selected.Selected = false;
             _selected = tile;
             _selectedEntry = entry;
+            if (entry != null) _selectedIds[_category] = entry.Id; // [CHANGED] remembered for the session
             if (tile != null) tile.Selected = true;
             _onSelect(entry);
         }

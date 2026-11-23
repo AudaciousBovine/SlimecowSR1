@@ -49,6 +49,14 @@ namespace SlimecowCore.UI
         public const string LanguageIcon = "Icon_Language"; // [CHANGED] white globe (Assets/Icons), tinted by the kit
         // [CHANGED] Main menu logo (Mistress's art, 2000 wide), picked by the Title setting.
         public const string TitleLogo = "UI_Title_Slimecow";
+        public const string TitleReslimed = "UI_Title_Reslimed"; // [CHANGED] alternate title (Assets/Background)
+
+        // [CHANGED] Static main menu backgrounds (Assets/Background, 1280×720). Loaded with LoadUncached, not cached.
+        public const string BgSlimes = "UI_BG_Slimes"; // fallback for the game's loading_bg
+        public const string BgHomeDawn = "UI_BG_HomeDawn";
+        public const string BgHomeDay = "UI_BG_HomeDay";
+        public const string BgHomeDusk = "UI_BG_HomeDusk";
+        public const string BgHomeNight = "UI_BG_HomeNight";
 
         public const string MouseBlank = "UI_Mouse_Blank";
         public const string MouseLeft = "UI_Mouse_LeftClick";
@@ -110,7 +118,7 @@ namespace SlimecowCore.UI
             { SaveDays, default }, { SaveMoney, default }, { SaveRanch, default }, { SaveSlimes, default }, // [CHANGED]
             { SaveZones, default }, { SaveDiscoveries, default },
             { ModeAdventure, default }, { ModeCasual, default }, { ModeRush, default },
-            { TitleLogo, default }, // [CHANGED] no slicing
+            { TitleLogo, default }, { TitleReslimed, default }, // [CHANGED] no slicing
             { MouseBlank, default }, { MouseLeft, default }, { MouseRight, default }, { MouseMiddle, default },
             { MouseScrollUp, default }, { MouseScrollDown, default }, { MouseScrollWheel, default },
             { MouseBack, default }, { MouseForward, default },
@@ -131,6 +139,26 @@ namespace SlimecowCore.UI
             if (sprite == null) Main.Log.Warn($"UiSprites: '{name}' is neither bundled nor available in the game.");
             Cache[name] = sprite;
             return sprite;
+        }
+
+        /// <summary>
+        /// [CHANGED] Loads a plain bundled image (no slicing / processing) without caching it, e.g. large backgrounds
+        /// used for a while and then dropped. The caller owns the result: free it with <see cref="Free"/>.
+        /// Returns null (logged) if the file is missing.
+        /// </summary>
+        public static Sprite LoadUncached(string name)
+        {
+            var sprite = LoadBundled(name, default);
+            if (sprite == null) Main.Log.Warn($"UiSprites: bundled '{name}' not found.");
+            return sprite;
+        }
+
+        /// <summary>[CHANGED] Destroys a sprite from <see cref="LoadUncached"/> and its texture. Null is ignored.</summary>
+        public static void Free(Sprite sprite)
+        {
+            if (sprite == null) return;
+            if (sprite.texture != null) UnityEngine.Object.Destroy(sprite.texture);
+            UnityEngine.Object.Destroy(sprite);
         }
 
         private static Sprite LoadBundled(string name, Entry entry)

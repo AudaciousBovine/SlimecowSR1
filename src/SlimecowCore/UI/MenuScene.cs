@@ -12,20 +12,100 @@ namespace SlimecowCore.UI
     //          is the same as flipping the screen x at the same depth (symmetric frustum, no roll). Unity Physics.Raycast.
     // [PERFORMANCE] Once per main-menu load: two lookups, a few vector ops and one raycast. Nothing per frame.
 
-    // [CHANGED] Menu Background setting (Mistress): Static turns the 3D off and shows the loading image instead.
+    // [CHANGED] Menu Background setting (Mistress): a static image turns the 3D off and shows the picture instead.
     // - Cameras: only their Camera components are disabled (FPSCamera also holds the AudioListener: music keeps playing).
     // - 3D roots deactivated (names from the scene dump); directors and UI untouched. The game itself deactivates
     //   "Slimes" while loading (DisableDuringLoading), so that one is known safe.
     // - Background: a canvas behind TitleUI (-1) and MainMenuUI (0), in the MainMenu scene, so it goes with the scene.
     // - Back to Animated re-enables only what we switched off. Live; outside the main menu it waits for the next load.
+    // - The image is picked once per menu load (Random / Day Sync resolved then) and also shown by the loading cover.
     // [PERFORMANCE] Static saves the whole 3D frame (SSAO, Bloom) and slime physics / AI. Applying: one pass over the
-    //               scene roots per menu load or toggle. Not a real unload (memory kept): little gain, a hitch, and no
-    //               live switch back (decided with Mistress).
-    internal enum MenuBackground { Animated, Static }
+    //               scene roots per menu load or change. Not a real unload (decided with Mistress). Bundled images are
+    //               decoded per menu load (~20–40 ms, under the cover) and freed when the menu goes: never piled up.
+
+    /// <summary>[CHANGED] Menu Background choices (stored values) and how a choice becomes an image.</summary>
+    internal static class MenuBackgrounds
+    {
+        internal const string Animated = "Animated";
+        internal const string SlimeRancher = "Static"; // the first static image; keeps older settings files valid
+        internal const string HomeDawn = "HomeDawn";
+        internal const string HomeDay = "HomeDay";
+        internal const string HomeDusk = "HomeDusk";
+        internal const string HomeNight = "HomeNight";
+        internal const string Random = "Random";
+        internal const string DaySync = "DaySync";
+
+        internal static readonly string[] Values =
+            { Animated, SlimeRancher, HomeDawn, HomeDay, HomeDusk, HomeNight, Random, DaySync };
+        internal static readonly string[] Labels =
+            { "Animated", "Slime Rancher", "Home Dawn", "Home Day", "Home Dusk", "Home Night", "Random", "Day Sync" };
+
+        private static readonly string[] Statics = { SlimeRancher, HomeDawn, HomeDay, HomeDusk, HomeNight };
+
+        // Day Sync hours (local time, Mistress): dawn 06–10, day 10–17, dusk 17–21, night 21–06.
+        private const int DawnStart = 6, DayStart = 10, DuskStart = 17, NightStart = 21;
+
+        private static string _lastRandom; // Random never repeats the previous pick
+
+        /// <summary>The concrete image for a choice (Random / Day Sync resolved now), or <see cref="Animated"/>.</summary>
+        internal static string Resolve(string choice)
+        {
+            if (choice == Random) return PickRandom();
+            if (choice == DaySync) return ForHour(System.DateTime.Now.Hour);
+            return System.Array.IndexOf(Statics, choice) >= 0 ? choice : Animated;
+        }
+
+        private static string PickRandom()
+        {
+            string pick;
+            do pick = Statics[UnityEngine.Random.Range(0, Statics.Length)];
+            while (pick == _lastRandom);
+            _lastRandom = pick;
+            return pick;
+        }
+
+        private static string ForHour(int hour)
+        {
+            if (hour >= DawnStart && hour < DayStart) return HomeDawn;
+            if (hour >= DayStart && hour < DuskStart) return HomeDay;
+            if (hour >= DuskStart && hour < NightStart) return HomeDusk;
+            return HomeNight;
+        }
+
+        /// <summary>
+        /// The sprite for a concrete image. <paramref name="owned"/>: true when it was loaded for this use and must be
+        /// freed with <see cref="UiSprites.Free"/>; false for the game's own loading image. Null if nothing loads.
+        /// </summary>
+        internal static Sprite Load(string image, out bool owned)
+        {
+            owned = false;
+            if (image == SlimeRancher)
+            {
+                var game = MenuCover.LoadingSprite(); // the game's loading_bg (1920×1080), Mistress's choice
+                if (game != null) return game;
+            }
+            var sprite = UiSprites.LoadUncached(FileFor(image));
+            owned = sprite != null;
+            return sprite;
+        }
+
+        private static string FileFor(string image)
+        {
+            switch (image)
+            {
+                case HomeDawn: return UiSprites.BgHomeDawn;
+                case HomeDay: return UiSprites.BgHomeDay;
+                case HomeDusk: return UiSprites.BgHomeDusk;
+                case HomeNight: return UiSprites.BgHomeNight;
+                default: return UiSprites.BgSlimes; // Slime Rancher fallback
+            }
+        }
+    }
 
     /// <summary>Adjusts the main menu's 3D scene. Call <see cref="Init"/> once, <see cref="Apply"/> on each MainMenu load.</summary>
     internal static class MenuScene
     {
+        private const string MainMenuScene = "MainMenu";
         private const string ArtRootName = "Art";
         private const string CharacterName = "BeatrixMainMenu";
         private const string CameraRootName = "FPSCamera";
@@ -33,7 +113,7 @@ namespace SlimecowCore.UI
         private const float GroundRayLength = 20f;
         private const string BackgroundName = "Slimecow Static Background";
         private const int BackgroundSorting = -2; // behind TitleUI (-1) and MainMenuUI (0)
-        // 3D roots switched off by Static (scene dump). Everything else (contexts, directors, UI) stays.
+        // 3D roots switched off by a static image (scene dump). Everything else (contexts, directors, UI) stays.
         private static readonly string[] StaticOffRoots = { ArtRootName, "Slimes", "Fallthrough Net", "Range Lights" };
 
         private static readonly RaycastHit[] Hits = new RaycastHit[16]; // reused
@@ -42,11 +122,20 @@ namespace SlimecowCore.UI
         private static GameObject _background;
         private static readonly List<GameObject> Deactivated = new List<GameObject>();
         private static readonly List<Camera> DisabledCameras = new List<Camera>();
+        private static Sprite _image;    // the static image for this menu load (null = Animated)
+        private static bool _imageOwned; // loaded by us: freed when replaced or when the menu unloads
 
-        /// <summary>Subscribes to the setting (whole session, so no unregister). Call once.</summary>
+        /// <summary>
+        /// The static image chosen for this menu load, for the loading cover; null when the background is Animated
+        /// (the cover then uses the game's loading image). Set by <see cref="Apply"/>.
+        /// </summary>
+        internal static Sprite CurrentImage => _image;
+
+        /// <summary>Subscribes to the setting and scene unloads (whole session, so no unregister). Call once.</summary>
         internal static void Init()
         {
-            ModSettings.MenuBackground.Changed += _ => ApplyBackground();
+            ModSettings.MenuBackground.Changed += _ => { PickImage(); ApplyBackground(); };
+            SceneManager.sceneUnloaded += s => { if (s.name == MainMenuScene) FreeImage(); };
         }
 
         /// <summary>Applies the scene changes. Fail soft: logs and leaves the scene as it is.</summary>
@@ -58,7 +147,31 @@ namespace SlimecowCore.UI
             DisabledCameras.Clear();
             try { MirrorCharacter(scene); }
             catch (System.Exception e) { Main.Log.Error("MenuScene: moving the character failed: " + e); }
+            PickImage();
             ApplyBackground();
+        }
+
+        // Resolves the setting to an image and loads it (freeing the previous one).
+        private static void PickImage()
+        {
+            if (!_scene.IsValid() || !_scene.isLoaded) return; // applied on the next menu load
+            try
+            {
+                FreeImage();
+                string image = MenuBackgrounds.Resolve(ModSettings.MenuBackground.Value);
+                if (image == MenuBackgrounds.Animated) return;
+                _image = MenuBackgrounds.Load(image, out _imageOwned);
+                if (_image == null) Main.Log.Warn($"MenuScene: background image '{image}' not found; animated instead.");
+                else Main.Log.Debug($"MenuScene: background image '{image}'.");
+            }
+            catch (System.Exception e) { Main.Log.Error("MenuScene: loading the background image failed: " + e); }
+        }
+
+        private static void FreeImage()
+        {
+            if (_imageOwned) UiSprites.Free(_image);
+            _image = null;
+            _imageOwned = false;
         }
 
         private static void ApplyBackground()
@@ -66,7 +179,7 @@ namespace SlimecowCore.UI
             if (!_scene.IsValid() || !_scene.isLoaded) return; // not on the main menu: applied on the next load
             try
             {
-                if (ModSettings.MenuBackground.Value == MenuBackground.Static) GoStatic();
+                if (_image != null) GoStatic();
                 else GoAnimated();
             }
             catch (System.Exception e) { Main.Log.Error("MenuScene: switching the menu background failed: " + e); }
@@ -74,7 +187,7 @@ namespace SlimecowCore.UI
 
         private static void GoStatic()
         {
-            if (_background != null) return; // already static
+            if (_background != null) Object.Destroy(_background); // another image: rebuilt below
             foreach (var root in _scene.GetRootGameObjects())
             {
                 if (root.name == CameraRootName)
@@ -92,7 +205,7 @@ namespace SlimecowCore.UI
             var canvas = _background.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = BackgroundSorting;
-            MenuCover.AddLoadingImage(_background.transform);
+            MenuCover.AddLoadingImage(_background.transform, _image);
             Main.Log.Debug($"MenuScene: static background ({DisabledCameras.Count} cameras, {Deactivated.Count} roots off).");
         }
 

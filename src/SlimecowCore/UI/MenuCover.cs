@@ -32,7 +32,7 @@ namespace SlimecowCore.UI
         /// Shows the cover. <paramref name="lift"/> (may be null) is drawn above it until it is gone;
         /// <paramref name="hide"/> (may be null, a child of <paramref name="lift"/>) stays invisible until the fade.
         /// </summary>
-        internal static void Show(Canvas lift, GameObject hide)
+        internal static void Show(Canvas lift, GameObject hide, Sprite image = null) // [CHANGED] image: null = the game's
         {
             try
             {
@@ -43,7 +43,7 @@ namespace SlimecowCore.UI
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = SortingOrder;
                 root.AddComponent<GraphicRaycaster>(); // swallows clicks meant for the menu below
-                AddLoadingImage(root.transform);
+                AddLoadingImage(root.transform, image);
                 _cover = root.AddComponent<Cover>();
                 _cover.Begin(lift, hide);
             }
@@ -61,13 +61,13 @@ namespace SlimecowCore.UI
         /// kept, edges trimmed on screens that aren't 16:9 (Mistress). Plain colour when the image isn't found.
         /// Shared by the cover and the static menu background, so both look identical.
         /// </summary>
-        internal static Image AddLoadingImage(Transform parent)
+        internal static Image AddLoadingImage(Transform parent, Sprite sprite = null) // [CHANGED] null = the game's
         {
             var go = new GameObject(BackgroundName, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var image = go.AddComponent<Image>();
             image.raycastTarget = false;
-            var sprite = LoadingSprite();
+            if (sprite == null) sprite = LoadingSprite();
             if (sprite == null)
             {
                 Kit.Kit.Fill(image.rectTransform, 0f, 0f, 0f, 0f);
@@ -82,8 +82,8 @@ namespace SlimecowCore.UI
             return image;
         }
 
-        // The game's loading image, read from its LoadingUI template.
-        private static Sprite LoadingSprite()
+        /// <summary>The game's loading image (loading_bg), read from its LoadingUI template. Null if not found.</summary>
+        internal static Sprite LoadingSprite()
         {
             var context = SRSingleton<GameContext>.Instance;
             var templates = context != null ? context.UITemplates : null;

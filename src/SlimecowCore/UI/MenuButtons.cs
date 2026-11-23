@@ -79,8 +79,8 @@ namespace SlimecowCore.UI
         // before each apply, so toggling is clean. [SOURCE] UI dump: TitleUI/TitleImage (logoTitle 2000×764).
         // [PERFORMANCE] One sprite swap per menu load / toggle; the texture (≈8 MB) is decoded once and cached.
         /// <summary>Title setting choices: "" = the game's logo, else a <see cref="UiSprites"/> name.</summary>
-        internal static readonly string[] TitleNames = { "", UiSprites.TitleLogo };
-        internal static readonly string[] TitleLabels = { "Slime Rancher", "Slimecow" };
+        internal static readonly string[] TitleNames = { "", UiSprites.TitleLogo, UiSprites.TitleReslimed };
+        internal static readonly string[] TitleLabels = { "Slime Rancher", "Slimecow", "ReSlimed" };
 
         private static Image _title;
         private static Sprite _titleOriginal;
@@ -149,8 +149,8 @@ namespace SlimecowCore.UI
         {
             if (scene.name == MainMenuScene)
             {
+                MenuScene.Apply(scene); // [CHANGED] the 3D scene (character, background image): first, the cover uses it
                 CoverMainMenu(scene); // [CHANGED] no vanilla flash before our changes
-                MenuScene.Apply(scene); // [CHANGED] the 3D scene (character on the left)
                 _runner.StartCoroutine(InjectMainMenuNextFrame());
             }
             else _runner.StartCoroutine(InjectPauseMenuNextFrame()); // [CHANGED] pause UI is hidden until paused: no flash
@@ -173,7 +173,7 @@ namespace SlimecowCore.UI
                 if (mark != null) watermark = mark.gameObject;
             }
             catch (System.Exception e) { Main.Log.Error("MenuButtons: preparing the title failed: " + e); }
-            MenuCover.Show(titleCanvas, watermark);
+            MenuCover.Show(titleCanvas, watermark, MenuScene.CurrentImage); // [CHANGED] same picture as the background
         }
 
         // ---- Pause menu ([CHANGED] Mistress: same look as the main menu, Settings in place of Options) -------------

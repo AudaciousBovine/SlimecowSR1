@@ -213,3 +213,12 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
   below; hides the tooltip. Rule for all dropdowns: up to 5 rows visible.
 - **Tooltips:** own canvas at `UiStyle.TooltipSorting` 30001 (above TMP lists at 30000); select-tooltip only for
   keyboard / gamepad selection (mouse clicks flashed it).
+
+## Menu backgrounds + ReSlimed title (2026-11-22, tested)
+- Titles moved to `Assets/Background` (embedded with the UI prefix); Title choices: Slime Rancher / Slimecow / ReSlimed.
+- **Menu Background** is now a StringSetting with choices (`MenuBackgrounds` in `UI/MenuScene.cs`): Animated,
+  Slime Rancher (stored "Static": older files load; the game's `loading_bg`, `UI_BG_Slimes` fallback), Home Dawn /
+  Day / Dusk / Night, Random (new pick each menu load, never twice in a row), Day Sync (local time on load: dawn
+  06–10, day 10–17, dusk 17–21, night 21–06). Picked once per menu load; the loading cover shows the same image.
+- Bundled backgrounds use `UiSprites.LoadUncached` / `Free` (not cached): loaded per menu load, freed on MainMenu
+  unload. SlimecowCore.dll is ~5.3 MB with the embedded images.

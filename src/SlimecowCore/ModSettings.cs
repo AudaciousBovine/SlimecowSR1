@@ -81,9 +81,12 @@ namespace SlimecowCore
             .ShowIn(CoreSettings.MainTab, "General", MainMenu);
 
         // [CHANGED] Main menu background (Mistress): the 3D scene, or only the loading image (no 3D rendered). Live.
-        internal static readonly EnumSetting<UI.MenuBackground> MenuBackground = Group.Enum("menuBackground",
-                UI.MenuBackground.Animated, "Menu Background",
-                "Animated: the 3D scene. Static: the loading image only (lighter on the graphics card).", MainMenu)
+        // [CHANGED] Now a list of images (Mistress); stored as names, "Static" = Slime Rancher (older files still load).
+        internal static readonly StringSetting MenuBackground = Group.String("menuBackground", UI.MenuBackgrounds.Animated,
+                "Menu Background",
+                "Animated: the 3D scene. The others: a still picture only (lighter on the graphics card). Random: a new " +
+                "one each time. Day Sync: the ranch at your local time of day.", MainMenu)
+            .WithChoices(UI.MenuBackgrounds.Values, UI.MenuBackgrounds.Labels)
             .ShowIn(CoreSettings.MainTab, "General", MainMenu);
 
         // [CHANGED] Shown under Main Settings → General in a "Main Menu" section; short labels (Mistress).

@@ -28,6 +28,9 @@ namespace SlimecowCore.UI
         public const string BubbleFrame = "UI_Button_BubbleFrame";             // ring, white
         private const string BubbleHoverFile = "UI_Button_BubbleHover";
         private const string BubblePressFile = "UI_Button_BubblePress";
+        // [CHANGED] Slimepedia device (Mistress): window frame and inner "screen" panels, white (tinted by the kit).
+        public const string FrameBoxy = "UI_Frame_Boxy";
+        public const string FrameBoxyGlow = "UI_Frame_BoxyGlow";
         public const string ScrollTrack = "UI_Scroll_Back";
         public const string ScrollHandle = "UI_Scroll_Handle";
         public const string Keycap = "UI_Keycap";
@@ -99,6 +102,7 @@ namespace SlimecowCore.UI
         }
 
         private static readonly Vector4 BubbleBorder = new Vector4(32, 32, 32, 32); // 128x64 pills: 32 px round ends
+        private static readonly Vector4 BoxyBorder = new Vector4(20, 32, 20, 20); // [CHANGED] left, bottom, right, top
         private const float HalfSize = 0.5f; // [CHANGED] art re-saved at 50 % (see Entry.ArtScale)
 
         private static readonly Dictionary<string, Entry> Table = new Dictionary<string, Entry>
@@ -108,6 +112,10 @@ namespace SlimecowCore.UI
             { Panel,        new Entry("window_layer01",       new Vector4(28, 28, 28, 28), artScale: HalfSize) },
             { Slot,         new Entry("window_layer02",       new Vector4(28, 28, 28, 28), artScale: HalfSize) },
             { Capsule,      new Entry("button_capsule",       new Vector4(115, 121, 115, 90)) },
+            // [CHANGED] 123×143: 7 px margin (Glow: its glow), ~10 px corners, shaded lip in the bottom ~30 rows
+            // (measured 2026-11-22).
+            { FrameBoxy,     new Entry(null, BoxyBorder) },
+            { FrameBoxyGlow, new Entry(null, BoxyBorder) },
             // [CHANGED] Bubble buttons (measured 2026-11-22).
             { Bubble,           new Entry(null, BubbleBorder, default, null, Process.Mask) },
             { BubbleShade,      new Entry(null, BubbleBorder, default, Bubble, Process.Shade) },

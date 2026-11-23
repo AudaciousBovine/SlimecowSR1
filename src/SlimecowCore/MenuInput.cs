@@ -96,6 +96,16 @@ namespace SlimecowCore
             _action = action;
         }
 
+        /// <summary>
+        /// [CHANGED] <paramref name="ignoreHeld"/>: a key already held now isn't a press until it's released and pressed
+        /// again (e.g. the key that just opened a window shouldn't close it on its first frame, Mistress's test).
+        /// Create it in game, not during loading (it reads the key's state).
+        /// </summary>
+        public MenuKey(PlayerAction action, bool ignoreHeld) : this(action)
+        {
+            if (ignoreHeld) _wasDown = IsDown();
+        }
+
         /// <summary>True on the frame the key goes down. Gamepad bindings only count when the game's input is active.</summary>
         public bool WasPressed()
         {

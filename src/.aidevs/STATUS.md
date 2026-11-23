@@ -43,6 +43,7 @@ Rules agreed this session (details in `status/Core.md`):
 | **Core** (hub, shared API, build) | Settings, menus, Save Manager, New Game / Edit Save, loading cover, menu character, static background done; menu polish in progress | `status/Core.md` |
 | **Core QoL** (former SlimecowQoL) | FPS Counter done and tested | `status/QoL.md` |
 | **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
+| **Slimepedia** (Core) | Rebuild planned: vanilla data mapped, hook decided, layout being drafted | `status/Slimepedia.md` |
 | **Survival** | Crouch done and tested; needs/statuses planned | `status/Survival.md` |
 
 ## Cross-area decisions

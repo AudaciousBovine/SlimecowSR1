@@ -28,6 +28,9 @@ namespace SlimecowCore.UI
 
         private static Cover _cover;
 
+        /// <summary>[CHANGED] Raised when the cover starts fading out (the menu is about to show).</summary>
+        internal static event System.Action Fading;
+
         /// <summary>
         /// Shows the cover. <paramref name="lift"/> (may be null) is drawn above it until it is gone;
         /// <paramref name="hide"/> (may be null, a child of <paramref name="lift"/>) stays invisible until the fade.
@@ -140,6 +143,8 @@ namespace SlimecowCore.UI
             private IEnumerator FadeOut()
             {
                 while (Time.realtimeSinceStartup - _shownAt < MinSeconds) yield return null;
+                try { Fading?.Invoke(); } // [CHANGED] e.g. the menu buttons' intro starts with the fade
+                catch (System.Exception e) { Main.Log.Error("MenuCover: a Fading handler failed: " + e); }
                 float t = 0f;
                 while (t < FadeSeconds)
                 {

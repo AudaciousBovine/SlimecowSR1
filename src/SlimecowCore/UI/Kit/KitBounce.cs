@@ -1,0 +1,174 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace SlimecowCore.UI.Kit
+{
+    // [CHANGED] Springy UI motion for the kit (Mistress: "button feel"), reusable on anything (menu buttons, the
+    // language selector; later e.g. save icons):
+    // - KitBounce: grows a little on hover / keyboard select, shrinks while pressed, with a damped spring (a slight
+    //   overshoot, then it settles). Can also play an intro: fade in while growing from IntroScale.
+    // - KitStagger (KitStagger.cs): plays the intros of all KitBounce below it, one after another.
+    // - KitMotion: the shared switch (Core setting "Menu Animations") and the spring step.
+    // Scale is applied to the object's own localScale (relative to its scale when added); layouts ignore scale, so
+    // neighbours don't move. Fade uses a CanvasGroup's alpha only (never "interactable").
+    // [SOURCE] General UI practice (spring easing, staggered entrances); Unity EventSystem pointer / select events.
+    // [PERFORMANCE] A coroutine runs only while something moves and stops once settled: idle cost is zero.
+    //               Unscaled time, so it works while the game is paused.
+
+    /// <summary>Shared settings and maths for kit motion.</summary>
+    public static class KitMotion
+    {
+        /// <summary>Master switch (the "Menu Animations" setting). Off: no bounce, intros show at once.</summary>
+        public static bool Enabled = true;
+
+        public const float Stiffness = 320f;  // spring strength
+        public const float Damping = 18f;     // below critical (~36): a small overshoot
+        public const float MaxStep = 1f / 30f; // larger frame steps are split (stable on hitches)
+        public const float SettleDistance = 0.001f, SettleSpeed = 0.01f;
+
+        /// <summary>Advances a damped spring towards <paramref name="target"/> by <paramref name="dt"/> seconds.</summary>
+        public static void Step(ref float value, ref float velocity, float target, float dt)
+        {
+            while (dt > 0f)
+            {
+                float h = Mathf.Min(dt, MaxStep);
+                velocity += (Stiffness * (target - value) - Damping * velocity) * h;
+                value += velocity * h;
+                dt -= h;
+            }
+        }
+
+        /// <summary>True once the spring is (almost) at rest on its target.</summary>
+        public static bool Settled(float value, float velocity, float target) =>
+            Mathf.Abs(target - value) < SettleDistance && Mathf.Abs(velocity) < SettleSpeed;
+    }
+
+    /// <summary>Hover / press bounce and an optional fade-in intro. Add with <see cref="AddTo"/>.</summary>
+    public sealed class KitBounce : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
+        IPointerUpHandler, ISelectHandler, IDeselectHandler
+    {
+        public float HoverScale = UiStyle.BounceHover;
+        public float PressScale = UiStyle.BouncePress;
+        public float IntroScale = UiStyle.BounceIntroScale;
+        public float IntroFadeSeconds = UiStyle.BounceIntroFade;
+
+        private Vector3 _baseScale;
+        private float _scale = 1f, _velocity;
+        private bool _hover, _selected, _pressed;
+        private float _introDelay = -1f; // > -1: an intro is waiting / fading
+        private float _introTime;
+        private CanvasGroup _fade;
+        private Coroutine _running;
+
+        /// <summary>Adds a bounce to <paramref name="go"/> once (returns the existing one if present).</summary>
+        public static KitBounce AddTo(GameObject go)
+        {
+            var bounce = go.GetComponent<KitBounce>();
+            return bounce != null ? bounce : go.AddComponent<KitBounce>();
+        }
+
+        private void Awake() => _baseScale = transform.localScale;
+
+        public void OnPointerEnter(PointerEventData e) { _hover = true; Retarget(); }
+        public void OnPointerExit(PointerEventData e) { _hover = false; _pressed = false; Retarget(); }
+        public void OnPointerDown(PointerEventData e) { _pressed = true; Retarget(); }
+        public void OnPointerUp(PointerEventData e) { _pressed = false; Retarget(); }
+        public void OnSelect(BaseEventData e) { _selected = true; Retarget(); }
+        public void OnDeselect(BaseEventData e) { _selected = false; Retarget(); }
+
+        /// <summary>
+        /// Fades in while growing from <see cref="IntroScale"/>, after <paramref name="delay"/> seconds (hidden until
+        /// then). Shows at once when motion is off or the object isn't active.
+        /// </summary>
+        public void PlayIntro(float delay)
+        {
+            if (!KitMotion.Enabled || !isActiveAndEnabled) { ShowAtOnce(); return; }
+            if (_fade == null) _fade = GetComponent<CanvasGroup>();
+            if (_fade == null) _fade = gameObject.AddComponent<CanvasGroup>(); // alpha only
+            _fade.alpha = 0f;
+            _scale = IntroScale;
+            _velocity = 0f;
+            Apply();
+            _introDelay = delay;
+            _introTime = 0f;
+            Run();
+        }
+
+        private float Target()
+        {
+            if (!KitMotion.Enabled) return 1f;
+            if (_pressed) return PressScale;
+            return _hover || _selected ? HoverScale : 1f;
+        }
+
+        private void Retarget()
+        {
+            if (!KitMotion.Enabled) { if (_scale != 1f) { _scale = 1f; _velocity = 0f; Apply(); } return; }
+            Run();
+        }
+
+        private void Run()
+        {
+            if (_running == null && isActiveAndEnabled) _running = StartCoroutine(Animate());
+        }
+
+        private IEnumerator Animate()
+        {
+            while (true)
+            {
+                float dt = Time.unscaledDeltaTime;
+                if (!IntroStep(dt))
+                {
+                    float target = Target();
+                    KitMotion.Step(ref _scale, ref _velocity, target, dt);
+                    if (KitMotion.Settled(_scale, _velocity, target) && _introDelay < 0f)
+                    {
+                        _scale = target;
+                        _velocity = 0f;
+                        Apply();
+                        break;
+                    }
+                }
+                Apply();
+                yield return null;
+            }
+            _running = null;
+        }
+
+        // Intro: waits (returns true = hold still), then fades in while the spring grows it. False when no intro.
+        private bool IntroStep(float dt)
+        {
+            if (_introDelay < 0f) return false;
+            if (_introDelay > 0f) { _introDelay = Mathf.Max(0f, _introDelay - dt); return true; }
+            _introTime += dt;
+            float t = IntroFadeSeconds > 0f ? Mathf.Clamp01(_introTime / IntroFadeSeconds) : 1f;
+            if (_fade != null) _fade.alpha = t;
+            if (t >= 1f) _introDelay = -1f; // fade done; the spring finishes the scale
+            return false;
+        }
+
+        private void ShowAtOnce()
+        {
+            _introDelay = -1f;
+            if (_fade != null) _fade.alpha = 1f;
+            _scale = Target();
+            _velocity = 0f;
+            Apply();
+        }
+
+        private void Apply() => transform.localScale = _baseScale * _scale;
+
+        // Never left half-hidden or mid-bounce (e.g. a menu closed during an intro).
+        private void OnDisable()
+        {
+            _running = null; // Unity stops coroutines on disable
+            _hover = _pressed = _selected = false;
+            _introDelay = -1f;
+            if (_fade != null) _fade.alpha = 1f;
+            _scale = 1f;
+            _velocity = 0f;
+            Apply();
+        }
+    }
+}

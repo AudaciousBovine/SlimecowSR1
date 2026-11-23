@@ -54,6 +54,10 @@ namespace SlimecowCore.UI
             LanguageCorner.Init(); // [CHANGED] shared language selector in all menus (Mistress)
             MenuScene.Init();      // [CHANGED] Menu Background setting (live)
             _columnPlacement = new MenuPlacement(ModSettings.MenuButtonsPlacement); // [CHANGED] movable column
+            // [CHANGED] Button motion (Mistress): switch follows the setting; the main menu intro starts with the cover's fade.
+            Kit.KitMotion.Enabled = ModSettings.MenuAnimations.Value;
+            ModSettings.MenuAnimations.Changed += on => Kit.KitMotion.Enabled = on;
+            MenuCover.Fading += PlayMainMenuIntro;
             // [CHANGED] Live: re-apply when the toggles change (no-op while no main menu exists).
             ModSettings.HideSr2Advert.Changed += _ => ApplyOptionalParts();
             ModSettings.HideMenuLinks.Changed += _ => ApplyOptionalParts();
@@ -234,6 +238,7 @@ namespace SlimecowCore.UI
             }
             else Main.Log.Warn("MenuButtons: pause menu QuitButton not found; quit buttons left as they are.");
             _pauseColumn = column;
+            AddMotion(column, playOnEnable: true); // [CHANGED] bounce + intro each time the game is paused
             Main.Log.Debug("Settings button added to the pause menu (vanilla Options hidden).");
             ApplyOptionalParts();
         }
@@ -287,6 +292,32 @@ namespace SlimecowCore.UI
             _menu = menu;
             ApplyOptionalParts();
             SettingsContent.Prewarm(); // [CHANGED] settings window ready before it's opened (no-op when already built)
+            _mainStagger = AddMotion(container, playOnEnable: false); // [CHANGED] intro played by the cover's fade
+        }
+
+        // ---- Motion ([CHANGED] Mistress: button feel) ---------------------------------------------------------------
+        private static Kit.KitStagger _mainStagger; // the main menu column's intro (null / destroyed outside it)
+
+        // Bounce on every button of a column, plus a staggered intro for the column. Fail soft.
+        private static Kit.KitStagger AddMotion(Transform column, bool playOnEnable)
+        {
+            try
+            {
+                foreach (Transform child in column)
+                    if (child.GetComponent<Button>() != null) Kit.KitBounce.AddTo(child.gameObject);
+                var stagger = Kit.KitStagger.AddTo(column.gameObject);
+                stagger.PlayOnEnable = playOnEnable;
+                return stagger;
+            }
+            catch (System.Exception e) { Main.Log.Error("MenuButtons: adding button motion failed: " + e); return null; }
+        }
+
+        // The cover starts fading: the column, then the language selector, appear one after another.
+        private static void PlayMainMenuIntro()
+        {
+            if (_mainStagger == null) return;
+            _mainStagger.Play();
+            LanguageCorner.PlayIntro();
         }
 
         // [CHANGED] Language selector: out of the button column (so it re-lays out), then handed to LanguageCorner.

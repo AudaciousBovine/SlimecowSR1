@@ -247,7 +247,7 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
 - `[TEMPORARY]` scene dump removed from `UiDump.cs` (camera / canvas / RawImage details kept in the key dump).
 
 ### Next (ask Mistress)
-- Button feel (`KitBounce`), ~~Continue → save-card tooltip~~ (done), modifier registry + icons on the save card.
+- ~~Button feel~~ (done), ~~Continue → save-card tooltip~~ (done), modifier registry + icons on the save card.
 
 ## Save card: three rows (2026-11-22, tested)
 - Layout (Mistress): row 1 = save name (from the card's left edge) · Day · Money · [Played] play time; save icon
@@ -270,3 +270,11 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
   only re-checks Continue when the menu is switched on).
 - Lesson: TMP measures ~0 on inactive objects: build measured UI while active (the preview's holder is activated for
   the build and hidden in the same frame); `SaveCard.Measure` only caches real measurements.
+
+## Button feel (2026-11-22, tested: "springy, keep this")
+- `UI/Kit/KitBounce.cs` (+ `KitMotion`): damped spring (stiffness 320, damping 18), hover / select 1.05, press
+  0.95; intro = CanvasGroup alpha 0 → 1 over 0.15 s while growing from 0.9. Coroutine only while moving; unscaled
+  time. `UI/Kit/KitStagger.cs`: plays the intros of all KitBounce below it, 0.04 s apart (values in `UiStyle`).
+  Reusable (Mistress: e.g. save icons later).
+- Used on: main menu column (intro on `MenuCover.Fading`), pause menu column (intro on each pause), language
+  selector (0.2 s after). Setting "Menu Animations" (Core → Main Menu, also Main Settings → General) → `KitMotion.Enabled`.

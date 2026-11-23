@@ -89,6 +89,11 @@ namespace SlimecowCore
             .WithChoices(UI.MenuBackgrounds.Values, UI.MenuBackgrounds.Labels)
             .ShowIn(CoreSettings.MainTab, "General", MainMenu);
 
+        // [CHANGED] Bounce on hover / press and a staggered intro for the menu buttons and language selector (Mistress).
+        internal static readonly BoolSetting MenuAnimations = Group.Bool("menuAnimations", true,
+            "Menu Animations", "Buttons bounce when hovered or pressed and appear one after another.", MainMenu)
+            .ShowIn(CoreSettings.MainTab, "General", MainMenu);
+
         // [CHANGED] Shown under Main Settings → General in a "Main Menu" section; short labels (Mistress).
         internal static readonly BoolSetting HideSr2Advert = Group.Bool("hideSr2Advert", false,
             "Hide Advertisement", "Hides the Slime Rancher 2 announcement (\"Available Now!\") on the main menu.", MainMenu)

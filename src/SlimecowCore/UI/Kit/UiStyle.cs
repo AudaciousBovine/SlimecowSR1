@@ -49,6 +49,14 @@ namespace SlimecowCore.UI.Kit
         public static readonly Color Disabled = new Color32(0x80, 0x80, 0x80, 0xFF); // 50 %
         public const float FadeSeconds = 0.1f;
 
+        // ---- Motion (KitBounce / KitStagger) ---------------------------------------------------------------------
+        // [CHANGED] Mistress: hover 1.05, press 0.95; intro = fade in while growing from 0.9, 0.04 s apart.
+        public const float BounceHover = 1.05f;
+        public const float BouncePress = 0.95f;
+        public const float BounceIntroScale = 0.9f;
+        public const float BounceIntroFade = 0.15f;
+        public const float StaggerStep = 0.04f;
+
         // ---- Draw order ------------------------------------------------------------------------------------------
         // [CHANGED] TMP_Dropdown gives open lists their own canvas at 30000; tooltips must be above them.
         public const int TooltipSorting = 30001;

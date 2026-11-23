@@ -36,6 +36,15 @@ namespace SlimecowCore.UI
         /// <summary>The shared dropdown, or null before the first main menu.</summary>
         internal static TMP_Dropdown Dropdown => _dropdown;
 
+        private const float IntroDelay = 0.2f; // [CHANGED] after the button column's intro has mostly run
+        private static Kit.KitStagger _stagger;
+
+        /// <summary>[CHANGED] Replays the selector's intro (the main menu's, when the loading cover fades).</summary>
+        internal static void PlayIntro()
+        {
+            if (_stagger != null && _content != null && _content.activeInHierarchy) _stagger.Play();
+        }
+
         private static MenuPlacement _placement; // [CHANGED] Core settings "Language Selector" (Mistress), all menus
 
         internal static void Init()
@@ -80,6 +89,10 @@ namespace SlimecowCore.UI
             _dropdown = clone.GetComponentInChildren<TMP_Dropdown>(true);
             FillOptions(_dropdown);
             _dropdown.onValueChanged.AddListener(OnPicked);
+            // [CHANGED] Bounce + intro like the menu buttons (Mistress), just after them; plays whenever it is shown.
+            Kit.KitBounce.AddTo(_dropdown.gameObject);
+            _stagger = Kit.KitStagger.AddTo(clone);
+            _stagger.StartDelay = IntroDelay;
             Main.Log.Debug("LanguageCorner: shared language selector built.");
             return true;
         }

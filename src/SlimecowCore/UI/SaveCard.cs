@@ -22,17 +22,18 @@ namespace SlimecowCore.UI
     /// <summary>A save summary card. Create with <see cref="Create"/>.</summary>
     internal sealed class SaveCard : MonoBehaviour
     {
-        private const float RowHeight = 58f;    // [CHANGED] two tall rows (Mistress: bigger icons)
+        private const int Rows = 3;             // [CHANGED] three rows (Mistress: room for modifiers)
+        private const float RowHeight = 48f;    // [CHANGED] was 58 with two rows; keeps ~4 cards in view
         private const float StatIconSize = RowHeight - 4f; // [CHANGED] nearly the full row (Mistress: bigger, less padding)
-        private const float CardHeight = 2f * RowHeight + 2f * Padding;
-        private const float IconSlotSize = CardHeight - 2f * Padding;
+        private const float CardHeight = Rows * RowHeight + 2f * Padding;
+        private const float IconSlotSize = (Rows - 1) * RowHeight; // [CHANGED] rows 2–3 only: the name starts at the left (Mistress)
         private const float IconInset = 4f;
         private const float NameColumnMin = 260f; // room for a 24-character save name
         // [CHANGED] Column widths are measured, not guessed (Mistress: no spare room): icon + gap + the exact width of the
         // widest value each column must hold, at its own font size. Measured once (first card), cached.
         // [PERFORMANCE] Three TMP GetPreferredValues calls per session.
-        private const string StatSample = "999";                      // ranch / zones / slimes / discoveries
-        private const string WideStatSample = "9,999,999";            // day / money (money up to 7 digits)
+        private const string NarrowSample = "9999";                   // day / ranch / zones (days pass 999 on long saves)
+        private const string WideSample = "9,999,999";               // money / slimes / discoveries (money: 7 digits)
         private const string DateSample = "22 Nov 2026 · 1.4.4";      // longest date + version (Mistress)
         private const float CellGap = 6f;                             // icon ↔ value inside a cell
         // [CHANGED] Icon tooltips (Mistress): what each value means. English until Slimecow's own translations exist.
@@ -42,10 +43,11 @@ namespace SlimecowCore.UI
         private const string TipMoney = "Newbucks";
         private const string TipSlimes = "Slimes in corrals";
         private const string TipDiscoveries = "Slimepedia discoveries";
-        private const string TipPlayed = "Play time · last played";
+        private const string TipPlayed = "Play time";
         private const string TipCreated = "Created · game version";
+        private const float SmallMinSize = 14f;      // [CHANGED] right-column texts shrink down to this before "…"
         private const float NameMinSize = 18f;       // [CHANGED] long names shrink down to this before "…" (Mistress)
-        private const float SmallIconSize = 36f;     // [CHANGED] right-column icons (small text)
+        private const float SmallIconSize = StatIconSize; // [CHANGED] right-column icons: same size as the stats (Mistress)
         private const float ColumnGap = 12f;         // save icon ↔ info
         private const float LineGap = 4f;            // [CHANGED] between the columns of a line (Mistress)
         private const float NameSize = 28f;
@@ -79,7 +81,7 @@ namespace SlimecowCore.UI
             var back = Kit.Kit.Slot(parent);
             back.name = "Save " + summary.displayName;
             Kit.Kit.Layout(back, preferredHeight: CardHeight, minHeight: CardHeight);
-            Kit.Kit.Row(back, ColumnGap, new RectOffset(Padding, Padding, Padding, Padding));
+            Kit.Kit.Column(back, 0f, new RectOffset(Padding, Padding, Padding, Padding)); // [CHANGED] row 1, then icon + rows 2–3
 
             var card = back.gameObject.AddComponent<SaveCard>();
             card._back = back;
@@ -89,8 +91,7 @@ namespace SlimecowCore.UI
             UiStyle.ApplyVanillaTransition(button);
             button.onClick.AddListener(() => onClick(card));
 
-            IconSlot(back.transform, summary);
-            card.Info(back.transform, summary);
+            card.Info(back.transform, summary); // [CHANGED] builds the icon slot too (under row 1)
             return card;
         }
 
@@ -114,26 +115,39 @@ namespace SlimecowCore.UI
 
         private void Info(Transform card, GameData.Summary summary)
         {
-            var info = Kit.Kit.NewRect(card, "Info");
-            Kit.Kit.Layout(info, flexibleWidth: 1f);
-            var column = Kit.Kit.Column(info, 0f);
-            column.childAlignment = TextAnchor.MiddleLeft;
-
+            // [CHANGED] Three rows (Mistress's layout); the save icon covers rows 2–3 so the name starts at the left:
+            //   [Save name ......................]  [Day]   [Money]        [Played]  play time
+            //   [Icon] [Mode]                       [Ranch] [Slimes]       [ ]       last played
+            //   [    ] [Modifiers]                  [Zones] [Discoveries]  [Created] date · version
+            // Each column has one width for all rows (measured from its widest value) and the left cells are flexible,
+            // so the stat and right columns line up at the right edge in every row.
             var extra = Saves.SaveInfo.Load(summary.name); // [CHANGED] Slimecow's per-game info (null = none yet)
-            var r1 = Line(info);
+            var r1 = Line(card);
+
+            var body = Kit.Kit.NewRect(card, "Body");
+            Kit.Kit.Layout(body, preferredHeight: IconSlotSize, minHeight: IconSlotSize);
+            Kit.Kit.Row(body, ColumnGap);
+            IconSlot(body, summary);
+            var info = Kit.Kit.NewRect(body, "Info");
+            Kit.Kit.Layout(info, flexibleWidth: 1f);
+            Kit.Kit.Column(info, 0f).childAlignment = TextAnchor.MiddleLeft;
+
             Text(r1, summary.displayName, NameSize, FontStyles.Bold, NameColumnMin, 1f);
-            Stat(r1, UiSprites.SaveDays, (summary.day + FirstDay).ToString(), WideStatSample, TipDay);
-            Stat(r1, UiSprites.SaveRanch, Count(extra?.RanchExpansions), StatSample, TipRanch);
-            Stat(r1, UiSprites.SaveZones, Count(extra?.Zones), StatSample, TipZones);
-            // [CHANGED] Right column (Mistress): [played icon] play time · last played / [created icon] date · version.
-            IconText(r1, UiSprites.SavePlayed, PlayTime(extra?.PlaySeconds) + Separator + LastPlayed(summary.saveTimestamp), TipPlayed);
+            Stat(r1, UiSprites.SaveDays, (summary.day + FirstDay).ToString(), NarrowSample, TipDay);
+            Stat(r1, UiSprites.SaveMoney, summary.currency.ToString("N0"), WideSample, TipMoney);
+            IconText(r1, UiSprites.SavePlayed, PlayTime(extra?.PlaySeconds), TipPlayed);
 
             var r2 = Line(info);
-            Mode(r2, summary.gameMode);
-            Stat(r2, UiSprites.SaveMoney, summary.currency.ToString("N0"), WideStatSample, TipMoney); // [CHANGED] up to 7 digits
-            Stat(r2, UiSprites.SaveSlimes, Count(extra?.CorralSlimes), StatSample, TipSlimes);
-            Stat(r2, UiSprites.SaveDiscoveries, Count(extra?.Discoveries ?? StarterAdjusted(summary.pediaCount)), StatSample, TipDiscoveries);
-            IconText(r2, UiSprites.SaveCreated, Date(extra?.Created) + Separator + summary.version, TipCreated);
+            Modifiers(r2); // [CHANGED] middle row (Mistress)
+            Stat(r2, UiSprites.SaveRanch, Count(extra?.RanchExpansions), NarrowSample, TipRanch);
+            Stat(r2, UiSprites.SaveSlimes, Count(extra?.CorralSlimes), WideSample, TipSlimes);
+            IconText(r2, null, LastPlayed(summary.saveTimestamp), null); // text only, right-aligned (Mistress)
+
+            var r3 = Line(info);
+            Mode(r3, summary.gameMode); // [CHANGED] bottom row (Mistress)
+            Stat(r3, UiSprites.SaveZones, Count(extra?.Zones), NarrowSample, TipZones);
+            Stat(r3, UiSprites.SaveDiscoveries, Count(extra?.Discoveries ?? StarterAdjusted(summary.pediaCount)), WideSample, TipDiscoveries);
+            IconText(r3, UiSprites.SaveCreated, Date(extra?.Created) + Separator + summary.version, TipCreated);
         }
 
         // ---- Cells ------------------------------------------------------------------------------------------------
@@ -163,17 +177,38 @@ namespace SlimecowCore.UI
             e.minWidth = width;
         }
 
-        // [CHANGED] Small icon + right-aligned small text (the right column), so the version no longer gets cut off.
+        // [CHANGED] Right column: icon + small text, right-aligned as a group (Mistress), the text shrinking
+        // to fit (down to SmallMinSize, then "…"). icon null = text only.
         private static void IconText(Transform line, string icon, string text, string tooltip)
         {
             var cell = Kit.Kit.NewRect(line, "Info");
-            Kit.Kit.Row(cell, CellGap).childAlignment = TextAnchor.MiddleRight;
-            Icon(cell, icon, tooltip, SmallIconSize);
-            var label = Kit.Kit.Label(cell, text, UiStyle.SmallSize, UiStyle.TextDark, TextAlignmentOptions.MidlineRight);
-            label.overflowMode = TextOverflowModes.Ellipsis;
-            Kit.Kit.Layout(label, flexibleWidth: 0f).minWidth = 0f;
+            Kit.Kit.Row(cell, CellGap).childAlignment = TextAnchor.MiddleRight; // [CHANGED] right-aligned (Mistress)
+            if (icon != null) Icon(cell, icon, tooltip, SmallIconSize);
+            var label = SmallText(cell, text, TextAlignmentOptions.MidlineRight);
+            label.enableAutoSizing = true;
+            label.fontSizeMin = SmallMinSize;
+            label.fontSizeMax = UiStyle.SmallSize;
+            Kit.Kit.Layout(label, flexibleWidth: 0f).minWidth = 0f; // own width; squeezed (and shrunk) only if too long
             float width = SmallIconSize + CellGap + Measure(label, DateSample);
-            Kit.Kit.Layout(cell, width, RowHeight).minWidth = width;
+            Kit.Kit.Layout(cell, width, RowHeight, 0f).minWidth = width; // [CHANGED] never stretches (columns line up)
+        }
+
+        // [CHANGED] Middle row, above the mode: room for modifier icons (only changed ones, "+N" overflow; Mistress). Empty
+        // until modules register modifiers.
+        private static void Modifiers(Transform line)
+        {
+            var cell = Kit.Kit.NewRect(line, "Modifiers");
+            var e = Kit.Kit.Layout(cell, NameColumnMin, RowHeight, 1f);
+            e.minWidth = NameColumnMin;
+            Kit.Kit.Row(cell, CellGap);
+        }
+
+        private static TMP_Text SmallText(Transform cell, string text, TextAlignmentOptions align)
+        {
+            var label = Kit.Kit.Label(cell, text, UiStyle.SmallSize, UiStyle.TextDark, align);
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            label.enableWordWrapping = false;
+            return label;
         }
 
         // Icon + value, fixed width, left-aligned (so the columns line up between cards). [CHANGED] The width fits
@@ -187,7 +222,7 @@ namespace SlimecowCore.UI
             label.overflowMode = TextOverflowModes.Ellipsis;
             Kit.Kit.Layout(label, flexibleWidth: 1f);
             float width = StatIconSize + CellGap + Measure(label, widest);
-            Kit.Kit.Layout(cell, width, RowHeight).minWidth = width;
+            Kit.Kit.Layout(cell, width, RowHeight, 0f).minWidth = width; // [CHANGED] never stretches (columns line up)
         }
 
         private static readonly Dictionary<string, float> Measured = new Dictionary<string, float>();
@@ -203,13 +238,15 @@ namespace SlimecowCore.UI
 
         private static void Mode(Transform line, PlayerState.GameMode mode)
         {
-            // [CHANGED] Icon only, its name as the icon's tooltip; the rest of the cell is free for modifier icons later
-            // (Mistress), left-aligned after the mode icon.
+            // [CHANGED] Icon + name again (modifiers have their own row now); the icon keeps its tooltip.
             var cell = Kit.Kit.NewRect(line, "Mode");
             var e = Kit.Kit.Layout(cell, NameColumnMin, RowHeight, 1f);
             e.minWidth = NameColumnMin;
             Kit.Kit.Row(cell, CellGap);
             Icon(cell, ModeIcon(mode), ModeName(mode));
+            var label = Kit.Kit.Label(cell, ModeName(mode), ValueSize, UiStyle.TextDark);
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            Kit.Kit.Layout(label, flexibleWidth: 1f);
         }
 
         /// <summary>[CHANGED] A mode's icon (Mistress's art); unknown modes get Classic's.</summary>

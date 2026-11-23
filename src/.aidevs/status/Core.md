@@ -248,3 +248,14 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
 
 ### Next (ask Mistress)
 - Button feel (`KitBounce`), Continue → save-card tooltip, modifier icons on the save card (with Survival etc.).
+
+## Save card: three rows (2026-11-22, tested)
+- Layout (Mistress): row 1 = save name (from the card's left edge) · Day · Money · [Played] play time; save icon
+  (2 rows, 96) under it; row 2 = modifier space · Ranch · Slimes · last played; row 3 = mode (icon + name) · Zones ·
+  Discoveries · [Created] date · version. Rows 48, icons 44 (all the same size), ~4 cards visible.
+- Stat columns: one measured width per column ("9999" / "9,999,999"); right column right-aligned per row, texts
+  shrink to 14 then "…". Name shrinks 28 → 18 (24 characters max).
+- Lesson: a cell whose layout group has a flexible child becomes flexible itself unless its LayoutElement sets
+  flexibleWidth 0 explicitly; rows with different left parts then misaligned the columns.
+- Modifiers (planned): only changed ones, icons hinting direction (+ / −), "+N" chip with a tooltip for overflow;
+  modules register them with Core (id, icon, label, default, value format); values from per-save data.

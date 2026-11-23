@@ -28,9 +28,26 @@ namespace SlimecowCore.UI
         private const float IconSlotSize = CardHeight - 2f * Padding;
         private const float IconInset = 4f;
         private const float NameColumnMin = 260f; // room for a 24-character save name
-        private const float StatColumnWidth = 130f;
-        private const float RightColumnWidth = 250f; // "3 days ago · Created 22 Nov 2026"
-        private const float ColumnGap = 12f;
+        // [CHANGED] Column widths are measured, not guessed (Mistress: no spare room): icon + gap + the exact width of the
+        // widest value each column must hold, at its own font size. Measured once (first card), cached.
+        // [PERFORMANCE] Three TMP GetPreferredValues calls per session.
+        private const string StatSample = "999";                      // ranch / zones / slimes / discoveries
+        private const string WideStatSample = "9,999,999";            // day / money (money up to 7 digits)
+        private const string DateSample = "22 Nov 2026 · 1.4.4";      // longest date + version (Mistress)
+        private const float CellGap = 6f;                             // icon ↔ value inside a cell
+        // [CHANGED] Icon tooltips (Mistress): what each value means. English until Slimecow's own translations exist.
+        private const string TipDay = "Day";
+        private const string TipRanch = "Ranch expansions";
+        private const string TipZones = "Zones visited";
+        private const string TipMoney = "Newbucks";
+        private const string TipSlimes = "Slimes in corrals";
+        private const string TipDiscoveries = "Slimepedia discoveries";
+        private const string TipPlayed = "Play time · last played";
+        private const string TipCreated = "Created · game version";
+        private const float NameMinSize = 18f;       // [CHANGED] long names shrink down to this before "…" (Mistress)
+        private const float SmallIconSize = 36f;     // [CHANGED] right-column icons (small text)
+        private const float ColumnGap = 12f;         // save icon ↔ info
+        private const float LineGap = 4f;            // [CHANGED] between the columns of a line (Mistress)
         private const float NameSize = 28f;
         private const float ValueSize = UiStyle.BodySize;
         private const int Padding = 8;
@@ -39,7 +56,6 @@ namespace SlimecowCore.UI
         private const string ModeKeyPrefix = "m.gamemode_";
         private const string ClassicName = "Classic"; // [CHANGED] the game's Adventure mode (Mistress)
         private const string Separator = " · ";
-        private const string CreatedLabel = "Created ";
         private const int FirstDay = 1; // [CHANGED] the game counts days from 0; shown from Day 1 (Mistress)
         private static readonly Color Selected = new Color32(0xF6, 0xFF, 0xA1, 0xFF); // vanilla selected card
 
@@ -106,19 +122,18 @@ namespace SlimecowCore.UI
             var extra = Saves.SaveInfo.Load(summary.name); // [CHANGED] Slimecow's per-game info (null = none yet)
             var r1 = Line(info);
             Text(r1, summary.displayName, NameSize, FontStyles.Bold, NameColumnMin, 1f);
-            Stat(r1, UiSprites.SaveDays, (summary.day + FirstDay).ToString());
-            Stat(r1, UiSprites.SaveRanch, Count(extra?.RanchExpansions));
-            Stat(r1, UiSprites.SaveZones, Count(extra?.Zones));
-            // [CHANGED] Right column (Mistress): play time · last played / created · version.
-            Text(r1, PlayTime(extra?.PlaySeconds) + Separator + LastPlayed(summary.saveTimestamp), UiStyle.SmallSize, FontStyles.Normal,
-                 RightColumnWidth, 0f, true);
+            Stat(r1, UiSprites.SaveDays, (summary.day + FirstDay).ToString(), WideStatSample, TipDay);
+            Stat(r1, UiSprites.SaveRanch, Count(extra?.RanchExpansions), StatSample, TipRanch);
+            Stat(r1, UiSprites.SaveZones, Count(extra?.Zones), StatSample, TipZones);
+            // [CHANGED] Right column (Mistress): [played icon] play time · last played / [created icon] date · version.
+            IconText(r1, UiSprites.SavePlayed, PlayTime(extra?.PlaySeconds) + Separator + LastPlayed(summary.saveTimestamp), TipPlayed);
 
             var r2 = Line(info);
             Mode(r2, summary.gameMode);
-            Stat(r2, UiSprites.SaveMoney, summary.currency.ToString("N0"));
-            Stat(r2, UiSprites.SaveSlimes, Count(extra?.CorralSlimes));
-            Stat(r2, UiSprites.SaveDiscoveries, Count(extra?.Discoveries ?? StarterAdjusted(summary.pediaCount)));
-            Text(r2, CreatedLabel + Date(extra?.Created) + Separator + summary.version, UiStyle.SmallSize, FontStyles.Normal, RightColumnWidth, 0f, true);
+            Stat(r2, UiSprites.SaveMoney, summary.currency.ToString("N0"), WideStatSample, TipMoney); // [CHANGED] up to 7 digits
+            Stat(r2, UiSprites.SaveSlimes, Count(extra?.CorralSlimes), StatSample, TipSlimes);
+            Stat(r2, UiSprites.SaveDiscoveries, Count(extra?.Discoveries ?? StarterAdjusted(summary.pediaCount)), StatSample, TipDiscoveries);
+            IconText(r2, UiSprites.SaveCreated, Date(extra?.Created) + Separator + summary.version, TipCreated);
         }
 
         // ---- Cells ------------------------------------------------------------------------------------------------
@@ -127,7 +142,7 @@ namespace SlimecowCore.UI
         {
             var line = Kit.Kit.NewRect(info, "Line");
             Kit.Kit.Layout(line, preferredHeight: RowHeight, minHeight: RowHeight);
-            Kit.Kit.Row(line, ColumnGap);
+            Kit.Kit.Row(line, LineGap); // [CHANGED] tighter (Mistress)
             return line;
         }
 
@@ -138,31 +153,63 @@ namespace SlimecowCore.UI
                 alignRight ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
             label.fontStyle = style;
             label.overflowMode = TextOverflowModes.Ellipsis;
+            // [CHANGED] Shrinks to fit (Mistress: long save names); "…" only below NameMinSize. One line only.
+            // [PERFORMANCE] TMP's auto-size runs a few layout passes when the text is set (once per card build).
+            label.enableWordWrapping = false;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = Mathf.Min(NameMinSize, size);
+            label.fontSizeMax = size;
             var e = Kit.Kit.Layout(label, width, RowHeight, flexible);
             e.minWidth = width;
         }
 
-        // Icon + value, fixed width, left-aligned (so the columns line up between cards).
-        private static void Stat(Transform line, string icon, string value)
+        // [CHANGED] Small icon + right-aligned small text (the right column), so the version no longer gets cut off.
+        private static void IconText(Transform line, string icon, string text, string tooltip)
+        {
+            var cell = Kit.Kit.NewRect(line, "Info");
+            Kit.Kit.Row(cell, CellGap).childAlignment = TextAnchor.MiddleRight;
+            Icon(cell, icon, tooltip, SmallIconSize);
+            var label = Kit.Kit.Label(cell, text, UiStyle.SmallSize, UiStyle.TextDark, TextAlignmentOptions.MidlineRight);
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            Kit.Kit.Layout(label, flexibleWidth: 0f).minWidth = 0f;
+            float width = SmallIconSize + CellGap + Measure(label, DateSample);
+            Kit.Kit.Layout(cell, width, RowHeight).minWidth = width;
+        }
+
+        // Icon + value, fixed width, left-aligned (so the columns line up between cards). [CHANGED] The width fits
+        // <paramref name="widest"/> exactly.
+        private static void Stat(Transform line, string icon, string value, string widest, string tooltip)
         {
             var cell = Kit.Kit.NewRect(line, "Stat");
-            Kit.Kit.Layout(cell, StatColumnWidth, RowHeight).minWidth = StatColumnWidth;
-            Kit.Kit.Row(cell, 6f);
-            Icon(cell, icon);
+            Kit.Kit.Row(cell, CellGap);
+            Icon(cell, icon, tooltip);
             var label = Kit.Kit.Label(cell, value, ValueSize, UiStyle.TextDark);
             label.overflowMode = TextOverflowModes.Ellipsis;
             Kit.Kit.Layout(label, flexibleWidth: 1f);
+            float width = StatIconSize + CellGap + Measure(label, widest);
+            Kit.Kit.Layout(cell, width, RowHeight).minWidth = width;
+        }
+
+        private static readonly Dictionary<string, float> Measured = new Dictionary<string, float>();
+
+        // A sample's width in a label's font and size (+1 for rounding), measured once per sample.
+        private static float Measure(TMP_Text label, string sample)
+        {
+            if (Measured.TryGetValue(sample, out var width)) return width;
+            width = Mathf.Ceil(label.GetPreferredValues(sample).x) + 1f;
+            Measured[sample] = width;
+            return width;
         }
 
         private static void Mode(Transform line, PlayerState.GameMode mode)
         {
+            // [CHANGED] Icon only, its name as the icon's tooltip; the rest of the cell is free for modifier icons later
+            // (Mistress), left-aligned after the mode icon.
             var cell = Kit.Kit.NewRect(line, "Mode");
             var e = Kit.Kit.Layout(cell, NameColumnMin, RowHeight, 1f);
             e.minWidth = NameColumnMin;
-            Kit.Kit.Row(cell, 6f);
-            Icon(cell, ModeIcon(mode));
-            var label = Kit.Kit.Label(cell, ModeName(mode), ValueSize, UiStyle.TextDark);
-            Kit.Kit.Layout(label, flexibleWidth: 1f);
+            Kit.Kit.Row(cell, CellGap);
+            Icon(cell, ModeIcon(mode), ModeName(mode));
         }
 
         /// <summary>[CHANGED] A mode's icon (Mistress's art); unknown modes get Classic's.</summary>
@@ -180,11 +227,14 @@ namespace SlimecowCore.UI
             return GameText.Get(ModeKeyPrefix + mode.ToString().ToLowerInvariant(), mode.ToString());
         }
 
-        private static void Icon(Transform cell, string sprite)
+        // [CHANGED] tooltip: what the icon stands for, shown on mouse hover (Mistress; icons aren't selectable). The
+        // icon then catches the mouse; clicks still reach the card's button (it has no click handler of its own).
+        private static void Icon(Transform cell, string sprite, string tooltip, float size = StatIconSize)
         {
             var icon = Kit.Kit.Picture(cell, "Icon", sprite, Color.white);
-            icon.raycastTarget = false;
-            Kit.Kit.Layout(icon, StatIconSize, StatIconSize);
+            icon.raycastTarget = tooltip != null;
+            Kit.Kit.Layout(icon, size, size);
+            if (tooltip != null) Kit.Kit.AddTooltip(icon.gameObject, tooltip, onHover: true, onSelect: false);
         }
 
         // ---- Values -----------------------------------------------------------------------------------------------

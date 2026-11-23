@@ -98,6 +98,13 @@ namespace SlimecowCore
             "Hide Links", "Hides the media links (forum and support) on the main menu.", MainMenu)
             .ShowIn(CoreSettings.MainTab, "General", MainMenu);
 
+        // [CHANGED] Movable button column and language selector (Mistress): Core tab only (no ShowIn). The language
+        // selector's placement applies in every menu (it is shared).
+        internal static readonly UI.PlacementSettings MenuButtonsPlacement =
+            new UI.PlacementSettings(Group, "menuButtons", "Menu Buttons", MainMenu, UI.HorizontalAnchor.Center);
+        internal static readonly UI.PlacementSettings LanguagePlacement =
+            new UI.PlacementSettings(Group, "languageSelector", "Language Selector", MainMenu, UI.HorizontalAnchor.Left);
+
         // [CHANGED] Declared last so Debug is the last subtab (Mistress).
         internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
             "Debug logging", "Extra log lines for troubleshooting.", Debug);

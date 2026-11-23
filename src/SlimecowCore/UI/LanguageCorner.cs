@@ -36,25 +36,25 @@ namespace SlimecowCore.UI
         /// <summary>The shared dropdown, or null before the first main menu.</summary>
         internal static TMP_Dropdown Dropdown => _dropdown;
 
+        private static MenuPlacement _placement; // [CHANGED] Core settings "Language Selector" (Mistress), all menus
+
         internal static void Init()
         {
             SceneManager.sceneLoaded += OnSceneLoaded; // whole session, no unregister needed
+            _placement = new MenuPlacement(ModSettings.LanguagePlacement);
         }
 
         /// <summary>
         /// Main menu set up: builds the shared selector from the game's <paramref name="row"/> (first time only),
-        /// hides the original, and places ours bottom-left at <paramref name="margin"/> from the side and
-        /// <paramref name="bottom"/> from the bottom (canvas units of <paramref name="menuCanvas"/>).
+        /// hides the original, and places ours per its placement settings (default: bottom-left corner).
         /// </summary>
-        internal static void TakeOver(RectTransform row, Canvas menuCanvas, float margin, float bottom)
+        internal static void TakeOver(RectTransform row, Canvas menuCanvas)
         {
             if (row == null) return;
             row.gameObject.SetActive(false);
             if (_root == null && !Build(row, menuCanvas)) return;
 
-            var rt = (RectTransform)_content.transform;
-            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
-            rt.anchoredPosition = new Vector2(margin, bottom);
+            _placement.Attach((RectTransform)_content.transform); // [CHANGED] movable (was fixed bottom-left)
             ShowCurrentLanguage();
             UpdateVisible();
         }

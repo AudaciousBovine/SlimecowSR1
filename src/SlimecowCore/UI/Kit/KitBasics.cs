@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -75,8 +76,9 @@ namespace SlimecowCore.UI.Kit
             lr.anchorMin = new Vector2(0f, 1f);
             lr.anchorMax = new Vector2(1f, 1f);
             lr.pivot = new Vector2(0.5f, 1f);
-            lr.offsetMin = new Vector2(0f, -76f);
+            lr.offsetMin = new Vector2(0f, -UiStyle.WindowTitleStrip);
             lr.offsetMax = new Vector2(0f, -12f);
+            frame.gameObject.AddComponent<KitDraggable>(); // [CHANGED] drag by the title strip (Mistress)
             return rect;
         }
 
@@ -174,6 +176,54 @@ namespace SlimecowCore.UI.Kit
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.offsetMin = new Vector2(left, bottom);
             rect.offsetMax = new Vector2(-right, -top);
+        }
+
+        private static readonly Vector3[] ClampCorners = new Vector3[4]; // reused
+
+        /// <summary>
+        /// [CHANGED] Moves <paramref name="rect"/> (by its anchored position) so it lies fully inside its parent rect;
+        /// when it's larger than the parent, its left / bottom edge wins. No-op without a RectTransform parent.
+        /// Used by dragged windows and placed menu parts, so nothing can be moved off screen.
+        /// </summary>
+        public static void ClampInside(RectTransform rect)
+        {
+            if (!(rect.parent is RectTransform parent)) return;
+            rect.GetWorldCorners(ClampCorners);
+            Vector2 min = parent.InverseTransformPoint(ClampCorners[0]);
+            Vector2 max = parent.InverseTransformPoint(ClampCorners[2]);
+            ShiftInside(rect, parent, min, max);
+        }
+
+        /// <summary>
+        /// [CHANGED] Like <see cref="ClampInside(RectTransform)"/>, but only the <paramref name="visible"/> parts (e.g.
+        /// the buttons inside a layout panel) must stay inside, so the panel's empty padding may go past the edge
+        /// (Mistress: the menu could not reach the screen edge). Falls back to the whole rect when the list is empty.
+        /// </summary>
+        public static void ClampInside(RectTransform rect, List<RectTransform> visible)
+        {
+            if (!(rect.parent is RectTransform parent)) return;
+            if (visible == null || visible.Count == 0) { ClampInside(rect); return; }
+            var min = new Vector2(float.MaxValue, float.MaxValue);
+            var max = new Vector2(float.MinValue, float.MinValue);
+            foreach (var part in visible)
+            {
+                part.GetWorldCorners(ClampCorners);
+                min = Vector2.Min(min, parent.InverseTransformPoint(ClampCorners[0]));
+                max = Vector2.Max(max, parent.InverseTransformPoint(ClampCorners[2]));
+            }
+            ShiftInside(rect, parent, min, max);
+        }
+
+        // Moves rect so the area min..max (parent space) lies inside the parent.
+        private static void ShiftInside(RectTransform rect, RectTransform parent, Vector2 min, Vector2 max)
+        {
+            var bounds = parent.rect;
+            var shift = Vector2.zero;
+            if (max.x > bounds.xMax) shift.x = bounds.xMax - max.x;
+            if (min.x + shift.x < bounds.xMin) shift.x = bounds.xMin - min.x;
+            if (max.y > bounds.yMax) shift.y = bounds.yMax - max.y;
+            if (min.y + shift.y < bounds.yMin) shift.y = bounds.yMin - min.y;
+            rect.anchoredPosition += shift;
         }
 
         /// <summary>Sets layout sizes (only the values given; -1 leaves Unity's default).</summary>

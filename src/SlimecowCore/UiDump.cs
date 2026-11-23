@@ -38,33 +38,7 @@ namespace SlimecowCore
         {
             _key = BindingRegistry.RegisterBindedAction(BindingId); // no default binding
             TranslationPatcher.AddUITranslation(BindingLabelKey, BindingLabel);
-            SceneManager.sceneLoaded += DumpOnSceneLoad; // [TEMPORARY] scene dump (see below)
         }
-
-        // ==== [TEMPORARY] BEGIN scene dump: research for the loading cover + static menu background (Mistress,
-        // 2026-11-22). On every scene load, appends ALL roots (not only UI) to slimecow_uidump.txt: non-UI roots two
-        // levels deep, with cameras / canvases detailed. Runs regardless of debug logging. Delete this block, its
-        // sceneLoaded line in PreLoad and the `full` parameter of DumpScene once done.
-        // [PERFORMANCE] One hierarchy walk + file write per scene load while it exists.
-        private const int FullDumpDepth = 2;
-
-        private static void DumpOnSceneLoad(Scene scene, LoadSceneMode mode)
-        {
-            try
-            {
-                var sb = new StringBuilder(64 * 1024);
-                _seenSprites.Clear();
-                for (int i = 0; i < SceneManager.sceneCount; i++) DumpScene(sb, SceneManager.GetSceneAt(i), true);
-                var probe = new GameObject("Slimecow scene probe");
-                Object.DontDestroyOnLoad(probe);
-                DumpScene(sb, probe.scene, true);
-                Object.Destroy(probe);
-                AppendSpriteData(sb);
-                WriteSection($"scene loaded: {scene.name}", sb);
-            }
-            catch (System.Exception e) { Main.Log.Error("UiDump: scene dump failed: " + e); }
-        }
-        // ==== [TEMPORARY] END scene dump
 
         protected override void OnEnable()
         {
@@ -88,7 +62,7 @@ namespace SlimecowCore
             for (int i = 0; i < SceneManager.sceneCount; i++) DumpScene(sb, SceneManager.GetSceneAt(i));
             if (_listener != null) DumpScene(sb, _listener.scene); // the DontDestroyOnLoad scene
             AppendSpriteData(sb);
-            WriteSection("key press", sb); // [CHANGED] shared with the scene dump
+            WriteSection("key press", sb);
         }
 
         // Each dump appends a numbered section; the file starts fresh once per game launch.
@@ -101,16 +75,13 @@ namespace SlimecowCore
             Main.Log.Info($"UI dump {_dumpCount} written to {DumpPath}");
         }
 
-        // full ([TEMPORARY]): every root; non-UI roots only FullDumpDepth levels deep.
-        private static void DumpScene(StringBuilder sb, Scene scene, bool full = false)
+        private static void DumpScene(StringBuilder sb, Scene scene)
         {
             if (!scene.IsValid()) return;
             sb.Append("===== Scene: ").Append(scene.name).AppendLine(" =====");
             foreach (var root in scene.GetRootGameObjects())
             {
-                bool ui = root.GetComponentInChildren<Canvas>(true) != null;
-                if (ui) DumpObject(sb, root.transform, 0, int.MaxValue);
-                else if (full) DumpObject(sb, root.transform, 0, FullDumpDepth);
+                if (root.GetComponentInChildren<Canvas>(true) != null) DumpObject(sb, root.transform, 0, int.MaxValue);
             }
         }
 

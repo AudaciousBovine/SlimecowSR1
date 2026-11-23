@@ -222,3 +222,29 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
   06–10, day 10–17, dusk 17–21, night 21–06). Picked once per menu load; the loading cover shows the same image.
 - Bundled backgrounds use `UiSprites.LoadUncached` / `Free` (not cached): loaded per menu load, freed on MainMenu
   unload. SlimecowCore.dll is ~5.3 MB with the embedded images.
+
+## Movable menus, windows, save card polish (2026-11-22, tested)
+- **MenuPlacement** (`UI/MenuPlacement.cs`): Core → Main Menu sections "Menu Buttons" and "Language Selector" (Core
+  tab only): Anchor (Left / Center / Right, along the bottom), Scale 0.5–2, Offset X ±960 / Y ±540 (reference px).
+  Baseline 40 px from side / bottom; the shown position is clamped by the *visible* graphics (`Kit.ClampInside`
+  with a list), so parts reach the screen edge but never go past; stored offsets untouched. The language
+  selector's placement applies in every menu. Replaced `LowerColumn` / fixed corner code.
+- **Menus stay visible behind our windows** (`MenuButtons.KeepBehind`): main menu and pause menu stay at full
+  brightness, clicks blocked via `CanvasGroup.blocksRaycasts` only; PauseMenu component disabled meanwhile (its
+  Update unpauses on Esc); selection restored on close. Game windows (vanilla Options, About, DLC) still hide them.
+- **KitDraggable** (`UI/Kit/KitDraggable.cs`, added by `Kit.Window`): drag by the 76 px title strip
+  (`UiStyle.WindowTitleStrip`), clamped on screen, back to its placed position on close (opens centred).
+- **Half-size art** (Mistress): Window / Panel / Slot PNGs at 50 % → `UiSprites.Entry.ArtScale` 0.5 scales the
+  9-slice border and pixels-per-unit (same look). Icons and titles also halved (fitted by aspect, no change).
+  `UI_BG_Slimes` removed (Slime Rancher = the game's `loading_bg` only). The game's houseDawn/Day/Dusk/Night are
+  only loaded in game (not on the menu), so the Home images stay bundled. New `UI_Frame_Button(.Glow).png` are for
+  future buttons (unused).
+- **Save card**: column widths measured with TMP (`"999"`, `"9,999,999"`, `"22 Nov 2026 · 1.4.4"`; cached), line
+  gap 4; right column = icon + text (Played / Created icons, "Created" word dropped); long names shrink to fit
+  (28 → min 18, then "…"); mode text removed (room for modifier icons later); per-icon hover tooltips (Day,
+  Ranch expansions, Zones visited, Newbucks, Slimes in corrals, Slimepedia discoveries, Play time · last played,
+  Created · game version, mode name).
+- `[TEMPORARY]` scene dump removed from `UiDump.cs` (camera / canvas / RawImage details kept in the key dump).
+
+### Next (ask Mistress)
+- Button feel (`KitBounce`), Continue → save-card tooltip, modifier icons on the save card (with Survival etc.).

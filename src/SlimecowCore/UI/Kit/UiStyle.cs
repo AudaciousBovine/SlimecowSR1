@@ -54,6 +54,7 @@ namespace SlimecowCore.UI.Kit
         public const int TooltipSorting = 30001;
 
         // ---- Sizes -----------------------------------------------------------------------------------------------
+        public const float WindowTitleStrip = 76f; // [CHANGED] window title area: label height and drag strip
         public const float RowHeight = 50f;
         public const float ControlWidth = 300f;
         public const float CheckboxSize = 32f;

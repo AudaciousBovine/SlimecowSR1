@@ -42,6 +42,8 @@ namespace SlimecowCore.UI
         public const string SaveSlimes = "Icon_Save_Slimes";
         public const string SaveZones = "Icon_Save_Zones";
         public const string SaveDiscoveries = "Icon_Save_Discoveries";
+        public const string SavePlayed = "Icon_Save_Played";   // [CHANGED] play time
+        public const string SaveCreated = "Icon_Save_Created"; // [CHANGED] creation date
         public const string ModeAdventure = "Icon_Mode_Adventure";
         public const string ModeCasual = "Icon_Mode_Casual";
         public const string ModeRush = "Icon_Mode_Rush";
@@ -52,7 +54,6 @@ namespace SlimecowCore.UI
         public const string TitleReslimed = "UI_Title_Reslimed"; // [CHANGED] alternate title (Assets/Background)
 
         // [CHANGED] Static main menu backgrounds (Assets/Background, 1280×720). Loaded with LoadUncached, not cached.
-        public const string BgSlimes = "UI_BG_Slimes"; // fallback for the game's loading_bg
         public const string BgHomeDawn = "UI_BG_HomeDawn";
         public const string BgHomeDay = "UI_BG_HomeDay";
         public const string BgHomeDusk = "UI_BG_HomeDusk";
@@ -86,19 +87,26 @@ namespace SlimecowCore.UI
             public Rect Crop;
             public string Source;
             public Process Process;
-            public Entry(string gameName, Vector4 border, Rect crop = default, string source = null, Process process = Process.None)
+            // [CHANGED] The PNG's size relative to the art the border was measured on (0.5 = saved at half size,
+            // Mistress 2026-11-22). Border and pixels-per-unit are scaled by it, so it looks the same on screen.
+            // 0 (a default entry) = 1.
+            public float ArtScale;
+            public Entry(string gameName, Vector4 border, Rect crop = default, string source = null,
+                         Process process = Process.None, float artScale = 1f)
             {
-                GameName = gameName; Border = border; Crop = crop; Source = source; Process = process;
+                GameName = gameName; Border = border; Crop = crop; Source = source; Process = process; ArtScale = artScale;
             }
         }
 
         private static readonly Vector4 BubbleBorder = new Vector4(32, 32, 32, 32); // 128x64 pills: 32 px round ends
+        private const float HalfSize = 0.5f; // [CHANGED] art re-saved at 50 % (see Entry.ArtScale)
 
         private static readonly Dictionary<string, Entry> Table = new Dictionary<string, Entry>
         {
-            { Window,       new Entry("window_layer00",       new Vector4(28, 28, 28, 28)) },
-            { Panel,        new Entry("window_layer01",       new Vector4(28, 28, 28, 28)) },
-            { Slot,         new Entry("window_layer02",       new Vector4(28, 28, 28, 28)) },
+            // [CHANGED] Saved at half size (210 px wide); borders still in the original 420 px art's pixels.
+            { Window,       new Entry("window_layer00",       new Vector4(28, 28, 28, 28), artScale: HalfSize) },
+            { Panel,        new Entry("window_layer01",       new Vector4(28, 28, 28, 28), artScale: HalfSize) },
+            { Slot,         new Entry("window_layer02",       new Vector4(28, 28, 28, 28), artScale: HalfSize) },
             { Capsule,      new Entry("button_capsule",       new Vector4(115, 121, 115, 90)) },
             // [CHANGED] Bubble buttons (measured 2026-11-22).
             { Bubble,           new Entry(null, BubbleBorder, default, null, Process.Mask) },
@@ -116,7 +124,7 @@ namespace SlimecowCore.UI
             // Icons: no slicing, no game equivalent.
             { LanguageIcon, default },
             { SaveDays, default }, { SaveMoney, default }, { SaveRanch, default }, { SaveSlimes, default }, // [CHANGED]
-            { SaveZones, default }, { SaveDiscoveries, default },
+            { SaveZones, default }, { SaveDiscoveries, default }, { SavePlayed, default }, { SaveCreated, default },
             { ModeAdventure, default }, { ModeCasual, default }, { ModeRush, default },
             { TitleLogo, default }, { TitleReslimed, default }, // [CHANGED] no slicing
             { MouseBlank, default }, { MouseLeft, default }, { MouseRight, default }, { MouseMiddle, default },
@@ -176,8 +184,9 @@ namespace SlimecowCore.UI
                 var crop = entry.Crop;
                 var rect = crop.width > 0f && crop.height > 0f && crop.xMax <= texture.width && crop.yMax <= texture.height
                     ? crop : new Rect(0, 0, texture.width, texture.height); // [CHANGED] optional icon crop
-                var sprite = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), PixelsPerUnit, 0,
-                                           SpriteMeshType.FullRect, entry.Border);
+                float scale = entry.ArtScale > 0f ? entry.ArtScale : 1f; // [CHANGED] half-size art looks the same
+                var sprite = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), PixelsPerUnit * scale, 0,
+                                           SpriteMeshType.FullRect, entry.Border * scale);
                 sprite.name = name;
                 return sprite;
             }

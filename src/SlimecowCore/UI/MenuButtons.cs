@@ -35,11 +35,11 @@ namespace SlimecowCore.UI
         private const string TitleCanvasName = "TitleUI";             // [CHANGED] holds the logo + version text
         private const string WatermarkName = "Watermark";             // the version text
         private const string TitleImageName = "TitleImage";           // [CHANGED] the logo (sprite logoTitle)
-        private const float CornerMargin = 40f; // [CHANGED] from the screen's left / right edge (canvas pixels)
         private const float VersionMargin = 8f; // [CHANGED] version text: from the right and bottom edges
 
         private static bool _initialized;
         private static Runner _runner;
+        private static MenuPlacement _columnPlacement; // [CHANGED] created in Init (needs ModSettings, i.e. Main.Log)
 
         public static void Init()
         {
@@ -53,6 +53,7 @@ namespace SlimecowCore.UI
             SceneManager.sceneLoaded += OnSceneLoaded; // lives for the whole session, so no unregister needed
             LanguageCorner.Init(); // [CHANGED] shared language selector in all menus (Mistress)
             MenuScene.Init();      // [CHANGED] Menu Background setting (live)
+            _columnPlacement = new MenuPlacement(ModSettings.MenuButtonsPlacement); // [CHANGED] movable column
             // [CHANGED] Live: re-apply when the toggles change (no-op while no main menu exists).
             ModSettings.HideSr2Advert.Changed += _ => ApplyOptionalParts();
             ModSettings.HideMenuLinks.Changed += _ => ApplyOptionalParts();
@@ -237,11 +238,16 @@ namespace SlimecowCore.UI
             ApplyOptionalParts();
         }
 
-        /// <summary>Opens Settings from the pause menu, which hides until it closes (as for the game's Options).</summary>
+        /// <summary>
+        /// Opens Settings from the pause menu. [CHANGED] The pause menu stays visible behind it (Mistress); its input is
+        /// off meanwhile (see KeepBehind).
+        /// </summary>
         internal static void OpenFromPauseMenu(PauseMenu pause)
         {
             var window = SettingsWindow.Create();
-            if (window != null && pause != null) pause.WaitFor(window.gameObject);
+            if (window == null || pause == null) return;
+            if (pause.pauseUI != null) KeepBehind(pause.pauseUI, pause, window);
+            else pause.WaitFor(window.gameObject); // fallback: the game's way (hides it)
         }
 
         private static IEnumerator InjectMainMenuNextFrame()
@@ -283,42 +289,36 @@ namespace SlimecowCore.UI
         }
 
         // [CHANGED] Language selector: out of the button column (so it re-lays out), then handed to LanguageCorner.
+        // The column and the selector are placed by their Core settings (MenuPlacement, Mistress).
         private static void MoveLanguageToCorner(MainMenuUI menu, Transform column)
         {
             var language = column.Find(LanguageRowName) as RectTransform;
             var quit = column.Find(QuitButtonName) as RectTransform;
             var canvas = menu.transform as RectTransform;
-            if (language == null || quit == null || canvas == null)
+            if (language != null && canvas != null)
             {
-                Main.Log.Warn("MenuButtons: language row or Quit button not found; language selector left in place.");
-                LowerColumn(column, quit, canvas);
-                return;
+                language.SetParent(canvas, false); // first, so the column re-lays out without it
+                LanguageCorner.TakeOver(language, menu.GetComponent<Canvas>());
             }
-
-            language.SetParent(canvas, false); // first, so the column re-lays out without it
-            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)column);
-            LowerColumn(column, quit, canvas); // [CHANGED] first: the language selector is placed level with Quit
-            // [CHANGED] The shared selector (all menus) replaces the game's; same corner, bottom level with Quit's.
-            LanguageCorner.TakeOver(language, menu.GetComponent<Canvas>(), CornerMargin, BottomInCanvas(quit, canvas));
+            else Main.Log.Warn("MenuButtons: language row not found; language selector left in place.");
+            PlaceColumn((RectTransform)column, quit);
         }
 
-        // [CHANGED] Button column moved down so Quit's bottom edge is CornerMargin above the screen bottom, the same
-        // margin as the language selector's from the side (Mistress: less padding at the bottom; always).
-        // [PERFORMANCE] Once per main-menu load.
-        private static void LowerColumn(Transform column, RectTransform quit, RectTransform canvas)
+        // [CHANGED] The column's placement setting; the space under Quit is inset so Quit itself sits on the margin.
+        private static void PlaceColumn(RectTransform column, RectTransform quit)
         {
-            if (quit == null || canvas == null || !(column is RectTransform rt)) return;
-            float shift = CornerMargin - BottomInCanvas(quit, canvas);
-            var world = canvas.TransformVector(new Vector3(0f, shift, 0f)); // canvas units → the column's parent's
-            rt.anchoredPosition += new Vector2(0f, rt.parent.InverseTransformVector(world).y);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(column);
+            float inset = quit != null ? BottomIn(quit, column) : 0f;
+            _columnPlacement.Attach(column, inset);
         }
 
-        // An item's bottom edge, measured up from the bottom of a full-screen canvas (works across canvases).
-        private static float BottomInCanvas(RectTransform item, RectTransform canvas)
+        private static readonly Vector3[] Corners = new Vector3[4]; // reused
+
+        // An item's bottom edge, measured up from the bottom of another rect (in that rect's local units).
+        private static float BottomIn(RectTransform item, RectTransform space)
         {
-            var corners = new Vector3[4];
-            item.GetWorldCorners(corners); // [0] = bottom-left
-            return canvas.InverseTransformPoint(corners[0]).y - canvas.rect.yMin;
+            item.GetWorldCorners(Corners); // [0] = bottom-left
+            return space.InverseTransformPoint(Corners[0]).y - space.rect.yMin;
         }
 
         // [CHANGED] Version text (one TMP text on the TitleUI canvas, "Slime Rancher v…\nSRML v…") to the bottom-right
@@ -373,15 +373,42 @@ namespace SlimecowCore.UI
             if (text != null) text.text = label;
         }
 
-        // Same as MainMenuUI.InstantiateAndWaitForDestroy: hide the menu while the window is open.
+        // Opens Settings over the main menu (which stays visible behind it).
         internal static void OpenFromMainMenu(MainMenuUI menu) => WaitOnMainMenu(menu, SettingsWindow.Create());
 
-        // [CHANGED] Shared by Settings and the Save Manager: the menu hides until the window is destroyed.
+        // [CHANGED] Shared by Settings and the Save Manager. The menu stays visible behind the window (Mistress; it was
+        // hidden like the game's InstantiateAndWaitForDestroy) and only ignores clicks until the window is destroyed.
         private static void WaitOnMainMenu(MainMenuUI menu, BaseUI window)
         {
             if (window == null || menu == null) return;
-            menu.gameObject.SetActive(false);
-            window.onDestroy += () => { if (menu != null) menu.gameObject.SetActive(true); };
+            KeepBehind(menu.gameObject, null, window);
+        }
+
+        // [CHANGED] A menu stays visible behind one of our windows (main menu and pause menu, Mistress):
+        // - clicks are blocked with CanvasGroup.blocksRaycasts only (never "interactable": it greys the buttons and got
+        //   them stuck once);
+        // - inputHandler (the PauseMenu, whose Update unpauses on Esc / menu) is disabled meanwhile, so Esc only closes
+        //   our window;
+        // - the selection before opening is restored on close (keyboard users land where they were).
+        // [SOURCE] PauseMenu decompile (Update: menu / cancel → UnPauseGame; WaitFor hid the whole object instead).
+        // [PERFORMANCE] Once per open / close.
+        private static void KeepBehind(GameObject behind, Behaviour inputHandler, BaseUI window)
+        {
+            var group = behind.GetComponent<CanvasGroup>();
+            if (group == null) group = behind.AddComponent<CanvasGroup>();
+            bool blocked = group.blocksRaycasts;
+            group.blocksRaycasts = false;
+            if (inputHandler != null) inputHandler.enabled = false;
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            var selected = events != null ? events.currentSelectedGameObject : null;
+
+            window.onDestroy += () =>
+            {
+                if (group != null) group.blocksRaycasts = blocked;
+                if (inputHandler != null) inputHandler.enabled = true;
+                var now = UnityEngine.EventSystems.EventSystem.current;
+                if (now != null && selected != null && selected.activeInHierarchy) now.SetSelectedGameObject(selected);
+            };
         }
 
         // [CHANGED] Load opens the Save Manager and New Game our New Game window, instead of the game's (Mistress).

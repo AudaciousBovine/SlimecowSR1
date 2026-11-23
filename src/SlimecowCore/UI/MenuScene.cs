@@ -79,12 +79,13 @@ namespace SlimecowCore.UI
         internal static Sprite Load(string image, out bool owned)
         {
             owned = false;
-            if (image == SlimeRancher)
-            {
-                var game = MenuCover.LoadingSprite(); // the game's loading_bg (1920×1080), Mistress's choice
-                if (game != null) return game;
-            }
-            var sprite = UiSprites.LoadUncached(FileFor(image));
+            // The game's loading_bg (1920×1080), Mistress's choice; the bundled copy was removed (null → animated).
+            if (image == SlimeRancher) return MenuCover.LoadingSprite();
+            // [SOURCE] Bundled: the game's houseDawn / Day / Dusk / Night are only loaded in game, not on the menu
+            //          (scene dump 2026-11-22).
+            var file = FileFor(image);
+            if (file == null) return null;
+            var sprite = UiSprites.LoadUncached(file);
             owned = sprite != null;
             return sprite;
         }
@@ -97,7 +98,7 @@ namespace SlimecowCore.UI
                 case HomeDay: return UiSprites.BgHomeDay;
                 case HomeDusk: return UiSprites.BgHomeDusk;
                 case HomeNight: return UiSprites.BgHomeNight;
-                default: return UiSprites.BgSlimes; // Slime Rancher fallback
+                default: return null;
             }
         }
     }

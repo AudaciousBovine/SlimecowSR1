@@ -31,6 +31,17 @@ namespace SlimecowCore.UI
         // [CHANGED] Slimepedia device (Mistress): window frame and inner "screen" panels, white (tinted by the kit).
         public const string FrameBoxy = "UI_Frame_Boxy";
         public const string FrameBoxyGlow = "UI_Frame_BoxyGlow";
+        public const string PediaTabCodex = "Icon_Pedia_Tab_Codex";     // [CHANGED] device category tabs (Mistress)
+        public const string PediaTabGadgets = "Icon_Pedia_Tab_Gadgets";
+        public const string PediaTabInfo = "Icon_Pedia_Tab_Info";
+        public const string PediaTabMarket = "Icon_Pedia_Tab_Market";
+        public const string PediaTabMap = "Icon_Pedia_Tab_Map";
+        public const string PediaTabContacts = "Icon_Pedia_Tab_Contacts"; // later (Mistress)
+        public const string PediaHintContains = "Icon_Pedia_Hint_Contains";  // [CHANGED] filter click hints (Mistress)
+        public const string PediaHintIncludes = "Icon_Pedia_Hint_Includes";
+        public const string PediaHintExclude = "Icon_Pedia_Hint_Exclude";
+        public const string PediaHintAdd = "Icon_Pedia_Hint_AddSelected";
+        public const string PediaFilterPrefix = "Icon_Pedia_Filter_";     // + filter icon name; optional (game icon fallback)
         public const string ScrollTrack = "UI_Scroll_Back";
         public const string ScrollHandle = "UI_Scroll_Handle";
         public const string Keycap = "UI_Keycap";
@@ -114,6 +125,10 @@ namespace SlimecowCore.UI
             { Capsule,      new Entry("button_capsule",       new Vector4(115, 121, 115, 90)) },
             // [CHANGED] 123×143: 7 px margin (Glow: its glow), ~10 px corners, shaded lip in the bottom ~30 rows
             // (measured 2026-11-22).
+            { PediaTabCodex, default }, { PediaTabGadgets, default }, { PediaTabInfo, default },
+            { PediaTabMarket, default }, { PediaTabMap, default }, { PediaTabContacts, default },
+            { PediaHintContains, default }, { PediaHintIncludes, default }, { PediaHintExclude, default },
+            { PediaHintAdd, default },
             { FrameBoxy,     new Entry(null, BoxyBorder) },
             { FrameBoxyGlow, new Entry(null, BoxyBorder) },
             // [CHANGED] Bubble buttons (measured 2026-11-22).
@@ -156,6 +171,13 @@ namespace SlimecowCore.UI
             Cache[name] = sprite;
             return sprite;
         }
+
+        /// <summary>
+        /// [CHANGED] True if a PNG named <paramref name="name"/> is bundled (no loading, no warning). For optional art,
+        /// e.g. Slimepedia filter icons that fall back to a game icon until drawn.
+        /// </summary>
+        public static bool HasBundled(string name) =>
+            typeof(UiSprites).Assembly.GetManifestResourceInfo(ResourcePrefix + name + ".png") != null;
 
         /// <summary>
         /// [CHANGED] Loads a plain bundled image (no slicing / processing) without caching it, e.g. large backgrounds

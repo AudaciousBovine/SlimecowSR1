@@ -75,8 +75,11 @@ namespace SlimecowCore.UI
         private const string CloseKeyLabel = "Esc";
         private static readonly Vector2 CloseKeyFallbackPosition = new Vector2(-10f, -10f);
 
-        /// <summary>Adds the pink Esc close key to a window frame's top-right corner; clicking it calls onClose.</summary>
-        public static KeyCap CloseKey(RectTransform frame, Action onClose)
+        /// <summary>
+        /// Adds the pink Esc close key to a window frame's top-right corner; clicking it calls onClose.
+        /// [CHANGED] <paramref name="offset"/> nudges it, e.g. inwards for frame art with a transparent margin.
+        /// </summary>
+        public static KeyCap CloseKey(RectTransform frame, Action onClose, Vector2 offset = default)
         {
             var key = Create(frame, CloseKeyLabel, KeyCapSize.Normal, Kit.UiStyle.Pink, Kit.UiStyle.TextLight);
             key.MakeClickable(onClose);
@@ -96,6 +99,7 @@ namespace SlimecowCore.UI
                 rect.pivot = new Vector2(0.5f, 0.5f);
                 rect.anchoredPosition = CloseKeyFallbackPosition;
             }
+            rect.anchoredPosition += offset;
             return key;
         }
 

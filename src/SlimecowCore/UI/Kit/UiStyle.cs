@@ -26,6 +26,18 @@ namespace SlimecowCore.UI.Kit
         public static readonly Color DeviceYellow = new Color32(0xFF, 0xD2, 0x3F, 0xFF);
         public static readonly Color DeviceScreen = new Color32(0x45, 0xBD, 0xEB, 0xFF); // was C6EEFF: read as white
         public static readonly Color DevicePanel = new Color32(0xA8, 0xE4, 0xF8, 0xFF);
+        // [CHANGED] Device buttons (Mistress): orange at rest, green glow on hover, dark green pressed / selected.
+        public static readonly Color FrameOrange = new Color32(0xFF, 0xA5, 0x3A, 0xFF);
+        public static readonly Color FrameHover = new Color32(0x86, 0xE6, 0x7A, 0xFF);
+        public static readonly Color FramePressed = new Color32(0x3E, 0x9E, 0x5A, 0xFF);
+        // [CHANGED] Filter modes (Mistress): Exclude red, Off orange (FrameOrange), Include yellow, Contains green.
+        public static readonly Color ModeOff = new Color32(0x7E, 0xD2, 0xF5, 0xFF);      // [CHANGED] blue (Mistress)
+        public static readonly Color FilterFrame = new Color32(0x45, 0xBD, 0xEB, 0xFF);  // [CHANGED] the chips' own frame
+        public static readonly Color DeviceCard = new Color32(0xD8, 0xF4, 0xFD, 0xFF);   // [CHANGED] page section cards
+        public static readonly Color TileSelected = new Color32(0x2B, 0x5C, 0xA8, 0xFF); // [CHANGED] selected entry: dark blue
+        public static readonly Color ModeExclude = new Color32(0xF0, 0x55, 0x55, 0xFF);
+        public static readonly Color ModeInclude = new Color32(0xFF, 0xE1, 0x4D, 0xFF);
+        public static readonly Color ModeContains = new Color32(0x72, 0xDD, 0x66, 0xFF);
         public static readonly Color SliderTrack = new Color32(0xD5, 0xDE, 0xE2, 0xFF);
         public static readonly Color SliderFill = Pink; // [CHANGED] slime pink (Mistress)
         // [CHANGED] Colour picker channel sliders (Mistress): each fill in its channel's colour.
@@ -88,6 +100,7 @@ namespace SlimecowCore.UI.Kit
         public const float CornersSliderFill = 2.8f; // [CHANGED] Slot's 28 px corners → 10 px = half the 20 px track: a capsule
         public const float CornersKeycap = 2f;
         public const float CornersBoxy = 0.5f; // [CHANGED] Boxy frames: their small art drawn at twice the size
+        public const float BoxyArtMargin = 7f; // [CHANGED] Boxy art's transparent edge (px); ÷ corners = on screen
 
         // [CHANGED] Keycap sizes (Mistress: fixed constants so every keycap of a size looks identical).
         public const float KeycapHeight = 52f;          // window close keys and standalone keys

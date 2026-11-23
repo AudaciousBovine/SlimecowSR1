@@ -43,6 +43,12 @@ namespace SlimecowCore.UI.Kit
             }
             // With auto-hide, ScrollRect itself shrinks the viewport when the bar shows ("expand viewport" mode).
             Kit.Fill(view, 0f, 0f, autoHideBar ? 0f : UiStyle.ScrollbarWidth + BarGap, 0f);
+            // [CHANGED] Top-left pivot: when the auto-hiding bar appears, ScrollRect shrinks the viewport's width around
+            // its pivot; centred, the content moved right too (Mistress: more left padding on long Slimepedia entries).
+            Vector2 min = view.offsetMin, max = view.offsetMax; // keep the edges: a pivot change alone would move it
+            view.pivot = new Vector2(0f, 1f);
+            view.offsetMin = min;
+            view.offsetMax = max;
 
             var content = Kit.NewRect(view, "Content");
             content.anchorMin = new Vector2(0f, 1f);

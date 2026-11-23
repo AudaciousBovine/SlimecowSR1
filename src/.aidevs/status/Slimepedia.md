@@ -27,7 +27,7 @@
 - Data read from the game at open time (lists, unlocks, icons, text keys); extras via a Core registry.
 
 ## State
-- Layout: first draft proposed 2026-11-22, Mistress works from it.
+- Steps 1–3 done and tested (2026-11-23): device shell, catalogue + filters + grid, full entry page. Next: step 4 MARKET.
 
 ## Design (Mistress, 2026-11-22)
 - Concept: the **rancher's interface device**: what a rancher uses to look things up and interface with things.
@@ -46,3 +46,32 @@
   everything.
 - **Look:** window frame `UI_Frame_Boxy` tinted **yellow**; inner panels `UI_Frame_BoxyGlow` tinted **light blue**
   (the glow of an interface screen). Both are white 123×143 art (borders to be measured).
+
+## As built (steps 1–3, tested 2026-11-23)
+- **Files** (`src/SlimecowCore/Pedia/`): `SlimepediaFeature` (Harmony prefix on ShowPedia), `PediaWindow` (device,
+  tabs, header, hints), `PediaCatalog` (categories, filters, tag tables, entries from the game), `PediaGrid` (filter
+  chips + entry grid), `PediaPage` (entry page). Kit: `KitFrameButton` (frame sprite + colour per state, left /
+  middle / right clicks, bounce, tooltip).
+- **Device:** 1600×1000, yellow `UI_Frame_Boxy`; the game's `slimepedia_logo` (from its pedia prefab) as header;
+  blue `BoxyGlow` screen with blue panels; icon tabs along the bottom (orange; hover green glow; open / pressed dark
+  green), tight spacing; filter hints bottom left (mouse icon + Mistress's hint symbol; Shift keycap + double plus).
+  Esc pulled in by the Boxy art edge (`KeyCap.CloseKey` offset). UIInputLocker; Esc / Menu Back / Slimepedia key
+  close it (`MenuKey(..., ignoreHeld: true)`). Plain key (BASICS) reopens the last category of the session.
+- **Filters:** 6 per row in their own frame (grows with rows). Main filters (CODEX: Slimes, Food, Resources, Zones,
+  Other; INFO: People, Tutorials, Other; GADGETS: Science, Gadgets, Ranch Buildings, Other); a selected main opens
+  its subfilters in row 2 (Slimes: Veggie / Meat / Fruit Eater, Dangerous / Caution / Harmless / Special; Food: Meat
+  / Fruit / Veggie; Zones: Ranch / Wild); Undiscovered is an always-shown subfilter (last). Left = Contains (green),
+  middle = Include (yellow), replacing the same level's selection; Shift adds; same click again deselects; right =
+  toggle Hidden (red, stays). Off = blue Boxy, modes = BoxyGlow. Undiscovered entries ignore detail subfilters (they
+  only carry their group tag: no spoilers) and always show unless excluded.
+- **Danger table:** Dangerous = Saber, Tarr, Feral; Caution = Rock, Crystal, Hunter, Dervish, Tangle, Rad, Boom,
+  Fire; rest Harmless. Special = Quicksilver, Glitch, Gold, Lucky, Largo, Gordo, Party Gordo, Echo Note Gordo.
+  People = Ogden, Mochi, Viktor, Partner. Science = Refinery, Fabricator, Blueprints, Extractors, Drones.
+- **Grid:** 5 per row, no backing; hover green glow; selected dark blue; name tooltip.
+- **Page:** portrait, title (wraps, shrinks to 26), intro; vanilla sections as cards (labels from the "ui" bundle:
+  l.diet, l.favorite, l.biology, l.risks, l.plorts, l.resource_type, l.favored_by, l.how_to_use, l.instructions,
+  l.about; ranch plot upgrades).
+- **Icons:** filter art `Icon_Pedia_Filter_<Icon>` (per-filter name in the table; game icon placeholder until drawn).
+  Missing: Slimes, Caution, Special, Zones, Wild, Ranch, Science, Gadgets, Ranch Buildings.
+- Lessons: KitScroll viewport pivot top-left (auto-hide bar shrank it from both sides); a Unity pivot change alone
+  moves a stretched rect (re-apply offsets).

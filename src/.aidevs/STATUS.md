@@ -5,42 +5,41 @@ live in each area's own status file (below); read the one for the area being wor
 session): update that area's file, then the one-liners here. Facts live in one place only: here is a summary and a
 pointer, never the details.
 
-_Last updated: 2026-11-22 (Question numbers restart at 1 each session; Q-numbers in the status files are
+_Last updated: 2026-11-23 (Question numbers restart at 1 each session; Q-numbers in the status files are
 history)_
 
 ---
 
 ## Next session — start here
 
-Focus: **building SlimecowCore**. Architecture decided (`docs/plan.md` → "Vision" → "Architecture direction",
-"Module division" (12 modules), "Core upgrade stations"): settings in JSON (Newtonsoft from SRML/Libs), settings
-UI from main + pause menu buttons, Survival keeps its name (needs + statuses), Core is built first.
+Focus: **SlimecowCore**, currently the **Slimepedia device** (`status/Slimepedia.md`). Architecture: `docs/plan.md`.
 **First ask Mistress which is next:**
-1. Done and tested 2026-11-22: unified Settings (cached), main + pause menu look, language selector, Save
-   Manager, New Game / Edit Save, per-game save info. Candidates next: Copy save, in-game save data (SRML world
-   data), gamepad bindings, Main Menu remake. Feature dependencies: only when the first dependent feature arrives. Event bus: only as needed. Details in `status/Core.md`.
-   Plan and discuss before each step.
-2. Build order after Core: decided as we go. Front-end remake planned (`docs/plan.md` → "Front-end remake"):
-   Settings → Load Game → save data + New Game → Main Menu.
-→ `status/Core.md`
+1. **Slimepedia step 4, MARKET:** today's plort prices (icon, price, trend vs yesterday). Needs the
+   `EconomyDirector` decompile (and the game's market board UI class if found). Ask before writing.
+2. **Slimepedia step 6, extras registry:** how modules add sections / entries (e.g. Ecology size range).
+3. Missing filter icons (Mistress draws them): Slimes, Caution, Special, Zones, Wild, Ranch, Science, Gadgets,
+   Ranch Buildings. Contacts tab later.
+4. Other Core candidates: Copy save, in-game save data (SRML world data), modifier registry + icons on the save card
+   (only changed modifiers, +/− hint icons, "+N" chip), gamepad bindings. Details in `status/Core.md`.
+Plan and discuss before each step; commit only when Mistress says so.
+
+Done 2026-11-22/23 (details in `status/Core.md` and `status/Slimepedia.md`): main menu polish (loading cover,
+menu character, static / random / day-sync backgrounds, ReSlimed title, movable column + language selector, menus
+visible behind windows, draggable windows, button bounce + staggered intros), Save Manager three-row cards with
+per-icon tooltips, Continue save-card tooltip, Slimepedia device (filters, grid, entry pages, Achievements, Map),
+KitCascade pop-ins everywhere (Settings pages lazy, no prebuild), KitBounce Lift.
 
 Don't get ahead: discuss and get approval before structural changes.
 
-State: **Core step 1 done** (SlimecowQoL → SlimecowCore with the public shared API; Survival and Ecology depend
-on it) and **JSON settings sub-steps 1–2 done** (all modules use settings.json; MenuKey for menu-capable keys); all
-tested in game. Slime Scaling (Ecology), FPS Counter (Core) and Crouch (Survival) work. Features apply in PostLoad;
-PreLoad-only registrations (keybinds) go through `IPreLoadFeature`.
-
-Rules agreed this session (details in `status/Core.md`):
+Rules (details in `status/Core.md`):
 - Code lives under `src/`. Area status files live in `src/.aidevs/status/`.
-- Debug logging stays on in all mods (`debugLogging` in each `settings.json`)
-  until Mistress decides to ship.
+- Debug logging stays on in all mods (`debugLogging` in each `settings.json`) until Mistress decides to ship.
 
 ## Areas
 
 | Area | State | Status file |
 |---|---|---|
-| **Core** (hub, shared API, build) | Settings, menus, Save Manager, New Game / Edit Save, loading cover, menu character, static background done; menu polish in progress | `status/Core.md` |
+| **Core** (hub, shared API, build) | Settings, menus + polish, Save Manager, New Game / Edit Save, Continue tooltip, UI kit motion (bounce, cascade, lift) done | `status/Core.md` |
 | **Core QoL** (former SlimecowQoL) | FPS Counter done and tested | `status/QoL.md` |
 | **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
 | **Slimepedia** (Core) | Device rebuilt: filters + grid, entry pages, Achievements, Map done; next: Market, extras | `status/Slimepedia.md` |

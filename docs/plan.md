@@ -116,6 +116,7 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
 | **SlimecowProduction** | Quality tiers for crops and chickens, feed processor, coops consuming feed. |
 | **SlimecowEconomy** | What can be sold (plort market + category button), market fluctuation / saturation, temporary price locks, contracts, licences; can ask Leveling for level gates via Core. |
 | **SlimecowLeveling** | Skills (Ranching, Cultivation, Exploration, Mercantile), XP from everyone's events, levels, perks, prestige, overall level, level gating. |
+| **SlimecowAmbience** (planned 2026-11-23; name TBD, or SlimecowVisuals) | Look and feel: ambient particles (zone / time / weather aware), glow (emission + bloom), time-of-day lighting and colour grading, cloud shadows, ambient sound layers; later (needs the Unity 2019.4 editor) a custom post stack replacing ReShade, foliage wind, better AO. Reads weather / time via Core; fog and night darkness stay with SlimecowWeather. |
 
 ### Player stats: body vs suit (decided 2026-11-21)
 | | Organic (Survival module) | Vacpack (Vacpack module) |

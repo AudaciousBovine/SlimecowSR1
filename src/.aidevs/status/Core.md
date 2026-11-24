@@ -341,3 +341,12 @@ Theory only, for later planning. Details of each discussion were in chat; the fa
   - **Design now:** a Core **player registry** (local player now, remote later) that modules use instead of the
     game's player directly; per-player state (e.g. Survival needs) belongs to a player; world changes (e.g. Ecology
     sizes) kept as state a host could sync.
+- **Better visuals / ambience** (2026-11-23, not now): own module (`docs/plan.md`, SlimecowAmbience, name TBD).
+  Mistress's complaints: flat lighting, little glow, few particles, static world; ReShade to be **replaced**.
+  - No editor needed (first tier): ambient particles built in code with the game's particle textures (fireflies,
+    pollen / dust, leaves, sea spray, embers, cave spores; small emitters around the player, capped), cloud shadows
+    (scrolling sun cookie), emission + bloom glow (check camera HDR), time-of-day grading / ambient, ambient sound.
+  - Needs Unity 2019.4 editor (Mistress may install it): shader bundles for a post stack (AO, LUT, sharpen, bloom),
+    foliage wind, volumetric fog / light. Baked lighting can't be rebaked at runtime.
+  - **First: ambient particles** (Mistress). Before starting: `[TEMPORARY]` dump of the gameplay camera's components
+    (post stack, HDR), `SRQualitySettings` decompile (in decompiles/), `TimeDirector` decompile.

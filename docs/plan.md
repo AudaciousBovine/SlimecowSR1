@@ -335,20 +335,29 @@ exact values from the icons when the themes are built):
   Tarr). Themes as data (JSON) so modules / players can add one; switching applies live; white sprites tint cleanly.
   Build the System side of the `UiStyle` split as roles from the start, even with Pink as the only theme. The device
   layer stays fixed (an object looks the same in every theme).
-- **Slime roles** (Mistress, 2026-11-23; colours approximate, sample from the slime icons):
+- **Slime roles** (Mistress, 2026-11-23):
 
   | Role | Look |
   |---|---|
-  | Base / surface (window bodies, main menu buttons) | **Pink**: body ~#E04660 (lighter top, deeper bottom), rim ~#FF7C93, deep ~#6E0A16, white highlight dot |
-  | Action (buttons) | **Phosphor**: body ~#6B67C6, rim ~#BDB5EC; pressed = yellow glow ~#F4F48A with grey ring ~#BDB9A3 |
-  | Selected / highlighted | **Phosphor with its yellow glow lit** |
+  | Base / surface (window bodies, main menu buttons) | **Pink**, white highlight dot |
+  | Action (buttons) | **Phosphor** |
+  | Selected / highlighted | **Phosphor core**: the element's own shape inset twice, flat (Mistress, 2026-11-24): blue body, grey ring (Glow outer), yellow core (Glow middle), dark text. No glow texture (Glow1 / Glow2 overlays tried and dropped). |
   | Info, tooltips, hints | **Pink with a white outline / accent** |
   | Primary "proceed" (Continue, Start Game, Apply) | **Pink with a white outline** (bigger shape than tooltips; thicker outline if they read alike) |
   | Disabled | A **very dark version** of the element's own colour |
-  | Danger (close window, delete save, revert defaults) | **Boom**: body ~#C21A0F, dark ring ~#8B0D07, cracks orange ~#FF6A1A / yellow ~#FFE01A |
+  | Danger (close window, delete save, revert defaults) | **Boom** |
+
+  **Colours (Mistress's exact values):**
+
+  | Slime | Regular | Highlighted | Pressed | Disabled | Extra |
+  |---|---|---|---|---|---|
+  | Pink | #DB2E49 | #FF7391 | #E74B73 | #65010D | |
+  | Phosphor | #8684CB | #C2BAE9 | #5D5AB5 | #3F3D79 | Glow middle #FCFD86, Glow outer #B2B2A1 |
+  | Boom | #DB0100 | #FF5C00 | #A50000 | #700000 | Cracks #FFFF00 |
 
   - Shared slime anatomy on every element: lighter rim, white highlight dot near the top, rounded jiggly shapes.
-  - Phosphor hover: the yellow glow grows from the centre; pressed: fully lit.
+  - Each slime's own states: Regular / Highlighted (hover) / Pressed / Disabled from the colour table; selected
+    Phosphor elements show the core.
   - **Danger actions are hold-to-confirm** (decided): while held, an orange-to-yellow fill rises and the button
     shakes harder, and the cracks spread from the centre; release calms it, a full hold "pops" it (scale burst +
     fade). Cracks: **`Assets/UI/UI_Overlay_BoomCracks.png`** (SR1's crack mask, converted by Mistress to white with

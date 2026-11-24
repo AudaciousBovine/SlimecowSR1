@@ -123,21 +123,92 @@ namespace SlimecowCore.UI.Kit
         }
 
         /// <summary>
-        /// A tab: capsule toggle, teal when idle, yellow when selected; vanilla hover / press colours.
+        /// A tab (system UI): capsule toggle in the Phosphor slime's colours (regular / highlighted / pressed /
+        /// disabled). The selected tab shows the Phosphor core behind its label: a grey ring and a yellow core in the
+        /// capsule's own shape, as wide as the text.
         /// </summary>
         public static Toggle Tab(Transform parent, string text, ToggleGroup group)
         {
-            var image = Picture(parent, "Tab " + text, UiSprites.Capsule, UiStyle.TabIdle, UiStyle.CornersCapsule);
+            // [CHANGED] Phosphor colours (Mistress, slime roles): white sprite, the colour block tints it.
+            var image = Picture(parent, "Tab " + text, UiSprites.Capsule, Color.white, UiStyle.CornersCapsule);
             var toggle = image.gameObject.AddComponent<Toggle>();
             toggle.targetGraphic = image;
-            UiStyle.ApplyVanillaTransition(toggle);
+            UiStyle.ApplySlimeTransition(toggle, SlimeColors.Phosphor);
             toggle.group = group;
             toggle.isOn = false;
-            toggle.onValueChanged.AddListener(on => image.color = on ? UiStyle.TabSelected : UiStyle.TabIdle);
 
-            var label = Label(image.transform, text, UiStyle.BodySize, UiStyle.TextDark, TextAlignmentOptions.Center);
+            var label = Label(image.transform, text, UiStyle.BodySize, UiStyle.TextLight, TextAlignmentOptions.Center);
             Fill(label.rectTransform, 0f, CapsuleLipOffset(), 0f, 0f);
+            PhosphorCore.AddTo(toggle, label);
             return toggle;
+        }
+
+        // [CHANGED] The selected look of Phosphor elements (Mistress, 2026-11-24): the Phosphor slime's face faked with
+        // the element's own shape, inset twice, flat: blue body (the toggle's colours), grey ring (Glow outer), yellow
+        // core (Glow middle), as wide as the label + padding and centred; dark text on the core, light text otherwise.
+        // [SOURCE] Mistress's design (glow textures tried and dropped in favour of this).
+        // [PERFORMANCE] Two images per tab; work only when the toggle changes or the tab is resized. Nothing per frame.
+        private sealed class PhosphorCore : MonoBehaviour
+        {
+            private const float RingInset = 8f, CoreInset = 14f; // from the tab's edges (top / bottom)
+            private const float CoreTextPadding = 14f;           // yellow core beyond the text, each side
+
+            private Toggle _toggle;
+            private Image _ring, _core;
+            private TextMeshProUGUI _label;
+
+            internal static void AddTo(Toggle toggle, TextMeshProUGUI label)
+            {
+                var core = toggle.gameObject.AddComponent<PhosphorCore>();
+                core._toggle = toggle;
+                core._label = label;
+                core._ring = core.Layer("Phosphor Ring", RingInset, UiStyle.PhosphorGlowOuter);
+                core._core = core.Layer("Phosphor Core", CoreInset, UiStyle.PhosphorGlowMiddle);
+                label.transform.SetAsLastSibling(); // text above the core
+                toggle.onValueChanged.AddListener(_ => core.Apply());
+                core.Apply();
+            }
+
+            private Image Layer(string name, float inset, Color tint)
+            {
+                var image = Picture(transform, name, UiSprites.Capsule, tint, UiStyle.CornersCapsule);
+                image.raycastTarget = false;
+                Fill(image.rectTransform, inset, CapsuleLipOffset() + inset, inset, inset);
+                image.enabled = false;
+                return image;
+            }
+
+            private void Apply()
+            {
+                bool on = _toggle != null && _toggle.isOn;
+                _ring.enabled = _core.enabled = on;
+                _label.color = on ? UiStyle.TextDark : UiStyle.TextLight;
+                if (on) FitToText();
+            }
+
+            // As wide as the label (+ padding), never wider than the tab; the ring hugs the core.
+            private void FitToText()
+            {
+                float tab = ((RectTransform)transform).rect.width;
+                float core = _label.GetPreferredValues(_label.text).x + CoreTextPadding * 2f;
+                if (tab > CoreInset * 2f) core = Mathf.Min(core, tab - CoreInset * 2f); // not laid out yet: text only
+                Centre(_core.rectTransform, core);
+                Centre(_ring.rectTransform, core + (CoreInset - RingInset) * 2f);
+            }
+
+            // Refit once layout gives the tab its real size (only while the core shows).
+            private void OnRectTransformDimensionsChange()
+            {
+                if (_core != null && _core.enabled) FitToText();
+            }
+
+            private static void Centre(RectTransform rect, float width)
+            {
+                rect.anchorMin = new Vector2(0.5f, rect.anchorMin.y);
+                rect.anchorMax = new Vector2(0.5f, rect.anchorMax.y);
+                rect.offsetMin = new Vector2(-width * 0.5f, rect.offsetMin.y);
+                rect.offsetMax = new Vector2(width * 0.5f, rect.offsetMax.y);
+            }
         }
 
         // ---- Tooltips --------------------------------------------------------------------------------------------

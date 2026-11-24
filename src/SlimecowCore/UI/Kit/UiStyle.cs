@@ -117,6 +117,29 @@ namespace SlimecowCore.UI.Kit
         public const float ButtonKeycapGap = 10f;       // keycap inside a button: space before the button's text  // [CHANGED] keycaps: 8 px corners (16 px source looked round)
 
         /// <summary>Applies vanilla hover / press / disabled colours to a control.</summary>
+        // [CHANGED] Phosphor slime's glow (Mistress's values): the selected core of Phosphor elements.
+        public static readonly Color PhosphorGlowMiddle = new Color32(0xFC, 0xFD, 0x86, 0xFF);
+        public static readonly Color PhosphorGlowOuter = new Color32(0xB2, 0xB2, 0xA1, 0xFF);
+        public static readonly Color BoomCracks = new Color32(0xFF, 0xFF, 0x00, 0xFF);
+
+        /// <summary>
+        /// [CHANGED] Colour-tint transition in a slime's own state colours (system UI slime roles). The target graphic
+        /// should be white (the colours are exact, not multiplied over a tint).
+        /// </summary>
+        public static void ApplySlimeTransition(Selectable selectable, SlimeColors slime)
+        {
+            selectable.transition = Selectable.Transition.ColorTint;
+            var colors = selectable.colors;
+            colors.normalColor = slime.Regular;
+            colors.highlightedColor = slime.Highlighted;
+            colors.selectedColor = slime.Highlighted; // keyboard / gamepad focus reads as hover
+            colors.pressedColor = slime.Pressed;
+            colors.disabledColor = slime.Disabled;
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = FadeSeconds;
+            selectable.colors = colors;
+        }
+
         public static void ApplyVanillaTransition(Selectable selectable)
         {
             selectable.transition = Selectable.Transition.ColorTint;
@@ -130,5 +153,31 @@ namespace SlimecowCore.UI.Kit
             colors.fadeDuration = FadeSeconds;
             selectable.colors = colors;
         }
+    }
+
+    /// <summary>
+    /// [CHANGED] A slime's state colours for system UI (Mistress's slime roles, docs/plan.md): Pink = surfaces,
+    /// Phosphor = actions / selected, Boom = danger. Values are Mistress's.
+    /// </summary>
+    public readonly struct SlimeColors
+    {
+        public readonly Color Regular, Highlighted, Pressed, Disabled;
+
+        public SlimeColors(Color regular, Color highlighted, Color pressed, Color disabled)
+        {
+            Regular = regular; Highlighted = highlighted; Pressed = pressed; Disabled = disabled;
+        }
+
+        public static readonly SlimeColors Pink = new SlimeColors(
+            new Color32(0xDB, 0x2E, 0x49, 0xFF), new Color32(0xFF, 0x73, 0x91, 0xFF),
+            new Color32(0xE7, 0x4B, 0x73, 0xFF), new Color32(0x65, 0x01, 0x0D, 0xFF));
+
+        public static readonly SlimeColors Phosphor = new SlimeColors(
+            new Color32(0x86, 0x84, 0xCB, 0xFF), new Color32(0xC2, 0xBA, 0xE9, 0xFF),
+            new Color32(0x5D, 0x5A, 0xB5, 0xFF), new Color32(0x3F, 0x3D, 0x79, 0xFF));
+
+        public static readonly SlimeColors Boom = new SlimeColors(
+            new Color32(0xDB, 0x01, 0x00, 0xFF), new Color32(0xFF, 0x5C, 0x00, 0xFF),
+            new Color32(0xA5, 0x00, 0x00, 0xFF), new Color32(0x70, 0x00, 0x00, 0xFF));
     }
 }

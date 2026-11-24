@@ -321,8 +321,20 @@ exact values from the icons when the themes are built):
     refinery: orange + grey + green hologram).
   - Slimepedia ideas: round / d-pad-style hardware buttons for tabs, a darker casing edge for depth, a small face
     or pixel-art slime detail (SR1's Slimepedia icon has both).
-- **System theme:** round indigo plates (~#2F3A8C) with a faint grid texture, soft rim, pale simple glyphs (the
-  settings icon), plus the slime jiggle.
+- **Interface colours** (Mistress, 2026-11-23): mostly **white, yellow, blue-grey and black**; cyan and green only
+  as readout / signal accents (green ring = linked).
+- **System theme = the Pink Slime** (Mistress, 2026-11-23; replaces the earlier indigo-plate idea): pinks from light
+  to deep, the slime's glossy white highlights and bubble dots, rounded jiggly forms, maybe its smile as a motif.
+  Covers the **main menu, settings and mods**. **New Game and Load Game: open**; they may become more immersive
+  (ideas: Load Game as a ranch album of postcards; New Game as an arrival letter / deed / rancher's licence; or
+  pink-slime screens whose cards are physical objects).
+- **System themes are role-based palettes** (Mistress, 2026-11-23; dark mode and slime themes later): every
+  system-UI colour is a **role** (background, surface, panel, accent, accent text, text, highlight, shadow, …);
+  a theme fills the roles; **Pink Slime** is the default. **Dark mode** = a darker variant of a theme. Later
+  **slime themes** (e.g. Rock, Tabby, Honey, Puddle, Rad, Boom, Quantum; natural dark ones: Phosphor, Quicksilver,
+  Tarr). Themes as data (JSON) so modules / players can add one; switching applies live; white sprites tint cleanly.
+  Build the System side of the `UiStyle` split as roles from the start, even with Pink as the only theme. The device
+  layer stays fixed (an object looks the same in every theme).
 - **Icons:** "sticker" frame: thick white outline + soft glow behind, glow colour per category (teal vac, purple
   upgrades, red-brown gadgets, green robots).
 

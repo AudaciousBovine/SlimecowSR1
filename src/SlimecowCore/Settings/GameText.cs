@@ -16,10 +16,16 @@ namespace SlimecowCore.Settings
         /// The translation of <paramref name="key"/> in the current language, or <paramref name="fallback"/> when the
         /// game isn't ready yet or the key is unknown.
         /// </summary>
-        public static string Get(string key, string fallback)
+        public static string Get(string key, string fallback) => Get(UiBundle, key, fallback);
+
+        /// <summary>
+        /// [CHANGED] Like <see cref="Get(string, string)"/> from another of the game's bundles (e.g. "actor" for item and
+        /// slime names, "pedia" for Slimepedia titles).
+        /// </summary>
+        public static string Get(string bundleName, string key, string fallback)
         {
             var director = SRSingleton<GameContext>.Instance != null ? SRSingleton<GameContext>.Instance.MessageDirector : null;
-            var bundle = director != null ? director.GetBundle(UiBundle) : null;
+            var bundle = director != null ? director.GetBundle(bundleName) : null;
             if (bundle == null || string.IsNullOrEmpty(key)) return fallback;
 
             string text;

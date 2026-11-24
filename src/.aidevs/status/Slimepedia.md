@@ -27,8 +27,8 @@
 - Data read from the game at open time (lists, unlocks, icons, text keys); extras via a Core registry.
 
 ## State
-- Steps 1–3, 5 (Map, now inside the device), Achievements and remembered state done and tested (2026-11-23).
-  Next: step 4 MARKET, step 6 extras registry.
+- Steps 1–5 (Market basic, Map inside the device), Achievements and remembered state done and tested (2026-11-23).
+  Next: step 6 extras registry; Market extras later.
 
 ## Design (Mistress, 2026-11-22)
 - Concept: the **rancher's interface device**: what a rancher uses to look things up and interface with things.
@@ -101,3 +101,14 @@
   buttons later (ours or the game's `MapControls`).
 - **Remembered (this game launch):** last tab (any, incl. Market / Achievements / Map); per category: filter modes,
   selected entry, grid scroll (restored after the tile cascade, as its last queued step; not saved mid-cascade).
+
+## Market, basic (2026-11-23, tested)
+- `Pedia/PediaMarket.cs`: whole-screen panel like Achievements. Title (pedia `t.plort_market`), "Market closed" in
+  the daily shutdown, **every plort** (an exchange lists them all, Mistress) in the board's order, 4 cards per row
+  (cascade, replay on later visits): icon, name (actor `l.<id>`), today's price + coin, change vs yesterday (board
+  arrows + amount, `UiStyle.TrendUp` / `TrendDown`); no arrows when the mode's market isn't dynamic.
+- Data: `EconomyDirector.GetCurrValue` / `GetChangeInValue` (prices update once a day at hour 0, so prev =
+  yesterday), `IsMarketShutdown`. Order, arrows, coin from the loaded `MarketUI` (world or prefab); fallback: the
+  economy's `baseValueMap`, signed text, no coin.
+- `GameText.Get(bundle, key, fallback)` added (any game bundle).
+- Later ideas: sorting, best / worst highlight, price history (own save data), upgrade-locked tab.

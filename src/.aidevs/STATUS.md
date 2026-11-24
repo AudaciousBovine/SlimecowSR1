@@ -14,12 +14,10 @@ history)_
 
 Focus: **SlimecowCore**, currently the **Slimepedia device** (`status/Slimepedia.md`). Architecture: `docs/plan.md`.
 **First ask Mistress which is next:**
-1. **Slimepedia step 4, MARKET:** today's plort prices (icon, price, trend vs yesterday). Needs the
-   `EconomyDirector` decompile (and the game's market board UI class if found). Ask before writing.
-2. **Slimepedia step 6, extras registry:** how modules add sections / entries (e.g. Ecology size range).
-3. Missing filter icons (Mistress draws them): Slimes, Caution, Special, Zones, Wild, Ranch, Science, Gadgets,
+1. **Slimepedia step 6, extras registry:** how modules add sections / entries (e.g. Ecology size range).
+2. Missing filter icons (Mistress draws them): Slimes, Caution, Special, Zones, Wild, Ranch, Science, Gadgets,
    Ranch Buildings. Contacts tab later.
-4. Other Core candidates: Copy save, in-game save data (SRML world data), modifier registry + icons on the save card
+3. Other Core candidates: Copy save, in-game save data (SRML world data), modifier registry + icons on the save card
    (only changed modifiers, +/− hint icons, "+N" chip), gamepad bindings. Details in `status/Core.md`.
 Plan and discuss before each step; commit only when Mistress says so.
 
@@ -44,7 +42,7 @@ Rules (details in `status/Core.md`):
 | **Core** (hub, shared API, build) | Settings, menus + polish, Save Manager, New Game / Edit Save, Continue tooltip, UI kit motion (bounce, cascade, lift) done | `status/Core.md` |
 | **Core QoL** (former SlimecowQoL) | FPS Counter, new game intro skip done and tested | `status/QoL.md` |
 | **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
-| **Slimepedia** (Core) | Device rebuilt: filters + grid, entry pages, Achievements, Map inside the device, remembered state done; next: Market, extras | `status/Slimepedia.md` |
+| **Slimepedia** (Core) | Device rebuilt: filters + grid, entry pages, Achievements, Map inside the device, remembered state, Market (basic) done; next: extras registry | `status/Slimepedia.md` |
 | **Survival** | Crouch done and tested; needs/statuses planned | `status/Survival.md` |
 
 ## Cross-area decisions

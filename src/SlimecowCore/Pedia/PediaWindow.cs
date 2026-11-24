@@ -63,6 +63,7 @@ namespace SlimecowCore.Pedia
         private RectTransform _infoPanel;
         private PediaAchievements _achievements; // [CHANGED]
         private PediaMap _map; // [CHANGED] the game's map, borrowed while the Map tab shows
+        private PediaMarket _market; // [CHANGED] step 4
         private GameObject _hints; // [CHANGED] filter click hints (bottom left)
         private MenuKey _back;
         private MenuKey _pediaKey; // the Slimepedia key closes it too (Mistress)
@@ -168,6 +169,7 @@ namespace SlimecowCore.Pedia
             _page = new PediaPage(_infoPanel, PanelPadding); // step 3: the full page
             _achievements = new PediaAchievements(panels, PanelPadding); // [CHANGED] whole-screen achievements
             _map = new PediaMap(panels); // [CHANGED] whole-screen map
+            _market = new PediaMarket(panels, PanelPadding); // [CHANGED] step 4: whole-screen plort prices
         }
 
         // Category tabs along the bottom, centred (Mistress): icon buttons, the open one shown pressed.
@@ -320,12 +322,13 @@ namespace SlimecowCore.Pedia
                 if (category != Category.Map) _map.Hide();
                 if (category == Category.Market || category == Category.Achievements || category == Category.Map)
                 {
-                    // [TEMPORARY] step 4 (market prices); Achievements and Map: one whole-screen panel.
+                    // [CHANGED] Market, Achievements and Map: one whole-screen panel each.
                     _listPanel.gameObject.SetActive(false);
-                    _infoPanel.gameObject.SetActive(category == Category.Market);
+                    _infoPanel.gameObject.SetActive(false);
                     if (category == Category.Achievements) _achievements.Show(this); else _achievements.Hide();
+                    if (category == Category.Market) _market.Show(this); else _market.Hide();
                     _hints.SetActive(false);
-                    _placeholder.text = category == Category.Market ? "Market: coming in step 4" : "";
+                    _placeholder.text = "";
                     if (category == Category.Map && !_map.Show()) _placeholder.text = "The map isn't available here.";
                     ShowEntry(null);
                     return;
@@ -334,6 +337,7 @@ namespace SlimecowCore.Pedia
                 _listPanel.gameObject.SetActive(true);
                 _infoPanel.gameObject.SetActive(true);
                 _achievements.Hide();
+                _market.Hide();
                 _hints.SetActive(true);
                 _grid.Show(category, select);
             }

@@ -48,6 +48,9 @@ namespace SlimecowCore.UI
         public const string Keycap = "UI_Keycap";
         public const string Checkmark = "UI_EnableCheckmark";   // [CHANGED] the game's green tick (own colours, no tint)
         public const string DropdownArrow = "UI_DropdownArrow"; // white, tinted by the kit
+        public const string EnableSlime = "UI_EnableSlime";   // [CHANGED] checkbox "on": the Pink slime (Mistress's art, own colours)
+        public const string RevertSlime = "UI_RevertSlime";   // [CHANGED] revert / reset: the Boom slime (Mistress's art, own colours)
+        public const string RevertArrow = "UI_RevertArrow";   // [CHANGED] revert in Icons mode: arrow into a box (Mistress's art)
         public const string UndoArrow = "UI_UndoArrow";         // [CHANGED] reset buttons (own colours)
 
         // [CHANGED] Save Manager icons (Mistress's art, Assets/Icons): card stats and the game modes.
@@ -144,7 +147,9 @@ namespace SlimecowCore.UI
             // [CHANGED] Crops measured from the PNGs' opaque pixels (+ a few px margin), 2026-11-21.
             { Checkmark,     new Entry("Checkmark",     Vector4.zero) },                                // 128², already trimmed
             { DropdownArrow, new Entry("DropdownArrow", Vector4.zero) },
-            { UndoArrow,     new Entry(null,            Vector4.zero, new Rect(0, 10, 128, 92)) },     // [CHANGED] 128², new art: visible rows 28–116 (+2 px)
+            { UndoArrow,     new Entry(null,            Vector4.zero, new Rect(0, 10, 128, 92)) },
+            { EnableSlime,   new Entry(null,            Vector4.zero, new Rect(16, 14, 97, 93)) },
+            { RevertSlime,   new Entry(null,            Vector4.zero, new Rect(7, 16, 107, 100)) },    // [CHANGED] 128², visible x 8–112, rows 17–114 from the bottom (+1 px)     // [CHANGED] 128², visible x 17–111, rows 15–105 from the bottom (+1 px)     // [CHANGED] 128², new art: visible rows 28–116 (+2 px)
             // Icons: no slicing, no game equivalent.
             { LanguageIcon, default },
             { SaveDays, default }, { SaveMoney, default }, { SaveRanch, default }, { SaveSlimes, default }, // [CHANGED]

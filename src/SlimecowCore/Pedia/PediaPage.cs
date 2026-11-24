@@ -55,7 +55,7 @@ namespace SlimecowCore.Pedia
             p.anchoredPosition = new Vector2(padding, -padding);
 
             float textLeft = padding * 2f + PortraitSize;
-            _title = Kit.Label(panel, "", UiStyle.TitleSize, UiStyle.TextDark, TextAlignmentOptions.BottomLeft);
+            _title = Kit.Label(panel, "", UiStyle.TitleSize, UiStyle.DeviceText, TextAlignmentOptions.BottomLeft);
             _title.fontStyle = FontStyles.Bold;
             // [CHANGED] Long titles wrap, and shrink if two lines still don't fit (Mistress: "Ranching Basics: …").
             _title.enableWordWrapping = true;
@@ -63,12 +63,12 @@ namespace SlimecowCore.Pedia
             _title.fontSizeMin = TitleMinSize;
             _title.fontSizeMax = UiStyle.TitleSize;
             Strip(_title.rectTransform, textLeft, padding, padding, PortraitSize * 0.45f);
-            _intro = Kit.Label(panel, "", UiStyle.BodySize, UiStyle.TextDark, TextAlignmentOptions.TopLeft);
+            _intro = Kit.Label(panel, "", UiStyle.BodySize, UiStyle.DeviceText, TextAlignmentOptions.TopLeft);
             _intro.fontStyle = FontStyles.Italic;
             _intro.enableWordWrapping = true;
             Strip(_intro.rectTransform, textLeft, padding + PortraitSize * 0.45f + 8f, padding, PortraitSize * 0.55f);
 
-            _scroll = KitScroll.Create(panel, background: false, autoHideBar: true, padding: new RectOffset(0, 0, 0, 0));
+            _scroll = KitScroll.Create(panel, background: false, autoHideBar: true, padding: new RectOffset(0, 0, 0, 0), device: true);
             ((VerticalLayoutGroup)_scroll.Content.GetComponent<VerticalLayoutGroup>()).spacing = CardGap;
             Kit.Fill(_scroll.Root, padding, padding, padding, padding + PortraitSize + HeaderGap);
         }
@@ -151,9 +151,9 @@ namespace SlimecowCore.Pedia
             card.raycastTarget = false;
             Kit.Column(card, 6f, new RectOffset(CardPadding, CardPadding, CardPadding, CardPadding));
 
-            var head = Kit.Label(card.transform, title, SectionTitleSize, UiStyle.TextDark, TextAlignmentOptions.TopLeft);
+            var head = Kit.Label(card.transform, title, SectionTitleSize, UiStyle.DeviceText, TextAlignmentOptions.TopLeft);
             head.fontStyle = FontStyles.Bold;
-            var body = Kit.Label(card.transform, text, SectionTextSize, UiStyle.TextDark, TextAlignmentOptions.TopLeft);
+            var body = Kit.Label(card.transform, text, SectionTextSize, UiStyle.DeviceText, TextAlignmentOptions.TopLeft);
             body.enableWordWrapping = true;
         }
 

@@ -128,17 +128,18 @@ namespace SlimecowCore.UI.Kit
             var row = Kit.Row(buttons, UiStyle.Spacing);
             row.childAlignment = TextAnchor.MiddleCenter;
             Kit.Layout(buttons, preferredHeight: UiStyle.RowHeight, minHeight: UiStyle.RowHeight);
-            _confirmText = KeyButton(buttons, MenuKeys.Proceed, UiStyle.TabIdle, UiStyle.TextDark, Confirm);
-            _cancelText = KeyButton(buttons, MenuKeys.Back, UiStyle.Pink, UiStyle.TextLight, Cancel);
+            _confirmText = KeyButton(buttons, MenuKeys.Proceed, Confirm); // [CHANGED] pink (Mistress)
+            _cancelText = KeyButton(buttons, MenuKeys.Back, Cancel);
         }
 
         // A capsule button with its key on a keycap at the left; returns its text (set per Show).
-        private static TMP_Text KeyButton(Transform parent, InControl.PlayerAction key, Color tint, Color textColor, Action onClick)
+        private static TMP_Text KeyButton(Transform parent, InControl.PlayerAction key, Action onClick)
         {
-            var button = Kit.CapsuleButton(parent, "", tint, textColor, onClick);
+            var slime = SlimeColors.Pink;
+            var button = Kit.CapsuleButton(parent, "", slime, onClick);
             Kit.Layout(button, ButtonWidth, UiStyle.RowHeight);
             var label = button.GetComponentInChildren<TMP_Text>();
-            float left = KeyCap.PlaceInButton(button.transform, MenuKeys.KeyName(key), tint, textColor);
+            float left = KeyCap.PlaceInButton(button.transform, MenuKeys.KeyName(key), slime.Regular, UiStyle.TextLight);
             label.rectTransform.offsetMin = new Vector2(left, label.rectTransform.offsetMin.y);
             label.alignment = TextAlignmentOptions.MidlineLeft;
             return label;

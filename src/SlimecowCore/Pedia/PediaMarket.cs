@@ -48,13 +48,13 @@ namespace SlimecowCore.Pedia
             Kit.Fill(_panel, 0f, 0f, 0f, 0f);
             Kit.Column(_panel, CardGap, new RectOffset((int)padding, (int)padding, (int)padding, (int)padding));
 
-            _title = Kit.Label(_panel, TitleFallback, UiStyle.HeaderSize, UiStyle.TextDark, TextAlignmentOptions.Center);
+            _title = Kit.Label(_panel, TitleFallback, UiStyle.HeaderSize, UiStyle.DeviceText, TextAlignmentOptions.Center);
             _title.fontStyle = FontStyles.Bold;
             Kit.Layout(_title, preferredHeight: UiStyle.RowHeight);
             _closed = Kit.Label(_panel, ClosedText, UiStyle.BodySize, UiStyle.TrendDown, TextAlignmentOptions.Center);
             Kit.Layout(_closed, preferredHeight: UiStyle.RowHeight);
 
-            var scroll = KitScroll.Create(_panel, background: false, autoHideBar: true, padding: new RectOffset(0, 0, 0, 0));
+            var scroll = KitScroll.Create(_panel, background: false, autoHideBar: true, padding: new RectOffset(0, 0, 0, 0), device: true);
             Kit.Layout(scroll.Root, flexibleWidth: 1f).flexibleHeight = 1f;
             _grid = Kit.NewRect(scroll.Content, "Plorts");
             var grid = _grid.gameObject.AddComponent<GridLayoutGroup>();
@@ -152,7 +152,7 @@ namespace SlimecowCore.Pedia
             ir.anchoredPosition = new Vector2(CardPadding, 0f);
 
             float textLeft = CardPadding * 2f + IconSize;
-            var name = Kit.Label(rect, PlortName(id), NameSize, UiStyle.TextDark, TextAlignmentOptions.TopLeft);
+            var name = Kit.Label(rect, PlortName(id), NameSize, UiStyle.DeviceText, TextAlignmentOptions.TopLeft);
             name.fontStyle = FontStyles.Bold;
             name.enableAutoSizing = true;
             name.fontSizeMin = NameSize - 6f;
@@ -163,7 +163,7 @@ namespace SlimecowCore.Pedia
             Kit.Fill(row, textLeft, CardPadding, CardPadding, CardSize.y * 0.45f + RowGap);
             Kit.Row(row, RowGap).childAlignment = TextAnchor.MiddleLeft;
             if (_coin != null) Kit.Layout(Image(row, "Coin", _coin, CoinSize), CoinSize, CoinSize);
-            var amount = Kit.Label(row, price.ToString(), PriceSize, UiStyle.TextDark, TextAlignmentOptions.MidlineLeft);
+            var amount = Kit.Label(row, price.ToString(), PriceSize, UiStyle.DeviceText, TextAlignmentOptions.MidlineLeft);
             amount.fontStyle = FontStyles.Bold;
             if (dynamic) Change(row, change);
             return card.gameObject;
@@ -176,7 +176,7 @@ namespace SlimecowCore.Pedia
             Kit.Layout(gap, PriceChangeGap, 1f);
             var arrow = change > 0 ? _up : change < 0 ? _down : _same;
             if (arrow != null) Kit.Layout(Image(row, "Trend", arrow, ArrowSize), ArrowSize, ArrowSize);
-            var color = change > 0 ? UiStyle.TrendUp : change < 0 ? UiStyle.TrendDown : UiStyle.TextDark;
+            var color = change > 0 ? UiStyle.TrendUp : change < 0 ? UiStyle.TrendDown : UiStyle.DeviceText;
             string text = arrow != null ? Math.Abs(change).ToString() : change.ToString("+0;-0;0");
             Kit.Label(row, text, ChangeSize, color, TextAlignmentOptions.MidlineLeft);
         }

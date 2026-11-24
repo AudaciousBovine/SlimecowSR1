@@ -14,6 +14,7 @@ namespace SlimecowCore
         private const string Fps = "FPS Counter";
         private const string MainMenu = "Main Menu"; // [CHANGED]
         private const string Gameplay = "Gameplay"; // [CHANGED] subtab for in-game QoL (new game intro)
+        private const string Interface = "Interface"; // [CHANGED] subtab for the UI's look (Mistress)
 
         // Explicit static constructor: removes `beforefieldinit`, so the fields below initialise exactly on first use
         // (after Main.Log exists) instead of whenever the runtime likes (Mono did it before PreLoad ran).
@@ -112,6 +113,13 @@ namespace SlimecowCore
             new UI.PlacementSettings(Group, "languageSelector", "Language Selector", MainMenu, UI.HorizontalAnchor.Left);
 
         // [CHANGED] New game intro (Mistress): always skippable (hold any key); this skips it entirely.
+        // [CHANGED] Checkbox / revert icons (Mistress): the slimes (Pink = on, Boom = revert, with cracks) or plain icons
+        // (green tick, arrow into a box; no cracks). Applies live (KitIconStyle).
+        internal const string IconsSlimes = "Slimes", IconsPlain = "Icons";
+        internal static readonly StringSetting SettingIcons = Group.String("settingIcons", IconsSlimes,
+                "Setting Icons", "Slimes: a Pink slime for on, a Boom slime to revert. Icons: a tick and an arrow.", Interface)
+            .WithChoices(new[] { IconsSlimes, IconsPlain }, new[] { "Slimes", "Icons" });
+
         internal static readonly BoolSetting SkipIntro = Group.Bool("skipNewGameIntro", false,
             "Skip New Game Intro", "Skips the opening text of a new game. Off: it plays, and holding any key skips it.", Gameplay);
 

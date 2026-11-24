@@ -114,7 +114,7 @@ namespace SlimecowCore.UI
         }
 
         /// <summary>Shows the card as selected (yellow) or not.</summary>
-        public void SetSelected(bool on) => _back.color = on ? Selected : UiStyle.SlotTint;
+        public void SetSelected(bool on) => _back.color = on ? Selected : UiStyle.SurfaceRow;
 
         // The big slot on the left with the save's icon.
         private static void IconSlot(Transform card, GameData.Summary summary)

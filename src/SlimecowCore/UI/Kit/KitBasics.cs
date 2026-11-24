@@ -62,15 +62,20 @@ namespace SlimecowCore.UI.Kit
 
         // ---- Containers ------------------------------------------------------------------------------------------
 
-        /// <summary>A window frame (blue, raised rim) with a centred title; sized and centred on the parent.</summary>
+        /// <summary>A window frame (Pink slime, raised rim) with a centred white title; sized and centred on the parent.</summary>
         public static RectTransform Window(Transform parent, string title, Vector2 size)
         {
-            var frame = Picture(parent, "Window", UiSprites.Window, UiStyle.WindowBlue);
+            // [CHANGED] Solid white outline (Mistress, 6 px): the window's own image is a flat white Panel shape; the pink
+            // window is a "Body" child inset by the outline width. Children (title, content, Esc) draw above both.
+            var frame = Picture(parent, "Window", UiSprites.Panel, UiStyle.WindowOutline);
+            var body = Picture(frame.transform, "Body", UiSprites.Window, UiStyle.SurfaceWindow); // [CHANGED] pink
+            body.raycastTarget = true; // blocks clicks to whatever is behind the window
+            float w = UiStyle.WindowOutlineWidth;
+            Fill(body.rectTransform, w, w, w, w);
             var rect = frame.rectTransform;
             rect.sizeDelta = size;
-            frame.raycastTarget = true; // blocks clicks to whatever is behind the window
 
-            var label = Label(rect, title, UiStyle.TitleSize, UiStyle.TextDark, TextAlignmentOptions.Center);
+            var label = Label(rect, title, UiStyle.TitleSize, UiStyle.TextLight, TextAlignmentOptions.Center); // [CHANGED] white on pink
             label.fontStyle = FontStyles.Bold;
             var lr = label.rectTransform;
             lr.anchorMin = new Vector2(0f, 1f);
@@ -82,17 +87,30 @@ namespace SlimecowCore.UI.Kit
             return rect;
         }
 
-        /// <summary>A content panel (light blue).</summary>
-        public static Image Panel(Transform parent, Color? tint = null) =>
-            Picture(parent, "Panel", UiSprites.Panel, tint ?? UiStyle.PanelBlue);
+        /// <summary>A content panel (light pink).</summary>
+        public static Image Panel(Transform parent, Color? tint = null)
+        {
+            return Picture(parent, "Panel", UiSprites.Panel, tint ?? UiStyle.SurfacePanel); // [CHANGED] pink
+        }
 
         /// <summary>A slot / card (innermost level).</summary>
         public static Image Slot(Transform parent, Color? tint = null) =>
-            Picture(parent, "Slot", UiSprites.Slot, tint ?? UiStyle.SlotTint, UiStyle.CornersSmall);
+            Picture(parent, "Slot", UiSprites.Slot, tint ?? UiStyle.SurfaceRow, UiStyle.CornersSmall); // [CHANGED] pink
 
         // ---- Buttons ---------------------------------------------------------------------------------------------
 
         /// <summary>A capsule button with a label; vanilla hover / press colours.</summary>
+        /// <summary>
+        /// [CHANGED] A capsule button in a slime's colours (regular / highlighted / pressed / disabled), white text.
+        /// </summary>
+        public static Button CapsuleButton(Transform parent, string text, SlimeColors slime, Action onClick,
+                                           float size = UiStyle.BodySize)
+        {
+            var button = CapsuleButton(parent, text, Color.white, UiStyle.TextLight, onClick, size);
+            UiStyle.ApplySlimeTransition(button, slime); // white sprite: the colour block gives the exact colours
+            return button;
+        }
+
         public static Button CapsuleButton(Transform parent, string text, Color tint, Color textColor, Action onClick,
                                     float size = UiStyle.BodySize)
         {
@@ -104,6 +122,7 @@ namespace SlimecowCore.UI.Kit
 
             var label = Label(image.transform, text, size, textColor, TextAlignmentOptions.Center);
             Fill(label.rectTransform, 0f, CapsuleLipOffset(), 0f, 0f);
+            KitBounce.AddTo(image.gameObject); // [CHANGED] hover / press bounce, as the main menu (Mistress)
             return button;
         }
 
@@ -123,92 +142,39 @@ namespace SlimecowCore.UI.Kit
         }
 
         /// <summary>
-        /// A tab (system UI): capsule toggle in the Phosphor slime's colours (regular / highlighted / pressed /
-        /// disabled). The selected tab shows the Phosphor core behind its label: a grey ring and a yellow core in the
-        /// capsule's own shape, as wide as the text.
+        /// A tab (system UI): capsule toggle in the Phosphor slime's colours (regular / highlighted / pressed / disabled);
+        /// the selected tab is the Phosphor core's yellow (its own derived states), dark text, with a white outline.
         /// </summary>
         public static Toggle Tab(Transform parent, string text, ToggleGroup group)
         {
-            // [CHANGED] Phosphor colours (Mistress, slime roles): white sprite, the colour block tints it.
-            var image = Picture(parent, "Tab " + text, UiSprites.Capsule, Color.white, UiStyle.CornersCapsule);
-            var toggle = image.gameObject.AddComponent<Toggle>();
-            toggle.targetGraphic = image;
+            // [CHANGED] Two layers (Mistress saw no outline: the colour tint also dyed Unity's Outline effect):
+            //  - the tab's own image = the white outline, a capsule shown only while selected;
+            //  - "Body" inside it, inset by the outline width = the coloured button (the toggle's target graphic).
+            // [PERFORMANCE] One extra image per tab, switched on / off with the selection. Nothing per frame.
+            var outline = Picture(parent, "Tab " + text, UiSprites.Capsule, UiStyle.SelectedOutline, UiStyle.CornersCapsule);
+            outline.enabled = false;
+            var body = Picture(outline.transform, "Body", UiSprites.Capsule, Color.white, UiStyle.CornersCapsule);
+            float w = UiStyle.SelectedOutlineWidth;
+            Fill(body.rectTransform, w, w, w, w);
+
+            var toggle = outline.gameObject.AddComponent<Toggle>();
+            KitBounce.AddTo(outline.gameObject); // [CHANGED] hover / press bounce, as the main menu (Mistress)
+            toggle.targetGraphic = body; // Phosphor (derived states); white sprite, the colour block tints it
             UiStyle.ApplySlimeTransition(toggle, SlimeColors.Phosphor);
             toggle.group = group;
             toggle.isOn = false;
 
-            var label = Label(image.transform, text, UiStyle.BodySize, UiStyle.TextLight, TextAlignmentOptions.Center);
+            var label = Label(body.transform, text, UiStyle.BodySize, UiStyle.TextLight, TextAlignmentOptions.Center);
             Fill(label.rectTransform, 0f, CapsuleLipOffset(), 0f, 0f);
-            PhosphorCore.AddTo(toggle, label);
+
+            // [CHANGED] Selected = the whole button in the Phosphor core's yellow (Mistress), dark text, white outline.
+            toggle.onValueChanged.AddListener(on =>
+            {
+                outline.enabled = on;
+                UiStyle.ApplySlimeTransition(toggle, on ? SlimeColors.PhosphorCore : SlimeColors.Phosphor);
+                label.color = on ? UiStyle.TextDark : UiStyle.TextLight;
+            });
             return toggle;
-        }
-
-        // [CHANGED] The selected look of Phosphor elements (Mistress, 2026-11-24): the Phosphor slime's face faked with
-        // the element's own shape, inset twice, flat: blue body (the toggle's colours), grey ring (Glow outer), yellow
-        // core (Glow middle), as wide as the label + padding and centred; dark text on the core, light text otherwise.
-        // [SOURCE] Mistress's design (glow textures tried and dropped in favour of this).
-        // [PERFORMANCE] Two images per tab; work only when the toggle changes or the tab is resized. Nothing per frame.
-        private sealed class PhosphorCore : MonoBehaviour
-        {
-            private const float RingInset = 8f, CoreInset = 14f; // from the tab's edges (top / bottom)
-            private const float CoreTextPadding = 14f;           // yellow core beyond the text, each side
-
-            private Toggle _toggle;
-            private Image _ring, _core;
-            private TextMeshProUGUI _label;
-
-            internal static void AddTo(Toggle toggle, TextMeshProUGUI label)
-            {
-                var core = toggle.gameObject.AddComponent<PhosphorCore>();
-                core._toggle = toggle;
-                core._label = label;
-                core._ring = core.Layer("Phosphor Ring", RingInset, UiStyle.PhosphorGlowOuter);
-                core._core = core.Layer("Phosphor Core", CoreInset, UiStyle.PhosphorGlowMiddle);
-                label.transform.SetAsLastSibling(); // text above the core
-                toggle.onValueChanged.AddListener(_ => core.Apply());
-                core.Apply();
-            }
-
-            private Image Layer(string name, float inset, Color tint)
-            {
-                var image = Picture(transform, name, UiSprites.Capsule, tint, UiStyle.CornersCapsule);
-                image.raycastTarget = false;
-                Fill(image.rectTransform, inset, CapsuleLipOffset() + inset, inset, inset);
-                image.enabled = false;
-                return image;
-            }
-
-            private void Apply()
-            {
-                bool on = _toggle != null && _toggle.isOn;
-                _ring.enabled = _core.enabled = on;
-                _label.color = on ? UiStyle.TextDark : UiStyle.TextLight;
-                if (on) FitToText();
-            }
-
-            // As wide as the label (+ padding), never wider than the tab; the ring hugs the core.
-            private void FitToText()
-            {
-                float tab = ((RectTransform)transform).rect.width;
-                float core = _label.GetPreferredValues(_label.text).x + CoreTextPadding * 2f;
-                if (tab > CoreInset * 2f) core = Mathf.Min(core, tab - CoreInset * 2f); // not laid out yet: text only
-                Centre(_core.rectTransform, core);
-                Centre(_ring.rectTransform, core + (CoreInset - RingInset) * 2f);
-            }
-
-            // Refit once layout gives the tab its real size (only while the core shows).
-            private void OnRectTransformDimensionsChange()
-            {
-                if (_core != null && _core.enabled) FitToText();
-            }
-
-            private static void Centre(RectTransform rect, float width)
-            {
-                rect.anchorMin = new Vector2(0.5f, rect.anchorMin.y);
-                rect.anchorMax = new Vector2(0.5f, rect.anchorMax.y);
-                rect.offsetMin = new Vector2(-width * 0.5f, rect.offsetMin.y);
-                rect.offsetMax = new Vector2(width * 0.5f, rect.offsetMax.y);
-            }
         }
 
         // ---- Tooltips --------------------------------------------------------------------------------------------

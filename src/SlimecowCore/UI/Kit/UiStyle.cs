@@ -14,7 +14,14 @@ namespace SlimecowCore.UI.Kit
         // ---- Tints (sprites are white / grey, so these are the final colours) -----------------------------------
         public static readonly Color WindowBlue = new Color32(0x36, 0xC2, 0xEC, 0xFF);   // window_layer00 in Options
         public static readonly Color PanelBlue = new Color32(0xBA, 0xEB, 0xF4, 0xFF);    // window_layer01
-        public static readonly Color SlotTint = new Color32(0xDC, 0xFB, 0xF5, 0xFF);     // window_layer02 (New Game)
+        // [CHANGED] System UI surfaces in the Pink slime (Mistress, 2026-11-24): window body = Pink Regular; panel and
+        // row are lighter pinks derived from it (readable under text). The vanilla blues above stay as colour presets.
+        public static readonly Color PinkBase = new Color32(0xFF, 0x73, 0x91, 0xFF);     // Pink Regular (Mistress)
+        public static readonly Color BoomBase = new Color32(0xD8, 0x01, 0x00, 0xFF);     // Boom Regular (Mistress)
+        public static readonly Color PhosphorBase = new Color32(0x86, 0x85, 0xCB, 0xFF); // Phosphor base (Mistress: 8685CB)
+        public static readonly Color SurfaceWindow = PinkBase;
+        public static readonly Color SurfacePanel = ColorStates.Lighten(PinkBase, ColorStates.PanelLighten);
+        public static readonly Color SurfaceRow = ColorStates.Lighten(PinkBase, ColorStates.RowLighten); // slots, cards
         public static readonly Color Pink = new Color32(0xEA, 0x61, 0x91, 0xFF);         // pink buttons, close button
         public static readonly Color TabIdle = new Color32(0x7F, 0xFD, 0xC9, 0xFF);      // tab_capsule
         public static readonly Color TabSelected = new Color32(0xFF, 0xF1, 0x38, 0xFF);  // tab SelectedImage
@@ -57,7 +64,8 @@ namespace SlimecowCore.UI.Kit
 
         // ---- Text ------------------------------------------------------------------------------------------------
         public const string FontName = "OpenSans SDF";                                      // the game's UI font
-        public static readonly Color TextDark = new Color32(0x2D, 0x48, 0x55, 0xFF);        // labels, titles
+        public static readonly Color TextDark = new Color32(0x5A, 0x12, 0x2A, 0xFF);        // [CHANGED] plum on pink (was slate)
+        public static readonly Color DeviceText = new Color32(0x2D, 0x48, 0x55, 0xFF);      // [CHANGED] device text (the old slate)
         public static readonly Color TextLight = Color.white;                               // on pink / blue
         public const float TitleSize = 40f;
         public const float HeaderSize = 34f;
@@ -84,12 +92,13 @@ namespace SlimecowCore.UI.Kit
         public const int TooltipSorting = 30001;
 
         // ---- Sizes -----------------------------------------------------------------------------------------------
+        public const float CloseKeyInset = 16f;   // [CHANGED] Esc key inside a window's top-right corner (Mistress)
         public const float WindowTitleStrip = 76f; // [CHANGED] window title area: label height and drag strip
         public const float RowHeight = 50f;
         public const float ControlWidth = 300f;
-        public const float CheckboxSize = 32f;
-        public const float CheckmarkScale = 1.5f;                              // tick size vs. box (overflows)
-        public static readonly Vector2 CheckmarkOffset = new Vector2(3f, 4f);  // nudge up-right
+        public const float CheckboxSize = 48f;     // [CHANGED] big enough to hold the Pink slime (Mistress; was 32)
+        public const float CheckmarkInset = 1f;    // [CHANGED] padding between the box edge and the (cropped) Pink slime (Mistress: fill the box)
+        public static readonly Vector2 RevertIconSize = new Vector2(CheckboxSize - 2f * CheckmarkInset, CheckboxSize - 2f * CheckmarkInset); // [CHANGED] the Boom slime revert icon, same size as the checkbox slime
         public static readonly Vector2 IconButtonSize = new Vector2(54f, 36f); // e.g. the reset undo arrow
         public const float SliderTrackHeight = 20f;
         public const float SliderHandleWidth = 22f;
@@ -120,6 +129,10 @@ namespace SlimecowCore.UI.Kit
         // [CHANGED] Phosphor slime's glow (Mistress's values): the selected core of Phosphor elements.
         public static readonly Color PhosphorGlowMiddle = new Color32(0xFC, 0xFD, 0x86, 0xFF);
         public static readonly Color PhosphorGlowOuter = new Color32(0xB2, 0xB2, 0xA1, 0xFF);
+        public static readonly Color SelectedOutline = Color.white;  // [CHANGED] selected tab (Mistress)
+        public const float SelectedOutlineWidth = 3f;
+        public static readonly Color WindowOutline = Color.white;  // [CHANGED] solid outline around system windows (Mistress)
+        public const float WindowOutlineWidth = 6f;
         public static readonly Color BoomCracks = new Color32(0xFF, 0xFF, 0x00, 0xFF);
 
         /// <summary>
@@ -168,16 +181,40 @@ namespace SlimecowCore.UI.Kit
             Regular = regular; Highlighted = highlighted; Pressed = pressed; Disabled = disabled;
         }
 
-        public static readonly SlimeColors Pink = new SlimeColors(
-            new Color32(0xDB, 0x2E, 0x49, 0xFF), new Color32(0xFF, 0x73, 0x91, 0xFF),
-            new Color32(0xE7, 0x4B, 0x73, 0xFF), new Color32(0x65, 0x01, 0x0D, 0xFF));
+        /// <summary>A slime's states derived from one base colour by the <see cref="ColorStates"/> amounts.</summary>
+        public static SlimeColors FromBase(Color regular) => new SlimeColors(regular,
+            ColorStates.Lighten(regular, ColorStates.HighlightLighten),
+            ColorStates.Darken(regular, ColorStates.PressedDarken),
+            ColorStates.Darken(regular, ColorStates.DisabledDarken));
 
-        public static readonly SlimeColors Phosphor = new SlimeColors(
-            new Color32(0x86, 0x84, 0xCB, 0xFF), new Color32(0xC2, 0xBA, 0xE9, 0xFF),
-            new Color32(0x5D, 0x5A, 0xB5, 0xFF), new Color32(0x3F, 0x3D, 0x79, 0xFF));
+        // [CHANGED] Derived from their base colours (Mistress, 2026-11-24).
+        public static readonly SlimeColors Pink = FromBase(UiStyle.PinkBase);
+        public static readonly SlimeColors Phosphor = FromBase(UiStyle.PhosphorBase);
+        public static readonly SlimeColors PhosphorCore = FromBase(UiStyle.PhosphorGlowMiddle); // selected (Mistress)
 
-        public static readonly SlimeColors Boom = new SlimeColors(
-            new Color32(0xDB, 0x01, 0x00, 0xFF), new Color32(0xFF, 0x5C, 0x00, 0xFF),
-            new Color32(0xA5, 0x00, 0x00, 0xFF), new Color32(0x70, 0x00, 0x00, 0xFF));
+        public static readonly SlimeColors Boom = FromBase(UiStyle.BoomBase); // [CHANGED] derived (Mistress: D80100)
+    }
+
+    /// <summary>
+    /// [CHANGED] How far each state / surface sits from a base colour (Mistress: one place for the amounts).
+    /// Lighten = blend toward white by the amount; Darken = blend toward black (multiply by 1 - amount). Values match
+    /// the pink set Mistress approved (FF7391: hover FF99AF, pressed E06580, disabled 6B303D, panel FFC2CF, row FFE0E7).
+    /// </summary>
+    public static class ColorStates
+    {
+        public const float HighlightLighten = 0.27f; // hover / keyboard focus
+        public const float PressedDarken = 0.12f;
+        public const float DisabledDarken = 0.58f;
+        public const float PanelLighten = 0.56f;     // inner panels
+        public const float RowLighten = 0.78f;       // rows, cards, slots
+
+        public static Color Lighten(Color c, float amount) => Color.Lerp(c, Color.white, amount);
+
+        public static Color Darken(Color c, float amount)
+        {
+            var d = Color.Lerp(c, Color.black, amount);
+            d.a = c.a;
+            return d;
+        }
     }
 }

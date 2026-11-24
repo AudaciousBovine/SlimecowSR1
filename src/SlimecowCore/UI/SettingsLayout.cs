@@ -84,7 +84,7 @@ namespace SlimecowCore.UI
         // Footer buttons from the right: slot 0 is rightmost.
         private static KitHoldButton FooterButton(Transform window, string label, Action onConfirm, int slot)
         {
-            var button = KitHoldButton.Create(window, label, UiStyle.Pink, UiStyle.TextLight, null, onConfirm, ResetButtonWidth);
+            var button = KitHoldButton.Create(window, label, null, onConfirm, ResetButtonWidth);
             var rect = (RectTransform)button.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0f);
             rect.sizeDelta = new Vector2(ResetButtonWidth, FooterHeight);

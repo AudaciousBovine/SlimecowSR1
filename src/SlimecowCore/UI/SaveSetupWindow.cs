@@ -237,9 +237,9 @@ namespace SlimecowCore.UI
             Kit.Kit.Layout(row, preferredHeight: UiStyle.RowHeight, minHeight: UiStyle.RowHeight);
             Kit.Kit.Row(row, Spacing);
             // [CHANGED] Back on the left, confirm on the right (Mistress).
-            Kit.Kit.Layout(Kit.Kit.CapsuleButton(row, GameText.Get("b.back", "Back"), UiStyle.Pink, UiStyle.TextLight, Close), ButtonWidth, UiStyle.RowHeight);
+            Kit.Kit.Layout(Kit.Kit.CapsuleButton(row, GameText.Get("b.back", "Back"), Kit.SlimeColors.Pink, Close), ButtonWidth, UiStyle.RowHeight);
             Kit.Kit.Layout(Kit.Kit.NewRect(row, "Gap"), flexibleWidth: 1f);
-            Kit.Kit.Layout(Kit.Kit.CapsuleButton(row, IsEdit ? EditConfirmText : NewConfirmText, UiStyle.Pink, UiStyle.TextLight, Confirm), ButtonWidth, UiStyle.RowHeight);
+            Kit.Kit.Layout(Kit.Kit.CapsuleButton(row, IsEdit ? EditConfirmText : NewConfirmText, Kit.SlimeColors.Pink, Confirm), ButtonWidth, UiStyle.RowHeight);
         }
 
         private static void Heading(Transform body, string key, string fallback)
@@ -255,7 +255,7 @@ namespace SlimecowCore.UI
         {
             if (index < 0 || index >= _iconCells.Count) return;
             _icon = index;
-            for (int i = 0; i < _iconCells.Count; i++) _iconCells[i].color = i == index ? SelectedCell : UiStyle.SlotTint;
+            for (int i = 0; i < _iconCells.Count; i++) _iconCells[i].color = i == index ? SelectedCell : UiStyle.SurfaceRow;
         }
 
         private void PickMode(PlayerState.GameMode mode)

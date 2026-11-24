@@ -47,11 +47,11 @@ namespace SlimecowCore.Pedia
             Kit.Fill(_panel, 0f, 0f, 0f, 0f);
             Kit.Column(_panel, CardGap, new RectOffset((int)padding, (int)padding, (int)padding, (int)padding));
 
-            _overall = Kit.Label(_panel, "", UiStyle.HeaderSize, UiStyle.TextDark, TextAlignmentOptions.Center);
+            _overall = Kit.Label(_panel, "", UiStyle.HeaderSize, UiStyle.DeviceText, TextAlignmentOptions.Center);
             _overall.fontStyle = FontStyles.Bold;
             Kit.Layout(_overall, preferredHeight: UiStyle.RowHeight);
 
-            var scroll = KitScroll.Create(_panel, background: false, autoHideBar: true, padding: new RectOffset(0, 0, 0, 0));
+            var scroll = KitScroll.Create(_panel, background: false, autoHideBar: true, padding: new RectOffset(0, 0, 0, 0), device: true);
             Kit.Layout(scroll.Root, flexibleWidth: 1f).flexibleHeight = 1f;
             _grid = Kit.NewRect(scroll.Content, "Cards");
             var grid = _grid.gameObject.AddComponent<GridLayoutGroup>();
@@ -145,7 +145,7 @@ namespace SlimecowCore.Pedia
 
             float textLeft = CardPadding * 2f + IconSize;
             bool counted = outOf > 1 && !has;
-            var name = Kit.Label(rect, text.Xlate("t." + key), NameSize, UiStyle.TextDark, TextAlignmentOptions.TopLeft);
+            var name = Kit.Label(rect, text.Xlate("t." + key), NameSize, UiStyle.DeviceText, TextAlignmentOptions.TopLeft);
             name.fontStyle = FontStyles.Bold;
             name.enableWordWrapping = true;
             name.enableAutoSizing = true;
@@ -153,7 +153,7 @@ namespace SlimecowCore.Pedia
             name.fontSizeMax = NameSize;
             Kit.Fill(name.rectTransform, textLeft, CardSize.y * 0.62f, CardPadding, CardPadding);
 
-            var requirement = Kit.Label(rect, text.Xlate("m.reqmt." + key), RequirementSize, UiStyle.TextDark, TextAlignmentOptions.TopLeft);
+            var requirement = Kit.Label(rect, text.Xlate("m.reqmt." + key), RequirementSize, UiStyle.DeviceText, TextAlignmentOptions.TopLeft);
             requirement.enableWordWrapping = true;
             requirement.enableAutoSizing = true;
             requirement.fontSizeMin = ProgressSize - 3f;
@@ -187,7 +187,7 @@ namespace SlimecowCore.Pedia
             fill.enabled = fraction > 0f;
 
             var label = Kit.Label(track.transform, GameText.Format("m.achieve_progress", "{0} / {1}", progress, outOf),
-                                  ProgressSize, UiStyle.TextDark, TextAlignmentOptions.Center);
+                                  ProgressSize, UiStyle.DeviceText, TextAlignmentOptions.Center);
             Kit.Fill(label.rectTransform, 0f, 0f, 0f, 0f);
         }
     }

@@ -78,13 +78,13 @@ namespace SlimecowCore.UI
             _play = TopButton(row, PlayText, PlaySelected);
             _edit = TopButton(row, EditText, EditSelected); // [CHANGED] Edit Save window
             Kit.Kit.Layout(Kit.Kit.NewRect(row, "Gap"), flexibleWidth: 1f); // pushes Delete to the right
-            _delete = KitHoldButton.Create(row, DeleteText, UiStyle.Pink, UiStyle.TextLight, null, DeleteSelected,
+            _delete = KitHoldButton.Create(row, DeleteText, null, DeleteSelected,
                                            ButtonWidth);
         }
 
         private static Button TopButton(Transform row, string text, Action onClick)
         {
-            var button = Kit.Kit.CapsuleButton(row, text, UiStyle.TabIdle, UiStyle.TextDark, onClick);
+            var button = Kit.Kit.CapsuleButton(row, text, Kit.SlimeColors.Pink, onClick); // [CHANGED] pink (Mistress)
             Kit.Kit.Layout(button, ButtonWidth, UiStyle.RowHeight);
             return button;
         }

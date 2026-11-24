@@ -85,7 +85,7 @@ namespace SlimecowCore.UI
         private void ActionRow(Transform parent, ActionSetting setting)
         {
             var row = NewRow(parent, setting, 1);
-            var button = Kit.Kit.CapsuleButton(row, setting.Label, UiStyle.TabIdle, UiStyle.TextDark, setting.Invoke);
+            var button = Kit.Kit.CapsuleButton(row, setting.Label, Kit.SlimeColors.Pink, setting.Invoke); // [CHANGED] pink (Mistress)
             Kit.Kit.Layout(button, preferredHeight: UiStyle.RowHeight, flexibleWidth: 1f);
             AddDescription(button.gameObject, setting);
         }
@@ -282,7 +282,13 @@ namespace SlimecowCore.UI
         private void ResetButton(Transform row, Setting setting)
         {
             // [CHANGED] Undo-arrow icon instead of a "Reset" text button (Mistress's design).
-            var button = Kit.Kit.IconButton(row, UiSprites.UndoArrow, setting.Reset, UiStyle.IconButtonSize);
+            // [CHANGED] The Boom slime (Mistress, slime roles) instead of the undo arrow; square, not stretched.
+            var button = Kit.Kit.IconButton(row, UiSprites.RevertSlime, setting.Reset, UiStyle.RevertIconSize);
+            ((Image)button.targetGraphic).preserveAspect = true;
+            var icon = (Image)button.targetGraphic;
+            Kit.KitBounce.AddTo(button.gameObject); // [CHANGED] hover / press bounce (Mistress)
+            var cracks = Kit.KitCracks.AddTo(icon, onHover: true); // [CHANGED] Boom: cracks on hover (Mistress)
+            Kit.KitIconStyle.AddTo(icon, UiSprites.RevertSlime, UiSprites.RevertArrow, cracks); // [CHANGED] Slimes / Icons
             AddDescription(button.gameObject, setting);
 
             // [CHANGED] Only shown while the value differs from its default. Hidden via CanvasGroup (keeps its layout

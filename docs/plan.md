@@ -340,20 +340,25 @@ exact values from the icons when the themes are built):
   | Role | Look |
   |---|---|
   | Base / surface (window bodies, main menu buttons) | **Pink**, white highlight dot |
-  | Action (buttons) | **Phosphor** |
-  | Selected / highlighted | **Phosphor core**: the element's own shape inset twice, flat (Mistress, 2026-11-24): blue body, grey ring (Glow outer), yellow core (Glow middle), dark text. No glow texture (Glow1 / Glow2 overlays tried and dropped). |
+  | Controls you press: tabs, dropdowns, slider / scrollbar handles | **Phosphor** (base #8685CB, derived states) |
+  | Action buttons (Apply, DLC, About, dialog buttons, Save) | **Pink** |
+  | Checkbox | **Pink** box (48 px); on = Pink slime icon (or a tick, Setting Icons = Icons) |
+  | Selected (tab, current dropdown item) | **Phosphor core yellow** #FCFD86 fill, dark text; tabs also a **white outline** (own layer, so the tint can't dye it). Tried before: layered core, glow textures. |
   | Info, tooltips, hints | **Pink with a white outline / accent** |
   | Primary "proceed" (Continue, Start Game, Apply) | **Pink with a white outline** (bigger shape than tooltips; thicker outline if they read alike) |
   | Disabled | A **very dark version** of the element's own colour |
-  | Danger (close window, delete save, revert defaults) | **Boom** |
+  | Danger (close window, delete save, revert defaults) | **Boom** (base #D80100, derived); hold buttons spread cracks + shake + pop; Esc / revert crack on hover; revert = Boom slime icon (or arrow-into-box in Icons mode, no cracks) |
+  | Surfaces | window #FF7391 with a **6 px solid white outline**; panel #FFC2CF; rows / cards / text fields / tracks #FFE0E7; plum text |
 
   **Colours (Mistress's exact values):**
 
   | Slime | Regular | Highlighted | Pressed | Disabled | Extra |
   |---|---|---|---|---|---|
-  | Pink | #DB2E49 | #FF7391 | #E74B73 | #65010D | |
-  | Phosphor | #8684CB | #C2BAE9 | #5D5AB5 | #3F3D79 | Glow middle #FCFD86, Glow outer #B2B2A1 |
-  | Boom | #DB0100 | #FF5C00 | #A50000 | #700000 | Cracks #FFFF00 |
+  | Pink | #FF7391 | #FF99AF | #E06580 | #6B303D | Panel #FFC2CF, Row #FFE0E7 (all derived from Regular, Mistress 2026-11-24) |
+  | Phosphor | #8685CB (derived states) | | | | Glow middle #FCFD86 (selected), Glow outer #B2B2A1 |
+  | Boom | #D80100 (derived states) | | | | Cracks #FFFF00 |
+
+  **Derived states** (`ColorStates`): hover = base blended 27 % to white, pressed 12 % darker, disabled 58 % darker; panel 56 % and row 78 % toward white. `SlimeColors.FromBase`.
 
   - Shared slime anatomy on every element: lighter rim, white highlight dot near the top, rounded jiggly shapes.
   - Each slime's own states: Regular / Highlighted (hover) / Pressed / Disabled from the colour table; selected

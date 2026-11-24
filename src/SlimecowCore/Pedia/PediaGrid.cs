@@ -71,7 +71,7 @@ namespace SlimecowCore.Pedia
             _mainRow = ChipGrid(chipFrame.transform, "Main Filters");
             _subRow = ChipGrid(chipFrame.transform, "Subfilters");
 
-            var scroll = KitScroll.Create(panel, background: false, autoHideBar: true, padding: new RectOffset(0, 0, 0, 0));
+            var scroll = KitScroll.Create(panel, background: false, autoHideBar: true, padding: new RectOffset(0, 0, 0, 0), device: true);
             Kit.Layout(scroll.Root, flexibleWidth: 1f).flexibleHeight = 1f;
             _scroll = scroll;
             _tileGrid = Kit.NewRect(scroll.Content, "Entries");

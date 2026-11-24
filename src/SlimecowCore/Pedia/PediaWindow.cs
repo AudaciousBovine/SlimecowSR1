@@ -147,7 +147,7 @@ namespace SlimecowCore.Pedia
             frame.gameObject.AddComponent<KitDraggable>();
             // [CHANGED] Pulled in by the Boxy art's transparent edge, so it sits on the visible corner (Mistress).
             float edge = UiStyle.BoxyArtMargin / UiStyle.CornersBoxy;
-            KeyCap.CloseKey(frame, Close, new Vector2(-edge, -edge));
+            KeyCap.CloseKey(frame, Close, new Vector2(-edge, -edge), device: true); // [CHANGED] device Esc (Mistress)
 
             var body = Kit.NewRect(frame, "Body");
             Kit.Fill(body, Inset, BottomInset, Inset, Inset);
@@ -163,7 +163,7 @@ namespace SlimecowCore.Pedia
 
             _listPanel = Panel(panels, "List", true);
             _grid = new PediaGrid(this, _listPanel, PanelPadding, ShowEntry);
-            _placeholder = Kit.Label(panels, "", UiStyle.HeaderSize, UiStyle.TextDark, TextAlignmentOptions.Center);
+            _placeholder = Kit.Label(panels, "", UiStyle.HeaderSize, UiStyle.DeviceText, TextAlignmentOptions.Center);
             Kit.Fill(_placeholder.rectTransform, 0f, 0f, 0f, 0f);
             _infoPanel = Panel(panels, "Info", false);
             _page = new PediaPage(_infoPanel, PanelPadding); // step 3: the full page
@@ -230,7 +230,7 @@ namespace SlimecowCore.Pedia
                 return;
             }
             Main.Log.Warn("PediaWindow: the game's Slimepedia logo wasn't found; showing the word instead.");
-            var title = Kit.Label(header, LogoFallback, UiStyle.TitleSize, UiStyle.TextDark, TextAlignmentOptions.Center);
+            var title = Kit.Label(header, LogoFallback, UiStyle.TitleSize, UiStyle.DeviceText, TextAlignmentOptions.Center);
             title.fontStyle = FontStyles.Bold;
             Kit.Fill(title.rectTransform, 0f, 0f, 0f, 0f);
         }
@@ -276,7 +276,7 @@ namespace SlimecowCore.Pedia
             Kit.HitArea(hint); // the tooltip covers the whole pair
             if (key != null)
             {
-                var cap = KeyCap.Create(hint, key, KeyCapSize.Small, UiStyle.TabIdle, UiStyle.TextDark);
+                var cap = KeyCap.Create(hint, key, KeyCapSize.Small, UiStyle.TabIdle, UiStyle.DeviceText);
                 var size = ((RectTransform)cap.transform).sizeDelta;
                 Kit.Layout(cap, size.x, size.y);
             }

@@ -21,7 +21,9 @@ namespace SlimecowCore.UI.Kit
         /// <param name="background">True: light-blue panel behind the content (rounded clip). False: transparent.</param>
         /// <param name="autoHideBar">True: scrollbar only appears when the content overflows.</param>
         /// <param name="padding">Content padding; null = default (16, 16, 12, 12).</param>
-        public static KitScroll Create(Transform parent, bool background = true, bool autoHideBar = false, RectOffset padding = null)
+        /// <param name="device">[CHANGED] Device UI (Slimepedia): the game's blue scrollbar. Otherwise the system look.</param>
+        public static KitScroll Create(Transform parent, bool background = true, bool autoHideBar = false, RectOffset padding = null,
+                                       bool device = false)
         {
             var list = new KitScroll { Root = Kit.NewRect(parent, "ScrollList") };
 
@@ -59,7 +61,7 @@ namespace SlimecowCore.UI.Kit
             var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var bar = BuildScrollbar(list.Root);
+            var bar = BuildScrollbar(list.Root, device);
 
             var scroll = list.Root.gameObject.AddComponent<ScrollRect>();
             scroll.viewport = view;
@@ -79,9 +81,13 @@ namespace SlimecowCore.UI.Kit
             return list;
         }
 
-        private static Scrollbar BuildScrollbar(RectTransform root)
+        // [CHANGED] System look (Mistress, slime roles, as the slider): track row pink (white Slot sprite, exact colour),
+        // handle Phosphor (what you grab) with its states and a bounce. Device: the game's blue, as before.
+        private static Scrollbar BuildScrollbar(RectTransform root, bool device)
         {
-            var track = Kit.Picture(root, "Scrollbar", UiSprites.ScrollTrack, UiStyle.ScrollTrack, UiStyle.CornersCapsule / 1.5f);
+            var track = device
+                ? Kit.Picture(root, "Scrollbar", UiSprites.ScrollTrack, UiStyle.ScrollTrack, UiStyle.CornersCapsule / 1.5f)
+                : Kit.Picture(root, "Scrollbar", UiSprites.Slot, UiStyle.SurfaceRow, UiStyle.CornersSliderFill);
             var tr = track.rectTransform;
             tr.anchorMin = new Vector2(1f, 0f);
             tr.anchorMax = new Vector2(1f, 1f);
@@ -91,14 +97,20 @@ namespace SlimecowCore.UI.Kit
 
             var area = Kit.NewRect(track.transform, "Sliding Area");
             Kit.Fill(area, 4f, 4f, 4f, 4f);
-            var handle = Kit.Picture(area, "Handle", UiSprites.ScrollHandle, UiStyle.ScrollHandle, UiStyle.CornersCapsule / 1.5f);
+            var handle = Kit.Picture(area, "Handle", UiSprites.ScrollHandle, device ? UiStyle.ScrollHandle : Color.white,
+                                     UiStyle.CornersCapsule / 1.5f);
             handle.rectTransform.sizeDelta = Vector2.zero;
 
             var bar = track.gameObject.AddComponent<Scrollbar>();
             bar.handleRect = handle.rectTransform;
             bar.targetGraphic = handle;
             bar.direction = Scrollbar.Direction.BottomToTop;
-            UiStyle.ApplyVanillaTransition(bar);
+            if (device) UiStyle.ApplyVanillaTransition(bar);
+            else
+            {
+                UiStyle.ApplySlimeTransition(bar, SlimeColors.Phosphor);
+                KitBounce.AddTo(handle.gameObject);
+            }
             return bar;
         }
     }

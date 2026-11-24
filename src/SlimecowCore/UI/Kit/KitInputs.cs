@@ -24,36 +24,45 @@ namespace SlimecowCore.UI.Kit
 
         // ---- Checkbox --------------------------------------------------------------------------------------------
 
-        /// <summary>A checkbox (white rounded box, tick when on).</summary>
+        /// <summary>A checkbox (pink rounded box, the Pink slime sitting inside it when on).</summary>
         public static Toggle Checkbox(Transform parent)
         {
-            var box = Kit.Picture(parent, "Checkbox", UiSprites.Slot, UiStyle.MenuWhite, UiStyle.CornersSmall * 2f);
+            // [CHANGED] Pink box (Mistress), the Pink slime's states; white sprite, the colour block tints it.
+            var box = Kit.Picture(parent, "Checkbox", UiSprites.Slot, Color.white, UiStyle.CornersSmall * 2f);
             Kit.Layout(box, UiStyle.CheckboxSize, UiStyle.CheckboxSize);
             var toggle = box.gameObject.AddComponent<Toggle>();
             toggle.targetGraphic = box;
-            UiStyle.ApplyVanillaTransition(toggle);
+            UiStyle.ApplySlimeTransition(toggle, SlimeColors.Pink);
+            KitBounce.AddTo(box.gameObject); // [CHANGED] hover / press bounce (Mistress)
 
-            var tick = Kit.Picture(box.transform, "Tick", UiSprites.Checkmark, Color.white); // own colours
-            // [CHANGED] Bigger than the box so it overflows a little (Mistress's design), nudged up-right like a hand tick.
-            var tr = tick.rectTransform;
-            tr.anchorMin = tr.anchorMax = tr.pivot = new Vector2(0.5f, 0.5f);
-            tr.sizeDelta = Vector2.one * UiStyle.CheckboxSize * UiStyle.CheckmarkScale;
-            tr.anchoredPosition = UiStyle.CheckmarkOffset;
+            // [CHANGED] "On" = the Pink slime (Mistress, slime roles), own colours; the sprite is cropped to the slime
+            // (UiSprites table), so it fills the box evenly with CheckmarkInset padding, keeping its shape.
+            var tick = Kit.Picture(box.transform, "Tick", UiSprites.EnableSlime, Color.white);
+            tick.preserveAspect = true;
+            KitIconStyle.AddTo(tick, UiSprites.EnableSlime, UiSprites.Checkmark); // [CHANGED] Slimes / Icons setting
+            float pad = UiStyle.CheckmarkInset;
+            Kit.Fill(tick.rectTransform, pad, pad, pad, pad);
             tick.raycastTarget = false;
             toggle.graphic = tick;
+            // [CHANGED] The icon pops in when ticked (Mistress): the kit's intro bounce (off with Menu Animations).
+            var tickBounce = KitBounce.AddTo(tick.gameObject);
+            tickBounce.HoverScale = tickBounce.PressScale = 1f; // it takes no pointer events; only the pop
+            toggle.onValueChanged.AddListener(on => { if (on) tickBounce.PlayIntro(0f); });
             return toggle;
         }
 
         // ---- Slider ----------------------------------------------------------------------------------------------
 
-        /// <summary>A horizontal slider: grey track, white fill, white pill knob.</summary>
+        /// <summary>A horizontal slider: row-pink track, Pink fill, Phosphor pill knob (bounces).</summary>
         public static Slider Slider(Transform parent, float width = UiStyle.ControlWidth)
         {
             var root = Kit.NewRect(parent, "Slider");
             Kit.Layout(root, width, UiStyle.RowHeight);
             var slider = root.gameObject.AddComponent<Slider>();
 
-            var track = Kit.Picture(root, "Track", UiSprites.ScrollTrack, UiStyle.SliderTrack, UiStyle.CornersCapsule);
+            // [CHANGED] Slime roles (Mistress): track = row pink, fill = Pink Regular, knob = Phosphor (what you grab).
+            // White Slot sprites so the colours land exactly (the shaded ScrollTrack darkened tints).
+            var track = Kit.Picture(root, "Track", UiSprites.Slot, UiStyle.SurfaceRow, UiStyle.CornersSliderFill);
             CentreBand(track.rectTransform, UiStyle.SliderTrackHeight, 0f);
 
             // [CHANGED] Fill area inset like the handle area, so the fill's end follows the handle centre; the fill
@@ -62,33 +71,36 @@ namespace SlimecowCore.UI.Kit
             var fillArea = Kit.NewRect(root, "Fill Area");
             CentreBand(fillArea, UiStyle.SliderTrackHeight, halfHandle);
             // [CHANGED] White Slot sprite: tints multiply with the sprite, and the shaded ScrollTrack made the pink dark.
-            var fill = Kit.Picture(fillArea, "Fill", UiSprites.Slot, UiStyle.SliderFill, UiStyle.CornersSliderFill);
+            var fill = Kit.Picture(fillArea, "Fill", UiSprites.Slot, SlimeColors.Pink.Regular, UiStyle.CornersSliderFill);
             fill.rectTransform.offsetMin = new Vector2(-halfHandle, 0f);
             fill.rectTransform.offsetMax = Vector2.zero;
 
             var handleArea = Kit.NewRect(root, "Handle Area");
             Kit.Fill(handleArea, UiStyle.SliderHandleWidth / 2f, 0f, UiStyle.SliderHandleWidth / 2f, 0f);
-            var handle = Kit.Picture(handleArea, "Handle", UiSprites.ScrollHandle, UiStyle.MenuWhite, UiStyle.CornersCapsule);
+            var handle = Kit.Picture(handleArea, "Handle", UiSprites.ScrollHandle, Color.white, UiStyle.CornersCapsule);
             handle.rectTransform.sizeDelta = new Vector2(UiStyle.SliderHandleWidth, 0f);
 
             slider.fillRect = fill.rectTransform;
             slider.handleRect = handle.rectTransform;
             slider.targetGraphic = handle;
             slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
-            UiStyle.ApplyVanillaTransition(slider);
+            UiStyle.ApplySlimeTransition(slider, SlimeColors.Phosphor);
+            KitBounce.AddTo(handle.gameObject); // [CHANGED] hover / press bounce (Mistress)
             return slider;
         }
 
         // ---- Dropdown --------------------------------------------------------------------------------------------
 
-        /// <summary>A dropdown (blue capsule, white text, arrow) with a light-blue popup list.</summary>
+        /// <summary>A dropdown (Phosphor capsule, white text, arrow) with a pink popup list.</summary>
         public static TMP_Dropdown Dropdown(Transform parent, IList<string> options, float width = UiStyle.ControlWidth)
         {
-            var image = Kit.Picture(parent, "Dropdown", UiSprites.Capsule, UiStyle.DropdownBlue, UiStyle.CornersCapsule);
+            // [CHANGED] Phosphor (Mistress: a control you press, like the tabs); white sprite, the colour block tints it.
+            var image = Kit.Picture(parent, "Dropdown", UiSprites.Capsule, Color.white, UiStyle.CornersCapsule);
             Kit.Layout(image, width, UiStyle.RowHeight);
             var dropdown = image.gameObject.AddComponent<TMP_Dropdown>();
             dropdown.targetGraphic = image;
-            UiStyle.ApplyVanillaTransition(dropdown);
+            UiStyle.ApplySlimeTransition(dropdown, SlimeColors.Phosphor);
+            KitBounce.AddTo(image.gameObject); // [CHANGED] hover / press bounce, as the tabs (Mistress)
 
             // [CHANGED] True middle alignment (midline sat capitals high) and a smaller lift for the capsule lip.
             var caption = Kit.Label(image.transform, "", UiStyle.BodySize, UiStyle.TextLight, TextAlignmentOptions.Left);
@@ -119,11 +131,17 @@ namespace SlimecowCore.UI.Kit
             return dropdown.template.gameObject;
         }
 
+        // [CHANGED] List rows: row pink, hover / press from the Pink slime.
+        private static readonly SlimeColors ListItem = new SlimeColors(UiStyle.SurfaceRow, SlimeColors.Pink.Highlighted,
+            SlimeColors.Pink.Pressed, SlimeColors.Pink.Disabled);
+
         // Popup: Template (panel + ScrollRect) > Viewport (mask) > Content > Item (Toggle: background, tick, label).
         private static void BuildDropdownTemplate(TMP_Dropdown dropdown, Transform parent)
         {
             // [CHANGED] Frame = UI_Panel with small corners; the list is clipped by a rounded mask of the same shape.
-            var template = Kit.Picture(parent, "Template", UiSprites.Panel, UiStyle.PanelBlue, UiStyle.CornersSmall).rectTransform;
+            // [CHANGED] Split look (Mistress): the list is the window's pink (panel), rows in row pink, hover Pink
+            // highlighted, the current choice in the Phosphor core's yellow (same "selected" as the tabs).
+            var template = Kit.Picture(parent, "Template", UiSprites.Panel, UiStyle.SurfacePanel, UiStyle.CornersSmall).rectTransform;
             template.anchorMin = new Vector2(0f, 0f);
             template.anchorMax = new Vector2(1f, 0f);
             template.pivot = new Vector2(0.5f, 1f);
@@ -151,13 +169,13 @@ namespace SlimecowCore.UI.Kit
             item.sizeDelta = new Vector2(0f, DropdownItemHeight);
             var itemToggle = item.gameObject.AddComponent<Toggle>();
 
-            var itemBack = Kit.Picture(item, "Item Background", UiSprites.Slot, UiStyle.MenuWhite, UiStyle.CornersSmall);
+            var itemBack = Kit.Picture(item, "Item Background", UiSprites.Slot, Color.white, UiStyle.CornersSmall);
             Kit.Fill(itemBack.rectTransform, 0f, 2f, 0f, 2f);
             itemToggle.targetGraphic = itemBack;
-            UiStyle.ApplyVanillaTransition(itemToggle);
+            UiStyle.ApplySlimeTransition(itemToggle, ListItem);
 
-            // [CHANGED] Selected item = pink background instead of a tick (Mistress), so the text needs no left gap.
-            var itemSelected = Kit.Picture(item, "Item Selected", UiSprites.Slot, UiStyle.Pink, UiStyle.CornersSmall);
+            // Selected item = a coloured background instead of a tick (Mistress), so the text needs no left gap.
+            var itemSelected = Kit.Picture(item, "Item Selected", UiSprites.Slot, UiStyle.PhosphorGlowMiddle, UiStyle.CornersSmall);
             Kit.Fill(itemSelected.rectTransform, 0f, 2f, 0f, 2f);
             itemToggle.graphic = itemSelected;
 
@@ -188,7 +206,8 @@ namespace SlimecowCore.UI.Kit
         /// <param name="descKey">"ui" bundle key for the Steam on-screen keyboard's title (gamepad). May be null.</param>
         public static InputField TextField(Transform parent, string descKey = null, float width = UiStyle.ControlWidth)
         {
-            var box = Kit.Picture(parent, "TextField", UiSprites.Slot, UiStyle.MenuWhite, UiStyle.CornersSmall);
+            var box = Kit.Picture(parent, "TextField", UiSprites.Slot, UiStyle.SurfaceRow, UiStyle.CornersSmall); // [CHANGED] row pink
+            KitBounce.AddTo(box.gameObject); // [CHANGED] hover / press bounce (Mistress)
             Kit.Layout(box, width, UiStyle.RowHeight);
 
             var area = Kit.NewRect(box.transform, "Text Area");
@@ -281,6 +300,47 @@ namespace SlimecowCore.UI.Kit
                     UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(transform.parent.gameObject, data,
                         UnityEngine.EventSystems.ExecuteEvents.scrollHandler);
             }
+        }
+    }
+
+    // [CHANGED] Swaps an icon between its slime and plain version by the "Setting Icons" setting (Mistress), live:
+    // subscribed while the icon is active (matching unsubscribe in OnDisable). Optionally switches cracks with it
+    // (the Boom slime's hover cracks only in Slimes mode).
+    // [PERFORMANCE] Only when the setting changes or the icon is shown. Nothing per frame.
+    /// <summary>Slime / plain icon switch for one image.</summary>
+    public sealed class KitIconStyle : MonoBehaviour
+    {
+        private Image _image;
+        private string _slime, _plain;
+        private KitCracks _cracks;
+
+        /// <summary>Makes <paramref name="image"/> follow the setting; <paramref name="cracks"/> (may be null) only in Slimes mode.</summary>
+        public static KitIconStyle AddTo(Image image, string slime, string plain, KitCracks cracks = null)
+        {
+            var style = image.gameObject.AddComponent<KitIconStyle>();
+            style._image = image;
+            style._slime = slime;
+            style._plain = plain;
+            style._cracks = cracks;
+            style.Apply();
+            return style;
+        }
+
+        private void OnEnable()
+        {
+            ModSettings.SettingIcons.AnyChanged += Apply;
+            Apply();
+        }
+
+        private void OnDisable() => ModSettings.SettingIcons.AnyChanged -= Apply;
+
+        private void Apply()
+        {
+            if (_image == null) return; // OnEnable runs before AddTo has filled the fields
+            bool slimes = ModSettings.SettingIcons.Value != ModSettings.IconsPlain;
+            var sprite = UiSprites.Get(slimes ? _slime : _plain);
+            if (sprite != null) _image.sprite = sprite;
+            if (_cracks != null) _cracks.Active = slimes;
         }
     }
 }

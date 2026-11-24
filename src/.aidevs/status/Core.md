@@ -350,3 +350,21 @@ Theory only, for later planning. Details of each discussion were in chat; the fa
     foliage wind, volumetric fog / light. Baked lighting can't be rebaked at runtime.
   - **First: ambient particles** (Mistress). Before starting: `[TEMPORARY]` dump of the gameplay camera's components
     (post stack, HDR), `SRQualitySettings` decompile (in decompiles/), `TimeDirector` decompile.
+
+## System UI in slime colours (2026-11-24, tested)
+- Roles and colours: `docs/plan.md` → "Slime roles". Code: `UiStyle` (`PinkBase` / `PhosphorBase` / `BoomBase`,
+  `Surface*`, `ColorStates`, `SlimeColors.FromBase`, `ApplySlimeTransition`).
+- Windows pink with a 6 px solid white outline (white Panel image + pink "Body" child); panels / rows / fields pink;
+  plum `TextDark`; Slimepedia text uses `DeviceText` (old slate) and its own scrollbars (`KitScroll` `device: true`)
+  and Esc (`KeyCap.CloseKey(device: true)`). Esc of system windows sits inside the top-right (`CloseKeyInset`).
+- Tabs Phosphor; selected = yellow + white outline (two layers). Dropdowns Phosphor with a pink list, current item
+  yellow. Sliders / scrollbars: row-pink track, Pink fill, Phosphor handle. Capsule buttons Pink (`CapsuleButton`
+  with `SlimeColors`). Checkbox: pink 48 px box with the cropped Pink slime.
+- Boom: `KitHoldButton` (cracks from the centre, shake, pop), `KitCracks` (UI_Overlay_BoomCracks tiled at 256 px,
+  pinned to the bottom-right, dark shadow, clipped to the host's shape; hover mode for Esc / revert).
+- "Setting Icons" (Core → Interface): Slimes (EnableSlime / RevertSlime) or Icons (tick / RevertArrow, no cracks);
+  live via `KitIconStyle`. Sprites cropped in the `UiSprites` table.
+- Bounce (`KitBounce`) on tabs, buttons, dropdowns, slider / scroll handles, checkboxes (+ icon pop-in), revert,
+  text fields. Follows Menu Animations.
+- Open: Phosphor role beyond controls; primary "proceed" buttons (white outline idea); unused `UI_UndoArrow.png`.
+

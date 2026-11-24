@@ -75,15 +75,37 @@ namespace SlimecowCore.UI
         private const string CloseKeyLabel = "Esc";
         private static readonly Vector2 CloseKeyFallbackPosition = new Vector2(-10f, -10f);
 
+        // [CHANGED] Device close key: the Slimepedia tabs' colours (normal orange, hover green, pressed dark green).
+        private static readonly Kit.SlimeColors DeviceKey = new Kit.SlimeColors(Kit.UiStyle.FrameOrange,
+            Kit.UiStyle.FrameHover, Kit.UiStyle.FramePressed, Kit.ColorStates.Darken(Kit.UiStyle.FrameOrange, Kit.ColorStates.DisabledDarken));
+
         /// <summary>
-        /// Adds the pink Esc close key to a window frame's top-right corner; clicking it calls onClose.
+        /// Adds the Esc close key to a window frame's top-right corner; clicking it calls onClose.
         /// [CHANGED] <paramref name="offset"/> nudges it, e.g. inwards for frame art with a transparent margin.
+        /// [CHANGED] System windows: Boom with cracks on hover. <paramref name="device"/>: the device look instead
+        /// (Slimepedia: orange, green hover, dark green pressed, like its tabs; no cracks).
         /// </summary>
-        public static KeyCap CloseKey(RectTransform frame, Action onClose, Vector2 offset = default)
+        public static KeyCap CloseKey(RectTransform frame, Action onClose, Vector2 offset = default, bool device = false)
         {
-            var key = Create(frame, CloseKeyLabel, KeyCapSize.Normal, Kit.UiStyle.Pink, Kit.UiStyle.TextLight);
-            key.MakeClickable(onClose);
+            var key = Create(frame, CloseKeyLabel, KeyCapSize.Normal, Color.white,
+                             device ? Kit.UiStyle.DeviceText : Kit.UiStyle.TextLight);
+            var button = key.MakeClickable(onClose);
+            if (device) Kit.UiStyle.ApplySlimeTransition(button, DeviceKey);
+            else
+            {
+                Kit.UiStyle.ApplySlimeTransition(button, Kit.SlimeColors.Boom); // Mistress: closing is a danger action
+                Kit.KitCracks.AddTo(key._image, onHover: true);
+            }
             var rect = (RectTransform)key.transform;
+
+            // [CHANGED] System windows: inside the window's top-right corner, in the title strip (Mistress), not over
+            // the frame's corner as vanilla's close button sits. The device keeps the vanilla spot (+ its offset).
+            if (!device)
+            {
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+                rect.anchoredPosition = new Vector2(-Kit.UiStyle.CloseKeyInset, -Kit.UiStyle.CloseKeyInset) + offset;
+                return key;
+            }
 
             var vanilla = UiTemplates.Options(UiTemplates.MainPanel + "/" + UiTemplates.CloseButton) as RectTransform;
             if (vanilla != null)

@@ -236,10 +236,10 @@ namespace SlimecowCore.UI.Kit
             _name.onValueChanged.AddListener(_ => _nameBox.color = UiStyle.MenuWhite);
             Kit.AddTooltip(_name.gameObject, "Preset name. Empty = \"Custom 1\", \"Custom 2\", …", onHover: true, onSelect: true);
 
-            var save = Kit.CapsuleButton(line, "Save", UiStyle.TabIdle, UiStyle.TextDark, SavePreset);
+            var save = Kit.CapsuleButton(line, "Save", SlimeColors.Pink, SavePreset); // [CHANGED] pink (Mistress)
             Kit.Layout(save, SaveWidth, UiStyle.RowHeight);
 
-            _delete = KitHoldButton.Create(line, "Delete", UiStyle.Pink, UiStyle.TextLight, MenuKeys.Delete,
+            _delete = KitHoldButton.Create(line, "Delete", MenuKeys.Delete,
                 DeleteSelectedPreset, DeleteWidth);
             Kit.AddTooltip(_delete.gameObject, "Hold to delete the selected preset (your own presets only).",
                 onHover: true, onSelect: true);

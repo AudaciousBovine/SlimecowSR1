@@ -308,6 +308,24 @@ screens grow.
 **First piece:** Slimepedia step 6 (the "extras registry") is built as this general socket pattern: the Pedia's
 own tabs, filters and sections move onto it; the other interfaces follow one at a time as modules need them.
 
+**Theme palettes and motifs** (from SR1's own device / gadget icons, 2026-11-23; colours approximate, sample the
+exact values from the icons when the themes are built):
+- **Device theme:**
+  - Casings: amber / orange (~#F2A23A, ~#EE8A2B), warm grey (~#6E7074), cream / beige (~#D8C29A).
+  - **Screens dark** (near-black ~#1E1E24) with **cyan** (~#3FD0FF, energy / displays) and **neon green**
+    (~#7CFC2E, active tech) readouts. Decided: the Slimepedia's screen moves from blue glow to this (Mistress).
+  - **Green concentric ring "eye"** (upgrade station, drone, extractor) = the **linked / active** signal (decided).
+  - Chunky rounded shapes, flat colour, one **white highlight dot** for shine, dark inner shapes for depth; no
+    gradients. Screens: black glass with green line art (refinery hologram) or cyan with pixel art (Slimepedia).
+  - Each object's screen picks its casing colours from this palette (e.g. upgrade station: beige + green ring;
+    refinery: orange + grey + green hologram).
+  - Slimepedia ideas: round / d-pad-style hardware buttons for tabs, a darker casing edge for depth, a small face
+    or pixel-art slime detail (SR1's Slimepedia icon has both).
+- **System theme:** round indigo plates (~#2F3A8C) with a faint grid texture, soft rim, pale simple glyphs (the
+  settings icon), plus the slime jiggle.
+- **Icons:** "sticker" frame: thick white outline + soft glow behind, glow colour per category (teal vac, purple
+  upgrades, red-brown gadgets, green robots).
+
 ### Spending: more upgrades
 - Personal: ~~deeper tiers of vanilla upgrades~~ **superseded by Gear: equipment and modules** (crouch jump,
   jetpack launch etc. become modules).

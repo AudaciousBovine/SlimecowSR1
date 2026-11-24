@@ -254,6 +254,49 @@ themed later, e.g. from Slimepedia vocabulary (Plortonomics, Slimeology, Rancher
 - Debug tool to dump the UI hierarchy for finding element names.
 - Colour caveat: tinting multiplies the sprite colour; white/grey sprites recolour cleanly.
 
+### UI design: layers and extension points (decided 2026-11-23)
+**Core alone = an improved vanilla. Core + modules = almost a sequel.** Core ships complete interfaces; each has
+**extension points (sockets)** that modules fill. Without modules the sockets are invisible; with them the same
+screens grow.
+
+**Two UI layers** (a clear line between out-of-game menus and gameplay interfaces):
+- **System menus** (main menu, settings, Save Manager, new game, pause menu): the menu is "made of slime":
+  soft, rounded, jiggly (bounce, squash / stretch, wobble). All slime jiggle and rounded effects belong here.
+- **Interfaces** (part of gameplay): feel like the object being used; crisp, no jiggle.
+  - **Objects with their own screen** in the world: a UI themed after that object (you "step into" its screen).
+  - **Objects with only a button** (no screen in the mesh): you interface **through your Slimepedia**, opened in a
+    **linked** mode (e.g. "Linked: Corral Plot") on the relevant tab, with actions on its entries. Ranch buildings
+    come from what you know, and what you know is in your Pedia. Examples: plots (build), ranch expansions,
+    Vacpack upgrades, the trade contract station, the Slimepedia station beside the market.
+- The kit is shared; its look is split into a **System theme** and a **Device theme** (today's `UiStyle` to be
+  split), so a new screen picks a side.
+
+**Extension point principles:**
+1. **Core uses its own sockets.** Core's own tabs, sections and buttons register through the same API as
+   modules, so module content is first-class and the API is proven by Core itself.
+2. **Modules give data, Core draws it** with the kit and the right theme (e.g. "a section titled Nutrition with
+   these stat rows"). Custom drawing only as an escape hatch.
+3. **Empty sockets leave no holes:** layouts close up (tab rows re-centre, no empty cards or chips). Same idea as
+   the upgrade stations, which only appear while a module registers something.
+4. **Each item knows when it shows:** visibility / unlock check, order, stable ID (remembered state keeps working).
+5. **Built on demand:** providers are asked when a screen builds, never per frame; a refresh event for live changes.
+
+**Sockets per interface** (examples, not commitments):
+
+| Interface | Sockets | Example fills |
+|---|---|---|
+| Slimepedia | tabs, filters, entry types, page sections, entry actions, header status | Leveling: "Rancher" tab; Ecology: size range on slime pages; Facilities: "Upgrade" on plot entries |
+| Map | marker layers, overlays, zone-hover sections, info card lines | Weather: storm overlay; Ecology: populations; Ranching: tamed wild slimes |
+| Market | columns / rows, sub-views, card badges | Economy: contracts, saturation, price history |
+| Linked object screens | actions and panels per object type | Construction: build options on plots |
+| HUD | bars, status icons, corner widgets | Survival: hunger / fatigue bars; Weather: forecast |
+| Main menu / Save Manager | save card chips, new game options, menu buttons | modifier icons on save cards, module game options |
+| Pause menu | buttons, status panels | Survival: current statuses |
+| Settings | pages per module | already works this way |
+
+**First piece:** Slimepedia step 6 (the "extras registry") is built as this general socket pattern: the Pedia's
+own tabs, filters and sections move onto it; the other interfaces follow one at a time as modules need them.
+
 ### Spending: more upgrades
 - Personal: ~~deeper tiers of vanilla upgrades~~ **superseded by Gear: equipment and modules** (crouch jump,
   jetpack launch etc. become modules).

@@ -368,7 +368,13 @@ Theory only, for later planning. Details of each discussion were in chat; the fa
   text fields. Follows Menu Animations.
 - Bouncing system controls use `Lift` (draw over list / frame clipping); the Settings list's clip edge is the panel's
   left edge (padding inside the list). Revert icons hide via a wrapper's CanvasGroup (page replays faded the shared one).
-- Key slots: row pink (`SlimeColors.Row`), bounce; keyboard = pink keycaps scaled to fill the slot; mouse = pink icon
-  set (`UiSprites.PinkMouse`, "...2.png"); waiting = Phosphor yellow.
+- Key slots: row pink (`SlimeColors.Row`), bounce; keyboard = pink keycaps scaled to fill the slot; mouse =
+  `KitMouse`; waiting = Phosphor yellow.
+- Mouse icons (`KitMouse`, in KitInputs.cs): Mistress's greyscale `UI_Mouse_Base` + one greyscale click overlay
+  (`UiSprites.Mouse*`), all 424² on one canvas, sharing one crop (`MouseCrop`); the base is brightened at load
+  (`Process.Brighten`: lightest grey -> white) so tints keep their brightness. Colours per menu in `UiStyle`:
+  system = body Pink Highlighted #FF99AF, click white; device (Slimepedia hints) = white body, orange click.
+- `KitBounce` animates hover / press / select only when the element is fully inside its clipping list
+  (`FullyVisible`, RectMask2D above it); half-scrolled elements no longer lift out over the frame.
 - Open: Phosphor role beyond controls; primary "proceed" buttons (white outline idea); unused `UI_UndoArrow.png`.
 

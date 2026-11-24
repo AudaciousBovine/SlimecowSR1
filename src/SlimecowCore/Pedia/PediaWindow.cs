@@ -280,7 +280,8 @@ namespace SlimecowCore.Pedia
                 var size = ((RectTransform)cap.transform).sizeDelta;
                 Kit.Layout(cap, size.x, size.y);
             }
-            if (mouse != null) HintImage(hint, mouse, HintMouseSize);
+            if (mouse != null) // [CHANGED] two-layer mouse in the device colours
+                Kit.Layout(KitMouse.Create(hint, mouse, UiStyle.MouseDeviceBase, UiStyle.MouseDeviceClick), HintMouseSize, HintMouseSize);
             HintImage(hint, symbol, HintIconSize);
             Kit.AddTooltip(hint.gameObject, tooltip, onHover: true, onSelect: false);
         }

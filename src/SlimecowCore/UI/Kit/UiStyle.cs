@@ -46,6 +46,12 @@ namespace SlimecowCore.UI.Kit
         public static readonly Color IntroHintFill = new Color32(0x6E, 0x6E, 0x6E, 0xFF); // [CHANGED] its hold fill (darker)
         public static readonly Color TrendUp = new Color32(0x2E, 0x9E, 0x4A, 0xFF);       // [CHANGED] market: price rose
         public static readonly Color TrendDown = new Color32(0xD9, 0x43, 0x3F, 0xFF);     // [CHANGED] market: price fell
+        // [CHANGED] Mouse icons (greyscale base + click overlay, tinted per menu; Mistress). System: a Pink mouse with the
+        // pressed part in white. Device: a white mouse with the pressed part in the device orange.
+        public static readonly Color MouseSystemBase = new Color32(0xFF, 0x99, 0xAF, 0xFF); // Pink Highlighted (base art is brightened at load)
+        public static readonly Color MouseSystemClick = Color.white; // [CHANGED] Mistress: the pressed part stays white
+        public static readonly Color MouseDeviceBase = Color.white;
+        public static readonly Color MouseDeviceClick = FrameOrange;
         public static readonly Color MapCard = new Color32(0x0F, 0x3B, 0x4F, 0xB3);      // [CHANGED] map info card: the map's sea, ~70 % (Mistress)
         public static readonly Color ModeExclude = new Color32(0xF0, 0x55, 0x55, 0xFF);
         public static readonly Color ModeInclude = new Color32(0xFF, 0xE1, 0x4D, 0xFF);

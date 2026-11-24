@@ -157,7 +157,7 @@ namespace SlimecowCore.UI
         private RectTransform _keys; // [CHANGED] keycaps for a keyboard binding
         private float _width;        // the slot's width (its layout width)
         private TMPro.TextMeshProUGUI _text;
-        private UnityEngine.UI.Image _icon;
+        private Kit.KitMouse _mouse; // [CHANGED] base + click overlay
         private KeyBindSetting _setting;
         private SRInput.ButtonType _slot;
         private bool _waiting;
@@ -184,10 +184,9 @@ namespace SlimecowCore.UI
             s._text.fontSizeMin = MinTextSize;
             s._text.fontSizeMax = Kit.UiStyle.BodySize;
             Kit.Kit.Fill(s._text.rectTransform, TextInset, 0f, TextInset, 0f);
-            s._icon = Kit.Kit.Picture(back.transform, "Icon", UiSprites.MouseBlank, Color.white);
-            s._icon.preserveAspect = true; // [CHANGED] fills the slot's height (Mistress)
-            Kit.Kit.Fill(s._icon.rectTransform, FillPadding, FillPadding, FillPadding, FillPadding);
-            s._icon.raycastTarget = false;
+            // [CHANGED] Two-layer mouse in the system colours (Mistress), filling the slot's height.
+            s._mouse = Kit.KitMouse.Create(back.transform, null, Kit.UiStyle.MouseSystemBase, Kit.UiStyle.MouseSystemClick);
+            Kit.Kit.Fill((RectTransform)s._mouse.transform, FillPadding, FillPadding, FillPadding, FillPadding);
 
             // [CHANGED] Keyboard bindings show as keycaps (Mistress): a centred row, rebuilt when the binding changes.
             s._keys = Kit.Kit.NewRect(back.transform, "Keys");
@@ -250,8 +249,8 @@ namespace SlimecowCore.UI
         {
             _text.text = text;
             _text.color = Kit.UiStyle.TextDark;
-            _icon.gameObject.SetActive(icon != null);
-            if (icon != null) _icon.sprite = UiSprites.Get(UiSprites.PinkMouse(icon)) ?? UiSprites.Get(icon); // [CHANGED] pink set
+            _mouse.gameObject.SetActive(icon != null);
+            if (icon != null) _mouse.Show(icon);
         }
 
         // [CHANGED] One pink keycap per key of the combination, "+" between (Mistress).

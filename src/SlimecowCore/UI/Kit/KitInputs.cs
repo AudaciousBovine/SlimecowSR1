@@ -339,4 +339,43 @@ namespace SlimecowCore.UI.Kit
             if (_cracks != null) _cracks.Active = slimes;
         }
     }
+
+    // [CHANGED] A mouse icon in two layers (Mistress's art): the greyscale base (UI_Mouse_Base) and one greyscale click
+    // overlay (left / right / middle / wheel / side buttons), same canvas, each tinted, so every menu can colour it.
+    // [PERFORMANCE] Two images; Show only swaps the overlay sprite.
+    /// <summary>Two-layer mouse icon: tinted base + tinted overlay showing which button.</summary>
+    public sealed class KitMouse : MonoBehaviour
+    {
+        private Image _base, _overlay;
+
+        /// <summary>Creates the icon (fill or size it afterwards). <paramref name="overlay"/> may be null (plain mouse).</summary>
+        public static KitMouse Create(Transform parent, string overlay, Color baseTint, Color clickTint)
+        {
+            var root = Kit.NewRect(parent, "Mouse");
+            var mouse = root.gameObject.AddComponent<KitMouse>();
+            mouse._base = Layer(root, "Base", UiSprites.MouseBase, baseTint);
+            mouse._overlay = Layer(root, "Click", null, clickTint);
+            mouse.Show(overlay);
+            return mouse;
+        }
+
+        private static Image Layer(Transform parent, string name, string sprite, Color tint)
+        {
+            var image = Kit.NewRect(parent, name).gameObject.AddComponent<Image>();
+            if (sprite != null) image.sprite = UiSprites.Get(sprite);
+            image.color = tint;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            Kit.Fill(image.rectTransform, 0f, 0f, 0f, 0f);
+            return image;
+        }
+
+        /// <summary>Shows <paramref name="overlay"/> (a UiSprites.Mouse* name) on the base; null = the plain mouse.</summary>
+        public void Show(string overlay)
+        {
+            var sprite = overlay != null ? UiSprites.Get(overlay) : null;
+            _overlay.sprite = sprite;
+            _overlay.enabled = sprite != null;
+        }
+    }
 }

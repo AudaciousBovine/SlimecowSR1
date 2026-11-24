@@ -73,11 +73,42 @@ namespace SlimecowCore.UI.Kit
 
         private void Awake() => _baseScale = transform.localScale;
 
-        public void OnPointerEnter(PointerEventData e) { _hover = true; Retarget(); }
+        // [CHANGED] Hover / press / select only animate a fully visible element (Mistress: one half scrolled under a list's
+        // edge bounced and lifted out over the frame). Leaving always resets.
+        public void OnPointerEnter(PointerEventData e) { if (!FullyVisible()) return; _hover = true; Retarget(); }
         public void OnPointerExit(PointerEventData e) { _hover = false; _pressed = false; Retarget(); }
-        public void OnPointerDown(PointerEventData e) { _pressed = true; Retarget(); }
+        public void OnPointerDown(PointerEventData e) { if (!FullyVisible()) return; _pressed = true; Retarget(); }
         public void OnPointerUp(PointerEventData e) { _pressed = false; Retarget(); }
-        public void OnSelect(BaseEventData e) { _selected = true; Retarget(); }
+        public void OnSelect(BaseEventData e) { if (!FullyVisible()) return; _selected = true; Retarget(); }
+
+        // ---- Visibility ([CHANGED]) -------------------------------------------------------------------------------
+        // True unless the element sits in a clipping list (RectMask2D above it) and isn't wholly inside it. The clip is
+        // found once; the corners are compared in world space at the element's resting size.
+        // [PERFORMANCE] Only on pointer enter / down / select: two GetWorldCorners into reused buffers.
+        private const float VisibleSlack = 1f; // world units of tolerance (rounding)
+        private static readonly Vector3[] Corners = new Vector3[4], ClipCorners = new Vector3[4];
+        private UnityEngine.UI.RectMask2D _clip;
+        private bool _clipSearched;
+
+        private bool FullyVisible()
+        {
+            if (!_clipSearched)
+            {
+                _clipSearched = true;
+                var parent = transform.parent;
+                _clip = parent != null ? parent.GetComponentInParent<UnityEngine.UI.RectMask2D>() : null;
+            }
+            if (_clip == null) return true;
+            var rect = (RectTransform)transform;
+            float scale = _scale; // measure at the resting size
+            if (scale > 0f && Mathf.Abs(scale - 1f) > 0.001f) transform.localScale = _baseScale;
+            rect.GetWorldCorners(Corners);
+            if (scale > 0f && Mathf.Abs(scale - 1f) > 0.001f) transform.localScale = _baseScale * scale;
+            _clip.rectTransform.GetWorldCorners(ClipCorners);
+            float slack = VisibleSlack * rect.lossyScale.x;
+            return Corners[0].x >= ClipCorners[0].x - slack && Corners[0].y >= ClipCorners[0].y - slack
+                && Corners[2].x <= ClipCorners[2].x + slack && Corners[2].y <= ClipCorners[2].y + slack;
+        }
         public void OnDeselect(BaseEventData e) { _selected = false; Retarget(); }
 
         /// <summary>

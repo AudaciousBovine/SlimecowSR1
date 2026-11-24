@@ -77,7 +77,11 @@ namespace SlimecowCore.UI
         public const string BgHomeDusk = "UI_BG_HomeDusk";
         public const string BgHomeNight = "UI_BG_HomeNight";
 
-        public const string MouseBlank = "UI_Mouse_Blank";
+        public const string MouseBase = "UI_Mouse_Base";
+        private static readonly Entry MouseCrop = new Entry(null, Vector4.zero, new Rect(19, 45, 322, 379)); // [CHANGED] shared crop
+        // [CHANGED] The base is brightened at load (Mistress: tinted, the art's mid greys made the pink mauve): its lightest
+        // grey becomes white, shading kept, so a tint lands at the tint's own brightness.
+        private static readonly Entry MouseBaseEntry = new Entry(null, Vector4.zero, new Rect(19, 45, 322, 379), null, Process.Brighten);   // [CHANGED] greyscale mouse; the Mouse* below are overlays on it (Mistress)
         public const string MouseLeft = "UI_Mouse_LeftClick";
         public const string MouseRight = "UI_Mouse_RightClick";
         public const string MouseMiddle = "UI_Mouse_MiddleClick";
@@ -86,14 +90,12 @@ namespace SlimecowCore.UI
         public const string MouseScrollWheel = "UI_Mouse_ScrollWheel";
         public const string MouseBack = "UI_Mouse_Back";
         public const string MouseForward = "UI_Mouse_Forward";
-        /// <summary>[CHANGED] The pink version of a mouse icon (Mistress's art, "...2.png"), for the system UI.</summary>
-        public static string PinkMouse(string mouseIcon) => mouseIcon + "2";
 
         private const string ResourcePrefix = "SlimecowCore.UI.";
         private const float PixelsPerUnit = 100f; // matches the game canvases' reference pixels per unit
 
         /// <summary>[CHANGED] How a bundled image is changed when loaded (see SpriteLayers).</summary>
-        private enum Process { None, Mask, Shade }
+        private enum Process { None, Mask, Shade, Brighten } // [CHANGED] Brighten: greys stretched so the lightest is white
 
         /// <summary>
         /// Per sprite: the game's own name (fallback), 9-slice border (left, bottom, right, top), an optional crop
@@ -158,9 +160,11 @@ namespace SlimecowCore.UI
             { SaveZones, default }, { SaveDiscoveries, default }, { SavePlayed, default }, { SaveCreated, default },
             { ModeAdventure, default }, { ModeCasual, default }, { ModeRush, default },
             { TitleLogo, default }, { TitleReslimed, default }, // [CHANGED] no slicing
-            { MouseBlank, default }, { MouseLeft, default }, { MouseRight, default }, { MouseMiddle, default },
-            { MouseScrollUp, default }, { MouseScrollDown, default }, { MouseScrollWheel, default },
-            { MouseBack, default }, { MouseForward, default },
+            // [CHANGED] Mouse layers (424², Mistress's art): all cropped to the same shared area (every layer's visible
+            // pixels: x 20–339, rows 46–423 from the bottom, +1 px), so the mouse fills more and the layers still line up.
+            { MouseBase, MouseBaseEntry }, { MouseLeft, MouseCrop }, { MouseRight, MouseCrop }, { MouseMiddle, MouseCrop },
+            { MouseScrollUp, MouseCrop }, { MouseScrollDown, MouseCrop }, { MouseScrollWheel, MouseCrop },
+            { MouseBack, MouseCrop }, { MouseForward, MouseCrop },
         };
 
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
@@ -217,6 +221,7 @@ namespace SlimecowCore.UI
                 texture.name = name;
                 if (entry.Process == Process.Mask) SpriteLayers.MakeWhite(texture);
                 else if (entry.Process == Process.Shade) SpriteLayers.MakeShade(texture, ShadeReference());
+                else if (entry.Process == Process.Brighten) SpriteLayers.Brighten(texture);
                 if (process) texture.Apply(false, true); // upload, then free the CPU copy
 
                 var crop = entry.Crop;
@@ -314,6 +319,26 @@ namespace SlimecowCore.UI
                 float strength = darker ? 1f - grey / reference : (grey - reference) / (255f - reference);
                 byte rgb = darker ? (byte)0 : (byte)255;
                 pixels[i] = new Color32(rgb, rgb, rgb, (byte)Mathf.RoundToInt(Mathf.Clamp01(strength) * p.a));
+            }
+            texture.SetPixels32(pixels);
+        }
+
+        /// <summary>
+        /// [CHANGED] Stretches the greys (visible pixels) so the lightest becomes white; darker parts keep their relative
+        /// shading. Alpha unchanged.
+        /// </summary>
+        internal static void Brighten(Texture2D texture)
+        {
+            var pixels = texture.GetPixels32();
+            float max = 1f;
+            for (int i = 0; i < pixels.Length; i++)
+                if (pixels[i].a > 8) max = Mathf.Max(max, (pixels[i].r + pixels[i].g + pixels[i].b) / 3f);
+            float scale = 255f / max;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                var p = pixels[i];
+                pixels[i] = new Color32((byte)Mathf.Min(255f, p.r * scale), (byte)Mathf.Min(255f, p.g * scale),
+                                        (byte)Mathf.Min(255f, p.b * scale), p.a);
             }
             texture.SetPixels32(pixels);
         }

@@ -191,6 +191,8 @@ namespace SlimecowCore.UI.Kit
         public static readonly SlimeColors Pink = FromBase(UiStyle.PinkBase);
         public static readonly SlimeColors Phosphor = FromBase(UiStyle.PhosphorBase);
         public static readonly SlimeColors PhosphorCore = FromBase(UiStyle.PhosphorGlowMiddle); // selected (Mistress)
+        /// <summary>[CHANGED] Rows you click inside a panel (dropdown items, key slots): row pink, Pink hover / press.</summary>
+        public static readonly SlimeColors Row = new SlimeColors(UiStyle.SurfaceRow, Pink.Highlighted, Pink.Pressed, Pink.Disabled);
 
         public static readonly SlimeColors Boom = FromBase(UiStyle.BoomBase); // [CHANGED] derived (Mistress: D80100)
     }

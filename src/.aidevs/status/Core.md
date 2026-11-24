@@ -366,5 +366,9 @@ Theory only, for later planning. Details of each discussion were in chat; the fa
   live via `KitIconStyle`. Sprites cropped in the `UiSprites` table.
 - Bounce (`KitBounce`) on tabs, buttons, dropdowns, slider / scroll handles, checkboxes (+ icon pop-in), revert,
   text fields. Follows Menu Animations.
+- Bouncing system controls use `Lift` (draw over list / frame clipping); the Settings list's clip edge is the panel's
+  left edge (padding inside the list). Revert icons hide via a wrapper's CanvasGroup (page replays faded the shared one).
+- Key slots: row pink (`SlimeColors.Row`), bounce; keyboard = pink keycaps scaled to fill the slot; mouse = pink icon
+  set (`UiSprites.PinkMouse`, "...2.png"); waiting = Phosphor yellow.
 - Open: Phosphor role beyond controls; primary "proceed" buttons (white outline idea); unused `UI_UndoArrow.png`.
 

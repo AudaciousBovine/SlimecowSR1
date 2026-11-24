@@ -148,8 +148,14 @@ namespace SlimecowCore.UI
         private const float IconSize = 36f;
         private const float TextInset = 8f;
         private const float MinTextSize = 12f;
+        private const float KeyGap = 4f, KeysLift = 1f; // [CHANGED] keycaps in the slot
+        private const float FillPadding = 2f;           // [CHANGED] keycaps / mouse icon fill the slot (Mistress)
+        private const string ComboJoin = "+";
 
         private UnityEngine.UI.Image _back;
+        private UnityEngine.UI.Selectable _selectable;
+        private RectTransform _keys; // [CHANGED] keycaps for a keyboard binding
+        private float _width;        // the slot's width (its layout width)
         private TMPro.TextMeshProUGUI _text;
         private UnityEngine.UI.Image _icon;
         private KeyBindSetting _setting;
@@ -159,14 +165,18 @@ namespace SlimecowCore.UI
         /// <summary>Builds the slot (width × row height) and shows its current key.</summary>
         public static KeyBindSlot Create(Transform parent, float width, KeyBindSetting setting, SRInput.ButtonType slot)
         {
-            var back = Kit.Kit.Picture(parent, "Key Slot " + slot, UiSprites.Keycap, Kit.UiStyle.MenuWhite, Kit.UiStyle.CornersKeycap);
+            // [CHANGED] Theme (Mistress): row pink, Pink hover / press, bounce; white sprite, the colour block tints it.
+            var back = Kit.Kit.Picture(parent, "Key Slot " + slot, UiSprites.Slot, Color.white, Kit.UiStyle.CornersSmall);
             Kit.Kit.Layout(back, width, Kit.UiStyle.RowHeight);
             var selectable = back.gameObject.AddComponent<UnityEngine.UI.Selectable>(); // hover / select look
             selectable.targetGraphic = back;
-            Kit.UiStyle.ApplyVanillaTransition(selectable);
+            Kit.UiStyle.ApplySlimeTransition(selectable, Kit.SlimeColors.Row);
+            Kit.KitBounce.AddTo(back.gameObject).Lift = true;
 
             var s = back.gameObject.AddComponent<KeyBindSlot>();
             s._back = back;
+            s._selectable = selectable;
+            s._width = width;
             s._setting = setting;
             s._slot = slot;
             s._text = Kit.Kit.Label(back.transform, "", Kit.UiStyle.BodySize, Kit.UiStyle.TextDark, TMPro.TextAlignmentOptions.Center);
@@ -175,8 +185,17 @@ namespace SlimecowCore.UI
             s._text.fontSizeMax = Kit.UiStyle.BodySize;
             Kit.Kit.Fill(s._text.rectTransform, TextInset, 0f, TextInset, 0f);
             s._icon = Kit.Kit.Picture(back.transform, "Icon", UiSprites.MouseBlank, Color.white);
-            s._icon.rectTransform.sizeDelta = new Vector2(IconSize, IconSize);
+            s._icon.preserveAspect = true; // [CHANGED] fills the slot's height (Mistress)
+            Kit.Kit.Fill(s._icon.rectTransform, FillPadding, FillPadding, FillPadding, FillPadding);
             s._icon.raycastTarget = false;
+
+            // [CHANGED] Keyboard bindings show as keycaps (Mistress): a centred row, rebuilt when the binding changes.
+            s._keys = Kit.Kit.NewRect(back.transform, "Keys");
+            s._keys.anchorMin = s._keys.anchorMax = s._keys.pivot = new Vector2(0.5f, 0.5f);
+            s._keys.anchoredPosition = new Vector2(0f, KeysLift);
+            Kit.Kit.Row(s._keys, KeyGap).childAlignment = TextAnchor.MiddleCenter;
+            var fit = s._keys.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();
+            fit.horizontalFit = fit.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
             s.Refresh();
             return s;
         }
@@ -211,25 +230,66 @@ namespace SlimecowCore.UI
         /// <summary>Shows the slot's current key (or "Press a key…" while waiting).</summary>
         public void Refresh()
         {
+            ClearKeys();
             if (_waiting)
             {
-                _back.color = Kit.UiStyle.Pink;
-                Show(GameText.Get(PressKeyKey, PressKeyFallback), null, Kit.UiStyle.TextLight);
+                // [CHANGED] Waiting = the "selected / active" look: Phosphor core yellow, dark text (Mistress's roles).
+                Kit.UiStyle.ApplySlimeTransition(_selectable, Kit.SlimeColors.PhosphorCore);
+                Show(GameText.Get(PressKeyKey, PressKeyFallback), null);
                 return;
             }
-            _back.color = Kit.UiStyle.MenuWhite;
+            Kit.UiStyle.ApplySlimeTransition(_selectable, Kit.SlimeColors.Row);
             var action = _setting.Action;
             var binding = action != null ? SRInput.GetBinding(action, _slot) : null;
+            if (binding is KeyBindingSource key) { ShowKeys(key); return; }
             string text = KeyText(binding, out string icon);
-            Show(text, icon, Kit.UiStyle.TextDark);
+            Show(text, icon);
         }
 
-        private void Show(string text, string icon, Color textColor)
+        private void Show(string text, string icon)
         {
             _text.text = text;
-            _text.color = textColor;
+            _text.color = Kit.UiStyle.TextDark;
             _icon.gameObject.SetActive(icon != null);
-            if (icon != null) _icon.sprite = UiSprites.Get(icon);
+            if (icon != null) _icon.sprite = UiSprites.Get(UiSprites.PinkMouse(icon)) ?? UiSprites.Get(icon); // [CHANGED] pink set
+        }
+
+        // [CHANGED] One pink keycap per key of the combination, "+" between (Mistress).
+        // [PERFORMANCE] Only when the binding changes (open, rebind, clear).
+        private void ShowKeys(KeyBindingSource key)
+        {
+            Show("", null);
+            var combo = key.Control;
+            float width = 0f;
+            for (int i = 0; i < combo.IncludeCount; i++)
+            {
+                if (i > 0)
+                {
+                    var plus = Kit.Kit.Label(_keys, ComboJoin, Kit.UiStyle.KeycapFontSize, Kit.UiStyle.TextDark, TMPro.TextAlignmentOptions.Center);
+                    float pw = plus.GetPreferredValues(ComboJoin).x;
+                    Kit.Kit.Layout(plus, pw, Kit.UiStyle.KeycapHeight);
+                    width += pw + KeyGap;
+                }
+                var cap = KeyCap.Create(_keys, XlateKeyText.XlateKey(combo.GetInclude(i)), KeyCapSize.Normal,
+                                        Kit.SlimeColors.Pink.Regular, Kit.UiStyle.TextLight);
+                var size = ((RectTransform)cap.transform).sizeDelta;
+                Kit.Kit.Layout(cap, size.x, size.y);
+                width += size.x + (i < combo.IncludeCount - 1 ? KeyGap : 0f);
+            }
+            // [CHANGED] Fill the slot (Mistress): scale the row to the slot's height, smaller only if it's too wide.
+            float scale = (Kit.UiStyle.RowHeight - FillPadding * 2f) / Kit.UiStyle.KeycapHeight;
+            if (width > 0f) scale = Mathf.Min(scale, (_width - FillPadding * 2f) / width);
+            _keys.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        private void ClearKeys()
+        {
+            if (_keys == null) return;
+            foreach (Transform child in _keys)
+            {
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
+            }
         }
 
         // The game's translated key name, or a mouse icon (text empty) for the mouse buttons we have icons for.

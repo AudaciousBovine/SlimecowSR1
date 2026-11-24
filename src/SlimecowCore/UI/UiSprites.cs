@@ -86,6 +86,8 @@ namespace SlimecowCore.UI
         public const string MouseScrollWheel = "UI_Mouse_ScrollWheel";
         public const string MouseBack = "UI_Mouse_Back";
         public const string MouseForward = "UI_Mouse_Forward";
+        /// <summary>[CHANGED] The pink version of a mouse icon (Mistress's art, "...2.png"), for the system UI.</summary>
+        public static string PinkMouse(string mouseIcon) => mouseIcon + "2";
 
         private const string ResourcePrefix = "SlimecowCore.UI.";
         private const float PixelsPerUnit = 100f; // matches the game canvases' reference pixels per unit

@@ -283,7 +283,12 @@ namespace SlimecowCore.UI
         {
             // [CHANGED] Undo-arrow icon instead of a "Reset" text button (Mistress's design).
             // [CHANGED] The Boom slime (Mistress, slime roles) instead of the undo arrow; square, not stretched.
-            var button = Kit.Kit.IconButton(row, UiSprites.RevertSlime, setting.Reset, UiStyle.RevertIconSize);
+            // [CHANGED] The show / hide CanvasGroup lives on a wrapper (Mistress: icons turned up dim after page replays):
+            // the bounce's intro fades its own object's CanvasGroup, so sharing one made hidden icons visible but disabled.
+            var slot = Kit.Kit.NewRect(row, "Revert");
+            Kit.Kit.Layout(slot, UiStyle.RevertIconSize.x, UiStyle.RevertIconSize.y);
+            var button = Kit.Kit.IconButton(slot, UiSprites.RevertSlime, setting.Reset, UiStyle.RevertIconSize);
+            Kit.Kit.Fill((RectTransform)button.transform, 0f, 0f, 0f, 0f);
             ((Image)button.targetGraphic).preserveAspect = true;
             var icon = (Image)button.targetGraphic;
             Kit.KitBounce.AddTo(button.gameObject).Lift = true; // [CHANGED] hover / press bounce (Mistress); Lift: bounces out over list / frame clipping
@@ -293,7 +298,7 @@ namespace SlimecowCore.UI
 
             // [CHANGED] Only shown while the value differs from its default. Hidden via CanvasGroup (keeps its layout
             // slot, so nothing shifts when it appears).
-            var group = button.gameObject.AddComponent<CanvasGroup>();
+            var group = slot.gameObject.AddComponent<CanvasGroup>();
             void UpdateVisibility()
             {
                 bool changed = !setting.IsDefault;

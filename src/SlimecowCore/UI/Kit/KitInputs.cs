@@ -131,10 +131,6 @@ namespace SlimecowCore.UI.Kit
             return dropdown.template.gameObject;
         }
 
-        // [CHANGED] List rows: row pink, hover / press from the Pink slime.
-        private static readonly SlimeColors ListItem = new SlimeColors(UiStyle.SurfaceRow, SlimeColors.Pink.Highlighted,
-            SlimeColors.Pink.Pressed, SlimeColors.Pink.Disabled);
-
         // Popup: Template (panel + ScrollRect) > Viewport (mask) > Content > Item (Toggle: background, tick, label).
         private static void BuildDropdownTemplate(TMP_Dropdown dropdown, Transform parent)
         {
@@ -172,7 +168,7 @@ namespace SlimecowCore.UI.Kit
             var itemBack = Kit.Picture(item, "Item Background", UiSprites.Slot, Color.white, UiStyle.CornersSmall);
             Kit.Fill(itemBack.rectTransform, 0f, 2f, 0f, 2f);
             itemToggle.targetGraphic = itemBack;
-            UiStyle.ApplySlimeTransition(itemToggle, ListItem);
+            UiStyle.ApplySlimeTransition(itemToggle, SlimeColors.Row);
 
             // Selected item = a coloured background instead of a tick (Mistress), so the text needs no left gap.
             var itemSelected = Kit.Picture(item, "Item Selected", UiSprites.Slot, UiStyle.PhosphorGlowMiddle, UiStyle.CornersSmall);

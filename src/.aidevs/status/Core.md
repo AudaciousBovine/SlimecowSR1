@@ -292,3 +292,37 @@ Layout as built: `docs/plan.md` → "Front-end remake" → "As built".
   intros started from it now start in the child's own OnEnable, and KitStagger includes children still switching on.
   Animation steps are capped at 1/30 s per frame (long frames after a scene load skipped the intro). Main menu intro
   waits for the cover fade; pause menu Slimepedia and Achievements buttons hidden.
+
+## Research: ideas Mistress is weighing (2026-11-23, nothing decided)
+Theory only, for later planning. Details of each discussion were in chat; the facts worth keeping are here.
+- **Vac recolour** (body / trim / glow, separate colours): depends on the vac's materials and shaders. Separate
+  materials = direct colour change; one shared texture = a mask texture (Mistress paints) + maybe a custom shader. DLCs
+  don't touch the vac (slime cosmetics + home colours only). Next: a `[TEMPORARY]` dump of the vac's renderers,
+  materials, shaders and properties; the home chroma decompile to see how the game recolours.
+- **Map zone hover**: locked zones show "???"; unlocked show name, known slimes / resources, more info. Zone under
+  the mouse: invert MapUI's world→map coefficients (`GetMapPos`, main + desert) and ask the game which zone holds that
+  point (needs ZoneDirector / Region / RegionRegistry / PlayerZoneTracker decompiles), or a painted zone mask.
+  Slimes / resources per zone: from spawners, a table, or both.
+- **World building** (copying game terrain / islands / props, gates, plots, buttons): clones of game objects are
+  easy; the work is baked lighting on copies, cell / sector streaming, zone volumes (music, weather, "unknown
+  location"), the map (fixed pictures), combining meshes for draw calls, and saving state (gates, plots by ID).
+  A build mode (fly camera, palette, place / rotate / scale, JSON layout) is the realistic tool.
+- **Third person**: camera (pull back, orbit, wall collision) is medium; vac aiming comes from the camera and must
+  move to the player (vac decompile); the body is the hard part.
+  - Menu Beatrix (`BeatrixMainMenu`, AnimDump 2026-11-23): **humanoid avatar** `mesh_beatrix_bodyAvatar` (valid),
+    root motion on; controller `BeatrixIdle`, one layer, parameter `IdleIndex` (Int); clips only `bea_idle_loop`
+    (3.97 s), `bea_idle_fidget_1` (2.50 s), `bea_idle_fidget_2` (3.97 s), all humanoid looping. **No walk / run /
+    jump / jetpack.** Parts are skinned meshes (`*_ld`: skin, shirt, jacket, collar, pants, shoes, harness, bandana,
+    wrists, hands with 34 bones, hair) plus her own `vac` and `slimepedia` meshes. Head separate
+    (`mesh_beatrix_head`, non-humanoid avatar, no blend shapes: expressions are texture swaps,
+    `Beatrix_eyes_smile` / `Beatrix_mouth_smile`).
+  - So: movement animations must come from outside (humanoid clips in an asset bundle, retargeted by the avatar);
+    her idles cover standing; her own vac mesh + Unity IK could aim it.
+  - Ranch house copy (`BeatrixWithCamSetup`, AnimDump 2026-11-23): a **prefab loaded in the world scene** (not
+    placed), same model and parts, same `BeatrixIdle` controller and the same 3 idle clips. So the whole game has
+    only these 3 Beatrix clips. Useful: the prefab is available in gameplay, so a third-person body can be
+    instantiated from it (no need for the menu scene).
+  - Procedural animation (idea): easy = look-at, vac aiming, hair / bandana spring jiggle, leans, landing dip;
+    medium = jump / fall / jetpack / crouch as poses blended by velocity; hard = walk / run (stylised bouncy walk,
+    or two outside clips + procedural rest). Built-ins only (no Animation Rigging): `HumanPoseHandler` muscles,
+    LateUpdate bone tweaks, Playables graph. Side idea: an in-game pose editor (muscle sliders, JSON).

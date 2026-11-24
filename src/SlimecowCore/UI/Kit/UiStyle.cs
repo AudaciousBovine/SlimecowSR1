@@ -35,7 +35,9 @@ namespace SlimecowCore.UI.Kit
         public static readonly Color FilterFrame = new Color32(0x45, 0xBD, 0xEB, 0xFF);  // [CHANGED] the chips' own frame
         public static readonly Color DeviceCard = new Color32(0xD8, 0xF4, 0xFD, 0xFF);   // [CHANGED] page section cards
         public static readonly Color TileSelected = new Color32(0x2B, 0x5C, 0xA8, 0xFF); // [CHANGED] selected entry: dark blue
-        public static readonly Color MapCard = new Color32(0x0F, 0x3B, 0x4F, 0xB3);      // [CHANGED] map info card: the map's sea, ~70 % (Mistress)
+        public static readonly Color IntroHint = Color.white;                             // [CHANGED] "Hold Any Key To Skip"
+        public static readonly Color IntroHintFill = new Color32(0x6E, 0x6E, 0x6E, 0xFF); // [CHANGED] its hold fill (darker)
+        public static readonly Color MapCard =new Color32(0x0F, 0x3B, 0x4F, 0xB3);      // [CHANGED] map info card: the map's sea, ~70 % (Mistress)
         public static readonly Color ModeExclude = new Color32(0xF0, 0x55, 0x55, 0xFF);
         public static readonly Color ModeInclude = new Color32(0xFF, 0xE1, 0x4D, 0xFF);
         public static readonly Color ModeContains = new Color32(0x72, 0xDD, 0x66, 0xFF);

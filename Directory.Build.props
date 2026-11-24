@@ -22,6 +22,7 @@
     <Reference Include="$(ManagedPath)\SRML.dll" Private="false" />
     <Reference Include="$(ManagedPath)\InControl.dll" Publicize="true" Private="false" /> <!-- [CHANGED] key rows read each action's default bindings -->
     <Reference Include="$(ManagedPath)\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(ManagedPath)\DOTween.dll" Private="false" /> <!-- [CHANGED] the game's tweens (IntroSkip rebuilds the intro's) -->
     <Reference Include="$(SrmlPath)\Libs\0Harmony.dll" Private="false" />
     <Reference Include="$(SrmlPath)\Libs\Newtonsoft.Json.dll" Private="false" /> <!-- [CHANGED] ships with SRML; Core settings JSON -->
     <Reference Include="$(ManagedPath)\UnityEngine*.dll" Private="false" />

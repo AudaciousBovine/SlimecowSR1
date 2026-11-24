@@ -13,6 +13,7 @@ namespace SlimecowCore
         private const string Debug = "Debug"; // [CHANGED] own subtab (Mistress)
         private const string Fps = "FPS Counter";
         private const string MainMenu = "Main Menu"; // [CHANGED]
+        private const string Gameplay = "Gameplay"; // [CHANGED] subtab for in-game QoL (new game intro)
 
         // Explicit static constructor: removes `beforefieldinit`, so the fields below initialise exactly on first use
         // (after Main.Log exists) instead of whenever the runtime likes (Mono did it before PreLoad ran).
@@ -109,6 +110,10 @@ namespace SlimecowCore
             new UI.PlacementSettings(Group, "menuButtons", "Menu Buttons", MainMenu, UI.HorizontalAnchor.Center);
         internal static readonly UI.PlacementSettings LanguagePlacement =
             new UI.PlacementSettings(Group, "languageSelector", "Language Selector", MainMenu, UI.HorizontalAnchor.Left);
+
+        // [CHANGED] New game intro (Mistress): always skippable (hold any key); this skips it entirely.
+        internal static readonly BoolSetting SkipIntro = Group.Bool("skipNewGameIntro", false,
+            "Skip New Game Intro", "Skips the opening text of a new game. Off: it plays, and holding any key skips it.", Gameplay);
 
         // [CHANGED] Declared last so Debug is the last subtab (Mistress).
         internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,

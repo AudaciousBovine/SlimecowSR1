@@ -42,7 +42,7 @@ Rules (details in `status/Core.md`):
 | Area | State | Status file |
 |---|---|---|
 | **Core** (hub, shared API, build) | Settings, menus + polish, Save Manager, New Game / Edit Save, Continue tooltip, UI kit motion (bounce, cascade, lift) done | `status/Core.md` |
-| **Core QoL** (former SlimecowQoL) | FPS Counter done and tested | `status/QoL.md` |
+| **Core QoL** (former SlimecowQoL) | FPS Counter, new game intro skip done and tested | `status/QoL.md` |
 | **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
 | **Slimepedia** (Core) | Device rebuilt: filters + grid, entry pages, Achievements, Map inside the device, remembered state done; next: Market, extras | `status/Slimepedia.md` |
 | **Survival** | Crouch done and tested; needs/statuses planned | `status/Survival.md` |

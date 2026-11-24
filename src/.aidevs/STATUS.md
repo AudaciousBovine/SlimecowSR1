@@ -23,7 +23,7 @@ Focus: **SlimecowCore**, currently the **Slimepedia device** (`status/Slimepedia
    (only changed modifiers, +/− hint icons, "+N" chip), gamepad bindings. Details in `status/Core.md`.
 Plan and discuss before each step; commit only when Mistress says so.
 
-Research notes (vac recolour, map zone hover, world building, third person): `status/Core.md` → "Research".
+Research notes (vac recolour, map zone hover, world building, third person, co-op multiplayer): `status/Core.md` → "Research".
 
 Done 2026-11-22/23 (details in `status/Core.md` and `status/Slimepedia.md`): main menu polish (loading cover,
 menu character, static / random / day-sync backgrounds, ReSlimed title, movable column + language selector, menus

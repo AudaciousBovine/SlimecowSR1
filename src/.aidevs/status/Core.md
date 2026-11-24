@@ -326,3 +326,18 @@ Theory only, for later planning. Details of each discussion were in chat; the fa
     medium = jump / fall / jetpack / crouch as poses blended by velocity; hard = walk / run (stylised bouncy walk,
     or two outside clips + procedural rest). Built-ins only (no Animation Rigging): `HumanPoseHandler` muscles,
     LateUpdate bone tweaks, Playables graph. Side idea: an in-game pose editor (muscle sliders, JSON).
+- **Co-op multiplayer** (the reason for third person; theory, 2026-11-23): co-op on **one ranch**, up to **4 players**,
+  **Steam** connection (invites / lobbies) likely, money and upgrades **separate per player** (Mistress).
+  - Host-authoritative: the host's game runs the world (slimes, plots, economy, time, gordos) and saves the ranch;
+    guests send actions and receive results. Per-player: position, vac contents, energy / health, money, upgrades
+    (host keeps each guest's data).
+  - Hardest: slime sync (only changes, nearby, a few times a second, smoothed); host keeping several areas loaded.
+  - Remote players = Beatrix prefab driven by a replicated player-state struct (position, facing, speed, grounded,
+    jetpack, vac, aim); procedural animation fits this.
+  - Prior work: an SR2 multiplayer mod exists (design reference only: IL2CPP / MelonLoader). An SR1 one ("SRMP")
+    may have existed, unconfirmed.
+  - Order: body + procedural animation → network proof (players see each other move) → sync: time / weather →
+    doors / plots / money → vac interactions → slimes.
+  - **Design now:** a Core **player registry** (local player now, remote later) that modules use instead of the
+    game's player directly; per-player state (e.g. Survival needs) belongs to a player; world changes (e.g. Ecology
+    sizes) kept as state a host could sync.

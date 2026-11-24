@@ -34,6 +34,7 @@ namespace SlimecowCore.UI
         private static readonly Vector2 SubtabSize = new Vector2(180f, 44f);
         private const float SubtabSpacing = 10f;
         private const int PanelPadding = 16;
+        private const int ListBottomGap = 6; // [CHANGED] the list's clip edge stays clear of the panel's rounded bottom
 
         private readonly Dictionary<string, GameObject> _pages = new Dictionary<string, GameObject>();
         private readonly SettingRows _rows;
@@ -120,18 +121,22 @@ namespace SlimecowCore.UI
         {
             var panel = Kit.Kit.Panel(body);
             Kit.Kit.Fill(panel.rectTransform, ListWidth + Gap, 0f, 0f, 0f);
-            var column = Kit.Kit.Column(panel, SubtabSpacing, new RectOffset(PanelPadding, PanelPadding, PanelPadding, PanelPadding));
+            // [CHANGED] No left padding on the column (Mistress: bouncing / popping text was clipped 16 px inside the
+            // panel): the list's clip edge sits on the panel's left edge and the 16 px moved into the list's own padding,
+            // so the text stays put but can grow without being cut. The subtabs keep their 16 px via their grid padding.
+            var column = Kit.Kit.Column(panel, SubtabSpacing, new RectOffset(0, PanelPadding, PanelPadding, ListBottomGap));
             column.childForceExpandHeight = false;
 
             _subtabs = Kit.Kit.NewRect(panel.transform, "Subtabs");
             var grid = _subtabs.gameObject.AddComponent<GridLayoutGroup>();
+            grid.padding = new RectOffset(PanelPadding, 0, 0, 0);
             grid.cellSize = SubtabSize;
             grid.spacing = new Vector2(SubtabSpacing, SubtabSpacing);
             grid.startAxis = GridLayoutGroup.Axis.Horizontal;
             grid.constraint = GridLayoutGroup.Constraint.Flexible; // wraps onto more rows when they don't fit
             _subtabGroup = _subtabs.gameObject.AddComponent<ToggleGroup>();
 
-            _scroll = KitScroll.Create(panel.transform, background: false, padding: new RectOffset(0, 8, 4, 8));
+            _scroll = KitScroll.Create(panel.transform, background: false, padding: new RectOffset(PanelPadding, 8, 4, 8));
             Kit.Kit.Layout(_scroll.Root).flexibleHeight = 1f;
         }
 

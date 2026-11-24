@@ -286,7 +286,7 @@ namespace SlimecowCore.UI
             var button = Kit.Kit.IconButton(row, UiSprites.RevertSlime, setting.Reset, UiStyle.RevertIconSize);
             ((Image)button.targetGraphic).preserveAspect = true;
             var icon = (Image)button.targetGraphic;
-            Kit.KitBounce.AddTo(button.gameObject); // [CHANGED] hover / press bounce (Mistress)
+            Kit.KitBounce.AddTo(button.gameObject).Lift = true; // [CHANGED] hover / press bounce (Mistress); Lift: bounces out over list / frame clipping
             var cracks = Kit.KitCracks.AddTo(icon, onHover: true); // [CHANGED] Boom: cracks on hover (Mistress)
             Kit.KitIconStyle.AddTo(icon, UiSprites.RevertSlime, UiSprites.RevertArrow, cracks); // [CHANGED] Slimes / Icons
             AddDescription(button.gameObject, setting);

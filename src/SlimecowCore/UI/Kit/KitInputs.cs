@@ -33,7 +33,7 @@ namespace SlimecowCore.UI.Kit
             var toggle = box.gameObject.AddComponent<Toggle>();
             toggle.targetGraphic = box;
             UiStyle.ApplySlimeTransition(toggle, SlimeColors.Pink);
-            KitBounce.AddTo(box.gameObject); // [CHANGED] hover / press bounce (Mistress)
+            KitBounce.AddTo(box.gameObject).Lift = true; // [CHANGED] hover / press bounce (Mistress); Lift: bounces out over list / frame clipping
 
             // [CHANGED] "On" = the Pink slime (Mistress, slime roles), own colours; the sprite is cropped to the slime
             // (UiSprites table), so it fills the box evenly with CheckmarkInset padding, keeping its shape.
@@ -85,7 +85,7 @@ namespace SlimecowCore.UI.Kit
             slider.targetGraphic = handle;
             slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
             UiStyle.ApplySlimeTransition(slider, SlimeColors.Phosphor);
-            KitBounce.AddTo(handle.gameObject); // [CHANGED] hover / press bounce (Mistress)
+            KitBounce.AddTo(handle.gameObject).Lift = true; // [CHANGED] hover / press bounce (Mistress); Lift: bounces out over list / frame clipping
             return slider;
         }
 
@@ -100,7 +100,7 @@ namespace SlimecowCore.UI.Kit
             var dropdown = image.gameObject.AddComponent<TMP_Dropdown>();
             dropdown.targetGraphic = image;
             UiStyle.ApplySlimeTransition(dropdown, SlimeColors.Phosphor);
-            KitBounce.AddTo(image.gameObject); // [CHANGED] hover / press bounce, as the tabs (Mistress)
+            KitBounce.AddTo(image.gameObject).Lift = true; // [CHANGED] hover / press bounce, as the tabs (Mistress); Lift: bounces out over list / frame clipping
 
             // [CHANGED] True middle alignment (midline sat capitals high) and a smaller lift for the capsule lip.
             var caption = Kit.Label(image.transform, "", UiStyle.BodySize, UiStyle.TextLight, TextAlignmentOptions.Left);
@@ -207,7 +207,7 @@ namespace SlimecowCore.UI.Kit
         public static InputField TextField(Transform parent, string descKey = null, float width = UiStyle.ControlWidth)
         {
             var box = Kit.Picture(parent, "TextField", UiSprites.Slot, UiStyle.SurfaceRow, UiStyle.CornersSmall); // [CHANGED] row pink
-            KitBounce.AddTo(box.gameObject); // [CHANGED] hover / press bounce (Mistress)
+            KitBounce.AddTo(box.gameObject).Lift = true; // [CHANGED] hover / press bounce (Mistress); Lift: bounces out over list / frame clipping
             Kit.Layout(box, width, UiStyle.RowHeight);
 
             var area = Kit.NewRect(box.transform, "Text Area");

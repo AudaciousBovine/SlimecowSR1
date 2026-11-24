@@ -122,7 +122,7 @@ namespace SlimecowCore.UI.Kit
 
             var label = Label(image.transform, text, size, textColor, TextAlignmentOptions.Center);
             Fill(label.rectTransform, 0f, CapsuleLipOffset(), 0f, 0f);
-            KitBounce.AddTo(image.gameObject); // [CHANGED] hover / press bounce, as the main menu (Mistress)
+            KitBounce.AddTo(image.gameObject).Lift = true; // [CHANGED] hover / press bounce, as the main menu (Mistress); Lift: bounces out over list / frame clipping
             return button;
         }
 
@@ -158,7 +158,7 @@ namespace SlimecowCore.UI.Kit
             Fill(body.rectTransform, w, w, w, w);
 
             var toggle = outline.gameObject.AddComponent<Toggle>();
-            KitBounce.AddTo(outline.gameObject); // [CHANGED] hover / press bounce, as the main menu (Mistress)
+            KitBounce.AddTo(outline.gameObject).Lift = true; // [CHANGED] hover / press bounce, as the main menu (Mistress); Lift: bounces out over list / frame clipping
             toggle.targetGraphic = body; // Phosphor (derived states); white sprite, the colour block tints it
             UiStyle.ApplySlimeTransition(toggle, SlimeColors.Phosphor);
             toggle.group = group;

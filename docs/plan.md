@@ -14,6 +14,17 @@
 - **Patching:** HarmonyLib (Harmony 2), provided by SRML.
 - Assembly-CSharp is publicized at build time.
 
+### Asset sources (decided 2026-11-23)
+Art comes from three places: Mistress's own drawings, SR1's own assets (and edits of them), and **edits of Slime
+Rancher 2 art** (Mistress's choice, risk accepted: a takedown request is the realistic worst case). To keep that
+cheap to answer:
+- **SR2-derived art stays separate:** its own folder per module (`Assets/SR2/`), never mixed with Mistress's art.
+- **Source list:** `Assets/SR2/SOURCES.md` lists each file and the SR2 original it is based on.
+- **Swappable:** a takedown is answered by replacing that known set of files. Embedded sprites are looked up by
+  file name only (the csproj flattens each `Assets/*` folder to `SlimecowCore.UI.<name>.png`), so a replacement
+  with the same name drops in. The first SR2 file needs one `EmbeddedResource` line for `Assets\SR2\*.png`.
+- **Credit:** the mod's description says "contains art adapted from Slime Rancher 2 by Monomi Park".
+
 ## Mods
 Three independent mods with no shared core DLL and no runtime dependencies between them.
 

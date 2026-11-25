@@ -536,6 +536,7 @@ vac slots (bottom middle); hover info (top right); day, time, mail (top left).
 | **Info** | What you're aiming at (crate; slime kind + diet) | Reuses vanilla's target check, redraws when the target changes; hook for module lines; Survival: a Pedia scanner upgrade (later) |
 | **Zone** | The current zone (no made-up areas); **zone progress**: Gordos, treasure pods, slime keys, slime doors; a second display (Alt + click): slimes / food / resources seen there | Updates only on a zone change. Alt + click cycles the display. "Seen in this zone" is our own per-save tracking. Pedia upgrade or standard, per game mode |
 | **Pedia** | A mini Slimepedia that stays on the HUD after closing: status, **mini-map**, whole market … | Opens on the last tab; Alt + click changes it; **Alt + right-click locks** it to a tab (also in Pedia Settings). Each tab offers an optional mini view (hook). Turned on in Pedia Settings |
+| **Compass** | A strip showing your facing, with the map icons you've unlocked and tracked on it (the common open-world compass, e.g. Skyrim) | Same marker layers as our Map (Map socket); tracking from the Map or the Tracker; a **home** marker replaces the radar. Settings: distance under tracked markers, above / below arrow. **Per frame while shown** (cheap: strip scroll + marker rects, no allocations; skipped when you didn't turn or move; far markers capped). Survival: a Pedia upgrade |
 | **Overlay** | Full-screen effects: vignette, blindness, heat wobble, ice creeping in when cold, red edges when injured | Not movable; show / hide. Modules register an overlay and set its strength (0–1). Edge images are cheap (fade on change); wobble / blur needs a shader (GPU cost per frame while active; may need the Unity editor). Vanilla's own effects: decided per effect |
 
 **Draw / stow the vac gun:** key **R** (removed from vanilla's radar binding, radar entry hidden in controls; our
@@ -550,7 +551,8 @@ radiation, module stats; the way to see vitals with the HUD off; holds the Edit 
 "Status" = the overall picture; "Effects" = the status effects on you now. Code names in full (`StatusTab`,
 `StatusBar`).
 
-**Performance:** nothing per frame except the mini-map (player marker, scroll) and shader overlays while active;
+**Performance:** nothing per frame except the mini-map (player marker, scroll), the compass and shader overlays
+while active;
 everything else redraws on change.
 
 ### Slimepedia: Save and Career (planned 2026-11-24)

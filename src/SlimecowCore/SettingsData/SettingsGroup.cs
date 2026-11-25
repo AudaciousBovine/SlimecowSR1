@@ -175,8 +175,9 @@ namespace SlimecowCore
                 return;
             }
 
+            // No "loaded" debug line here: each module's debug toggle lives in this file, so it isn't on yet. The
+            // module's Main logs it after applying the toggle.
             foreach (var s in _settings) LoadOne(s);
-            _log?.Debug($"Loaded {_settings.Count} settings from {FilePath}.");
         }
 
         private void LoadOne(Setting s)

@@ -75,9 +75,10 @@ Mark recent work in code so it can be reviewed:
   Harmony id is `slimecow.<module>.<feature>`. Each module's `Main` creates
   `new FeatureRegistry(prefix, typeof(Main).Assembly, Log)`.
 - modinfo `dependencies` uses the object form: `{ "slimecow_core": "0.1.0" }` (the array form needs `"id version"`).
-- Settings: Core JSON settings. Each module has `internal static class ModSettings` (with an explicit static
-  constructor) declaring `Group = CoreSettings.For(modId, Main.Log)` and typed settings; `Main.PreLoad` calls
-  `ModSettings.Group.Load()`. All modules are migrated; no SRML `[ConfigFile]` classes remain.
+- Settings: Core JSON settings. Each module has `internal static class <Module>Settings` (e.g. `CoreSettings`, with
+  an explicit static constructor) declaring `Group = SettingsRegistry.For(modId, Main.Log)`; each feature / screen
+  declares its own settings in that group next to its code. `Main.PreLoad` declares them in tab order, then calls
+  `Group.Load()`. No SRML `[ConfigFile]` classes remain.
 
 ## Coding practices
 

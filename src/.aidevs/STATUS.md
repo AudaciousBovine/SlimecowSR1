@@ -46,6 +46,12 @@ Old cleanup findings (dead code, stale comments, the `GameFonts` per-call scan) 
 
 ---
 
+## Core v1 scope (designed 2026-11-25, after the restructure)
+
+Mistress set Core v1 in a theorising session: upgrades list + shop, Slimepedia keys, HUD (11 HUDs on a shared
+base), ranch interfaces, world hologram spots, map icons / filters, hardcore. Details: `docs/plan.md` → "Roadmap"
+item 7. The restructure comes first.
+
 ## Before the restructure (still the backlog)
 
 Focus: **SlimecowCore**: the system UI theme (`status/Core.md` → "System UI in slime colours"; roles and colours in

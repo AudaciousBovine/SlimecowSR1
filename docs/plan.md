@@ -178,6 +178,19 @@ Rules:
 3. ~~FPS counter in SlimecowQoL~~ (done)
 4. ~~Crouch in SlimecowSurvival~~ (done)
 5. ~~Core step 1: SlimecowQoL → SlimecowCore with the public shared API; modules depend on it~~ (done)
+6. **Core restructure** (in progress; comes first): `STATUS.md` → "start here".
+7. **Core v1** (scope set by Mistress, 2026-11-25; designs in the sections named):
+   - **Upgrades:** Pedia tab listing bought upgrades (vanilla + other mods) and a freshened purchase menu
+     ("Upgrades: Core's part vs the gear module").
+   - **Slimepedia keys:** Tab opens the last page, per-tab shortcuts, rebindable ("Slimepedia keys").
+   - **HUD:** the shared base + Vitals, Effects, Action slots, Devices, Tracker, Status bar, Info, Zone, Pedia,
+     Compass, Overlay; draw / stow on R; Pedia Status and Settings tabs ("HUD").
+   - **Ranch interfaces:** Ranch station, Purchase station, Contacts screen, expansion terminals, Home station,
+     plots via Pedia linked mode ("Ranch interfaces").
+   - **World hologram spots:** map nodes → Pedia Map; journals → information tab, hologram off once collected
+     ("World hologram spots").
+   - **Map:** more icons, filters, custom icons ("Slimepedia as an overlay + own Map").
+   - **Hardcore:** Hardcore Adventure + Hardcore Rush ("Game modes").
 
 ## Vision (theorising, 2026-11-21; nothing decided for implementation yet)
 Mistress's focus: **gameplay and progression**, more ways to earn, spend and specialise. Few or no external

@@ -248,6 +248,7 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
   recovery: fatigue, radiation), bath with Ancient Water (radiation cure at home).
 
 ### Core upgrade stations (decided 2026-11-21)
+_Roles updated 2026-11-25: see "Ranch interfaces" below._
 - Core owns several **upgrade stations**; modules register upgrades to a station by ID.
 - A station is **visible and enabled only while at least one module registers an upgrade to it**; otherwise hidden.
 - Stations: **Personal / Vacpack** (the existing upgrade spot), **House** (beside the house: home upgrades),
@@ -255,6 +256,19 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
 - **Ranch upgrades are per ranch area.** Expansion areas reuse their vanilla **unlock terminals** as that area's
   upgrade station once unlocked (the terminal is otherwise idle). The **main ranch area** gets a new terminal
   **opposite the existing upgrade spot, on the other side of the stairs**. Fits Construction's per-area zones.
+
+### Ranch interfaces (theorising, Mistress, 2026-11-25)
+Updates "Core upgrade stations" above. Objects with a screen in their model get a **themed screen**; objects with
+only a button open the **Pedia in linked mode**.
+
+| Interface | Becomes | Notes |
+|---|---|---|
+| **Personal upgrade terminal** (ranch centre) | **Ranch station**: the central ranch interface, a ranch summary + ranch upgrades | Themed screen. Tabs per category, using the Pedia's tab socket system (modules add tabs / sections, e.g. ranch expansions). Summary: slime count (game's ranch tracking), corrals / gardens, expansions bought, maybe profit (vanilla total or our own per-save tracking: investigate when built) |
+| **Station beside the market** | **Purchase station**: the universal shop (= the planned "Market" station) | Themed screen. All personal items and upgrades are bought here (personal upgrades move here); modules add tabs |
+| **Range Exchange** (ranch front) | **Contacts screen**: contracts, exchanges; most NPC interaction happens here | Themed screen |
+| **Expansion unlock terminals** | Restyled; at first only the **expansion barrier** | Sockets for upgrades from another module; more features as modules add them |
+| **Plots** (corrals, gardens, silos …) | Button only → **Pedia, linked mode** | |
+| **Ranch house door** (vanilla menu: 3D character scene + Sleep, 7Zee Rewards Club, Secret Styles) | **Home station** (was the planned "House" station) | A new interface; home upgrades plug in here. Keeps the 3D character scene (for now) |
 
 ### Gear: equipment and modules (theorising, 2026-11-21)
 _Core's part vs the gear module: see "Upgrades: Core's part vs the gear module" below (2026-11-25)._
@@ -400,8 +414,9 @@ screens grow.
   - **Objects with their own screen** in the world: a UI themed after that object (you "step into" its screen).
   - **Objects with only a button** (no screen in the mesh): you interface **through your Slimepedia**, opened in a
     **linked** mode (e.g. "Linked: Corral Plot") on the relevant tab, with actions on its entries. Ranch buildings
-    come from what you know, and what you know is in your Pedia. Examples: plots (build), ranch expansions,
-    Vacpack upgrades, the trade contract station, the Slimepedia station beside the market.
+    come from what you know, and what you know is in your Pedia. Examples: plots (corrals, gardens, silos …:
+    build, upgrade). (Corrected 2026-11-25: the ranch terminals, Range Exchange and the station beside the market
+    have their own screens; see "Ranch interfaces".)
 - The kit is shared; its look is split into a **System theme** and a **Device theme** (today's `UiStyle` to be
   split), so a new screen picks a side.
 

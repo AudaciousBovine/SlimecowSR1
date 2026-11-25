@@ -55,6 +55,8 @@ Rules (details in `status/Core.md`):
 - Debug logging stays on in all mods (`debugLogging` in each `settings.json`) until Mistress decides to ship.
 - **In `Experimental/`** (new features start here, debug-only, move to their proper folders once finalized; keep
   this list current): _nothing yet (folder created during the restructure)_.
+- **Deferred during the restructure** (in `Legacy/Deferred/`): achievement reset, to come back as a feature (not in
+  settings).
 
 ## Areas
 

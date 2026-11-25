@@ -1,0 +1,90 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace SlimecowCore
+{
+    // Registry of every module's settings group; saves them all when the game quits.
+    // [CHANGED] Restructure (2026-11-25): renamed from CoreSettings (too close to ModSettings), moved to SettingsData,
+    // namespace SlimecowCore. The game-profile actions moved to VanillaOptions; achievement reset is deferred (a
+    // feature later, Legacy/Deferred). For / ForGame share one Find; path parts are named constants.
+    // [SOURCE] Unity Application.quitting event; config folder = SRML's (persistentDataPath/SRML/Config).
+    // [PERFORMANCE] One quit handler. The group list is searched only when a module registers. Nothing per frame.
+
+    /// <summary>Entry point for module settings: <c>SettingsRegistry.For(modId, log)</c>.</summary>
+    public static class SettingsRegistry
+    {
+        /// <summary>Id of the "Main Settings" main tab (the game's own options), for ShowIn.</summary>
+        public const string MainTab = "slimecow_main";
+
+        /// <summary>Id of the "Game Settings" main tab (interface, camera), for ShowIn.</summary>
+        public const string GameTab = "slimecow_game";
+
+        /// <summary>Id of the "Controls" main tab, for ShowIn.</summary>
+        public const string ControlsTab = "slimecow_controls";
+
+        private const string SrmlFolder = "SRML";
+        private const string ConfigFolder = "Config";
+
+        private static readonly List<SettingsGroup> _groups = new List<SettingsGroup>();
+        private static bool _quitHooked;
+
+        /// <summary>SRML's config folder: ...\LocalLow\Monomi Park\Slime Rancher\SRML\Config.</summary>
+        public static string ConfigDirectory =>
+            Path.Combine(Path.Combine(Application.persistentDataPath, SrmlFolder), ConfigFolder);
+
+        /// <summary>All registered groups (one per module, plus the game-option pages), in registration order.</summary>
+        public static IReadOnlyList<SettingsGroup> Groups => _groups;
+
+        /// <summary>Creates (or returns) the settings group for a module. Declare its settings, then call Load().</summary>
+        /// <param name="modId">The module's SRML mod id; also the config folder name.</param>
+        /// <param name="log">The module's logger.</param>
+        public static SettingsGroup For(string modId, ModLog log)
+        {
+            var existing = Find(modId);
+            if (existing != null) return existing;
+
+            var group = new SettingsGroup(modId, ConfigDirectory, log);
+            _groups.Add(group);
+            HookQuit();
+            return group;
+        }
+
+        /// <summary>
+        /// Creates (or returns) a group mirroring the game's own options (settings bound to the game, see
+        /// <see cref="SettingExtensions.Bind"/>). Shown before the mod tabs; saved by the game, not to JSON.
+        /// </summary>
+        /// <param name="id">The tab id (e.g. <see cref="MainTab"/>).</param>
+        /// <param name="displayName">Main-tab name in the settings menu.</param>
+        /// <param name="log">Logger for its settings.</param>
+        public static SettingsGroup ForGame(string id, string displayName, ModLog log)
+        {
+            var existing = Find(id);
+            if (existing != null) return existing;
+
+            var group = new SettingsGroup(id, ConfigDirectory, log, gameBacked: true) { DisplayName = displayName };
+            _groups.Add(group);
+            return group;
+        }
+
+        /// <summary>Saves every module's settings. Called on quit and when the settings menu closes.</summary>
+        public static void SaveAll()
+        {
+            foreach (var g in _groups) g.Save(); // Save catches and logs its own errors
+        }
+
+        private static SettingsGroup Find(string id)
+        {
+            foreach (var g in _groups)
+                if (g.ModId == id) return g;
+            return null;
+        }
+
+        private static void HookQuit()
+        {
+            if (_quitHooked) return;
+            _quitHooked = true;
+            Application.quitting += SaveAll; // lives for the whole game session, so no unregister needed
+        }
+    }
+}

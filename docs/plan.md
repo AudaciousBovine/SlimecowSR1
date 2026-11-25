@@ -49,10 +49,65 @@ Three independent mods with no shared core DLL and no runtime dependencies betwe
 Custom upgradeable plots are a "maybe, much later" idea.
 
 ## Architecture
-- Shared source folder `src/Shared/`, compiled into each mod. Not a separate DLL.
+- SlimecowCore is a real DLL holding the shared public API. Every module references it and declares it in modinfo
+  (`dependencies` + `load_after`). Only Core is built for now (modules removed 2026-11-24 to finish Core first).
 - Each tweak is a feature (`IFeature` / `FeatureBase`) with its own Harmony instance, so `Disable()` unpatches only that feature.
-- `FeatureRegistry` discovers features and enables them based on config. Features that can't toggle live are flagged "applies on reload".
-- Config uses SRML's system. Keybinds use SRML's BindingRegistry.
+- `FeatureRegistry` discovers features and enables them based on their settings, switching them live when a toggle
+  changes. Features that can't toggle live are flagged "applies on reload".
+- Settings use Core's JSON settings (`CoreSettings.For(modId, log)`), not SRML's `[ConfigFile]` (its ini reader
+  throws on a bad value and SRML then refuses the whole mod).
+- Keys: Core's `MenuKey` for keys that must work in menus (SRML's BindingRegistry only reports presses in
+  gameplay); `KeyBindSetting` for rebindable keys shown in the Controls page.
+
+### Core folder structure (designed by Mistress, 2026-11-25; not applied yet)
+Target layout for the SlimecowCore restructure. Raw material: `docs/inventory.md`.
+
+```
+SlimecowCore/
+  Main.cs, modinfo.json, .csproj     the only files at the root
+  Assets/                            images (unchanged)
+  Lang/                              built-in language files (embedded)
+  Profiles/                          presets as JSON data (embedded; players can drop in / save their own)
+    InputProfiles/                   DefaultInput
+    TitleScreenProfiles/             StaticDaySynch, StaticSlimeRancher, SceneSlimeRancher, SceneVanilla
+    SystemMenuProfiles/              SystemMenuVanilla, SystemMenuPinkSlime, SystemMenuDarkmode, ... (= themes)
+  UI/
+    UIStyle/                         the look: UiStyle, UiSprites, GameFonts
+    UIElements/                      single pieces: button, label, slider, checkbox, ...
+    UIComponents/                    built from elements: scroll panel, tab bar, card, language selector, ...
+    UIMenus/                         actual menus: Settings, Save Manager, Slimepedia, ...
+    UIBehaviors/                     Placement (MenuPlacement + UiAnchor merged), Draggable, Bounce, Tooltip, ...
+    HUD/                             FPS counter display, health, energy, vacpack, time, money, resources
+  Foundation/
+    TitleScreen/                     TitleTransition, TitleImage, TitleScene, TitleBackground, TitleButtons
+    Debug/                           UiDump
+    GameLookups/                     what the game already has, by name: GameText, game sprites by name
+    FeatureSystem/                   FeatureBase, IFeature, IPreLoadFeature, FeatureRegistry
+    Logging/                         ModLog
+    Input/                           MenuKey (template), MenuKeys (Back, Proceed, Delete)
+    ProfileLoader/                   reads every profile (built-in + player's)
+  Features/                          Core features, one subfolder each
+    Crouch/                          (moves into Core from the removed Survival module)
+    IntroSkip/
+    FpsCounter/                      the feature / toggle; its display lives in UI/HUD/
+    Localization/                    our own strings + players' drop-in language files
+  SettingsData/                      the settings system (types, groups, JSON files, colour presets)
+  SaveData/                          our per-save info file, save editing (modifiers later)
+```
+
+Rules:
+- Every class except the entry class lives in a subfolder.
+- Folder and class names carry their prefix (`UIStyle`, `UIBounce`) so they read clearly without the parent folder.
+- One job per class. Data and logic live outside `UI/`; their screens live in `UI/UIMenus/`.
+- No two folders share a name (e.g. `Profiles/` data vs `Foundation/ProfileLoader/`, `Lang/` vs
+  `Features/Localization/`).
+- Behaviours are separate helpers, mixed and matched per part (e.g. the Pedia mini-map = Draggable + Placement;
+  a window remembers its position only if it adds Placement).
+- A key only one feature uses lives with that feature; shared menu keys live in `Foundation/Input/`.
+- Localization: missing string → English → the key itself. Players' drop-in language files and profiles go next to
+  the settings (`SRML/Config/slimecow_core/`), so they survive mod updates.
+- The title-screen positions become a `TitleLayout` (loaded from TitleScreenProfiles); the Continue tooltip folds
+  into `TitleButtons`.
 
 ## SRML patterns (from decompiling VacBack/BackpackMod)
 - **Entry point:** `ModEntryPoint` with `PreLoad()`, `Load()`, `PostLoad()` and `Update()`.

@@ -180,11 +180,11 @@ Rules:
 5. ~~Core step 1: SlimecowQoL → SlimecowCore with the public shared API; modules depend on it~~ (done)
 6. **Core restructure** (in progress; comes first): `STATUS.md` → "start here".
 7. **Core v1** (scope set by Mistress, 2026-11-25; designs in the sections named):
-   - **Upgrades:** Pedia tab listing bought upgrades (vanilla + other mods) and a freshened purchase menu
+   - **Upgrades:** bought upgrades listed on the Rancher tab (vanilla + other mods) and a freshened purchase menu
      ("Upgrades: Core's part vs the gear module").
    - **Slimepedia keys:** Tab opens the last page, per-tab shortcuts, rebindable ("Slimepedia keys").
    - **HUD:** the shared base + Vitals, Effects, Action slots, Devices, Tracker, Status bar, Info, Zone, Pedia,
-     Compass, Overlay; draw / stow on R; Pedia Status and Settings tabs ("HUD").
+     Compass, Overlay; draw / stow on R; Pedia Rancher (C) and Settings tabs ("HUD").
    - **Ranch interfaces:** Ranch station, Purchase station, Contacts screen, expansion terminals, Home station,
      plots via Pedia linked mode ("Ranch interfaces").
    - **World hologram spots:** map nodes → Pedia Map; journals → information tab, hologram off once collected
@@ -366,7 +366,7 @@ a number of **module slots** set by its tier; better pieces are separate items y
 How much of the gear system above Core carries. Two methods were weighed.
 
 **Method 2 (picked):** Core stays "improved vanilla".
-- Core adds a **Slimepedia tab listing the upgrades you've bought**: vanilla upgrades plus upgrades added by
+- Core **lists the upgrades you've bought** (on the Pedia's Rancher tab): vanilla upgrades plus upgrades added by
   other mods, so other people's mods keep working.
 - Core **freshens up the vanilla upgrade purchase menu**.
 - The whole equipment / module system belongs to the **gear module** that enables it. Core only provides the
@@ -398,7 +398,8 @@ How much of the gear system above Core carries. Two methods were weighed.
   into modules on load, **only for saves created without the module** (a per-save mark, e.g. SRML world data).
 
 The eight-piece layout and the conversion rule carry over to the gear module. The equipment screen is a
-**Slimepedia tab** with shortcut **C** (see "Slimepedia keys"; replaces the 2026-11-21 "key, e.g. B" note).
+page of the Pedia's **Rancher** tab (shortcut **C**; see "Slimepedia keys"; replaces the 2026-11-21 "key, e.g.
+B" note).
 
 ### Weather (theorising, 2026-11-21)
 - **Vanilla already has weather, disabled:** rain exists and already hurts Tarr; it just never rains. Names in
@@ -552,7 +553,7 @@ vac slots (bottom middle); hover info (top right); day, time, mail (top left).
     elements are all hidden / disabled hides too and keeps its position.
 - **Two switches per element:** **enable / disable** (owned by modules: e.g. Survival makes the HUD a Pedia
   upgrade, "start with nothing") and **show / hide** (the player's choice).
-- **Edit HUD mode** (a button on the Pedia **Status** tab): shows **every element at full size with preview
+- **Edit HUD mode** (a button on the Pedia **Rancher** tab): shows **every element at full size with preview
   values** (each element gives its own, e.g. radiation 0) so hidden ones can be placed; then back to normal.
   Holding Alt alone never shows hidden elements (Alt is normal gameplay).
 - **Hook per HUD:** modules add elements (id, icon, colour, order, value, when it shows, preview value).
@@ -585,11 +586,12 @@ fully hidden, by setting).
 State remembered per save. Later (not early): an **action bar** for gunless interactions (petting, picking up a
 slime).
 
-**Pedia pages this adds:** a **Status** tab (character sheet: max health, energy, movement speed, current
-radiation, module stats; the way to see vitals with the HUD off; holds the Edit HUD button) and a **Settings** tab
-(the device's own immersive settings, its own SettingsData group "Device", separate from the system settings).
-"Status" = the overall picture; "Effects" = the status effects on you now. Code names in full (`StatusTab`,
-`StatusBar`).
+**Pedia pages this adds:** a **Rancher** tab (shortcut **C**; one general character menu in v1: equipment,
+health and energy, max stats such as movement speed, current radiation / effects, money, slime keys, current
+upgrades, module stats; the way to see vitals with the HUD off; holds the Edit HUD button. It **splits into
+several pages** once modules add content, e.g. inventory) and a **Settings** tab (the device's own immersive
+settings, its own SettingsData group "Device", separate from the system settings). "Effects" = the status effects
+on you now. (2026-11-25: the earlier "Status tab" and the upgrades list tab merged into the Rancher tab.)
 
 **Performance:** nothing per frame except the mini-map (player marker, scroll), the compass and shader overlays
 while active;
@@ -896,8 +898,9 @@ from vanilla.
     plots) pause through their own code and need their own skip when the modifier is off.
 - **Slimepedia keys** (Mistress, 2026-11-25):
   - **Tab** (default) opens the Slimepedia on the **last page you had open**.
-  - Each tab can have its **own shortcut** that opens the Slimepedia straight on that tab: **M** Map, **B**
-    Inventory, **C** Equipment screen (gear module), etc. Module tabs register their shortcut with the tab
+  - Each tab can have its **own shortcut** that opens the Slimepedia straight on that tab: **M** Map, **C** Rancher
+    (character menu; the gear module's equipment screen lands here), **B** Inventory (later, once a module adds
+    items), etc. Module tabs register their shortcut with the tab
     (extras registry).
   - A tab's shortcut **closes** the Slimepedia if it's already open on that tab.
   - **Tab is ignored while Alt is held** (Alt + Tab is Windows' window switch).

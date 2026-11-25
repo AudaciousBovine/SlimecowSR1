@@ -220,7 +220,8 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
 | Improved by | Leveling perks, consumables (getting fitter) | Purchases (better gear) |
 
 - Vanilla energy currently pays for sprint and jetpack; stamina takes over movement so energy is purely suit power.
-- **Statuses** reuse the vanilla radiation bar as a general status display: radiation, heat, cold, wetness.
+- **Statuses** show in the **Effects HUD** (see "HUD", 2026-11-25; replaces reusing the vanilla radiation bar):
+  radiation, heat, cold, wetness.
   - **Heat / cold:** slow stamina regeneration; at maximum, regeneration stops and the player takes damage.
     Neither drains stamina directly.
   - **Wetness:** speeds up cold and cools heat.
@@ -256,6 +257,7 @@ dependencies: anything other mods normally pull in (UpgradeTabs, AssetsLib) is b
   **opposite the existing upgrade spot, on the other side of the stairs**. Fits Construction's per-area zones.
 
 ### Gear: equipment and modules (theorising, 2026-11-21)
+_Core's part vs the gear module: see "Upgrades: Core's part vs the gear module" below (2026-11-25)._
 **Replaces vanilla personal upgrades entirely.** Upgrades are bought as **module items** and fitted into equipment.
 
 **Equipment pieces** (physical gear the rancher carries; models don't change). Each piece has **native stats** and
@@ -321,6 +323,44 @@ a number of **module slots** set by its tier; better pieces are separate items y
 **Design principle (all modules):** never slow the player down or make them wait around. Use cooldowns or
 "pass the day" (sleep) instead.
 
+### Upgrades: Core's part vs the gear module (theorising, 2026-11-25; method 2 picked)
+How much of the gear system above Core carries. Two methods were weighed.
+
+**Method 2 (picked):** Core stays "improved vanilla".
+- Core adds a **Slimepedia tab listing the upgrades you've bought**: vanilla upgrades plus upgrades added by
+  other mods, so other people's mods keep working.
+- Core **freshens up the vanilla upgrade purchase menu**.
+- The whole equipment / module system belongs to the **gear module** that enables it. Core only provides the
+  extension point: modules can add Slimepedia tabs and hide Core's upgrade tab (the extras registry, Slimepedia
+  step 6).
+- If another module ever needs to add gear, it depends on the **gear module's** public API, not Core's.
+- Why: simplest first; nothing built before it has a user; other mods' upgrades show up on their own (method 1
+  would need an "Other" slot for them); Core holds no gear concepts.
+
+**Method 1 (not picked, kept for reference):** the equipment base lives in Core.
+- Core builds the equipment screen and module screen (a Slimepedia tab) and ships a built-in **Vanilla equipment**
+  with locked module slots showing the vanilla upgrades you own. Within a line, the newest upgrade overwrites the
+  previous one (one slot shows the highest level); upgrades not owned show as empty module slots.
+- Eight pieces, every piece shows its sprite (Mistress draws them), a description and a module menu:
+
+  | Piece | Vanilla upgrades |
+  |---|---|
+  | VacGun | Pulse Wave, Golden Sureshot |
+  | VacPack | Tank Booster levels, Water Tank |
+  | VacCore | Energy |
+  | VacBody | Health |
+  | Boots | Boot upgrades |
+  | Jetpack | Jetpack upgrades |
+  | Pedia | Treasure Cracker |
+  | Clothes | none (shows its sprite, description and an empty module menu) |
+
+- When the gear module is installed, the vanilla equipment is hidden and replaced by real, swappable gear.
+- **Conversion** (also applies to method 2): the gear module, not Core, converts already-bought vanilla upgrades
+  into modules on load, **only for saves created without the module** (a per-save mark, e.g. SRML world data).
+
+The eight-piece layout and the conversion rule carry over to the gear module. The equipment screen is a
+**Slimepedia tab** with shortcut **C** (see "Slimepedia keys"; replaces the 2026-11-21 "key, e.g. B" note).
+
 ### Weather (theorising, 2026-11-21)
 - **Vanilla already has weather, disabled:** rain exists and already hurts Tarr; it just never rains. Names in
   Assembly-CSharp: `SetWeather`, `RandomWeather`, `currWeather`, `WeatherEntry`, `min/maxWeatherCycleHours`,
@@ -342,7 +382,7 @@ themed later, e.g. from Slimepedia vocabulary (Plortonomics, Slimeology, Rancher
 **Distribution:** separate modules **plus an all-in-one bundle**.
 
 ### UI
-- Scale, colour and position individual **HUD** elements.
+- Scale, colour and position individual **HUD** elements (full design: "HUD", 2026-11-25).
 - Tame **notification popups** (they take up too much screen and are annoying every new game): per-category
   on/off, size, position, duration, grouping. Needs a look at the game's popup code.
 - Debug tool to dump the UI hierarchy for finding element names.
@@ -383,7 +423,7 @@ screens grow.
 | Map | marker layers, overlays, zone-hover sections, info card lines | Weather: storm overlay; Ecology: populations; Ranching: tamed wild slimes |
 | Market | columns / rows, sub-views, card badges | Economy: contracts, saturation, price history |
 | Linked object screens | actions and panels per object type | Construction: build options on plots |
-| HUD | bars, status icons, corner widgets | Survival: hunger / fatigue bars; Weather: forecast |
+| HUD | elements per HUD (see "HUD"): vitals, effects, devices, trackers, info lines, overlays | Survival: stamina, hunger / fatigue; Weather: forecast |
 | Main menu / Save Manager | save card chips, new game options, menu buttons | modifier icons on save cards, module game options |
 | Pause menu | buttons, status panels | Survival: current statuses |
 | Settings | pages per module | already works this way |
@@ -453,6 +493,65 @@ exact values from the icons when the themes are built):
     centre (standard UI Mask, no shader). Same hold mechanism as the intro skip.
 - **Icons:** "sticker" frame: thick white outline + soft glow behind, glow colour per category (teal vac, purple
   upgrades, red-brown gadgets, green robots).
+
+### HUD (theorising, Mistress, 2026-11-25)
+**Core hides vanilla's HUD and draws its own** (only one other mod touches the HUD, and we replace it). Every
+vanilla piece becomes a separate, movable element. Vanilla today: slime keys, money, health, energy (bottom left);
+vac slots (bottom middle); hover info (top right); day, time, mail (top left).
+
+**Shared base (one in Core, every HUD reuses it):**
+- **Element:** one independent piece (health, energy, money, one device …).
+- **HUD = a group** of elements in a **frame** (its own screen). Elements move together or are pulled apart:
+  - **Alt + drag** the frame = move the group; drag an element = pull it out into **its own frame**; drop it on
+    another frame = join that group. Any element can start a group. While dragging, elements **light up / show
+    their order** so you see what you're moving.
+  - **Alt + click / right-click** = element actions (e.g. cycle the display, lock). A movement threshold tells
+    click from drag.
+  - A frame exists only while it holds an element. Each HUD's **first frame** is the default home for new
+    elements and **always keeps its last element**; frames you create disappear when emptied. A frame whose
+    elements are all hidden / disabled hides too and keeps its position.
+- **Two switches per element:** **enable / disable** (owned by modules: e.g. Survival makes the HUD a Pedia
+  upgrade, "start with nothing") and **show / hide** (the player's choice).
+- **Edit HUD mode** (a button on the Pedia **Status** tab): shows **every element at full size with preview
+  values** (each element gives its own, e.g. radiation 0) so hidden ones can be placed; then back to normal.
+  Holding Alt alone never shows hidden elements (Alt is normal gameplay).
+- **Hook per HUD:** modules add elements (id, icon, colour, order, value, when it shows, preview value).
+- **Updates on change, never polled:** vanilla values update when vanilla's would (hook where they change);
+  module values are **pushed** by the module that owns the logic.
+- **Look:** one theme for the whole HUD, the **device theme** (as if a device shows the information). Setting:
+  **frame on / off** (whole HUD; off = just the screen, less chunky). No opacity slider.
+- **Layouts:** saved as groups + positions; old layouts still load (new elements go to their first frame).
+  Setting: **save globally or per save**. **Reset HUD layout** button in Settings.
+
+**The HUDs:**
+
+| HUD | Shows | Notes |
+|---|---|---|
+| **Vitals** | Health, energy; hook for more (Survival's stamina) | Money and slime keys move to the Tracker |
+| **Effects** | Status effects you're under: radiation; later heat, cold, wetness | Only shows while an effect is active (replaces the 2026-11-21 "reuse the radiation bar" idea) |
+| **Action slots** | The vac slots, redrawn with our own keycaps | Scale; orientation (vertical left / right, horizontal top / bottom), draggable; tucks away to the **tips**, with a setting to **hide fully while the gun is stowed**; yellow like the equipment, highlighted selected slot; any slot count. Slides out only when actions are available (that logic comes from another mod) |
+| **Devices** | Each device you have with a hotkey, with its keycap: vac gun (R), Pedia (Tab), gadget mode, build mode … | Equipped / selected indication; hook for module devices |
+| **Tracker** | Icon + value from a source: money, slime keys, player-chosen trackers (pink slimes on the ranch / in the inventory, a plort's price, contracts, progress) | **One tracker type**; contract / progress / inventory are categories only. Sources register icon + value + changed signal. A button / key on Pedia and inventory entries starts tracking. Ranch counts use the game's own ranch tracking; inventory reads the vac slots |
+| **Status bar** | Day, time, weather, mail | Like a phone's top strip |
+| **Info** | What you're aiming at (crate; slime kind + diet) | Reuses vanilla's target check, redraws when the target changes; hook for module lines; Survival: a Pedia scanner upgrade (later) |
+| **Zone** | The current zone (no made-up areas); **zone progress**: Gordos, treasure pods, slime keys, slime doors; a second display (Alt + click): slimes / food / resources seen there | Updates only on a zone change. Alt + click cycles the display. "Seen in this zone" is our own per-save tracking. Pedia upgrade or standard, per game mode |
+| **Pedia** | A mini Slimepedia that stays on the HUD after closing: status, **mini-map**, whole market … | Opens on the last tab; Alt + click changes it; **Alt + right-click locks** it to a tab (also in Pedia Settings). Each tab offers an optional mini view (hook). Turned on in Pedia Settings |
+| **Overlay** | Full-screen effects: vignette, blindness, heat wobble, ice creeping in when cold, red edges when injured | Not movable; show / hide. Modules register an overlay and set its strength (0–1). Edge images are cheap (fade on change); wobble / blur needs a shader (GPU cost per frame while active; may need the Unity editor). Vanilla's own effects: decided per effect |
+
+**Draw / stow the vac gun:** key **R** (removed from vanilla's radar binding, radar entry hidden in controls; our
+map replaces the radar). Stowed: gun model hidden, gun controls off, vac / shoot do nothing, Action slots tucked to the tips (or
+fully hidden, by setting).
+State remembered per save. Later (not early): an **action bar** for gunless interactions (petting, picking up a
+slime).
+
+**Pedia pages this adds:** a **Status** tab (character sheet: max health, energy, movement speed, current
+radiation, module stats; the way to see vitals with the HUD off; holds the Edit HUD button) and a **Settings** tab
+(the device's own immersive settings, its own SettingsData group "Device", separate from the system settings).
+"Status" = the overall picture; "Effects" = the status effects on you now. Code names in full (`StatusTab`,
+`StatusBar`).
+
+**Performance:** nothing per frame except the mini-map (player marker, scroll) and shader overlays while active;
+everything else redraws on change.
 
 ### Slimepedia: Save and Career (planned 2026-11-24)
 Vanilla keeps Slimepedia unlocks **per save** and achievements **per profile (career)**. Slimecow adds the other half
@@ -753,8 +852,18 @@ from vanilla.
     is the game's own pause, reused.
   - Modifier off: the Slimepedia doesn't use the layer (overlay with walking). Other vanilla interfaces (market,
     plots) pause through their own code and need their own skip when the modifier is off.
-- Open: mini-map orientation (north-up or turning with the camera), zoom and size; how it's minimised / restored;
-  what else from the device can minimise.
+- **Slimepedia keys** (Mistress, 2026-11-25):
+  - **Tab** (default) opens the Slimepedia on the **last page you had open**.
+  - Each tab can have its **own shortcut** that opens the Slimepedia straight on that tab: **M** Map, **B**
+    Inventory, **C** Equipment screen (gear module), etc. Module tabs register their shortcut with the tab
+    (extras registry).
+  - A tab's shortcut **closes** the Slimepedia if it's already open on that tab.
+  - **Tab is ignored while Alt is held** (Alt + Tab is Windows' window switch).
+  - All keys are **rebindable** (our controls page); module tabs bring their own default key.
+  - Crouch (Survival) is **Ctrl**, so C stays free.
+- The mini-map is one view of the **Pedia HUD** (see "HUD", 2026-11-25), which answers "what else can minimise":
+  any tab with a mini view.
+- Open: mini-map orientation (north-up or turning with the camera), zoom and size.
 
 ### Save modifiers (planned 2026-11-24)
 - **Registry in Core:** id, label, description, icon, default, editable after creation. Core's own modifiers

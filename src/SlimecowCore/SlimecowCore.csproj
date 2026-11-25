@@ -5,6 +5,13 @@
     <Version>0.1.0</Version>
   </PropertyGroup>
 
+  <!-- [TEMPORARY] Restructure (2026-11-25): the old code sits in Legacy/ and isn't compiled. Each chunk is moved into
+       its new folder (docs/plan.md → "Core folder structure"); delete this block and Legacy/ once it's empty. -->
+  <ItemGroup>
+    <Compile Remove="Legacy\**" />
+    <None Include="Legacy\**" />
+  </ItemGroup>
+
   <!-- [CHANGED] Bundled UI sprites, loaded by UI/UiSprites.cs as "SlimecowCore.UI.<FileName>.png". -->
   <ItemGroup>
     <EmbeddedResource Include="Assets\UI\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />

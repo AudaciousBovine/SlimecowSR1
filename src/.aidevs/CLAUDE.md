@@ -26,6 +26,9 @@ Guidance for Claude Code in this repo. Read this first every session.
 - **Fail soft.** A feature that can't build falls back gracefully and logs why; exceptions never escape callbacks.
 - **Reusable over repeated.** Write shared helpers instead of rewriting the same logic in multiple places; reuse what
   already exists before adding new code.
+- **Reuse vanilla assets** (sprites, fonts, text) only when that performs better than bundling our own.
+- **New features start in `Experimental/`** (debug-only), isolated until finalized, then move to their proper
+  folders. Folder layout: `docs/plan.md` → "Core folder structure".
 - **Simplest way first.** Prefer the least complicated way to get the result. When there are several ways to achieve
   something, discuss all of them, compared on reusability and performance, before picking one.
 

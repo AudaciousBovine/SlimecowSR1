@@ -53,6 +53,8 @@ Don't get ahead: discuss and get approval before structural changes.
 Rules (details in `status/Core.md`):
 - Code lives under `src/`. Area status files live in `src/.aidevs/status/`.
 - Debug logging stays on in all mods (`debugLogging` in each `settings.json`) until Mistress decides to ship.
+- **In `Experimental/`** (new features start here, debug-only, move to their proper folders once finalized; keep
+  this list current): _nothing yet (folder created during the restructure)_.
 
 ## Areas
 

@@ -86,6 +86,8 @@ SlimecowCore/
     Logging/                         ModLog
     Input/                           MenuKey (template), MenuKeys (Back, Proceed, Delete)
     ProfileLoader/                   reads every profile (built-in + player's)
+    Files/                           JsonFile (safe JSON read / write for settings, saves, profiles)
+  Experimental/                      features being formulated (debug-only); moved to their proper folders once final
   Features/                          Core features, one subfolder each
     Crouch/                          (moves into Core from the removed Survival module)
     IntroSkip/
@@ -108,6 +110,17 @@ Rules:
   the settings (`SRML/Config/slimecow_core/`), so they survive mod updates.
 - The title-screen positions become a `TitleLayout` (loaded from TitleScreenProfiles); the Continue tooltip folds
   into `TitleButtons`.
+- TitleScreen is the intended exception: it only exists at startup and the title display, so it stays isolated in
+  `Foundation/TitleScreen/` (logic and screen together) rather than built up from shared parts.
+- One namespace, `SlimecowCore`, for everything; the folders (with unique names) do the organising.
+- Features with screens split: logic in `Features/<Name>/`, screens in `UI/UIMenus/` (e.g. Slimepedia →
+  PediaStartup, PediaCodex, PediaMap, ...). The pause layer is a menu in `UIMenus/`.
+- Settings logic and the setting pages (MainSettings, GameplaySettings, ControlSettings, ModSettings) live in
+  `SettingsData/`; settings presets, if any, in `Profiles/`.
+- The look (colours, shapes per theme) is profile data in `SystemMenuProfiles/`; `UIStyle` holds the code that
+  applies it, reading the active profile once into plain fields (no per-use lookups).
+- `Experimental/` code runs only while debug logging is on. STATUS lists what is in there.
+- Leftovers like `UiTemplates` are sorted chunk by chunk during the refactor.
 
 ## SRML patterns (from decompiling VacBack/BackpackMod)
 - **Entry point:** `ModEntryPoint` with `PreLoad()`, `Load()`, `PostLoad()` and `Update()`.

@@ -928,3 +928,9 @@ from vanilla.
 - Recommendation: the game's own mode stays **Adventure** for the new modes; the Slimecow mode lives in Core save
   data.
 - Shown on the Load Game cards; chosen in New Game.
+- **Hardcore moves into Core** (Mistress, 2026-11-25). A locked save's card shows it's locked but can't be played;
+  the mode is lowered only through the card's **Edit** button (Edit Save), not by clicking the card.
+  - Core modes: **Hardcore Adventure** and **Hardcore Rush** (no Hardcore Casual). Hardcore Survival comes from
+    the Survival module through a hook.
+  - Hardcore Rush lowers to **Rush** only (Rush keeps its own time limit).
+  - Lowering in Edit Save is a **hold-to-confirm Boom** button (permanent).

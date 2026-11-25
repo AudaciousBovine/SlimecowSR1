@@ -5,12 +5,48 @@ live in each area's own status file (below); read the one for the area being wor
 session): update that area's file, then the one-liners here. Facts live in one place only: here is a summary and a
 pointer, never the details.
 
-_Last updated: 2026-11-24 (Question numbers restart at 1 each session; Q-numbers in the status files are
+_Last updated: 2026-11-25 (Question numbers restart at 1 each session; Q-numbers in the status files are
 history)_
 
 ---
 
-## Next session — start here
+## Next session — start here: the Core restructure (in progress)
+
+Mistress designed Core's new folder / class structure (`docs/plan.md` → "Architecture" → "Core folder structure":
+tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowly, so Mistress can follow**.
+
+**How it works:**
+- All old code sits in `src/SlimecowCore/Legacy/` (not compiled; `[TEMPORARY]` block in the csproj). The game ran
+  vanilla from the start; each piece comes back into its new folder.
+- Per piece: **audit the file first** (what it does, dead code, coupling, comments, naming, performance) and show
+  Mistress → she approves / renames → `git mv` (keeps history) → clean up → build (0 warnings) → commit when she says.
+  Testable pieces: she tests, I read the log.
+- Deferred items wait in `Legacy/Deferred/` (listed under Rules below). Delete `Legacy/` + the csproj block once empty.
+
+**Done (2026-11-25):**
+- `Foundation/Logging/ModLog`, `Foundation/Files/JsonFile` (one-step `File.Replace` save),
+  `Foundation/GameLookups/VanillaText` (was GameText; bundle-name constants).
+- `SettingsData/`: `SettingTypes/` (Setting base + Action, Bool, Int, Float, String, Enum, Color, KeyBind,
+  `IChoiceSetting`), `SettingPlacement`, `SettingExtensions`, `SettingsGroup`, `SettingsRegistry` (was CoreSettings),
+  `VanillaOptions` (game profile save / reset), `CoreSettings` (was ModSettings; only the group + Debug logging).
+  Settings load / save tested in game: debug logging follows the file, old keys kept.
+- Decisions on the way: lookups are `Vanilla`-prefixed; our own-text name still open (Mistress thinks on it);
+  no names one character apart (`ColorPreset` / `ColorPresetLibrary`); each feature / screen declares its own
+  settings (option 2); setting data never describes its look; file paths via `Path.Combine` + `Path.GetFullPath`.
+- **Uncommitted at session end:** none (see the last commit).
+
+**Next (path to the title screen):**
+1. `UIStyle/`: audit `UiStyle` (colours, sizes; ~200 lines) on its own, then `UiSprites` (~320 lines; loading
+   + processing, likely split; game-sprite part → `VanillaSprites`). Look values later become SystemMenuProfiles data.
+2. `TitleTransition` (was MenuCover): the first visible piece.
+3. The elements / behaviors the title buttons need, then the rest of `Foundation/TitleScreen/`.
+4. Later: FeatureSystem (with the first feature), `MenuKey` / `MenuKeys` naming (decide when we get there),
+   `ColorPresetLibrary` (built-ins → Profiles data, stale blue presets → slime colours), setting pages, the rest.
+Old cleanup findings (dead code, stale comments, the `GameFonts` per-call scan) are handled per file as it comes back.
+
+---
+
+## Before the restructure (still the backlog)
 
 Focus: **SlimecowCore**: the system UI theme (`status/Core.md` → "System UI in slime colours"; roles and colours in
 `docs/plan.md` → "UI design") and the Slimepedia (`status/Slimepedia.md`). Architecture: `docs/plan.md`.

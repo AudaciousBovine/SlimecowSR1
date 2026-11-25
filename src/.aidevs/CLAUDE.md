@@ -138,5 +138,8 @@ Mark recent work in code so it can be reviewed:
 - New enum values can only be added in `PreLoad`. `GameContext.Instance` is null until `Load`.
 - Unity skips `OnDestroy` on objects that were never active (e.g. UI prebuilt hidden): unsubscribe explicitly before
   destroying them.
+- File paths: build them with `Path.Combine` (never by joining strings) and pass the result through
+  `Path.GetFullPath`. Unity's `Application.persistentDataPath` uses "/", so without it paths mix "/" and "\" (works,
+  but logs read badly). Shared folders come from one place (e.g. `SettingsRegistry.ConfigDirectory`).
 - Getting a type's real API: read the game / SRML DLLs by reflection (PowerShell `ReflectionOnlyLoad` with an assembly
   resolver for `SlimeRancher_Data/Managed`) when a decompile isn't at hand.

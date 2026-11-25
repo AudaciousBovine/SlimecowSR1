@@ -30,8 +30,9 @@ namespace SlimecowCore
         private static bool _quitHooked;
 
         /// <summary>SRML's config folder: ...\LocalLow\Monomi Park\Slime Rancher\SRML\Config.</summary>
+        /// <remarks>GetFullPath turns Unity's "/" into the system's separator, so logged paths read cleanly.</remarks>
         public static string ConfigDirectory =>
-            Path.Combine(Path.Combine(Application.persistentDataPath, SrmlFolder), ConfigFolder);
+            Path.GetFullPath(Path.Combine(Path.Combine(Application.persistentDataPath, SrmlFolder), ConfigFolder));
 
         /// <summary>All registered groups (one per module, plus the game-option pages), in registration order.</summary>
         public static IReadOnlyList<SettingsGroup> Groups => _groups;

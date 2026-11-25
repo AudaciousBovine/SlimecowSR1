@@ -270,6 +270,18 @@ only a button open the **Pedia in linked mode**.
 | **Plots** (corrals, gardens, silos …) | Button only → **Pedia, linked mode** | |
 | **Ranch house door** (vanilla menu: 3D character scene + Sleep, 7Zee Rewards Club, Secret Styles) | **Home station** (was the planned "House" station) | A new interface; home upgrades plug in here. Keeps the 3D character scene (for now) |
 
+### World hologram spots (theorising, Mistress, 2026-11-25)
+Two vanilla kinds: a flat emitter on the ground plus a hologram you interact with.
+- **Map nodes** (give a zone's map): **Core:** interacting opens the Pedia on the **Map tab** showing the zone
+  being downloaded. **Later, a module:** disables map nodes and reveals the map by travel (**fog of war**); Core
+  lets a module turn the nodes off.
+- **Journal spots** (a previous rancher's entries): vanilla leaves the hologram up after reading, so you can't tell
+  what you've collected. **Core:** collected entries go to the Pedia's **information tab** (re-readable), and the
+  hologram is **disabled once collected**, copying what map nodes already do. Collected journals **join zone
+  progress** (Zone HUD).
+- Old saves: use vanilla's read records if they exist, else track per save. Not a priority: Mistress expects
+  players to start a **new game** to get all features from the start.
+
 ### Gear: equipment and modules (theorising, 2026-11-21)
 _Core's part vs the gear module: see "Upgrades: Core's part vs the gear module" below (2026-11-25)._
 **Replaces vanilla personal upgrades entirely.** Upgrades are bought as **module items** and fitted into equipment.
@@ -880,6 +892,13 @@ from vanilla.
   - Crouch (Survival) is **Ctrl**, so C stays free.
 - The mini-map is one view of the **Pedia HUD** (see "HUD", 2026-11-25), which answers "what else can minimise":
   any tab with a mini view.
+- **Icons, filters, custom icons** (Mistress, 2026-11-25):
+  - **More map icons** (which ones and their art: Mistress decides later).
+  - **Filters:** each icon kind is a **marker layer** (Map socket); a filter turns a layer on / off, so module
+    layers get filters for free. The filter row reuses the Pedia's filter buttons.
+  - **Custom icons:** right-click the map → pick an icon (maybe colour / label); edit or delete the same way;
+    saved **per save**.
+  - **Compass:** shows **tracked** icons only (custom ones included), so the strip doesn't clutter.
 - Open: mini-map orientation (north-up or turning with the camera), zoom and size.
 
 ### Save modifiers (planned 2026-11-24)

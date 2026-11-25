@@ -101,6 +101,8 @@ Rules:
 - Every class except the entry class lives in a subfolder.
 - Folder and class names carry their prefix (`UIStyle`, `UIBounce`) so they read clearly without the parent folder.
 - One job per class. Data and logic live outside `UI/`; their screens live in `UI/UIMenus/`.
+- No two names that differ by one character (e.g. `ColorPreset` / `ColorPresetLibrary`, not `ColorPresets`);
+  `CoreSettings` is renamed `SettingsRegistry` (too close to `ModSettings`).
 - No two folders share a name (e.g. `Profiles/` data vs `Foundation/ProfileLoader/`, `Lang/` vs
   `Features/Localization/`).
 - Behaviours are separate helpers, mixed and matched per part (e.g. the Pedia mini-map = Draggable + Placement;

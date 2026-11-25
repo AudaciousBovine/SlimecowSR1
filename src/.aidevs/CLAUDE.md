@@ -41,7 +41,8 @@ Mark recent work in code so it can be reviewed:
 ## Project facts
 
 - **Project:** Slimecow, a suite of Slime Rancher 1 mods: **SlimecowCore** (hub + QoL/UI) and modules that depend on
-  it (currently SlimecowSurvival, SlimecowEcology; more planned) for SRML.
+  it (planned; Survival and Ecology were removed on 2026-11-24 to finish Core first, code in git history) for SRML.
+  Only Core is built.
   The prefix is `Slimecow`, with a lowercase c.
 - **Engine / framework / runtime:** Unity 2019.4 (Mono), SRML (targets .NET Framework 4.7.2, so the mods use `net472`),
   HarmonyLib 2.2.1 (no `PatchCategory`). Assembly-CSharp is publicized at build time by `BepInEx.AssemblyPublicizer.MSBuild`.

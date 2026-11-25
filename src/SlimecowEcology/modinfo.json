@@ -1,9 +1,0 @@
-{
-  "id": "slimecow_ecology",
-  "name": "SlimecowEcology",
-  "author": "AudaciousBovine",
-  "description": "Ecology tweaks: global slime, largo and plort scaling.",
-  "version": "0.1.0",
-  "dependencies": { "slimecow_core": "0.1.0" },
-  "load_after": [ "slimecow_core" ]
-}

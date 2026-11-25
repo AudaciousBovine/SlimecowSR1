@@ -9,11 +9,16 @@
     <ManagedPath>$(GamePath)\SlimeRancher_Data\Managed</ManagedPath>
     <SrmlPath>$(GamePath)\SRML</SrmlPath>
     <ModsPath>$(SrmlPath)\Mods</ModsPath>
+    <!-- [CHANGED] Leftover-code warnings in every build (rules in .editorconfig). Compile time only. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- [SOURCE] BepInEx.AssemblyPublicizer: common Unity-modding practice; publicizes at build time, no DLL committed. -->
     <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.1" PrivateAssets="all" />
+    <!-- [CHANGED] Microsoft's Unity analyzers: excuse Unity message methods (Awake, Update, ...) from the unused-member
+         warnings. Compile time only, nothing ships. -->
+    <PackageReference Include="Microsoft.Unity.Analyzers" Version="1.19.0" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

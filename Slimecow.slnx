@@ -1,5 +1,3 @@
-<Solution>
-  <Project Path="src/SlimecowEcology/SlimecowEcology.csproj" />
+﻿<Solution>
   <Project Path="src/SlimecowCore/SlimecowCore.csproj" />
-  <Project Path="src/SlimecowSurvival/SlimecowSurvival.csproj" />
 </Solution>

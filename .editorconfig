@@ -1,0 +1,11 @@
+root = true
+
+# [CHANGED] Leftover-code warnings on every build (Mistress, 2026-11-24): unused / unread private members,
+# unused parameters and pointless assignments show up as build warnings, so refactor leftovers can't hide.
+# [SOURCE] .NET code-style analyzers (IDE00xx), enforced in builds via EnforceCodeStyleInBuild (Directory.Build.props).
+# Unity message methods (Awake, Update, ...) are excused by Microsoft.Unity.Analyzers' suppressors.
+[*.cs]
+dotnet_diagnostic.IDE0051.severity = warning   # private member never used
+dotnet_diagnostic.IDE0052.severity = warning   # private member assigned but never read
+dotnet_diagnostic.IDE0059.severity = warning   # value assigned but never used
+dotnet_diagnostic.IDE0060.severity = warning   # parameter never used

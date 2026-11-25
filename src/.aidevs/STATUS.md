@@ -21,9 +21,16 @@ Focus: **SlimecowCore**: the system UI theme (`status/Core.md` → "System UI in
 2. **Device theme for the Slimepedia:** dark navy screen with cyan / green readouts, green ring = linked (plan).
 3. **Slimepedia step 6, extras registry**, built as the general socket pattern (plan → "UI design ... extension
    points").
-4. Missing filter icons (Mistress draws them): Slimes, Caution, Special, Zones, Wild, Ranch, Science, Gadgets,
+4. **Game sprites by name** (`UiSprites.Game`, plan → "Asset sources"; planned 2026-11-24), then Mistress's list of
+   filter → sprite name (exact / edited). Later: **Career Slimepedia** on the main menu (plan → "Slimepedia: Save
+   and Career").
+   Missing filter icons (Mistress draws them): Slimes, Caution, Special, Zones, Wild, Ranch, Science, Gadgets,
    Ranch Buildings. Contacts tab later.
-5. Other Core candidates: Copy save, in-game save data (SRML world data), modifier registry + icons on the save card,
+5. **Front-end polish:** title in layers (Slime Rancher calm, ReSlimed / Slimecow jiggle) + a real staged menu
+   entrance (plan → "Front-end polish"; planned 2026-11-24, waits for Mistress's split title art).
+6. **Slimepedia startup** (handheld boot → tablet; plan → "Slimepedia startup"), after the front-end polish.
+7. **Save modifiers** registry + first modifier "Pause during menus" (plan → "Save modifiers").
+8. Other Core candidates: Copy save, in-game save data (SRML world data), modifier registry + icons on the save card,
    gamepad bindings. Details in `status/Core.md`.
 Plan and discuss before each step; commit only when Mistress says so.
 
@@ -53,9 +60,8 @@ Rules (details in `status/Core.md`):
 |---|---|---|
 | **Core** (hub, shared API, build) | Settings, menus + polish, Save Manager, New Game / Edit Save, Continue tooltip, UI kit motion (bounce, cascade, lift), system UI in slime colours (Pink / Phosphor / Boom) done | `status/Core.md` |
 | **Core QoL** (former SlimecowQoL) | FPS Counter, new game intro skip done and tested | `status/QoL.md` |
-| **Ecology** | Slime Scaling done and tested | `status/Ecology.md` |
 | **Slimepedia** (Core) | Device rebuilt: filters + grid, entry pages, Achievements, Map inside the device, remembered state, Market (basic) done; next: extras registry | `status/Slimepedia.md` |
-| **Survival** | Crouch done and tested; needs/statuses planned | `status/Survival.md` |
+| **Ecology / Survival** | **Removed 2026-11-24** (Mistress: finish Core first; modules need a different setup). Code in git history before that date; notes kept in their status files | `status/Ecology.md`, `status/Survival.md` |
 
 ## Cross-area decisions
 

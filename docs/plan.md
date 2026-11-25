@@ -24,6 +24,18 @@ cheap to answer:
   file name only (the csproj flattens each `Assets/*` folder to `SlimecowCore.UI.<name>.png`), so a replacement
   with the same name drops in. The first SR2 file needs one `EmbeddedResource` line for `Assets\SR2\*.png`.
 - **Credit:** the mod's description says "contains art adapted from Slime Rancher 2 by Monomi Park".
+- **Game sprites by name first** (decided 2026-11-24): an SR1 sprite used unedited is not bundled; it is looked up
+  by its sprite name at runtime (Mistress has the names). Only edited or own art is bundled, to keep the DLL small.
+  - API: `UiSprites.Game(name)` (public, any module). One `Resources.FindObjectsOfTypeAll<Sprite>()` scan builds a
+    name → sprite index on the first miss; the index and remembered misses go stale on each scene load
+    (`SceneManager.sceneLoaded`), so sprites loaded later (in a save) are found then. At most one scan per scene,
+    only when asked; nothing per frame.
+  - Missing sprite: warning once per name, returns a bundled **placeholder image** (Mistress's; name to be decided).
+  - Duplicate names: first found wins, noted in the debug log. Destroyed cache entries trigger a rescan.
+  - Limit: game sprites can be tinted, re-cropped and re-sliced (`Sprite.Create` on their texture) but not pixel-
+    processed (game textures aren't readable); art needing mask / shade layers stays bundled.
+  - Slimepedia filters: bundled `Icon_Pedia_Filter_<Icon>` → game sprite by name → placeholder.
+  - Main menu: only GameContext exists, so only sprites the menu uses plus `LookupDirector` item icons are loaded.
 
 ## Mods
 Three independent mods with no shared core DLL and no runtime dependencies between them.
@@ -371,6 +383,44 @@ exact values from the icons when the themes are built):
 - **Icons:** "sticker" frame: thick white outline + soft glow behind, glow colour per category (teal vac, purple
   upgrades, red-brown gadgets, green robots).
 
+### Slimepedia: Save and Career (planned 2026-11-24)
+Vanilla keeps Slimepedia unlocks **per save** and achievements **per profile (career)**. Slimecow adds the other half
+of each:
+- **Save Slimepedia:** the in-game device as today (vanilla unlocks).
+- **Career Slimepedia:** opens **only on the main menu**; lifetime unlocks across all saves. Tabs: Codex, Tutorials,
+  Gadgets, Achievements (no Market, no Map). Tab layout likely rearranged again (Mistress).
+- **Achievements:** **Career** = vanilla's (open on the menu and in-game); **Save** = a new per-save tracker (shown
+  in-game).
+- **Career record:** our own Core JSON of unlocked entry ids, added to whenever an entry unlocks in-game. Counts
+  only what was unlocked with the mod installed (no import from older saves, no sync of an old save's existing
+  unlocks on load; automatic unlocks such as starting tutorials count; Mistress). Chosen over reading every save at
+  the menu (slow, grows with save count).
+- **Main menu limits:** no `PediaDirector` (SceneContext) there, so no entry list or entry icons; names and texts
+  come from the translation bundles, Codex item icons from `LookupDirector`, the rest via game sprites by name or
+  bundled art / placeholder (see "Asset sources").
+- Open: where `AchievementsDirector` lives (GameContext would make career achievements on the menu nearly free);
+  how the entry list is built without `PediaDirector`; the save tracker's storage (SRML world data or own file).
+
+### Slimepedia startup: handheld to tablet (planned 2026-11-24; after the front-end polish)
+- **First open in each save** plays a deliberately slow boot: a **tall handheld** modelled on the Slimepedia icon,
+  small screen, physical buttons on the body. Pressing **any** of its buttons boots it.
+- Then it **transforms into the tablet** (today's device interface). Build in steps: **B first** (stretches wider,
+  screen grows to fill the body, buttons hide), then **A's rotation** as an extra first stage (rotates
+  counterclockwise to landscape, then stretches) if wanted.
+- During the transform the screen shows only boot art (device theme: dark navy, cyan / green); the real interface
+  cascades in once the tablet is in place. Reasons: `RectMask2D` (scroll lists) doesn't clip correctly while
+  rotated, and no layout rebuilds while things stretch.
+- **Later opens in that save:** straight to the tablet. **Each opening path** (Slimepedia key, map key, "new entry"
+  popups) gets its own sequence variant.
+- Esc during startup closes the device; the boot isn't marked done, so it plays again next time.
+- **Setting:** Interface → "Skip Slimepedia startup".
+- **Stored:** "booted" flag in the per-game save info file (`<game>.slimecow.json`), not SRML world data.
+- **Art (Mistress):** existing interface frames plus extras: handheld body (9-slice, so it stretches without
+  warping corners), separate buttons, screen bezel, and **glass overlays** (layered images with alpha over the
+  screen; no shader). Overlays don't take clicks (`raycastTarget` off).
+- [PERFORMANCE] Casing size / rotation animated for about 1 s, per frame only then; the interface is built once
+  afterwards. Overlays add a little overdraw only.
+
 ### Spending: more upgrades
 - Personal: ~~deeper tiers of vanilla upgrades~~ **superseded by Gear: equipment and modules** (crouch jump,
   jetpack launch etc. become modules).
@@ -548,6 +598,109 @@ from vanilla.
   callback); in-game Slimecow state in SRML's world data (`SaveRegistry` delegates), which travels with each save.
 - **Settings controls:** mostly sliders. The settings UI is rebuilt to support more element types.
 - **Popups:** smaller, or re-anchored, or a compact notification style instead of the big info panel.
+
+#### Front-end polish: title in parts + menu entrance (planned 2026-11-24)
+- **Title layers:** **"Slime Rancher"** = the game's own TitleImage (`logoTitle`), left in place (no swap any more);
+  **"ReSlimed" header** and **"Slimecow" signature** = bundled add-ons (Mistress's art, separate trimmed images)
+  laid over it as children. Positions are **tuned live** (temporary debug settings: offset x / y and scale per
+  add-on, applied on change), then saved as named constants and the tuning settings removed. The old whole-title
+  images (`UI_Title_Slimecow`, `UI_Title_Reslimed`) are deleted then.
+- **Settings:** two toggles, **Slimecow signature** and **ReSlimed header** (on / off), replacing the Title choice.
+  Old `title` values map once (Slimecow → signature on, ReSlimed → header on), so existing settings keep their look.
+- **Motion:** Slime Rancher: **menu bounce on hover** (`KitBounce`), no intro (the game shows it). ReSlimed /
+  Slimecow **spawn in jiggly** and **jiggle on hover**: squash and stretch (x / y out of phase, settling), a squash
+  mode added to `KitBounce` rather than a new component. Hover area = image rect (alpha hit tests need readable
+  textures). Per frame only while a part animates.
+- **Menu entrance** (Mistress's sequence):
+  1. *Game (can't change):* loading image, Slime Rancher title pops in a few seconds later.
+  2. Our cover takes over with the identical image (logo stays above it, as today).
+  3. Wait ~1 s extra for things to initialise (today `MinSeconds` 0.5).
+  4. The cover fades out into the menu scene: the animated 3D menu or the chosen static image (today 0.25 s, too
+     short to read as a fade; start at **0.75 s**, tune live).
+  5. Slimecow jiggles in, **then** ReSlimed (one at a time), then the menu buttons cascade (and the language
+     selector). A disabled add-on is skipped without leaving a gap in the timing.
+  - Static background = the loading image itself: the fade has nothing to show, by design.
+- **Button placement per background** (decided 2026-11-24, option B): Animated (Beatrix on the left, as today) and
+  Static images each have their **own placement set** (anchor, scale, offset X / Y). Animated keeps the existing
+  `menuButtons*` keys, so stored settings are unchanged; Static gets new `menuButtonsStatic*` keys. Two
+  `PlacementSettings` (already reusable); the column's `MenuPlacement` follows whichever set matches the current
+  background and re-applies when the background changes. Settings sections "Menu Buttons (Animated)" / "Menu
+  Buttons (Static)". Rejected: one set with a background-dependent anchor (a nudge tuned for one layout would carry
+  to the other).
+- **Layout files (Mistress, 2026-11-24; direction, details later):** each menu layout (Animated, Static) as a data
+  file of positions (reference px at 1920×1080) tuned live, instead of positions computed in code; picking a
+  background swaps the layout. Saving own presets belongs to themes. Open: where the files live, whether the
+  placement settings stay as nudges, the tuning workflow. If adopted, the title-relative maths below is not needed.
+- **Title-relative layout** (Mistress, 2026-11-24; may be replaced by layout files):
+  - Animated: column centred horizontally on the screen, vertically centred between the title's bottom and the
+    screen's bottom (default anchor Center).
+  - Static: column's left edge on the title's left edge, same vertical centring. New anchor choice **Auto** (the
+    Static default) = this rule; Left / Center / Right stay as choices.
+  - Offsets and scale stay as nudges on top of the rule.
+  - `MenuPlacement` gains an optional **reference area** given by the owner (here: title bottom → screen bottom,
+    left side = title's left edge), instead of bottom-only placement. Recomputed on menu load, setting change and
+    resize (`OnRectTransformDimensionsChange` on the menu canvas: an event, nothing per frame).
+  - **Title edge:** the game's logo has transparent margins and its pixels can't be read, so the visible lettering's
+    edges are a tuned inset: temporary debug settings plus a `[TEMPORARY]` outline drawn on the computed edge, tuned
+    live, then saved as constants.
+- **Language selector:** the **same spot in every menu and mode**: bottom right, just above the version text
+  (other menus keep that same spot even without the version text). Replaces its anchor default (Left).
+
+### Slimepedia as an overlay + own Map (planned 2026-11-24)
+- **Overlay, not a menu:** the device becomes our own canvas (no `BaseUI`, no `UIInputLocker`), with our own rules:
+  modifier "Pause during menus" on = it pauses time and blocks input itself (vanilla feel); off = movement, jump
+  and jetpack work, camera look / vacpack / gadgets off, cursor free for the UI (see "Save modifiers").
+- **Own Map, rebuilt** (replaces borrowing `MapUI`, which is a vanilla menu and has no room for the extras):
+  - **Zone hover** (Mistress): each zone's **fog overlay** (shown until the zone is discovered) is kept, invisible
+    when discovered but still hoverable, so it identifies the zone under the mouse. The fog textures aren't readable,
+    so a rectangle test would mix up overlapping zones: once at build, each fog sprite is read back into a small
+    readable mask (GPU copy), and hover becomes one pixel lookup per mouse move. Alternatives (Core research):
+    invert MapUI's world→map maths and ask the game's zone system, or a painted zone mask.
+  - **Minimise to a mini-map** (Mistress): the device shrinks into a HUD widget that the player places in any
+    corner / spot; it shows the map around the player while playing normally (not a menu, normal input). Uses the
+    HUD socket idea. [PERFORMANCE] per frame while shown: player marker and map scroll (a few rect writes, no
+    allocations); map images static.
+  - Placement: **dragged into place** (Mistress).
+- **Alt = swap mouse focus while held** (Mistress), one rule for both modes:
+  - **HUD mode** (playing, device minimised or closed): holding Alt shows the cursor, lets you interact with HUD
+    widgets (e.g. drag the mini-map) and stops the camera.
+  - **Device mode** (device open): holding Alt hides the cursor and enables camera look and gadget controls.
+  - Release restores the mode's normal state. Focus loss (Alt+Tab) must reset it (`OnApplicationFocus`), or the
+    release is never seen and the state sticks.
+  - Alt is a **rebindable key** in our controls page (the game doesn't use Alt). In device mode it also enables the
+    **vacpack**.
+  - **Modifier "Pause during menus" on:** all input is locked, as in the regular pause (Alt does nothing); the
+    device opens on the pause layer (below).
+- **Pause layer** (Mistress, decided 2026-11-24): the game's pause screen becomes one shared **pause layer**
+  that freezes the game, locks gameplay input and allows menu input; what's drawn on it depends on the context:
+  - **Esc:** our pause menu buttons. The vanilla button column is **kept and only hidden** in other contexts, so
+    buttons other SRML mods add to the pause menu still show.
+  - **Paused interface** ("Pause during menus" on): the interface that was opened (e.g. the Slimepedia overlay).
+  - **Esc closes the top window first** (Settings, Save Manager, … as now); Esc on the layer's base content
+    unpauses and closes everything. From the paused Slimepedia, a second Esc opens the pause menu.
+  - **Core API:** modules open their own paused interfaces on the layer (socket principle). The only pause owner
+    is the game's own pause, reused.
+  - Modifier off: the Slimepedia doesn't use the layer (overlay with walking). Other vanilla interfaces (market,
+    plots) pause through their own code and need their own skip when the modifier is off.
+- Open: mini-map orientation (north-up or turning with the camera), zoom and size; how it's minimised / restored;
+  what else from the device can minimise.
+
+### Save modifiers (planned 2026-11-24)
+- **Registry in Core:** id, label, description, icon, default, editable after creation. Core's own modifiers
+  register through it like modules' (socket principle). New Game shows them as a section, Edit Save shows the
+  editable ones, save cards show an icon per modifier that differs from its default.
+- **Stored** in the per-game save info file (`<game>.slimecow.json`, readable on the main menu); a missing field
+  = the default (old saves load).
+- **First modifier: "Pause during menus"** (bool, default true = vanilla; editable in Edit Save). Vanilla pauses at
+  every menu. Off: **non-system menus** (the interfaces: Slimepedia device, map, object UIs such as market, plots,
+  upgrades, refinery) no longer pause, so the world keeps running. **System menus** (pause menu and its windows)
+  always pause. Hook: where vanilla pauses on UI open (likely `BaseUI` → `TimeDirector`; check the DLL first), a
+  prefix that skips it when the modifier is off. One bool check per menu open, nothing per frame.
+  - **Walking with the Slimepedia open** (Mistress; only the Slimepedia device, which includes its Map tab): with
+    the modifier off, movement keys and jump work while it's open. The **camera stays still** (the mouse belongs to
+    the UI); **vacpack and gadgets are disabled** while it's open. The device keeps covering the screen: not seeing
+    where you go is the trade-off. Other non-system menus don't pause but still block movement.
+- Open: the save-card icon (Mistress's art?).
 
 ### Game modes (decided 2026-11-21)
 - Vanilla: **Casual**, **Adventure**, **Rush**. New: **Survival** (Adventure + survival mechanics),

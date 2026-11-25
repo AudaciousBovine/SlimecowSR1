@@ -72,7 +72,7 @@ SlimecowCore/
     TitleScreenProfiles/             StaticDaySynch, StaticSlimeRancher, SceneSlimeRancher, SceneVanilla
     SystemMenuProfiles/              SystemMenuVanilla, SystemMenuPinkSlime, SystemMenuDarkmode, ... (= themes)
   UI/
-    UIStyle/                         the look: UiStyle, UiSprites, GameFonts
+    UIStyle/                         the look: UiStyle, UiSprites
     UIElements/                      single pieces: button, label, slider, checkbox, ...
     UIComponents/                    built from elements: scroll panel, tab bar, card, language selector, ...
     UIMenus/                         actual menus: Settings, Save Manager, Slimepedia, ...
@@ -81,7 +81,8 @@ SlimecowCore/
   Foundation/
     TitleScreen/                     TitleTransition, TitleImage, TitleScene, TitleBackground, TitleButtons
     Debug/                           UiDump
-    GameLookups/                     what the game already has, by name: GameText, game sprites by name
+    GameLookups/                     what the game already has, by name, Vanilla-prefixed: VanillaText (was
+                                     GameText), VanillaFonts (was GameFonts), VanillaSprites (game sprites by name)
     FeatureSystem/                   FeatureBase, IFeature, IPreLoadFeature, FeatureRegistry
     Logging/                         ModLog
     Input/                           MenuKey (template), MenuKeys (Back, Proceed, Delete)

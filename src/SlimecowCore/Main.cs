@@ -10,14 +10,20 @@ namespace SlimecowCore
     // [PERFORMANCE] No Update override, so nothing runs per frame.
     public class Main : ModEntryPoint
     {
+        /// <summary>Core's own logger (Core helpers log through it).</summary>
+        internal static ModLog Log;
+
         public override void PreLoad()
         {
+            // [CHANGED] Logging back first (Foundation/Logging).
+            // [TEMPORARY] Debug on until SettingsData is back and reads the debugLogging setting again.
+            Log = new ModLog(ConsoleInstance, true);
         }
 
         public override void PostLoad()
         {
-            // [TEMPORARY] Until Foundation/Logging (ModLog) is back: shows the bare mod loaded.
-            ConsoleInstance.Log("Loaded (restructure: vanilla start).");
+            Log.Info("Loaded.");
+            Log.Debug("Restructure: Foundation/Logging only.");
         }
     }
 }

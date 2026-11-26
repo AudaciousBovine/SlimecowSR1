@@ -41,15 +41,21 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   `SlimeColors` dropped; state colours → `UIStateColoring` (derived or explicit; setup step, component only for
   multi-graphic controls); controls name their job, the theme picks the colour; one fixed lighten / darken set;
   surfaces derived by default, overridable; outlines → `UIOutline` add-on; one-element sizes live with the element.
-  Open: how vanilla sprites are found (measure first); `TitleSlimecow` rename (was TitleLogo) to confirm.
+  Open: `TitleSlimecow` rename (was TitleLogo) to confirm.
+- `Foundation/TitleScreen/TitleTransition` (was MenuCover), **tested in game**: starts in `Main.Load`, covers with the
+  game's loading picture, fades once the MainMenu scene is loaded (it already is at `Load`: SRML loads mods inside
+  that scene's load, so its `sceneLoaded` never reaches us). No logo lift yet (Mistress: the title vanishing shows
+  when it happens). Open: also on return to the menu from a save (Mistress decides later).
+- `Foundation/GameLookups/VanillaSprites` (LoadingImage from the LoadingUI template, no scan); the sprite library's
+  source is bundled **or** vanilla (the old "game's as backup" left out for now); first entry `LoadingImage`.
+- `UI/UIBehaviors/`: `UIImageFit` (Fill / Fit), `UIStretch` (pin to parent edges, was Kit.Fill).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
-1. `TitleTransition` (was MenuCover): the first visible piece. Its sprites / colours / sizes come back from the
-   leftovers files as it needs them.
-2. The elements / behaviors the title buttons need (incl. `UIStateColoring`, `UIOutline`, the colour preset
-   library), then the rest of `Foundation/TitleScreen/`.
-3. Later: FeatureSystem (with the first feature), `MenuKey` / `MenuKeys` naming (decide when we get there),
+1. The elements / behaviors the title buttons need (incl. `UIStateColoring`, `UIOutline`, the colour preset
+   library), then the rest of `Foundation/TitleScreen/` (logo lift returns with the title pieces). Sprites /
+   colours / sizes come back from the leftovers files as each piece needs them.
+2. Later: FeatureSystem (with the first feature), `MenuKey` / `MenuKeys` naming (decide when we get there),
    `ColorPresetLibrary` (built-ins → Profiles data; groups + hidden), setting pages, the rest.
 Old cleanup findings (dead code, stale comments, the `GameFonts` per-call scan) are handled per file as it comes back.
 

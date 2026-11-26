@@ -186,8 +186,6 @@ namespace SlimecowCore
                 if (_jiggleDelay > 0f) return true;
                 _jiggleDelay = -1f;
                 _velocity -= _jigglePush;
-                // [TEMPORARY] frame number to check the startup timing (with TitleTransition's lines)
-                if (Main.Log.DebugEnabled) Main.Log.Debug($"UIBounce: '{name}' jiggles at frame {Time.frameCount}.");
             }
             return false;
         }

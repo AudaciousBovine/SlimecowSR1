@@ -64,7 +64,6 @@ namespace SlimecowCore
                 AddPicture(root.transform).raycastTarget = true;
                 _cover = root.AddComponent<Cover>();
                 _cover.Begin(VanillaTitle.TitleCanvas(), VanillaTitle.VersionText());
-                if (Main.Log.DebugEnabled) Main.Log.Debug($"TitleTransition: shown at frame {Time.frameCount}."); // [TEMPORARY] frame
             }
             catch (Exception e) { Main.Log.Error("TitleTransition: showing failed: " + e); }
         }
@@ -161,8 +160,6 @@ namespace SlimecowCore
                     yield return null;
                     held += UIMotion.FrameStep;
                 }
-                // [TEMPORARY] frame numbers to check the startup timing (with UIBounce's jiggle line)
-                if (Main.Log.DebugEnabled) Main.Log.Debug($"TitleTransition: fade starts at frame {Time.frameCount}.");
                 float t = 0f;
                 while (t < FadeSeconds)
                 {
@@ -173,7 +170,6 @@ namespace SlimecowCore
                     yield return null;
                 }
                 Restore();
-                if (Main.Log.DebugEnabled) Main.Log.Debug($"TitleTransition: faded at frame {Time.frameCount}."); // [TEMPORARY]
                 RaiseFaded();
                 Destroy(gameObject);
             }

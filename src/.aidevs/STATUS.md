@@ -44,8 +44,10 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   Open: `TitleSlimecow` rename (was TitleLogo) to confirm.
 - `Foundation/TitleScreen/TitleTransition` (was MenuCover), **tested in game**: starts in `Main.Load`, covers with the
   game's loading picture, fades once the MainMenu scene is loaded (it already is at `Load`: SRML loads mods inside
-  that scene's load, so its `sceneLoaded` never reaches us). No logo lift yet (Mistress: the title vanishing shows
-  when it happens). Open: also on return to the menu from a save (Mistress decides later).
+  that scene's load, so its `sceneLoaded` never reaches us). Drawn **behind** the game's logo (TitleUI -1) and
+  buttons (MainMenuUI 0) at -2 (Mistress, 2026-11-26): the real logo never moves, no lift or copy needed; the
+  buttons may show on top briefly (fine, replaced later); the version text only appears with the menu anyway.
+  Open: also on return to the menu from a save (Mistress decides later).
 - `Foundation/GameLookups/VanillaSprites` (LoadingImage from the LoadingUI template, no scan); the sprite library's
   source is bundled **or** vanilla (the old "game's as backup" left out for now); first entry `LoadingImage`.
 - `UI/UIBehaviors/`: `UIImageFit` (Fill / Fit), `UIStretch` (pin to parent edges, was Kit.Fill).
@@ -53,7 +55,7 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
 
 **Next (path to the title screen):**
 1. The elements / behaviors the title buttons need (incl. `UIStateColoring`, `UIOutline`, the colour preset
-   library), then the rest of `Foundation/TitleScreen/` (logo lift returns with the title pieces). Sprites /
+   library), then the rest of `Foundation/TitleScreen/`. Sprites /
    colours / sizes come back from the leftovers files as each piece needs them.
 2. Later: FeatureSystem (with the first feature), `MenuKey` / `MenuKeys` naming (decide when we get there),
    `ColorPresetLibrary` (built-ins → Profiles data; groups + hidden), setting pages, the rest.

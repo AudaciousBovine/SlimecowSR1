@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace SlimecowCore
 {
     // The first thing Core does (Mistress): the moment we're initialized, an identical copy of the game's loading
-    // picture covers the screen; once the main menu scene has loaded it fades out. Our title changes happen hidden
-    // behind it. Startup only for now (returning to the menu from a save: Mistress decides after seeing it).
+    // picture goes behind the game's logo and menu (over the 3D scene); once the main menu scene has loaded it fades
+    // out. Startup only for now (returning to the menu from a save: Mistress decides after seeing it).
     // [CHANGED] Restructure (2026-11-25): moved to Foundation/TitleScreen and renamed TitleTransition (was MenuCover);
     // namespace SlimecowCore. Starts from Main.Load and hides itself on the MainMenu scene load (was shown / hidden by
     // the menu buttons). The picture comes from UISpriteLibrary (vanilla LoadingImage); crop-to-fill via UIImageFit,
@@ -25,7 +25,10 @@ namespace SlimecowCore
         private const string RootName = "Slimecow Title Transition";
         private const string PictureName = "Picture";
         private const string MainMenuScene = "MainMenu";
-        private const int SortingOrder = 1000;      // above the game's LoadingUI (999)
+        // [CHANGED] Behind the game's TitleUI (-1, logo + version text) and MainMenuUI (0, buttons), over the 3D menu
+        // scene (Mistress, 2026-11-26): the real logo never moves; the buttons may show on top briefly (fine, they're
+        // replaced later). Was 1000 (over everything, logo hidden).
+        private const int SortingOrder = -2;
         private const float MinSeconds = 0.5f;      // Mistress: no blink on fast loads
         internal const float FadeSeconds = 0.25f;   // Mistress (internal: title pieces can time their intro to it)
         private const float TimeoutSeconds = 5f;    // hide anyway if the main menu never reports in
@@ -92,8 +95,7 @@ namespace SlimecowCore
                 UnityEngine.Object.DontDestroyOnLoad(root); // made while the menu scene loads: must survive the switch
                 var canvas = root.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = SortingOrder;
-                root.AddComponent<GraphicRaycaster>(); // swallows clicks meant for the menu below
+                canvas.sortingOrder = SortingOrder; // no raycaster: the menu is above it now, nothing to block
                 AddPicture(root.transform);
                 _cover = root.AddComponent<Cover>();
                 _cover.Begin();

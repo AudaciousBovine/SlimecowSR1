@@ -49,8 +49,8 @@ Old cleanup findings (dead code, stale comments, the `GameFonts` per-call scan) 
 ## Core v1 scope (designed 2026-11-25, after the restructure)
 
 Mistress set Core v1 in a theorising session: upgrades list + shop, Slimepedia keys, HUD (12 HUDs on a shared
-base), ranch interfaces, world hologram spots, map icons / filters, hardcore. Details: `docs/plan.md` → "Roadmap"
-item 7. The restructure comes first.
+base), ranch interfaces, world hologram spots, map icons / filters, hardcore. Details: `docs/design.md` (theorising
+sessions write there; `docs/plan.md` keeps pointers). The restructure comes first.
 
 ## Before the restructure (still the backlog)
 

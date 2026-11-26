@@ -3,6 +3,32 @@
 Theorising sessions write here; `docs/plan.md` holds the architecture and older notes (with pointers to this
 file). Moved out of the plan on 2026-11-25 so two sessions don't write to the same file.
 
+## Theorising status (start here)
+_Last updated: 2026-11-26. Theorising sessions read this instead of `STATUS.md` (which is for building) and
+update it at the end of each session._
+
+**How we work:** Mistress designs, I listen: short notes ("Noted"), small numbered suggestions and questions,
+answer her questions first. Write decisions here as they land; commit only when she says, and only this file
+(`git commit -- docs/design.md`; another session may be working in the same repo). Game code questions:
+reflection scripts (CLAUDE.md → "Getting a type's real API").
+
+**Designed (2026-11-25/26):** Core v1 scope; Upgrades (method 2); Slimepedia keys, tab layout, Contacts tab;
+HUD (shared base + 12 HUDs, draw / stow on R, Rancher and Settings tabs); Ranch interfaces + the Ranch station
+Overview; World hologram spots; Map icons / filters / custom icons; Mini-map; New Game (Ship theme, game mode /
+difficulty split, Hardcore checkbox, names) and Load Game (Save Manager, device look); Sandbox (research +
+targeted removal + vault unlock); Hardcore (`docs/plan.md` → "Game modes", now superseded by the split here).
+
+**Open (pick up here):**
+1. New Game: the console / flight-plan layout (ideas only), the special loading screen, the Save Manager's
+   device look.
+2. Translation feature (English only; add-ons translate): its own design.
+3. Mini-map: ranch area images on the ranch (maybe).
+4. Map: which new icons and their art (Mistress decides).
+5. Action slots: when they slide out (comes from another mod).
+6. Upgrades: the purchase menu facelift (not theorised yet).
+7. Runtime checks when built: Sandbox journal progress values, the Glass Desert teleporter's progress, whether
+   SR1 unloads far ranch areas, which vanilla modes set `suppressStory`, vanilla profit total.
+
 ## Core v1 scope
 Scope set by Mistress, 2026-11-25. Comes **after the Core restructure** (`STATUS.md` → "start here"). Designs in the sections named (all in this file unless noted):
 - **Upgrades:** bought upgrades listed on the Rancher tab (vanilla + other mods) and a freshened purchase menu

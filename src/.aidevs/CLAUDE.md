@@ -60,7 +60,8 @@ Mark recent work in code so it can be reviewed:
   - Game: `D:\Steam\steamapps\common\Slime Rancher`. Builds deploy flat into `SRML/Mods/`; pass `-p:ModsPath=none` to skip.
 - **Design doc:** `docs/plan.md` — the source of truth for the architecture. Check it before proposing structure changes.
   **Theorising sessions** (feature design with Mistress) write to `docs/design.md` instead (Core v1 scope, HUD,
-  ranch interfaces, …); `plan.md` keeps pointers to it.
+  ranch interfaces, …); `plan.md` keeps pointers to it. A theorising session starts from `docs/design.md` →
+  "Theorising status", not `STATUS.md`.
 - **Status:** `STATUS.md` is the short overview (loaded every session). Larger areas can have their own status file
   under `status/<Area>.md`. Read the file for the area being worked on; at the end of a slice update it, then the
   overview's one-liner. Details live in one place only.

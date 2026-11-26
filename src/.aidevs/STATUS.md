@@ -5,7 +5,7 @@ live in each area's own status file (below); read the one for the area being wor
 session): update that area's file, then the one-liners here. Facts live in one place only: here is a summary and a
 pointer, never the details.
 
-_Last updated: 2026-11-25 (Question numbers restart at 1 each session; Q-numbers in the status files are
+_Last updated: 2026-11-26 (Question numbers restart at 1 each session; Q-numbers in the status files are
 history)_
 
 ---
@@ -93,6 +93,8 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
+0. **Start here next session:** ask Mistress which comes first: the language selector's own canvas (so it shows in
+   other menus) or its popup list (bubble-styled). Then the items below.
 1. The elements / behaviors the title buttons need (incl. `UIStateColoring`, `UIOutline`, the colour preset
    library), then the rest of `Foundation/TitleScreen/`. Sprites /
    colours / sizes come back from the leftovers files as each piece needs them.

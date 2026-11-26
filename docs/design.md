@@ -190,7 +190,27 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
 - **Load Game** stays the **Save Manager** (saves are saves, no themed name; "Career" keeps its plan meaning:
   the profile-wide side). Only the **menu style** is themed: more of a **device look**, possibly in the ship's
   colours.
-- Our own text (playful labels) goes through **our own translation feature**.
+- Our own text (playful labels) goes through **our own translation feature** (its own design later).
+- **Special loading screen:** e.g. the ship flying toward the planet (Mistress's ship images), building on the
+  existing loading cover.
+- **Game mode and difficulty are split** (replaces the single mode list in `docs/plan.md` → "Game modes"):
+
+  | Game mode | | Difficulty | |
+  |---|---|---|---|
+  | **Story** | vanilla | **Casual** | vanilla |
+  | **Sandbox** | story disabled | **Adventure** | vanilla |
+  | **Rush** | vanilla | **Survival** | from the Survival module |
+
+  A **Hardcore checkbox** switches the difficulty icons to their hardcore versions; it's **disabled on Casual**.
+  - Any game mode combines with any difficulty (e.g. Survival Rush).
+  - **Sandbox** turns off **Casey's mail** and the **story ending**; the story triggers get a deeper look when
+    built, to see what else to alter or skip so it feels polished.
+  - A locked Hardcore save is unlocked by **unticking Hardcore** in Edit Save (hold to confirm); lowering the
+    difficulty is separate.
+- **Names:** fields for the character's **first and last name**, and the **partner's name** in Story. They
+  change in-game text (names substituted into the game's text).
+- **Language:** the mod is **English only**; other people make translation add-ons (through our translation
+  feature).
 
 ## Ranch station Overview
 _Theorising, Mistress, 2026-11-25._

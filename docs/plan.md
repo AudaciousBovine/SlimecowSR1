@@ -209,7 +209,8 @@ Rules:
 7. **Core v1** (scope set by Mistress, 2026-11-25; designs in the sections named):
    - **Upgrades:** bought upgrades listed on the Rancher tab (vanilla + other mods) and a freshened purchase menu
      ("Upgrades: Core's part vs the gear module").
-   - **Slimepedia keys:** Tab opens the last page, per-tab shortcuts, rebindable ("Slimepedia keys").
+   - **Slimepedia keys + tabs:** Tab opens the last page, per-tab shortcuts, rebindable; player tab layout;
+     Contacts tab with the Range Exchange section ("Slimepedia keys", "Tab layout", "Contacts tab").
    - **HUD:** the shared base + Vitals, Effects, Action slots, Devices, Tracker, Status bar, Info, Zone, Pedia,
      Compass, Notifications, Overlay; draw / stow on R; Pedia Rancher (C) and Settings tabs ("HUD").
    - **Ranch interfaces:** Ranch station, Purchase station, Contacts screen, expansion terminals, Home station,
@@ -305,7 +306,7 @@ only a button open the **Pedia in linked mode**.
 |---|---|---|
 | **Personal upgrade terminal** (ranch centre) | **Ranch station**: the central ranch interface, a ranch summary + ranch upgrades | Themed screen. Tabs per category, using the Pedia's tab socket system (modules add tabs / sections, e.g. ranch expansions). Summary: slime count (game's ranch tracking), corrals / gardens, expansions bought, maybe profit (vanilla total or our own per-save tracking: investigate when built) |
 | **Station beside the market** | **Purchase station**: the universal shop (= the planned "Market" station) | Themed screen. All personal items and upgrades are bought here (personal upgrades move here); modules add tabs |
-| **Range Exchange** (ranch front) | **Contacts screen**: contracts, exchanges; most NPC interaction happens here | Themed screen |
+| **Range Exchange** (ranch front) | **Contacts screen**: contracts, exchanges; most NPC interaction happens here | Themed screen. Core v1: the vanilla exchange **restyled**; contacts come from a module. Remote view: the Pedia **Contacts tab** |
 | **Expansion unlock terminals** | Restyled; at first only the **expansion barrier** | Sockets for upgrades from another module; more features as modules add them |
 | **Plots** (corrals, gardens, silos …) | Button only → **Pedia, linked mode** | |
 | **Ranch house door** (vanilla menu: 3D character scene + Sleep, 7Zee Rewards Club, Secret Styles) | **Home station** (was the planned "House" station) | A new interface; home upgrades plug in here. Keeps the 3D character scene (for now) |
@@ -935,6 +936,12 @@ from vanilla.
   - **Tab is ignored while Alt is held** (Alt + Tab is Windows' window switch).
   - All keys are **rebindable** (our controls page); module tabs bring their own default key.
   - Crouch (Survival) is **Ctrl**, so C stays free.
+- **Tab layout** (Mistress, 2026-11-25): the player picks the **side** (left, right, top, bottom) and puts each
+  tab in one of **three alignment groups** (start, centre, end). Arranged by **dragging tabs** in an **edit mode**
+  turned on from the Pedia **Settings** tab. Tabs can be **hidden**, except **Settings**.
+- **Contacts tab** (Core v1): a **Range Exchange section** shows each request **read-only** with its **timer** and
+  **requested items** (delivering still happens at the Range Exchange). **Track** adds it to the Tracker HUD
+  (timer, items, amounts). More contact features (more contacts, an Economy-type module) slot in as sections.
 - The mini-map is one view of the **Pedia HUD** (see "HUD", 2026-11-25), which answers "what else can minimise":
   any tab with a mini view.
 - **Icons, filters, custom icons** (Mistress, 2026-11-25):

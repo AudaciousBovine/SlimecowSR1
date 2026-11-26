@@ -124,6 +124,33 @@ Rules:
   applies it, reading the active profile once into plain fields (no per-use lookups).
 - `Experimental/` code runs only while debug logging is on. STATUS lists what is in there.
 - Leftovers like `UiTemplates` are sorted chunk by chunk during the refactor.
+- **Colours and state colouring** (Mistress, 2026-11-25):
+  - A colour is just a colour in code. "Pink Slime", "Boom Slime", ... are only preset **names** in the colour
+    picker (built-in presets = the slime bases, replacing the stale vanilla blues).
+  - Control state colours are a behavior, `UIStateColoring` (buttons, sliders, dropdowns, fields), in
+    `UI/UIBehaviors/`. Per control:
+    **derived** (a base colour; hover / pressed / disabled from the standard lighten / darken) or **explicit**
+    (given colours per state; vanilla's grey tints are just an explicit set). It fills Unity's `ColorBlock` once
+    at build; Unity switches states itself, nothing per frame. Only controls that colour **several graphics**
+    (e.g. the tab's white outline, the keycap inside a hold button) get an attached component, which reacts to
+    state changes (never per frame).
+  - A control names its **job** (role: surface, control, action, danger, ...), never a colour; the active theme
+    maps roles to colours.
+  - Derived states use **one fixed set of lighten / darken amounts** for now (may move into themes if dark mode
+    needs it).
+  - Screen-specific colours (device body / screen, filter modes, market trend, picker channels, intro hint,
+    map card, ...) are **built-in colour presets** too; their menus look them up once when they are built.
+  - Presets have a **group** (e.g. Slimes, Device, Basic; the picker shows them in sections) and can be **hidden**
+    from the picker (screen-only colours like the market trend stay stored but aren't offered).
+  - Sizes / timings used by one element or behavior live **with that element** (checkbox size, keycap sizes,
+    bounce amounts, tooltip draw order, ...). `UIStyle` keeps only what many share.
+  - Outlines are an add-on, `UIOutline` (`UI/UIBehaviors/`), for windows, panels, buttons, tooltips, ...
+    Options: colour role, width (window 6, tab 3), when (always / only while selected). One extra image just
+    behind the part, slightly bigger (the part isn't rebuilt); nothing per frame.
+  - Surfaces work the same way: panel and row colours are **derived from the window colour by default**, and a
+    theme **can set them explicitly** instead.
+  - The old `SlimeColors` struct is **dropped** (duplicated `ColorBlock`, misnamed); `ColorStates` and the
+    `Apply…Transition` methods fold into the behavior.
 
 ## SRML patterns (from decompiling VacBack/BackpackMod)
 - **Entry point:** `ModEntryPoint` with `PreLoad()`, `Load()`, `PostLoad()` and `Update()`.
@@ -184,7 +211,7 @@ Rules:
      ("Upgrades: Core's part vs the gear module").
    - **Slimepedia keys:** Tab opens the last page, per-tab shortcuts, rebindable ("Slimepedia keys").
    - **HUD:** the shared base + Vitals, Effects, Action slots, Devices, Tracker, Status bar, Info, Zone, Pedia,
-     Compass, Overlay; draw / stow on R; Pedia Rancher (C) and Settings tabs ("HUD").
+     Compass, Notifications, Overlay; draw / stow on R; Pedia Rancher (C) and Settings tabs ("HUD").
    - **Ranch interfaces:** Ranch station, Purchase station, Contacts screen, expansion terminals, Home station,
      plots via Pedia linked mode ("Ranch interfaces").
    - **World hologram spots:** map nodes → Pedia Map; journals → information tab, hologram off once collected
@@ -424,7 +451,8 @@ themed later, e.g. from Slimepedia vocabulary (Plortonomics, Slimeology, Rancher
 ### UI
 - Scale, colour and position individual **HUD** elements (full design: "HUD", 2026-11-25).
 - Tame **notification popups** (they take up too much screen and are annoying every new game): per-category
-  on/off, size, position, duration, grouping. Needs a look at the game's popup code.
+  on/off, size, position, duration, grouping. Needs a look at the game's popup code. (Designed 2026-11-25: the
+  Notifications HUD in "HUD".)
 - Debug tool to dump the UI hierarchy for finding element names.
 - Colour caveat: tinting multiplies the sprite colour; white/grey sprites recolour cleanly.
 
@@ -578,6 +606,7 @@ vac slots (bottom middle); hover info (top right); day, time, mail (top left).
 | **Zone** | The current zone (no made-up areas); **zone progress**: Gordos, treasure pods, slime keys, slime doors; a second display (Alt + click): slimes / food / resources seen there | Updates only on a zone change. Alt + click cycles the display. "Seen in this zone" is our own per-save tracking. Pedia upgrade or standard, per game mode |
 | **Pedia** | A mini Slimepedia that stays on the HUD after closing: status, **mini-map**, whole market … | Opens on the last tab; Alt + click changes it; **Alt + right-click locks** it to a tab (also in Pedia Settings). Each tab offers an optional mini view (hook). Turned on in Pedia Settings |
 | **Compass** | A strip showing your facing, with the map icons you've unlocked and tracked on it (the common open-world compass, e.g. Skyrim) | Same marker layers as our Map (Map socket); tracking from the Map or the Tracker; a **home** marker replaces the radar. Settings: distance under tracked markers, above / below arrow. **Per frame while shown** (cheap: strip scroll + marker rects, no allocations; skipped when you didn't turn or move; far markers capped). Survival: a Pedia upgrade |
+| **Notifications** | Replaces **all** vanilla popups (unlocks, tutorials, …). Small, like a Pedia notification: icon, title, short description ("Pink Slime added to Pedia") + "press Tab to view" | While one shows, **Tab opens its page**. Stack up to a limit, then **queue**; each has a display timer (keeps running while the Pedia or a menu is open). Tutorials open their tutorial page the same way. Hook: modules send their own (icon, title, text, target page). Settings in **Pedia Settings**: stack limit, display time, category on / off. Pedia **history**: unlocks in order with a **"new" symbol** that clears when the page is opened |
 | **Overlay** | Full-screen effects: vignette, blindness, heat wobble, ice creeping in when cold, red edges when injured | Not movable; show / hide. Modules register an overlay and set its strength (0–1). Edge images are cheap (fade on change); wobble / blur needs a shader (GPU cost per frame while active; may need the Unity editor). Vanilla's own effects: decided per effect |
 
 **Draw / stow the vac gun:** key **R** (removed from vanilla's radar binding, radar entry hidden in controls; our

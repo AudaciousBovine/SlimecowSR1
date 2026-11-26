@@ -89,12 +89,20 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   white `UI_Icon_Language` globe and `UI_Icon_DropdownArrow` (Assets/UI). `UIBubbleButton` works on dropdowns too
   (MeshDropdownStyler off, popup list text keeps its colour). **Bubble padding rule (Mistress):** `UIBubbleButton.Pad`:
   16 from each round end, 4 between icons and text, long text auto-shrinks to min 14; every bubble uses it.
-  `VanillaMainMenu.LanguageDropdown()`. **Next:** its own canvas so it shows in other menus; its popup list.
+  `VanillaMainMenu.LanguageDropdown()`.
+- **UI layers + selector canvas (2026-11-26, tested, Mistress: "looks nice"):** Mistress's menu model in
+  `docs/plan.md` → "UI layers" (menus stack as layers, never hide the one below; click brings to front; reopen =
+  bring to front; Esc closes the top; our own menus replace the game's; same stack in game). `UI/UILayers/
+  UILayerCanvas` (bands Background 10, Layers 100–399, Pinned 500, Popups 600, Transition 900; `Create`). The
+  language selector is a clone on the Pinned band, bottom right (40 / 80), main menu + paused; pops in one step after
+  the buttons (`UIStagger.Play` returns the next delay). **Bubble text size** `UIBubbleButton.TextSize` = 36 for every
+  bubble, shrinks to 14; the text box fills the bubble's height (the caption's insets made it smaller). The game's
+  links (`ContactPanel`) overlap it: hidden later, with their own menu (Mistress: wait until we have menus).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
-0. **Start here next session:** ask Mistress which comes first: the language selector's own canvas (so it shows in
-   other menus) or its popup list (bubble-styled). Then the items below.
+0. **Start here next session:** ask Mistress what's next: the selector's popup list (skipped for now), the layer
+   stack (`UILayerStack`, with the first window), or the items below.
 1. The elements / behaviors the title buttons need (incl. `UIStateColoring`, `UIOutline`, the colour preset
    library), then the rest of `Foundation/TitleScreen/`. Sprites /
    colours / sizes come back from the leftovers files as each piece needs them.

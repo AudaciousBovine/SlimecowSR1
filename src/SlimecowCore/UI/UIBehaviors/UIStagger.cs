@@ -48,8 +48,11 @@ namespace SlimecowCore
             Items.Clear();
         }
 
-        /// <summary>Plays the entrance now (elements show at once when motion is off).</summary>
-        public void Play()
+        /// <summary>
+        /// Plays the entrance now (elements show at once when motion is off). Returns the delay the next element would
+        /// get ([CHANGED] so a piece outside this object, e.g. the language selector, can follow in step).
+        /// </summary>
+        public float Play()
         {
             Collect();
             if (Main.Log.DebugEnabled) Main.Log.Debug($"UIStagger '{name}': playing {Items.Count} intros.");
@@ -60,6 +63,7 @@ namespace SlimecowCore
                 delay += StepSeconds;
             }
             Items.Clear();
+            return delay;
         }
 
         // Includes objects still being switched on (Play may run from this object's OnEnable before its children count

@@ -63,7 +63,7 @@ namespace SlimecowCore
                 styled++;
             }
             Main.Log.Debug($"TitleButtons: {styled} buttons styled.");
-            UILanguageSelector.ApplyToMainMenu(); // [CHANGED] same column: styled now, so the stagger below includes it (last)
+            UILanguageSelector.Build(); // [CHANGED] moves to its own canvas (hides the column's row); popped in last below
 
             _stagger = UIStagger.AddTo(column.gameObject);
             _stagger.Hide(); // each button waits in its intro start state
@@ -83,8 +83,9 @@ namespace SlimecowCore
             }
             _pendingDelay = -1f;
             _stagger.StartDelay = delay;
-            _stagger.Play();
+            float next = _stagger.Play();
             _stagger = null;
+            UILanguageSelector.PlayEntrance(next); // [CHANGED] the last one, one step after the buttons (Mistress)
         }
     }
 }

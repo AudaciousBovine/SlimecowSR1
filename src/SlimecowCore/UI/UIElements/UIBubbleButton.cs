@@ -16,6 +16,7 @@ namespace SlimecowCore
     // [SOURCE] MeshButtonStyler decompile (OnEnable → ApplyStyle); Unity Selectable sprite-swap transition.
     // [CHANGED] Padding (Mistress, 2026-11-26): content keeps 16 from each round end (icons' outer edge, or the text when
     // there's no icon), text keeps 4 from icons, and long text shrinks to a minimum size of 14 (TMP auto-size).
+    // [CHANGED] Text size (Mistress, 2026-11-26): every bubble's text is TextSize (36), shrinking to fit down to 14.
     // [PERFORMANCE] Once per button when styled. Auto-size only recalculates when the text changes. Hover / press is Unity's own sprite swap; nothing per frame.
 
     /// <summary>Gives a game button the Slimecow bubble look.</summary>
@@ -28,6 +29,11 @@ namespace SlimecowCore
         public const float SidePadding = 16f;
         /// <summary>Minimum gap between an icon and the text (Mistress).</summary>
         public const float IconTextGap = 4f;
+        /// <summary>
+        /// [CHANGED] Every bubble's text size (Mistress, 2026-11-26; the game's buttons use 37.5, its dropdown 40).
+        /// Shrinks to fit down to <see cref="MinTextSize"/>.
+        /// </summary>
+        public const float TextSize = 36f;
         /// <summary>Smallest the text may shrink to when it doesn't fit (Mistress).</summary>
         public const float MinTextSize = 14f;
 
@@ -97,19 +103,28 @@ namespace SlimecowCore
                 right += rightIcon.rect.width + IconTextGap;
             }
             if (label == null) return;
+            // [CHANGED] 2026-11-26: the text box fills the bubble's full height, centred (was the game's own vertical
+            // placement: the dropdown caption's insets made its text shrink smaller than the buttons').
             var rect = label.rectTransform;
-            float bottom = rect.offsetMin.y, top = rect.offsetMax.y; // keep the game's vertical placement
-            rect.anchorMin = new Vector2(0f, rect.anchorMin.y);
-            rect.anchorMax = new Vector2(1f, rect.anchorMax.y);
-            rect.offsetMin = new Vector2(left, bottom);
-            rect.offsetMax = new Vector2(-right, top);
-            if (!label.enableAutoSizing)
-            {
-                label.fontSizeMax = label.fontSize;
-                label.fontSizeMin = Mathf.Min(MinTextSize, label.fontSize);
-                label.enableAutoSizing = true;
-            }
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(left, 0f);
+            rect.offsetMax = new Vector2(-right, 0f);
+            label.alignment = VerticallyCentred(label.alignment);
+            // [CHANGED] One size for every bubble (was the game's own per control), shrinking to fit.
+            label.fontSize = TextSize;
+            label.fontSizeMax = TextSize;
+            label.fontSizeMin = MinTextSize;
+            label.enableAutoSizing = true;
         }
+
+        // Keeps the horizontal part of an alignment and centres it vertically. TMP packs them as bit fields: horizontal
+        // in the low byte, vertical in the next (Middle = 0x200).
+        // [SOURCE] TMPro TextAlignmentOptions (e.g. Center = 0x202, Left = 0x201).
+        private const int HorizontalBits = 0xFF;
+        private const int VerticalMiddle = 0x200;
+        private static TextAlignmentOptions VerticallyCentred(TextAlignmentOptions alignment)
+            => (TextAlignmentOptions)(((int)alignment & HorizontalBits) | VerticalMiddle);
 
         // Anchors an icon to the middle of one side (x 0 = left, 1 = right), its outer edge at x from that side.
         private static void PinToSide(RectTransform icon, float side, float x)

@@ -447,6 +447,26 @@ screens grow.
 **First piece:** Slimepedia step 6 (the "extras registry") is built as this general socket pattern: the Pedia's
 own tabs, filters and sections move onto it; the other interfaces follow one at a time as modules need them.
 
+### UI layers: menus stack like windows (decided 2026-11-26)
+Mistress: a menu never replaces or hides the one below it; each menu is a **layer** placed on top of what's already
+open, so menus can stack. Most are draggable.
+- **One menu = one layer** (its own canvas, kept across scene loads, the game's scaling copied). Dragging is the
+  shared Draggable behavior, added only by menus that move.
+- **Layer stack** (`UILayerStack`, later): keeps open layers in order and sets their draw order. Opening puts a layer
+  on top; **clicking a lower layer brings it to the front** (desktop windows); closing removes it. Opening a menu that
+  is already open **brings it to the front** (never a second copy). **Esc closes the top layer.**
+- **Bands** (fixed draw-order ranges, one named constant each, above the game's own canvases): background → layer
+  stack → **pinned** (always-there pieces such as the language selector; not part of the stack) → popups / tooltips →
+  transition.
+- **The game's menus are replaced by our own** (Load Game, Options, ...), built as layers; the vanilla ones are not
+  wrapped.
+- **One system for the main menu and in game**: in game the stack lives on the pause layer (see "Pause layer").
+- [PERFORMANCE] Draw orders change only when a layer opens, closes or comes to the front; nothing per frame. Each
+  open layer is one canvas (its own draw batch): fine for a handful.
+- [SOURCE] General desktop window-manager practice; our old `SettingsWindow` / `LanguageCorner` canvases.
+- **Order of work:** first the pinned band with the language selector on it; the stack when the first window
+  returns.
+
 **Theme palettes and motifs** (from SR1's own device / gadget icons, 2026-11-23; colours approximate, sample the
 exact values from the icons when the themes are built):
 - **Device theme:**
@@ -775,6 +795,8 @@ from vanilla.
     live, then saved as constants.
 - **Language selector:** the **same spot in every menu and mode**: bottom right, just above the version text
   (other menus keep that same spot even without the version text). Replaces its anchor default (Left).
+- **Forum / support links** (the game's `ContactPanel`, bottom right; Mistress, 2026-11-26): hidden on the main
+  menu, and offered in a separate menu of their own instead (they sat under the language selector).
 
 ### Slimepedia as an overlay + own Map (planned 2026-11-24)
 - **Overlay, not a menu:** the device becomes our own canvas (no `BaseUI`, no `UIInputLocker`), with our own rules:

@@ -24,7 +24,6 @@ namespace SlimecowCore
     {
         private const string RootName = "Slimecow Title Transition";
         private const string PictureName = "Picture";
-        private const string MainMenuScene = "MainMenu";
         // [CHANGED] Behind the game's TitleUI (-1, logo + version text) and MainMenuUI (0, buttons), over the 3D menu
         // scene (Mistress, 2026-11-26): the real logo never moves; the buttons may show on top briefly (fine, they're
         // replaced later). Was 1000 (over everything, logo hidden).
@@ -47,7 +46,7 @@ namespace SlimecowCore
             // [CHANGED] Test 2026-11-25: mods load while the MainMenu scene's own load is being reported, so its
             // sceneLoaded had already fired and never reached us (the 5 s timeout hid the cover). If the scene is
             // already loaded, fade now (after the minimum time); otherwise wait for it.
-            if (SceneManager.GetSceneByName(MainMenuScene).isLoaded)
+            if (SceneManager.GetSceneByName(VanillaTitle.SceneName).isLoaded)
             {
                 Main.Log.Debug("TitleTransition: main menu already loaded.");
                 Hide();
@@ -99,14 +98,14 @@ namespace SlimecowCore
                 AddPicture(root.transform);
                 _cover = root.AddComponent<Cover>();
                 _cover.Begin();
-                Main.Log.Debug("TitleTransition: shown.");
+                if (Main.Log.DebugEnabled) Main.Log.Debug($"TitleTransition: shown at frame {Time.frameCount}."); // [TEMPORARY] frame
             }
             catch (Exception e) { Main.Log.Error("TitleTransition: showing failed: " + e); }
         }
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != MainMenuScene) return;
+            if (scene.name != VanillaTitle.SceneName) return;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             Hide();
         }
@@ -141,15 +140,26 @@ namespace SlimecowCore
                 BeginHide();
             }
 
+            // [CHANGED] Test 2026-11-26: the game draws no frames for a while after Load, so a clock-time minimum ran out
+            // unseen and the fade started on the first drawn frame. The minimum and the fade now count capped frame
+            // steps (UIMotion.FrameStep, like the logo's jiggle delay): 0.5 s you can actually see. The safety timeout
+            // stays on the real clock (it's for hangs).
             private IEnumerator FadeOut()
             {
-                while (Time.realtimeSinceStartup - _shownAt < MinSeconds) yield return null;
+                float shown = 0f;
+                while (shown < MinSeconds)
+                {
+                    yield return null;
+                    shown += UIMotion.FrameStep;
+                }
+                // [TEMPORARY] frame numbers to check the startup timing (with UIBounce's jiggle line)
+                if (Main.Log.DebugEnabled) Main.Log.Debug($"TitleTransition: fade starts at frame {Time.frameCount}.");
                 try { Fading?.Invoke(); }
                 catch (Exception e) { Main.Log.Error("TitleTransition: a Fading handler failed: " + e); }
                 float t = 0f;
                 while (t < FadeSeconds)
                 {
-                    t += Time.unscaledDeltaTime;
+                    t += UIMotion.FrameStep;
                     _group.alpha = 1f - Mathf.Clamp01(t / FadeSeconds);
                     yield return null;
                 }

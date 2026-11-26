@@ -51,6 +51,14 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
 - `Foundation/GameLookups/VanillaSprites` (LoadingImage from the LoadingUI template, no scan); the sprite library's
   source is bundled **or** vanilla (the old "game's as backup" left out for now); first entry `LoadingImage`.
 - `UI/UIBehaviors/`: `UIImageFit` (Fill / Fit), `UIStretch` (pin to parent edges, was Kit.Fill).
+- **2026-11-26:** `UI/UIBehaviors/UIBounce` (was KitBounce; hover / press / select only, plus per-use `Damping`,
+  `Wobble` squash-and-stretch and `Jiggle(strength, delay)`) + `UIMotion` (switch + spring). Intro, visibility check
+  and lift wait in `Legacy/UI/Kit/UIBounceLeftovers.cs`. `Foundation/GameLookups/VanillaTitle` (TitleUI canvas +
+  logo, owns the "MainMenu" scene name). `Foundation/TitleScreen/TitleLogo`: the game's logo stays and reacts
+  (hover 0.97 shrink, press 0.94, damping 8, wobble 0.05; tested, Mistress: "feels right") and jiggles once at
+  startup (0.8 after 0.2 s). TitleTransition's minimum and fade count capped frame steps (the game draws no frames
+  for a while after Load). **Open:** hold / jiggle / fade still look simultaneous; adjust later (`StartJiggleDelay`,
+  `MinSeconds`); the `[TEMPORARY]` frame-number log lines stay until then.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

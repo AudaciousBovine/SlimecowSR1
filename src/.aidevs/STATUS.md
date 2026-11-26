@@ -33,15 +33,24 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
 - Decisions on the way: lookups are `Vanilla`-prefixed; our own-text name still open (Mistress thinks on it);
   no names one character apart (`ColorPreset` / `ColorPresetLibrary`); each feature / screen declares its own
   settings (option 2); setting data never describes its look; file paths via `Path.Combine` + `Path.GetFullPath`.
+- `UI/UIStyle/`: `UIStyle` (shared text sizes, layout, corners only), `UISpriteLibrary` (universal, categories,
+  **starts empty**, rebuilt as pieces come back) + `UISpriteLoader` + `UISpriteProcessing` (was SpriteLayers).
+  Leftovers waiting for their owners: `Legacy/UI/Kit/UiStyleLeftovers.cs`, `Legacy/UI/UISpriteLeftovers.cs`.
+- Decisions (details in `docs/plan.md` → "Colours and state colouring"): colours are plain colours ("Pink Slime" is a
+  preset name), all named colours incl. screen-specific ones are built-in presets (grouped, some hidden);
+  `SlimeColors` dropped; state colours → `UIStateColoring` (derived or explicit; setup step, component only for
+  multi-graphic controls); controls name their job, the theme picks the colour; one fixed lighten / darken set;
+  surfaces derived by default, overridable; outlines → `UIOutline` add-on; one-element sizes live with the element.
+  Open: how vanilla sprites are found (measure first); `TitleSlimecow` rename (was TitleLogo) to confirm.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
-1. `UIStyle/`: audit `UiStyle` (colours, sizes; ~200 lines) on its own, then `UiSprites` (~320 lines; loading
-   + processing, likely split; game-sprite part → `VanillaSprites`). Look values later become SystemMenuProfiles data.
-2. `TitleTransition` (was MenuCover): the first visible piece.
-3. The elements / behaviors the title buttons need, then the rest of `Foundation/TitleScreen/`.
-4. Later: FeatureSystem (with the first feature), `MenuKey` / `MenuKeys` naming (decide when we get there),
-   `ColorPresetLibrary` (built-ins → Profiles data, stale blue presets → slime colours), setting pages, the rest.
+1. `TitleTransition` (was MenuCover): the first visible piece. Its sprites / colours / sizes come back from the
+   leftovers files as it needs them.
+2. The elements / behaviors the title buttons need (incl. `UIStateColoring`, `UIOutline`, the colour preset
+   library), then the rest of `Foundation/TitleScreen/`.
+3. Later: FeatureSystem (with the first feature), `MenuKey` / `MenuKeys` naming (decide when we get there),
+   `ColorPresetLibrary` (built-ins → Profiles data; groups + hidden), setting pages, the rest.
 Old cleanup findings (dead code, stale comments, the `GameFonts` per-call scan) are handled per file as it comes back.
 
 ---

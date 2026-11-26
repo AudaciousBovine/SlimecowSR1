@@ -29,7 +29,7 @@ namespace SlimecowCore
         {
             // [CHANGED] First visible piece: cover the screen with the game's loading picture until the main menu is
             // in. Load is the earliest point with GameContext (it holds the picture's template).
-            TitleTransition.ShowUntilMainMenu();
+            TitleTransition.Show(); // TitleButtons hides it once the menu is ready
             TitleLogo.Apply(); // [CHANGED] the game's logo bounces on hover / press (the menu scene is loaded by now)
             TitleButtons.Apply(); // [CHANGED] the game's main menu buttons as bubbles with a bounce
         }

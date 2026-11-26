@@ -2,8 +2,8 @@ using UnityEngine.UI;
 
 namespace SlimecowCore
 {
-    // The game's own logo stays (Mistress); we only make it react: a bounce on hover and press, and one wobble just
-    // after we initialize.
+    // The game's own logo stays (Mistress); we only make it react: a bounce on hover and press, and one wobble when
+    // the title transition has faded.
     // To get pointer events the logo becomes a raycast target, and its canvas gets a GraphicRaycaster if it has none.
     // The menu buttons' canvas (MainMenuUI, 0) is above TitleUI (-1), so the buttons still get their clicks first.
     // [CHANGED] Restructure (2026-11-26): new (Mistress). Later the layered title (plan → front-end polish) brings
@@ -23,12 +23,12 @@ namespace SlimecowCore
         private const float Wobble = 0.05f; // ~2–3 % height / width swing at the spring's fastest
         // [CHANGED] Menu-start wobble (Mistress: squash first). A push of 0.8 / s ≈ a 4 % dip and squash. First guess.
         private const float StartJiggle = 0.8f;
-        // [CHANGED] A short wait first (Mistress): the game's first frames are still busy finishing the menu load.
-        private const float StartJiggleDelay = 0.2f;
+
+        private static UIBounce _bounce;
 
         /// <summary>
-        /// Adds hover / press bounce to the game's logo and plays one wobble shortly after. Logs and does
-        /// nothing if the logo isn't found.
+        /// Adds hover / press bounce to the game's logo; it wobbles once when the title transition has faded (at once
+        /// if none is up). Logs and does nothing if the logo isn't found.
         /// </summary>
         internal static void Apply()
         {
@@ -44,15 +44,24 @@ namespace SlimecowCore
                 var canvas = logo.canvas;
                 if (canvas != null && canvas.GetComponent<GraphicRaycaster>() == null)
                     canvas.gameObject.AddComponent<GraphicRaycaster>();
-                var bounce = UIBounce.AddTo(logo.gameObject);
-                bounce.HoverScale = HoverScale;
-                bounce.PressScale = PressScale;
-                bounce.Damping = Damping;
-                bounce.Wobble = Wobble;
-                bounce.Jiggle(StartJiggle, StartJiggleDelay); // [CHANGED] at initialize, after a short delay (Mistress)
-                Main.Log.Debug("TitleLogo: bounce added, start jiggle played.");
+                _bounce = UIBounce.AddTo(logo.gameObject);
+                _bounce.HoverScale = HoverScale;
+                _bounce.PressScale = PressScale;
+                _bounce.Damping = Damping;
+                _bounce.Wobble = Wobble;
+                // [CHANGED] Mistress's order (2026-11-26): the logo bounces once the background has faded, with the
+                // buttons' entrance (was 0.2 s after Load).
+                if (TitleTransition.Showing) TitleTransition.Faded += OnTransitionFaded; // removed when it fires
+                else _bounce.Jiggle(StartJiggle);
+                Main.Log.Debug("TitleLogo: bounce added.");
             }
             catch (System.Exception e) { Main.Log.Error("TitleLogo: setup failed: " + e); }
+        }
+
+        private static void OnTransitionFaded()
+        {
+            TitleTransition.Faded -= OnTransitionFaded;
+            if (_bounce != null) _bounce.Jiggle(StartJiggle); // Unity null: gone if the menu was unloaded
         }
     }
 }

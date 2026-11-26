@@ -1,22 +1,27 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace SlimecowCore
 {
     // The first thing Core does (Mistress): the moment we're initialized, an identical copy of the game's loading
-    // picture goes behind the game's logo and menu (over the 3D scene); once the main menu scene has loaded it fades
-    // out. Startup only for now (returning to the menu from a save: Mistress decides after seeing it).
+    // picture covers the menu and the 3D scene, with the game's title canvas (logo) lifted above it, so the logo never
+    // moves. The version text on that canvas stays hidden and fades in with the fade. The title pieces set up behind
+    // it and call Hide when ready; it holds at least MinSeconds, fades out, puts the title canvas back and raises
+    // Faded when the fade is done.
+    // Startup only for now (returning to the menu from a save: Mistress decides after seeing it).
+    // Order (Mistress, 2026-11-26): show → main menu styled and hidden (TitleButtons) → Hide → fade → Faded → the logo
+    // bounces and the buttons pop in.
     // [CHANGED] Restructure (2026-11-25): moved to Foundation/TitleScreen and renamed TitleTransition (was MenuCover);
-    // namespace SlimecowCore. Starts from Main.Load and hides itself on the MainMenu scene load (was shown / hidden by
-    // the menu buttons). The picture comes from UISpriteLibrary (vanilla LoadingImage); crop-to-fill via UIImageFit,
-    // full-screen backup colour via UIStretch. Logo lift / version-text hiding left out for now (Mistress), back
-    // with the title pieces. Debug log of the time from show to fade (to check the safety timeout).
+    // namespace SlimecowCore. The picture comes from UISpriteLibrary (vanilla LoadingImage); crop-to-fill via
+    // UIImageFit, full-screen backup colour via UIStretch.
+    // [CHANGED] 2026-11-26: hidden by the title pieces (TitleButtons) instead of on the scene load; Faded (fade done)
+    // replaces Fading (fade started). The scene-load wait is gone: the menu scene is always loaded at Load.
+    // [CHANGED] 2026-11-26 (Mistress, option B): over the menu with the title lifted (the menu's buttons flashed
+    // when it was drawn behind them); clicks blocked again while it's up.
     // [SOURCE] UI dump: the game's LoadingUI is an overlay canvas at sorting 999 with a full-screen loading_bg image.
-    //          Unity SceneManager.sceneLoaded for "the menu is there" (public event, no patching).
-    // [PERFORMANCE] Once per startup: one canvas + one image, one coroutine (timeout, then a 0.25 s fade), then
+    // [PERFORMANCE] Once per startup: one canvas + one image, one coroutine (hold, then a 0.25 s fade), then
     //               destroyed. The picture is the game's, already in memory. Nothing per frame afterwards.
 
     /// <summary>Covers the screen with the game's loading picture while Slimecow sets up the title screen.</summary>
@@ -24,38 +29,47 @@ namespace SlimecowCore
     {
         private const string RootName = "Slimecow Title Transition";
         private const string PictureName = "Picture";
-        // [CHANGED] Behind the game's TitleUI (-1, logo + version text) and MainMenuUI (0, buttons), over the 3D menu
-        // scene (Mistress, 2026-11-26): the real logo never moves; the buttons may show on top briefly (fine, they're
-        // replaced later). Was 1000 (over everything, logo hidden).
-        private const int SortingOrder = -2;
-        private const float MinSeconds = 0.5f;      // Mistress: no blink on fast loads
-        internal const float FadeSeconds = 0.25f;   // Mistress (internal: title pieces can time their intro to it)
-        private const float TimeoutSeconds = 5f;    // hide anyway if the main menu never reports in
+        // Above the game's MainMenuUI (0) and its 3D scene; the game's TitleUI (-1, logo + version text) is lifted to
+        // LiftedTitleOrder meanwhile. Both well below the game's LoadingUI (999).
+        private const int SortingOrder = 1;
+        private const int LiftedTitleOrder = SortingOrder + 1;
+        private const float MinSeconds = 0.5f;      // Mistress: a short hold, no blink
+        internal const float FadeSeconds = 0.25f;   // Mistress
+        private const float TimeoutSeconds = 5f;    // hide anyway if nobody calls Hide
         private static readonly Color FallbackColor = new Color(0.1f, 0.1f, 0.14f, 1f); // picture not found
 
         private static Cover _cover;
 
-        /// <summary>Raised when the transition starts fading out (the title screen is about to show).</summary>
-        internal static event Action Fading;
+        /// <summary>
+        /// [CHANGED] Raised once the fade has finished (the title screen is fully visible). Subscribers remove
+        /// themselves when it fires.
+        /// </summary>
+        internal static event Action Faded;
 
-        /// <summary>Covers the screen now and fades out once the MainMenu scene has loaded. Called from Main.Load.</summary>
-        internal static void ShowUntilMainMenu()
+        /// <summary>[CHANGED] True while a transition is up (so <see cref="Faded"/> is still to come).</summary>
+        internal static bool Showing => _cover != null;
+
+        /// <summary>Covers the screen now; it stays until <see cref="Hide"/> (or the safety timeout). Called from Main.Load.</summary>
+        internal static void Show()
         {
-            Show();
-            if (_cover == null) return;
-            // [CHANGED] Test 2026-11-25: mods load while the MainMenu scene's own load is being reported, so its
-            // sceneLoaded had already fired and never reached us (the 5 s timeout hid the cover). If the scene is
-            // already loaded, fade now (after the minimum time); otherwise wait for it.
-            if (SceneManager.GetSceneByName(VanillaTitle.SceneName).isLoaded)
+            try
             {
-                Main.Log.Debug("TitleTransition: main menu already loaded.");
-                Hide();
-                return;
+                if (_cover != null) UnityEngine.Object.Destroy(_cover.gameObject);
+                var root = new GameObject(RootName);
+                UnityEngine.Object.DontDestroyOnLoad(root); // made while the menu scene loads: must survive the switch
+                var canvas = root.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = SortingOrder;
+                root.AddComponent<GraphicRaycaster>(); // swallows clicks meant for the menu below
+                AddPicture(root.transform).raycastTarget = true;
+                _cover = root.AddComponent<Cover>();
+                _cover.Begin(VanillaTitle.TitleCanvas(), VanillaTitle.VersionText());
+                if (Main.Log.DebugEnabled) Main.Log.Debug($"TitleTransition: shown at frame {Time.frameCount}."); // [TEMPORARY] frame
             }
-            SceneManager.sceneLoaded += OnSceneLoaded; // removed in Cover.OnDestroy
+            catch (Exception e) { Main.Log.Error("TitleTransition: showing failed: " + e); }
         }
 
-        /// <summary>Fades the transition out (after its minimum time). No-op when none is up.</summary>
+        /// <summary>Fades the transition out (after its minimum hold), then raises <see cref="Faded"/>. No-op when none is up.</summary>
         internal static void Hide()
         {
             if (_cover != null) _cover.BeginHide();
@@ -85,41 +99,39 @@ namespace SlimecowCore
             return image;
         }
 
-        private static void Show()
+        private static void RaiseFaded()
         {
-            try
-            {
-                if (_cover != null) UnityEngine.Object.Destroy(_cover.gameObject);
-                var root = new GameObject(RootName);
-                UnityEngine.Object.DontDestroyOnLoad(root); // made while the menu scene loads: must survive the switch
-                var canvas = root.AddComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = SortingOrder; // no raycaster: the menu is above it now, nothing to block
-                AddPicture(root.transform);
-                _cover = root.AddComponent<Cover>();
-                _cover.Begin();
-                if (Main.Log.DebugEnabled) Main.Log.Debug($"TitleTransition: shown at frame {Time.frameCount}."); // [TEMPORARY] frame
-            }
-            catch (Exception e) { Main.Log.Error("TitleTransition: showing failed: " + e); }
-        }
-
-        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            if (scene.name != VanillaTitle.SceneName) return;
-            SceneManager.sceneLoaded -= OnSceneLoaded;
-            Hide();
+            try { Faded?.Invoke(); }
+            catch (Exception e) { Main.Log.Error("TitleTransition: a Faded handler failed: " + e); }
         }
 
         private sealed class Cover : MonoBehaviour
         {
             private CanvasGroup _group;
-            private float _shownAt;
-            private bool _hiding;
+            private bool _hiding, _restored;
+            private Canvas _title;
+            private int _titleOrder;
+            private CanvasGroup _versionText;
+            private float _versionAlpha;
 
-            internal void Begin()
+            // Lifts the title canvas above the cover and hides the version text (either may be null: skipped).
+            internal void Begin(Canvas title, GameObject versionText)
             {
                 _group = gameObject.AddComponent<CanvasGroup>();
-                _shownAt = Time.realtimeSinceStartup;
+                if (title != null)
+                {
+                    _title = title;
+                    _titleOrder = title.sortingOrder;
+                    title.sortingOrder = LiftedTitleOrder;
+                }
+                else Main.Log.Warn("TitleTransition: the game's title canvas wasn't found; the logo stays under the cover.");
+                if (versionText != null)
+                {
+                    _versionText = versionText.GetComponent<CanvasGroup>();
+                    if (_versionText == null) _versionText = versionText.AddComponent<CanvasGroup>();
+                    _versionAlpha = _versionText.alpha;
+                    _versionText.alpha = 0f;
+                }
                 StartCoroutine(Timeout());
             }
 
@@ -127,8 +139,6 @@ namespace SlimecowCore
             {
                 if (_hiding) return;
                 _hiding = true;
-                if (Main.Log.DebugEnabled)
-                    Main.Log.Debug($"TitleTransition: hiding after {Time.realtimeSinceStartup - _shownAt:0.00} s.");
                 StartCoroutine(FadeOut());
             }
 
@@ -136,43 +146,52 @@ namespace SlimecowCore
             {
                 yield return new WaitForSecondsRealtime(TimeoutSeconds);
                 if (_hiding) yield break;
-                Main.Log.Warn("TitleTransition: the main menu didn't report in time; hiding now.");
+                Main.Log.Warn("TitleTransition: nobody hid the transition in time; hiding now.");
                 BeginHide();
             }
 
-            // [CHANGED] Test 2026-11-26: the game draws no frames for a while after Load, so a clock-time minimum ran out
-            // unseen and the fade started on the first drawn frame. The minimum and the fade now count capped frame
-            // steps (UIMotion.FrameStep, like the logo's jiggle delay): 0.5 s you can actually see. The safety timeout
-            // stays on the real clock (it's for hangs).
+            // The hold and the fade count capped frame steps (UIMotion.FrameStep): the game draws no frames for a while
+            // after Load, and a clock-time hold ran out unseen (test 2026-11-26). The safety timeout stays on the real
+            // clock (it's for hangs).
             private IEnumerator FadeOut()
             {
-                float shown = 0f;
-                while (shown < MinSeconds)
+                float held = 0f;
+                while (held < MinSeconds)
                 {
                     yield return null;
-                    shown += UIMotion.FrameStep;
+                    held += UIMotion.FrameStep;
                 }
                 // [TEMPORARY] frame numbers to check the startup timing (with UIBounce's jiggle line)
                 if (Main.Log.DebugEnabled) Main.Log.Debug($"TitleTransition: fade starts at frame {Time.frameCount}.");
-                try { Fading?.Invoke(); }
-                catch (Exception e) { Main.Log.Error("TitleTransition: a Fading handler failed: " + e); }
                 float t = 0f;
                 while (t < FadeSeconds)
                 {
                     t += UIMotion.FrameStep;
-                    _group.alpha = 1f - Mathf.Clamp01(t / FadeSeconds);
+                    float f = Mathf.Clamp01(t / FadeSeconds);
+                    _group.alpha = 1f - f;
+                    if (_versionText != null) _versionText.alpha = _versionAlpha * f; // fades in as the cover fades out
                     yield return null;
                 }
+                Restore();
+                if (Main.Log.DebugEnabled) Main.Log.Debug($"TitleTransition: faded at frame {Time.frameCount}."); // [TEMPORARY]
+                RaiseFaded();
                 Destroy(gameObject);
             }
 
-            // The one teardown: unsubscribes whatever way the cover ends (fade, timeout). A replaced cover is destroyed
-            // a frame late, so only the current one may unsubscribe (else it would drop its successor's subscription).
+            // Puts the title canvas's order and the version text back (once; also if destroyed early).
+            private void Restore()
+            {
+                if (_restored) return;
+                _restored = true;
+                if (_title != null) _title.sortingOrder = _titleOrder;
+                if (_versionText != null) _versionText.alpha = _versionAlpha;
+            }
+
+            // The one teardown. A replaced cover is destroyed a frame late, so only the current one clears the reference.
             private void OnDestroy()
             {
-                if (_cover != this) return;
-                SceneManager.sceneLoaded -= OnSceneLoaded;
-                _cover = null;
+                Restore();
+                if (_cover == this) _cover = null;
             }
         }
     }

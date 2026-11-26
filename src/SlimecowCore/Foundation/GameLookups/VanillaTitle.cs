@@ -19,6 +19,7 @@ namespace SlimecowCore
         public const string SceneName = "MainMenu";
         private const string TitleCanvasName = "TitleUI";
         private const string LogoName = "TitleImage";
+        private const string VersionTextName = "Watermark"; // UI dump: TitleUI/Watermark
 
         /// <summary>The TitleUI canvas (logo + version text). Null if the main menu scene isn't loaded or it changed.</summary>
         public static Canvas TitleCanvas()
@@ -36,6 +37,14 @@ namespace SlimecowCore
             var canvas = TitleCanvas();
             var logo = canvas != null ? canvas.transform.Find(LogoName) : null;
             return logo != null ? logo.GetComponent<Image>() : null;
+        }
+
+        /// <summary>[CHANGED] The version text ("Slime Rancher v…", "SRML v…") on <see cref="TitleCanvas"/>. Null if not found.</summary>
+        public static GameObject VersionText()
+        {
+            var canvas = TitleCanvas();
+            var mark = canvas != null ? canvas.transform.Find(VersionTextName) : null;
+            return mark != null ? mark.gameObject : null;
         }
     }
 }

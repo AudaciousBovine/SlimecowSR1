@@ -207,6 +207,41 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
     built, to see what else to alter or skip so it feels polished.
   - A locked Hardcore save is unlocked by **unticking Hardcore** in Edit Save (hold to confirm); lowering the
     difficulty is separate.
+- **Sandbox research** (2026-11-25, game code read by reflection: calls / constants only, so the tables below
+  are a careful reading, to confirm in game):
+  - **Story = Casey's letters + the ending.** `ProgressDirector.InitDelayedProgressTrackers` sets up timed
+    trackers; each needs the previous letter read + some progress + a delay, then sends the next mail:
+
+    | Mail | Needs | Delay |
+    |---|---|---|
+    | casey_1 | game start | 3 h |
+    | casey_2 | casey_1 read | 48 h |
+    | casey_3 / 4 / 5 | previous read + 1 / 2 / 3 slime doors | 24 h each |
+    | casey_6 | casey_5 read + the plort door | 24 h |
+    | casey_7 / 8 | previous read + 4 / 5 slime doors | 24 h each |
+    | casey_9 | casey_8 read + Glass Desert unlocked | 24 h |
+    | casey_10 | casey_9 read + 5 slime doors | 24 h |
+    | casey_11 (final) | casey_10 read + `HOBSON_END` (the end of Hobson's trail) | 6 h |
+    | hobson_1 | casey_11 read + `HOBSON_END` | 10 min |
+
+  - Reading any Casey letter (`MailUI.Select`) → wistful ranch music. Reading **casey_11** → `QueueCredits`;
+    the credits play the next time you leave the ranch house (`RanchHouseUI.Close` → `NoteReturnedToRanch`).
+  - The **Spare Key** upgrade is locked until casey_11 is read (+3 h).
+  - Vanilla's own `GameModeSettings.suppressStory` skips the Casey trackers but also **hides journal holograms**
+    (`JournalEntry.Start`) and, with `assumeExperiencedUser`, can turn **all mail** off (`AllowMail`). Which
+    vanilla modes set it is unknown (data asset; check at runtime).
+  - **Not story** (Sandbox keeps them): zone unlocks (slime / plort doors), Ogden / Mochi / Viktor mission invites
+    (progress), 7Zee partner mail (156 h, `PARTNER_UNLOCK_TIME`), secret styles mail, the extra Lab / Docks unlock
+    (120 h after both), and **upgrade time locks**: each tier unlocks a set time after buying the one before
+    (Health / Energy / Ammo 2 → +48 h, 3 → +72 h; Run efficiency 48 h; Pulse 72 h; Jetpack efficiency 120 h after
+    Jetpack; Treasure Cracker 5 h, then +1 h per tier after its condition).
+  - **Decided: option 2 (targeted), not vanilla's `suppressStory`** (Mistress: that trigger also disables the
+    vaults, which Sandbox keeps). Once at load, Sandbox:
+    - removes the **Casey trackers** (no letters, no wistful music, no credits),
+    - removes **Hobson's letter and his journal entries** (the hologram journal spots are hidden; they don't
+      count toward zone progress or the Pedia journal list),
+    - makes the **Spare Key available from the start**.
+    Other mail, vaults and everything in "Not story" stay.
 - **Names:** fields for the character's **first and last name**, and the **partner's name** in Story. They
   change in-game text (names substituted into the game's text).
 - **Language:** the mod is **English only**; other people make translation add-ons (through our translation

@@ -63,6 +63,7 @@ namespace SlimecowCore
                 styled++;
             }
             Main.Log.Debug($"TitleButtons: {styled} buttons styled.");
+            UILanguageSelector.ApplyToMainMenu(); // [CHANGED] same column: styled now, so the stagger below includes it (last)
 
             _stagger = UIStagger.AddTo(column.gameObject);
             _stagger.Hide(); // each button waits in its intro start state

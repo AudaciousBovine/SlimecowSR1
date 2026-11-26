@@ -84,6 +84,12 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   `Background/`, `Icons/`, `Title/` folders. Art is re-added as each piece returns (old files in git history; their
   names / cutting values in `Legacy/UI/UISpriteLeftovers.cs`). Note: the csproj only embeds `Assets/UI`, `Icons` and
   `Background`, so a new `Title/` needs its own embed line when art lands there.
+- **Language selector (2026-11-26, tested, Mistress: "looks good"):** `UI/UIComponents/UILanguageSelector` (shared
+  piece, not title-only) styles the main menu's `LanguageRow` dropdown in place: bubble look, UIBounce, Mistress's
+  white `UI_Icon_Language` globe and `UI_Icon_DropdownArrow` (Assets/UI). `UIBubbleButton` works on dropdowns too
+  (MeshDropdownStyler off, popup list text keeps its colour). **Bubble padding rule (Mistress):** `UIBubbleButton.Pad`:
+  16 from each round end, 4 between icons and text, long text auto-shrinks to min 14; every bubble uses it.
+  `VanillaMainMenu.LanguageDropdown()`. **Next:** its own canvas so it shows in other menus; its popup list.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

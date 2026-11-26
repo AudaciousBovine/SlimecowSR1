@@ -71,6 +71,12 @@ namespace SlimecowCore
         private const string BubblePressFile = "UI_Button_BubblePress";
         private static readonly Vector4 BubbleBorder = new Vector4(32, 32, 32, 32); // 32 px round ends (measured 2026-11-22)
 
+        // ---- Icons -------------------------------------------------------------------------------------------------
+        /// <summary>[CHANGED] White globe for the language selector (Mistress's art, 128²), 2026-11-26.</summary>
+        public const string IconLanguage = "UI_Icon_Language";
+        /// <summary>[CHANGED] White dropdown arrow (Mistress's art), 2026-11-26.</summary>
+        public const string IconDropdownArrow = "UI_Icon_DropdownArrow";
+
         // ---- Backgrounds -------------------------------------------------------------------------------------------
         /// <summary>The game's loading picture (vanilla; the title transition and the static title background).</summary>
         public const string LoadingImage = "Vanilla Loading Image";
@@ -155,6 +161,9 @@ namespace SlimecowCore
             Shade(d, BubbleShade, Bubble);
             Shade(d, BubbleShadeHover, BubbleHoverFile);
             Shade(d, BubbleShadePress, BubblePressFile);
+
+            d[IconLanguage] = new UISpriteEntry(UISpriteCategory.Icon);
+            d[IconDropdownArrow] = new UISpriteEntry(UISpriteCategory.Icon);
 
             d[LoadingImage] = new UISpriteEntry(UISpriteCategory.Background, vanilla: VanillaSprites.LoadingImage);
             d[TitleSlimecow] = new UISpriteEntry(UISpriteCategory.Background);

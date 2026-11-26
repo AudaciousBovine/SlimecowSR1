@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace SlimecowCore
@@ -13,6 +14,8 @@ namespace SlimecowCore
     /// <summary>The game's main menu objects.</summary>
     public static class VanillaMainMenu
     {
+        private const string LanguageRowName = "LanguageRow"; // UI dump: standardModePanel/LanguageRow
+
         /// <summary>The game's MainMenuUI. Null if the main menu scene isn't loaded.</summary>
         public static MainMenuUI Menu()
         {
@@ -24,6 +27,14 @@ namespace SlimecowCore
                 if (menu != null) return menu;
             }
             return null;
+        }
+
+        /// <summary>[CHANGED] The language selector (in the button column's LanguageRow). Null if not found.</summary>
+        public static TMP_Dropdown LanguageDropdown()
+        {
+            var column = ButtonColumn();
+            var row = column != null ? column.Find(LanguageRowName) : null;
+            return row != null ? row.GetComponentInChildren<TMP_Dropdown>(true) : null;
         }
 
         /// <summary>The column holding the main menu buttons. Null if not found.</summary>

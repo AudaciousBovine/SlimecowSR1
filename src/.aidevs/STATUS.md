@@ -55,17 +55,25 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   `Wobble` squash-and-stretch and `Jiggle(strength, delay)`) + `UIMotion` (switch + spring). Intro, visibility check
   and lift wait in `Legacy/UI/Kit/UIBounceLeftovers.cs`. `Foundation/GameLookups/VanillaTitle` (TitleUI canvas +
   logo, owns the "MainMenu" scene name). `Foundation/TitleScreen/TitleLogo`: the game's logo stays and reacts
-  (hover 0.97 shrink, press 0.94, damping 8, wobble 0.05; tested, Mistress: "feels right") and jiggles once at
-  startup (0.8 after 0.2 s). TitleTransition's minimum and fade count capped frame steps (the game draws no frames
-  for a while after Load). **Open:** hold / jiggle / fade still look simultaneous; adjust later (`StartJiggleDelay`,
-  `MinSeconds`); the `[TEMPORARY]` frame-number log lines stay until then.
+  (hover 0.97 shrink, press 0.94, damping 8, wobble 0.05; tested, Mistress: "feels right"). TitleTransition's hold
+  and fade count capped frame steps (the game draws no frames for a while after Load).
 - **Title buttons (2026-11-26, tested):** `SettingsData/ColorPresets/` (`ColorPreset` + Group / Hidden,
   `ColorPresetLibrary`: built-ins Slimes + Vanilla incl. Bubble Pink `EA6191` and White, `Get(name)`; the player's
   presets file + picker lookups wait in `Legacy/Settings/ColorPresetsLeftovers.cs`), bubble sprites in the library,
   `UI/UIElements/UISpriteImage` (sliced sprite + corners) and `UIBubbleButton` (restyles a game button in place),
   `Foundation/GameLookups/VanillaMainMenu`, `Foundation/TitleScreen/TitleButtons` (bubble + UIBounce on every main
   menu button, one frame after Load: heights are 0 at Load). Not yet: language dropdown, "Main Menu Buttons"
-  setting / restore, staggered intro; `UIRoundEnds` only if a window resize shows wrong ends.
+  setting / restore; `UIRoundEnds` only if a window resize shows wrong ends.
+- **Title entrance (2026-11-26, tested, Mistress's order):** Load → `TitleTransition.Show` (order 1, over the menu and
+  3D scene; the game's TitleUI lifted to 2 so the logo never moves; version text hidden, fades in with the fade;
+  clicks blocked) → next frame `TitleButtons` styles the buttons, hides them in their intro state, calls `Hide` →
+  0.5 s hold, 0.25 s fade → `Faded` event → `TitleLogo` jiggles (0.8) and the buttons pop in 0.04 s apart
+  (`UI/UIBehaviors/UIStagger`, was KitStagger; `UIBounce` intro back). No vanilla flash. The `[TEMPORARY]`
+  frame-number debug lines (TitleTransition, UIBounce) can go once nobody needs the timing.
+- **Assets cleared (Mistress, 2026-11-26):** `Assets/` keeps only what's in use (the 4 bubble PNGs); new empty
+  `Background/`, `Icons/`, `Title/` folders. Art is re-added as each piece returns (old files in git history; their
+  names / cutting values in `Legacy/UI/UISpriteLeftovers.cs`). Note: the csproj only embeds `Assets/UI`, `Icons` and
+  `Background`, so a new `Title/` needs its own embed line when art lands there.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

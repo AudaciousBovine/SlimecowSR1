@@ -31,13 +31,15 @@ namespace SlimecowCore
             // in. Load is the earliest point with GameContext (it holds the picture's template).
             TitleTransition.Show(); // TitleButtons hides it once the menu is ready
             TitleLogo.Apply(); // [CHANGED] the game's logo bounces on hover / press (the menu scene is loaded by now)
+            TitleAddOns.Apply(); // [CHANGED] Slimecow / Reslimed next to the logo, hidden until the entrance
             TitleButtons.Apply(); // [CHANGED] the game's main menu buttons as bubbles with a bounce
+            TitleEntrance.Start(); // [CHANGED] plays the parts in order once the transition has faded
         }
 
         public override void PostLoad()
         {
             Log.Info("Loaded.");
-            Log.Debug("Restructure: Logging, Files, VanillaText, SettingsData, UIStyle, TitleTransition, UIBounce, TitleLogo, ColorPresetLibrary, TitleButtons.");
+            Log.Debug("Restructure: Logging, Files, VanillaText, SettingsData, UIStyle, TitleTransition, UIBounce, TitleLogo, ColorPresetLibrary, TitleButtons, TitleAddOns, TitleEntrance.");
         }
     }
 }

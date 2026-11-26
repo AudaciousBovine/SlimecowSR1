@@ -69,7 +69,17 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   clicks blocked) → next frame `TitleButtons` styles the buttons, hides them in their intro state, calls `Hide` →
   0.5 s hold, 0.25 s fade → `Faded` event → `TitleLogo` jiggles (0.8) and the buttons pop in 0.04 s apart
   (`UI/UIBehaviors/UIStagger`, was KitStagger; `UIBounce` intro back). No vanilla flash. The `[TEMPORARY]`
-  frame-number debug lines (TitleTransition, UIBounce) can go once nobody needs the timing.
+  frame-number debug lines are gone (removed 2026-11-26).
+- **Title add-ons (2026-11-26, tested, Mistress: "perfect"):** `Foundation/TitleScreen/TitleAddOns` puts Mistress's
+  Slimecow (620×112) above "Slime Ra" and Reslimed (720×300, new art) under "cher" as siblings of the game's logo
+  (own hover jiggle, the logo's feel via `TitleLogo.ApplyFeel`), pinned to the corners of an invisible frame the size
+  of the **drawn** logo art (the game fits the logo to its box height: scale 0.722, not the box width). Scale 1, offsets
+  in logo-art px: Slimecow (542, -63) from the art's top-left, Reslimed (-83, -78) from its bottom-right.
+  `Foundation/TitleScreen/TitleEntrance` plays the entrance after `Faded`: 0.2 s Slimecow spawns + jiggles, +0.4 s
+  logo jiggles, +0.6 s Reslimed, +0.4 s buttons. `UIBounce` fix: a waiting intro and jiggle count down together.
+  `Assets/Title` embedded. **Open:** placement is computed once at startup (a live aspect-ratio change on the menu
+  won't re-place them; a size-change listener would); all title pieces only run at startup (return to the menu from
+  a save: still Mistress's call).
 - **Assets cleared (Mistress, 2026-11-26):** `Assets/` keeps only what's in use (the 4 bubble PNGs); new empty
   `Background/`, `Icons/`, `Title/` folders. Art is re-added as each piece returns (old files in git history; their
   names / cutting values in `Legacy/UI/UISpriteLeftovers.cs`). Note: the csproj only embeds `Assets/UI`, `Icons` and

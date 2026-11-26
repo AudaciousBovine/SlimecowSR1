@@ -19,5 +19,7 @@
     <EmbeddedResource Include="Assets\Icons\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
     <!-- [CHANGED] Main menu titles and static backgrounds, same prefix. -->
     <EmbeddedResource Include="Assets\Background\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
+    <!-- [CHANGED] Title add-ons (Mistress's art, 2026-11-26), same prefix. -->
+    <EmbeddedResource Include="Assets\Title\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

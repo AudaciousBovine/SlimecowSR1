@@ -7,8 +7,8 @@ namespace SlimecowCore
     // The title screen's buttons: the game's own main menu buttons, restyled in place as bubbles with a bounce
     // (Mistress). Clicks and keyboard selection stay vanilla.
     // Order (Mistress, 2026-11-26): the title transition covers the menu from Load. One frame later the buttons are
-    // styled and given their hidden intro state, then the transition is told to fade. Once it has faded, the buttons
-    // pop in (UIStagger, 0.04 s apart).
+    // styled and given their hidden intro state, then the transition is told to fade. TitleEntrance plays their
+    // entrance (UIStagger, 0.04 s apart) at its step after the fade.
     // Styled one frame after Load (as the old MenuButtons did): at Load the menu isn't laid out yet (every button
     // reported height 0, so the bubble ends came out square), and SRML adds its Mods button in that time too.
     // [CHANGED] Restructure (2026-11-26): new; the first piece of the old MenuButtons / MainMenuStyle back. Always on
@@ -21,10 +21,11 @@ namespace SlimecowCore
     internal static class TitleButtons
     {
         private static UIStagger _stagger;
+        private static float _pendingDelay = -1f; // >= 0: PlayEntrance came before the buttons were styled
 
         /// <summary>
-        /// Next frame: styles the buttons, hides them in their intro state and lets the title transition fade; once it
-        /// has faded, the buttons pop in. Logs if the menu isn't found.
+        /// Next frame: styles the buttons, hides them in their intro state and lets the title transition fade. Their
+        /// entrance comes from <see cref="PlayEntrance"/>. Logs if the menu isn't found.
         /// </summary>
         internal static void Apply()
         {
@@ -64,20 +65,24 @@ namespace SlimecowCore
             Main.Log.Debug($"TitleButtons: {styled} buttons styled.");
 
             _stagger = UIStagger.AddTo(column.gameObject);
-            if (!TitleTransition.Showing)
-            {
-                _stagger.Play(); // no transition up (e.g. it failed): play at once
-                _stagger = null;
-                return;
-            }
             _stagger.Hide(); // each button waits in its intro start state
-            TitleTransition.Faded += OnTransitionFaded; // removed when it fires
+            if (_pendingDelay >= 0f) PlayEntrance(_pendingDelay); // the entrance was asked for already
         }
 
-        private static void OnTransitionFaded()
+        /// <summary>
+        /// [CHANGED] Pops the buttons in one after another, starting after <paramref name="delay"/> seconds (called by
+        /// TitleEntrance). If they aren't styled yet, it plays once they are.
+        /// </summary>
+        internal static void PlayEntrance(float delay)
         {
-            TitleTransition.Faded -= OnTransitionFaded;
-            if (_stagger != null) _stagger.Play(); // Unity null: gone if the menu was unloaded
+            if (_stagger == null) // not styled yet, or gone with the menu
+            {
+                _pendingDelay = delay;
+                return;
+            }
+            _pendingDelay = -1f;
+            _stagger.StartDelay = delay;
+            _stagger.Play();
             _stagger = null;
         }
     }

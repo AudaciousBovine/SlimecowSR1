@@ -157,7 +157,8 @@ namespace SlimecowCore
                 StepIntroFade(dt);
                 float target = Target();
                 UIMotion.Step(ref _scale, ref _velocity, target, dt, Damping);
-                if (_introTime < 0f && UIMotion.Settled(_scale, _velocity, target))
+                // Not while a fade or a jiggle is still to come (a waiting jiggle must not be dropped by settling).
+                if (_introTime < 0f && _jiggleDelay < 0f && UIMotion.Settled(_scale, _velocity, target))
                 {
                     _scale = target;
                     _velocity = 0f;
@@ -170,24 +171,34 @@ namespace SlimecowCore
             _running = null;
         }
 
-        // Counts down a waiting intro / jiggle. True = keep holding still this frame.
+        // Counts down a waiting intro and jiggle together. True = keep holding still this frame (an intro is waiting:
+        // nothing may move before it starts). A waiting jiggle alone doesn't hold the rest still.
+        // [CHANGED] Test 2026-11-26: both count down every frame. Before, a waiting intro returned early, so a jiggle
+        // with the same delay only started counting after it (Reslimed jiggled at 2.4 s instead of 1.2 s, after the
+        // buttons).
         private bool Waiting(float dt)
         {
+            bool hold = false;
             if (_introWait >= 0f)
             {
                 _introWait -= dt;
-                if (_introWait > 0f) return true;
-                _introWait = -1f;
-                _introTime = 0f; // the fade starts; the spring grows it from IntroScale
+                if (_introWait > 0f) hold = true;
+                else
+                {
+                    _introWait = -1f;
+                    _introTime = 0f; // the fade starts; the spring grows it from IntroScale
+                }
             }
             if (_jiggleDelay >= 0f)
             {
                 _jiggleDelay -= dt;
-                if (_jiggleDelay > 0f) return true;
-                _jiggleDelay = -1f;
-                _velocity -= _jigglePush;
+                if (_jiggleDelay <= 0f)
+                {
+                    _jiggleDelay = -1f;
+                    _velocity -= _jigglePush;
+                }
             }
-            return false;
+            return hold;
         }
 
         private void StepIntroFade(float dt)

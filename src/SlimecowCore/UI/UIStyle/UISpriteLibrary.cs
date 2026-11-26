@@ -74,6 +74,10 @@ namespace SlimecowCore
         // ---- Backgrounds -------------------------------------------------------------------------------------------
         /// <summary>The game's loading picture (vanilla; the title transition and the static title background).</summary>
         public const string LoadingImage = "Vanilla Loading Image";
+        /// <summary>[CHANGED] Title add-ons (Mistress's art, 2026-11-26): the "Slimecow" signature (620×112).</summary>
+        public const string TitleSlimecow = "UI_Title_Slimecow";
+        /// <summary>[CHANGED] The "Reslimed" header (784×376).</summary>
+        public const string TitleReslimed = "UI_Title_Reslimed";
 
         private static readonly Dictionary<string, UISpriteEntry> Entries = BuildEntries();
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
@@ -153,6 +157,8 @@ namespace SlimecowCore
             Shade(d, BubbleShadePress, BubblePressFile);
 
             d[LoadingImage] = new UISpriteEntry(UISpriteCategory.Background, vanilla: VanillaSprites.LoadingImage);
+            d[TitleSlimecow] = new UISpriteEntry(UISpriteCategory.Background);
+            d[TitleReslimed] = new UISpriteEntry(UISpriteCategory.Background);
             return d;
         }
 

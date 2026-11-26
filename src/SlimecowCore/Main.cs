@@ -31,12 +31,13 @@ namespace SlimecowCore
             // in. Load is the earliest point with GameContext (it holds the picture's template).
             TitleTransition.ShowUntilMainMenu();
             TitleLogo.Apply(); // [CHANGED] the game's logo bounces on hover / press (the menu scene is loaded by now)
+            TitleButtons.Apply(); // [CHANGED] the game's main menu buttons as bubbles with a bounce
         }
 
         public override void PostLoad()
         {
             Log.Info("Loaded.");
-            Log.Debug("Restructure: Logging, Files, VanillaText, SettingsData, UIStyle, TitleTransition, UIBounce, TitleLogo.");
+            Log.Debug("Restructure: Logging, Files, VanillaText, SettingsData, UIStyle, TitleTransition, UIBounce, TitleLogo, ColorPresetLibrary, TitleButtons.");
         }
     }
 }

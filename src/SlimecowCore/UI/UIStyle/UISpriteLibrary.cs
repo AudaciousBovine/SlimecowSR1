@@ -59,6 +59,18 @@ namespace SlimecowCore
     /// <summary>The sprite library. Use the name constants, never raw strings.</summary>
     public static class UISpriteLibrary
     {
+        // ---- Building blocks ---------------------------------------------------------------------------------------
+        // [CHANGED] Main menu bubble buttons (2026-11-26), split from Mistress's greyscale art when loaded: a white fill
+        // (tinted), a shading layer per state (black / white with alpha), and a white ring. 128×64 pills.
+        public const string Bubble = "UI_Button_Bubble";
+        public const string BubbleShade = "Bubble Shade";
+        public const string BubbleShadeHover = "Bubble Shade Hover";
+        public const string BubbleShadePress = "Bubble Shade Press";
+        public const string BubbleFrame = "UI_Button_BubbleFrame";
+        private const string BubbleHoverFile = "UI_Button_BubbleHover";
+        private const string BubblePressFile = "UI_Button_BubblePress";
+        private static readonly Vector4 BubbleBorder = new Vector4(32, 32, 32, 32); // 32 px round ends (measured 2026-11-22)
+
         // ---- Backgrounds -------------------------------------------------------------------------------------------
         /// <summary>The game's loading picture (vanilla; the title transition and the static title background).</summary>
         public const string LoadingImage = "Vanilla Loading Image";
@@ -128,14 +140,29 @@ namespace SlimecowCore
         }
 
         // ---- Entries -----------------------------------------------------------------------------------------------
-        // Grouped by category. The short add-helpers for bundled art (Block / Icon / Overlay / Background / Shade) wait in
-        // Legacy/UI/UISpriteLeftovers.cs and come back with the first bundled entries.
+        // Grouped by category. Add-helpers come back from Legacy/UI/UISpriteLeftovers.cs as entries need them
+        // (Icon / Overlay / Background still wait there).
 
         private static Dictionary<string, UISpriteEntry> BuildEntries()
         {
             var d = new Dictionary<string, UISpriteEntry>();
+            Block(d, Bubble, BubbleBorder, process: UISpriteProcess.Mask);
+            Block(d, BubbleFrame, BubbleBorder, process: UISpriteProcess.Mask);
+            Shade(d, BubbleShade, Bubble);
+            Shade(d, BubbleShadeHover, BubbleHoverFile);
+            Shade(d, BubbleShadePress, BubblePressFile);
+
             d[LoadingImage] = new UISpriteEntry(UISpriteCategory.Background, vanilla: VanillaSprites.LoadingImage);
             return d;
         }
+
+        private static void Block(Dictionary<string, UISpriteEntry> d, string name, Vector4 border,
+                                  float artScale = 1f, UISpriteProcess process = UISpriteProcess.None) =>
+            d[name] = new UISpriteEntry(UISpriteCategory.Block, border, process: process, artScale: artScale);
+
+        // A bubble shading layer read from another PNG, relative to the normal bubble's body grey.
+        private static void Shade(Dictionary<string, UISpriteEntry> d, string name, string source) =>
+            d[name] = new UISpriteEntry(UISpriteCategory.Block, BubbleBorder, source: source,
+                                        process: UISpriteProcess.Shade, shadeReference: Bubble);
     }
 }

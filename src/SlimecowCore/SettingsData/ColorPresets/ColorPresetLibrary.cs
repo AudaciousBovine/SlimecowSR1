@@ -35,6 +35,8 @@ namespace SlimecowCore
         public const string TabGreen = "Tab Green";         // tab_capsule
         public const string TabYellow = "Tab Yellow";       // tab SelectedImage
         public const string DropdownBlue = "Dropdown Blue"; // dropdowns
+        /// <summary>[CHANGED] Plain white (Mistress, 2026-11-26): text on bubble buttons, menu text.</summary>
+        public const string White = "White";
 
         /// <summary>Returned by <see cref="Get"/> for an unknown name: loud on purpose, so it's noticed.</summary>
         public static readonly Color Missing = Color.magenta;
@@ -52,6 +54,7 @@ namespace SlimecowCore
             BuiltIn(TabGreen, new Color32(0x7F, 0xFD, 0xC9, 0xFF), GroupVanilla),
             BuiltIn(TabYellow, new Color32(0xFF, 0xF1, 0x38, 0xFF), GroupVanilla),
             BuiltIn(DropdownBlue, new Color32(0x61, 0x8B, 0xEA, 0xFF), GroupVanilla),
+            BuiltIn(White, Color.white, GroupVanilla),
         };
 
         /// <summary>All presets, built-ins first (hidden ones included).</summary>

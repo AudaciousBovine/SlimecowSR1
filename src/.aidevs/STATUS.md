@@ -59,6 +59,13 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   startup (0.8 after 0.2 s). TitleTransition's minimum and fade count capped frame steps (the game draws no frames
   for a while after Load). **Open:** hold / jiggle / fade still look simultaneous; adjust later (`StartJiggleDelay`,
   `MinSeconds`); the `[TEMPORARY]` frame-number log lines stay until then.
+- **Title buttons (2026-11-26, tested):** `SettingsData/ColorPresets/` (`ColorPreset` + Group / Hidden,
+  `ColorPresetLibrary`: built-ins Slimes + Vanilla incl. Bubble Pink `EA6191` and White, `Get(name)`; the player's
+  presets file + picker lookups wait in `Legacy/Settings/ColorPresetsLeftovers.cs`), bubble sprites in the library,
+  `UI/UIElements/UISpriteImage` (sliced sprite + corners) and `UIBubbleButton` (restyles a game button in place),
+  `Foundation/GameLookups/VanillaMainMenu`, `Foundation/TitleScreen/TitleButtons` (bubble + UIBounce on every main
+  menu button, one frame after Load: heights are 0 at Load). Not yet: language dropdown, "Main Menu Buttons"
+  setting / restore, staggered intro; `UIRoundEnds` only if a window resize shows wrong ends.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

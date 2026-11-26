@@ -5,6 +5,10 @@
 // scroll 39, keycap 16), bubble and boxy 2026-11-22, crops from the opaque pixels (+ a small margin).
 // Legacy code calls these UiSprites.X; open: TitleLogo was renamed TitleSlimecow (pairs with TitleReslimed), confirm
 // with Mistress when the title screen comes back.
+// The "gameName" arguments below were the old backup (the game's sprite when our PNG was missing). The library's
+// source is now either bundled or vanilla (VanillaSprites), and the backup is left out for now (Mistress,
+// 2026-11-25): drop gameName when an entry comes back, unless the backup is brought back. The old scan was:
+//   foreach (var s in Resources.FindObjectsOfTypeAll<Sprite>()) if (s.name == gameName) return s;
 
 using UnityEngine;
 

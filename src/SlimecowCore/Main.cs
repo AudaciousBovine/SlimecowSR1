@@ -25,10 +25,17 @@ namespace SlimecowCore
             Log.Debug($"Loaded {CoreSettings.Group.All.Count} settings from {CoreSettings.Group.FilePath}.");
         }
 
+        public override void Load()
+        {
+            // [CHANGED] First visible piece: cover the screen with the game's loading picture until the main menu is
+            // in. Load is the earliest point with GameContext (it holds the picture's template).
+            TitleTransition.ShowUntilMainMenu();
+        }
+
         public override void PostLoad()
         {
             Log.Info("Loaded.");
-            Log.Debug("Restructure: Logging, Files, VanillaText, SettingsData.");
+            Log.Debug("Restructure: Logging, Files, VanillaText, SettingsData, UIStyle, TitleTransition.");
         }
     }
 }

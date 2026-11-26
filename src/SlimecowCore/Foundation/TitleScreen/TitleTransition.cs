@@ -1,128 +1,124 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace SlimecowCore.UI
+namespace SlimecowCore
 {
-    // [CHANGED] Main menu loading cover (Mistress): the game's loading image covers the screen from the moment the
-    // MainMenu scene loads until our menu changes are in, then fades out. Only for the main menu, not game loads.
-    // - The logo is the menu's real TitleUI canvas, lifted above the cover meanwhile, so it can't jump when the cover
-    //   goes. The version text on that canvas is kept invisible and fades in with the menu (it is moved by then).
-    // - Shown at least MinSeconds so it doesn't blink on fast loads; a safety timeout hides it if nobody does.
-    // [SOURCE] UI dump: LoadingUI(Clone) is an overlay canvas at sorting 999 with a full-screen "Background" image
-    //          (sprite loading_bg), made from GameContext.UITemplates.loadingUI. AutoSaveDirector closes it in its own
-    //          sceneLoaded handler on return to the menu, so a cover made in ours follows it without a gap.
-    // [PERFORMANCE] Per main-menu load: one canvas + one image, one coroutine (wait, 0.25 s fade), then destroyed.
-    //               The texture is already in memory (the template references it). Nothing per frame afterwards.
+    // The first thing Core does (Mistress): the moment we're initialized, an identical copy of the game's loading
+    // picture covers the screen; once the main menu scene has loaded it fades out. Our title changes happen hidden
+    // behind it. Startup only for now (returning to the menu from a save: Mistress decides after seeing it).
+    // [CHANGED] Restructure (2026-11-25): moved to Foundation/TitleScreen and renamed TitleTransition (was MenuCover);
+    // namespace SlimecowCore. Starts from Main.Load and hides itself on the MainMenu scene load (was shown / hidden by
+    // the menu buttons). The picture comes from UISpriteLibrary (vanilla LoadingImage); crop-to-fill via UIImageFit,
+    // full-screen backup colour via UIStretch. Logo lift / version-text hiding left out for now (Mistress), back
+    // with the title pieces. Debug log of the time from show to fade (to check the safety timeout).
+    // [SOURCE] UI dump: the game's LoadingUI is an overlay canvas at sorting 999 with a full-screen loading_bg image.
+    //          Unity SceneManager.sceneLoaded for "the menu is there" (public event, no patching).
+    // [PERFORMANCE] Once per startup: one canvas + one image, one coroutine (timeout, then a 0.25 s fade), then
+    //               destroyed. The picture is the game's, already in memory. Nothing per frame afterwards.
 
-    /// <summary>Covers the main menu with the loading image while Slimecow changes it.</summary>
-    internal static class MenuCover
+    /// <summary>Covers the screen with the game's loading picture while Slimecow sets up the title screen.</summary>
+    internal static class TitleTransition
     {
-        private const string RootName = "Slimecow Menu Cover";
-        private const string BackgroundName = "Background"; // child of the LoadingUI template (UI dump)
-        private const int SortingOrder = 1000;              // above the game's LoadingUI (999) and LanguageCorner (500)
-        private const float MinSeconds = 0.5f;              // Mistress
-        internal const float FadeSeconds = 0.25f;           // Mistress (internal: the menu intro waits for the fade)
-        private const float TimeoutSeconds = 5f;            // hide anyway if Hide is never called
-        private static readonly Color FallbackColor = new Color(0.1f, 0.1f, 0.14f, 1f); // template missing
+        private const string RootName = "Slimecow Title Transition";
+        private const string PictureName = "Picture";
+        private const string MainMenuScene = "MainMenu";
+        private const int SortingOrder = 1000;      // above the game's LoadingUI (999)
+        private const float MinSeconds = 0.5f;      // Mistress: no blink on fast loads
+        internal const float FadeSeconds = 0.25f;   // Mistress (internal: title pieces can time their intro to it)
+        private const float TimeoutSeconds = 5f;    // hide anyway if the main menu never reports in
+        private static readonly Color FallbackColor = new Color(0.1f, 0.1f, 0.14f, 1f); // picture not found
 
         private static Cover _cover;
 
-        /// <summary>[CHANGED] Raised when the cover starts fading out (the menu is about to show).</summary>
-        internal static event System.Action Fading;
+        /// <summary>Raised when the transition starts fading out (the title screen is about to show).</summary>
+        internal static event Action Fading;
 
-        /// <summary>
-        /// Shows the cover. <paramref name="lift"/> (may be null) is drawn above it until it is gone;
-        /// <paramref name="hide"/> (may be null, a child of <paramref name="lift"/>) stays invisible until the fade.
-        /// </summary>
-        internal static void Show(Canvas lift, GameObject hide, Sprite image = null) // [CHANGED] image: null = the game's
+        /// <summary>Covers the screen now and fades out once the MainMenu scene has loaded. Called from Main.Load.</summary>
+        internal static void ShowUntilMainMenu()
         {
-            try
+            Show();
+            if (_cover == null) return;
+            // [CHANGED] Test 2026-11-25: mods load while the MainMenu scene's own load is being reported, so its
+            // sceneLoaded had already fired and never reached us (the 5 s timeout hid the cover). If the scene is
+            // already loaded, fade now (after the minimum time); otherwise wait for it.
+            if (SceneManager.GetSceneByName(MainMenuScene).isLoaded)
             {
-                if (_cover != null) Object.Destroy(_cover.gameObject);
-                var root = new GameObject(RootName);
-                Object.DontDestroyOnLoad(root);
-                var canvas = root.AddComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = SortingOrder;
-                root.AddComponent<GraphicRaycaster>(); // swallows clicks meant for the menu below
-                AddLoadingImage(root.transform, image);
-                _cover = root.AddComponent<Cover>();
-                _cover.Begin(lift, hide);
+                Main.Log.Debug("TitleTransition: main menu already loaded.");
+                Hide();
+                return;
             }
-            catch (System.Exception e) { Main.Log.Error("MenuCover: showing the cover failed: " + e); }
+            SceneManager.sceneLoaded += OnSceneLoaded; // removed in Cover.OnDestroy
         }
 
-        /// <summary>Fades the cover out (after its minimum time). No-op when no cover is up.</summary>
+        /// <summary>Fades the transition out (after its minimum time). No-op when none is up.</summary>
         internal static void Hide()
         {
             if (_cover != null) _cover.BeginHide();
         }
 
         /// <summary>
-        /// Adds the game's loading image under <paramref name="parent"/> (a full-screen rect), cropped to fill: aspect
-        /// kept, edges trimmed on screens that aren't 16:9 (Mistress). Plain colour when the image isn't found.
-        /// Shared by the cover and the static menu background, so both look identical.
+        /// Adds a full-screen picture under <paramref name="parent"/>, cropped to fill (null = the game's loading
+        /// picture); a plain colour when no picture is found. The static title background will share it (its final
+        /// home is decided when that piece comes back).
         /// </summary>
-        internal static Image AddLoadingImage(Transform parent, Sprite sprite = null) // [CHANGED] null = the game's
+        internal static Image AddPicture(Transform parent, Sprite sprite = null)
         {
-            var go = new GameObject(BackgroundName, typeof(RectTransform));
+            var go = new GameObject(PictureName, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var image = go.AddComponent<Image>();
             image.raycastTarget = false;
-            if (sprite == null) sprite = LoadingSprite();
+            if (sprite == null) sprite = UISpriteLibrary.Get(UISpriteLibrary.LoadingImage);
             if (sprite == null)
             {
-                Kit.Kit.Fill(image.rectTransform, 0f, 0f, 0f, 0f);
+                UIStretch.Fill(image.rectTransform);
                 image.color = FallbackColor;
-                Main.Log.Warn("MenuCover: loading image not found; plain colour used.");
+                Main.Log.Warn("TitleTransition: loading picture not found; plain colour used.");
                 return image;
             }
             image.sprite = sprite;
-            var fitter = go.AddComponent<AspectRatioFitter>(); // [SOURCE] Unity UI: EnvelopeParent = crop to fill
-            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-            fitter.aspectRatio = sprite.rect.width / sprite.rect.height;
+            UIImageFit.Apply(image, UIImageFitMode.Fill); // Mistress: aspect kept, edges trimmed off 16:9
             return image;
         }
 
-        /// <summary>The game's loading image (loading_bg), read from its LoadingUI template. Null if not found.</summary>
-        internal static Sprite LoadingSprite()
+        private static void Show()
         {
-            var context = SRSingleton<GameContext>.Instance;
-            var templates = context != null ? context.UITemplates : null;
-            var loading = templates != null ? templates.loadingUI : null;
-            var background = loading != null ? loading.transform.Find(BackgroundName) : null;
-            var image = background != null ? background.GetComponent<Image>() : null;
-            return image != null ? image.sprite : null;
+            try
+            {
+                if (_cover != null) UnityEngine.Object.Destroy(_cover.gameObject);
+                var root = new GameObject(RootName);
+                UnityEngine.Object.DontDestroyOnLoad(root); // made while the menu scene loads: must survive the switch
+                var canvas = root.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = SortingOrder;
+                root.AddComponent<GraphicRaycaster>(); // swallows clicks meant for the menu below
+                AddPicture(root.transform);
+                _cover = root.AddComponent<Cover>();
+                _cover.Begin();
+                Main.Log.Debug("TitleTransition: shown.");
+            }
+            catch (Exception e) { Main.Log.Error("TitleTransition: showing failed: " + e); }
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != MainMenuScene) return;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            Hide();
         }
 
         private sealed class Cover : MonoBehaviour
         {
             private CanvasGroup _group;
-            private Canvas _lifted;
-            private int _liftedOrder;
-            private CanvasGroup _hidden;
-            private float _hiddenAlpha;
             private float _shownAt;
-            private bool _hiding, _restored;
+            private bool _hiding;
 
-            internal void Begin(Canvas lift, GameObject hide)
+            internal void Begin()
             {
                 _group = gameObject.AddComponent<CanvasGroup>();
                 _shownAt = Time.realtimeSinceStartup;
-                if (lift != null)
-                {
-                    _lifted = lift;
-                    _liftedOrder = lift.sortingOrder;
-                    lift.sortingOrder = SortingOrder + 1;
-                }
-                if (hide != null)
-                {
-                    _hidden = hide.GetComponent<CanvasGroup>();
-                    if (_hidden == null) _hidden = hide.AddComponent<CanvasGroup>();
-                    _hiddenAlpha = _hidden.alpha;
-                    _hidden.alpha = 0f;
-                }
                 StartCoroutine(Timeout());
             }
 
@@ -130,46 +126,41 @@ namespace SlimecowCore.UI
             {
                 if (_hiding) return;
                 _hiding = true;
+                if (Main.Log.DebugEnabled)
+                    Main.Log.Debug($"TitleTransition: hiding after {Time.realtimeSinceStartup - _shownAt:0.00} s.");
                 StartCoroutine(FadeOut());
             }
 
             private IEnumerator Timeout()
             {
                 yield return new WaitForSecondsRealtime(TimeoutSeconds);
-                if (!_hiding) Main.Log.Warn("MenuCover: not hidden in time; hiding it now.");
+                if (_hiding) yield break;
+                Main.Log.Warn("TitleTransition: the main menu didn't report in time; hiding now.");
                 BeginHide();
             }
 
             private IEnumerator FadeOut()
             {
                 while (Time.realtimeSinceStartup - _shownAt < MinSeconds) yield return null;
-                try { Fading?.Invoke(); } // [CHANGED] e.g. the menu buttons' intro starts with the fade
-                catch (System.Exception e) { Main.Log.Error("MenuCover: a Fading handler failed: " + e); }
+                try { Fading?.Invoke(); }
+                catch (Exception e) { Main.Log.Error("TitleTransition: a Fading handler failed: " + e); }
                 float t = 0f;
                 while (t < FadeSeconds)
                 {
                     t += Time.unscaledDeltaTime;
-                    float f = Mathf.Clamp01(t / FadeSeconds);
-                    _group.alpha = 1f - f;
-                    if (_hidden != null) _hidden.alpha = _hiddenAlpha * f;
+                    _group.alpha = 1f - Mathf.Clamp01(t / FadeSeconds);
                     yield return null;
                 }
-                Destroy(gameObject); // OnDestroy restores
+                Destroy(gameObject);
             }
 
-            // Puts the lifted canvas and hidden part back (also when destroyed early).
-            private void Restore()
-            {
-                if (_restored) return;
-                _restored = true;
-                if (_lifted != null) _lifted.sortingOrder = _liftedOrder;
-                if (_hidden != null) _hidden.alpha = _hiddenAlpha;
-            }
-
+            // The one teardown: unsubscribes whatever way the cover ends (fade, timeout). A replaced cover is destroyed
+            // a frame late, so only the current one may unsubscribe (else it would drop its successor's subscription).
             private void OnDestroy()
             {
-                Restore();
-                if (_cover == this) _cover = null;
+                if (_cover != this) return;
+                SceneManager.sceneLoaded -= OnSceneLoaded;
+                _cover = null;
             }
         }
     }

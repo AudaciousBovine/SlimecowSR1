@@ -4,16 +4,15 @@ using UnityEngine;
 
 namespace SlimecowCore
 {
-    // Turns a library entry into a sprite: decodes our bundled PNG (embedded in SlimecowCore.dll), processes and cuts
-    // it, or finds the game's sprite by name. Keeps nothing except the shade reference greys; caching is the
-    // library's job.
+    // Turns a bundled library entry into a sprite: decodes our PNG (embedded in SlimecowCore.dll), processes and cuts
+    // it. Keeps nothing except the shade reference greys; caching is the library's job. Vanilla sprites come from
+    // VanillaSprites, not from here.
     // [CHANGED] Restructure (2026-11-25): split out of UiSprites (Mistress: library / loader / processing); namespace
     // SlimecowCore. A PNG that fails to decode now destroys its empty texture (was leaked). The shade reference is
     // per reference file (was hard-wired to the bubble).
     // [SOURCE] Unity Texture2D.LoadImage + Sprite.Create with 9-slice borders.
     // [PERFORMANCE] Called once per sprite (the library caches). Textures: mipmaps off, CPU copy freed after upload.
-    // The game-sprite search scans every loaded sprite: only used when our file is missing (finding vanilla sprites
-    // properly is still open, docs/plan.md → "Sprite library").
+    // The old game-sprite scan (backup when our PNG was missing) is left out for now: Legacy/UI/UISpriteLeftovers.cs.
 
     /// <summary>Loads sprites for <see cref="UISpriteLibrary"/>.</summary>
     internal static class UISpriteLoader
@@ -61,15 +60,6 @@ namespace SlimecowCore
                 Main.Log.Warn($"UISpriteLoader: loading bundled '{name}' failed: {e.Message}");
                 return null;
             }
-        }
-
-        /// <summary>The game's loaded sprite called <paramref name="gameName"/>, or null. Scans every loaded sprite.</summary>
-        internal static Sprite FindGameSprite(string gameName)
-        {
-            if (string.IsNullOrEmpty(gameName)) return null;
-            foreach (var s in Resources.FindObjectsOfTypeAll<Sprite>())
-                if (s.name == gameName) return s;
-            return null;
         }
 
         /// <summary>Destroys a sprite and its texture. Null is ignored.</summary>

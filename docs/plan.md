@@ -151,8 +151,9 @@ Rules:
     universal library, like the colour library; starts empty and is rebuilt as pieces come back (old entries in
     `Legacy/UI/UISpriteLeftovers.cs`). Each entry: name, **category** (building blocks, icons, overlays, backgrounds / titles; the
     category gives defaults such as 9-slice for blocks, freed-after-use for backgrounds), cutting info (borders,
-    crop, art scale, processing) and **source** (our bundled PNG, a vanilla sprite by name, or ours with vanilla as
-    fallback; absorbs the planned `VanillaSprites`). Screens look images up by name once when built. Three
+    crop, art scale, processing) and **source**: either **our PNG packaged in the DLL** or a **vanilla sprite**,
+    which the library has `Foundation/GameLookups/VanillaSprites` find (finding game things stays in GameLookups;
+    the library only asks). Screens look images up by name once when built. Three
     classes: `UISpriteLibrary` (entries + lookup), `UISpriteLoader` (decode once, cache, free),
     `UISpriteProcessing` (pixel processing for tinting: Mask / Shade / Brighten; was `SpriteLayers`, renamed so it
     isn't confused with real layered art like overlays). Entries are written in code for now; a data file later

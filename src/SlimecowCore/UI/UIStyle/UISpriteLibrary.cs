@@ -1,18 +1,20 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace SlimecowCore
 {
-    // Every sprite Slimecow uses, by name: its category, where it comes from (our bundled PNG, the game's sprite, or
-    // ours with the game's as fallback) and how it is cut. Screens ask for images by name; each loads once.
+    // Every sprite Slimecow uses, by name: its category, where it comes from (our PNG packaged in the DLL, or a vanilla
+    // sprite that VanillaSprites finds) and how it is cut. Screens ask for images by name; each loads once.
     // [CHANGED] Restructure (2026-11-25): was UiSprites; now the universal sprite library (Mistress, docs/plan.md →
     // "Sprite library"): entries carry a category; loading moved to UISpriteLoader, pixel processing to
-    // UISpriteProcessing; a missing sprite warns once instead of on every request; namespace SlimecowCore. Starts
-    // empty and is rebuilt as pieces come back (old entries: Legacy/UI/UISpriteLeftovers.cs). Entries are code for
-    // now, a data file later (like the colour presets).
+    // UISpriteProcessing; a missing sprite warns once instead of on every request; namespace SlimecowCore. Rebuilt
+    // entry by entry as pieces come back (old entries: Legacy/UI/UISpriteLeftovers.cs). Entries are code for now, a
+    // data file later (like the colour presets).
+    // [CHANGED] Source is either bundled or vanilla (Mistress); the old "ours, game's as backup" is left out for now.
     // [SOURCE] Unity Sprite / 9-slice conventions; entry layout from the old UiSprites table.
-    // [PERFORMANCE] A dictionary lookup per request; each sprite decoded once and kept for the session (backgrounds:
-    // LoadUncached + Free). Nothing per frame.
+    // [PERFORMANCE] A dictionary lookup per request; each sprite loaded once and kept for the session (bundled
+    // backgrounds: LoadUncached + Free). Nothing per frame.
 
     /// <summary>What kind of sprite an entry is.</summary>
     public enum UISpriteCategory
@@ -23,7 +25,7 @@ namespace SlimecowCore
         Icon,
         /// <summary>Drawn on top of other images (Boom cracks, mouse click parts).</summary>
         Overlay,
-        /// <summary>Large images (titles, backgrounds); backgrounds are loaded with LoadUncached and freed after use.</summary>
+        /// <summary>Large images (titles, backgrounds); bundled backgrounds are loaded with LoadUncached and freed after use.</summary>
         Background,
     }
 
@@ -31,11 +33,11 @@ namespace SlimecowCore
     internal readonly struct UISpriteEntry
     {
         public readonly UISpriteCategory Category;
-        /// <summary>The game's sprite name (fallback, or the only source when nothing is bundled); null = none.</summary>
-        public readonly string GameName;
-        /// <summary>9-slice border in art pixels (left, bottom, right, top).</summary>
+        /// <summary>Vanilla source: the VanillaSprites lookup that finds it. Null = our bundled PNG.</summary>
+        public readonly Func<Sprite> Vanilla;
+        /// <summary>9-slice border in art pixels (left, bottom, right, top). Bundled only.</summary>
         public readonly Vector4 Border;
-        /// <summary>Crop in pixels (x, y from the bottom-left, width, height); zero size = the whole image.</summary>
+        /// <summary>Crop in pixels (x, y from the bottom-left, width, height); zero size = the whole image. Bundled only.</summary>
         public readonly Rect Crop;
         /// <summary>The bundled PNG to read; null = the entry's own name.</summary>
         public readonly string Source;
@@ -46,10 +48,10 @@ namespace SlimecowCore
         public readonly float ArtScale;
 
         public UISpriteEntry(UISpriteCategory category, Vector4 border = default, Rect crop = default,
-                             string gameName = null, string source = null, UISpriteProcess process = UISpriteProcess.None,
+                             Func<Sprite> vanilla = null, string source = null, UISpriteProcess process = UISpriteProcess.None,
                              string shadeReference = null, float artScale = 1f)
         {
-            Category = category; Border = border; Crop = crop; GameName = gameName; Source = source;
+            Category = category; Border = border; Crop = crop; Vanilla = vanilla; Source = source;
             Process = process; ShadeReference = shadeReference; ArtScale = artScale;
         }
     }
@@ -57,18 +59,20 @@ namespace SlimecowCore
     /// <summary>The sprite library. Use the name constants, never raw strings.</summary>
     public static class UISpriteLibrary
     {
-        // ---- Names ---------------------------------------------------------------------------------------------------
-        // [CHANGED] Empty for now (Mistress, 2026-11-25): each image is added when the piece that uses it comes back.
-        // The old names, cutting values and entry lines wait in Legacy/UI/UISpriteLeftovers.cs.
+        // ---- Backgrounds -------------------------------------------------------------------------------------------
+        /// <summary>The game's loading picture (vanilla; the title transition and the static title background).</summary>
+        public const string LoadingImage = "Vanilla Loading Image";
 
         private static readonly Dictionary<string, UISpriteEntry> Entries = BuildEntries();
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
-        private static readonly HashSet<string> Missing = new HashSet<string>(); // warned once, not retried
+        private static readonly HashSet<string> Missing = new HashSet<string>(); // bundled: warned once, not retried
+        private static readonly HashSet<string> Warned = new HashSet<string>();  // vanilla: warned once, still retried
 
         /// <summary>
-        /// The sprite called <paramref name="name"/>: our bundled PNG, else the game's sprite of the same role. Loaded
-        /// once and kept. Names not in the library load as plain bundled images. Returns null if
-        /// neither exists (warned once, not retried).
+        /// The sprite called <paramref name="name"/>, loaded once and kept. Names not in the library load as plain
+        /// bundled images. Returns null if it can't be found: a missing bundled image is warned once and not retried;
+        /// a vanilla one is warned once and retried on the next request (the game may not have loaded it yet).
+        /// Never pass a vanilla sprite to <see cref="Free"/>: the game owns it.
         /// </summary>
         public static Sprite Get(string name)
         {
@@ -76,16 +80,12 @@ namespace SlimecowCore
             if (Missing.Contains(name)) return null;
 
             Entries.TryGetValue(name, out var entry);
-            var sprite = UISpriteLoader.LoadBundled(name, entry);
-            if (sprite == null && entry.GameName != null)
-            {
-                sprite = UISpriteLoader.FindGameSprite(entry.GameName);
-                if (sprite != null) Main.Log.Warn($"UISpriteLibrary: '{name}' uses the game's '{entry.GameName}' (bundled copy missing).");
-            }
+            var sprite = entry.Vanilla != null ? FindVanilla(name, entry.Vanilla) : UISpriteLoader.LoadBundled(name, entry);
             if (sprite == null)
             {
-                Missing.Add(name);
-                Main.Log.Warn($"UISpriteLibrary: '{name}' is neither bundled nor available in the game.");
+                if (entry.Vanilla == null) Missing.Add(name);
+                if (entry.Vanilla == null || Warned.Add(name))
+                    Main.Log.Warn($"UISpriteLibrary: '{name}' was not found ({(entry.Vanilla != null ? "vanilla" : "bundled")}).");
                 return null;
             }
             Cache[name] = sprite;
@@ -97,11 +97,17 @@ namespace SlimecowCore
 
         /// <summary>
         /// Loads a bundled image without caching it, for large images used for a while and then dropped (backgrounds).
-        /// The caller owns the result and frees it with <see cref="Free"/>. Returns null (logged) if missing.
+        /// The caller owns the result and frees it with <see cref="Free"/>. Returns null (logged) if missing. Not for
+        /// vanilla entries (use <see cref="Get"/>; the game owns those).
         /// </summary>
         public static Sprite LoadUncached(string name)
         {
             Entries.TryGetValue(name, out var entry);
+            if (entry.Vanilla != null)
+            {
+                Main.Log.Warn($"UISpriteLibrary: '{name}' is vanilla; use Get.");
+                return null;
+            }
             var sprite = UISpriteLoader.LoadBundled(name, entry);
             if (sprite == null) Main.Log.Warn($"UISpriteLibrary: bundled '{name}' not found.");
             return sprite;
@@ -110,13 +116,25 @@ namespace SlimecowCore
         /// <summary>Destroys a sprite from <see cref="LoadUncached"/> and its texture. Null is ignored.</summary>
         public static void Free(Sprite sprite) => UISpriteLoader.Free(sprite);
 
+        // A lookup that throws counts as not found (fail soft).
+        private static Sprite FindVanilla(string name, Func<Sprite> lookup)
+        {
+            try { return lookup(); }
+            catch (Exception e)
+            {
+                Main.Log.Warn($"UISpriteLibrary: vanilla lookup for '{name}' failed: {e.Message}");
+                return null;
+            }
+        }
+
         // ---- Entries -----------------------------------------------------------------------------------------------
+        // Grouped by category. The short add-helpers for bundled art (Block / Icon / Overlay / Background / Shade) wait in
+        // Legacy/UI/UISpriteLeftovers.cs and come back with the first bundled entries.
 
         private static Dictionary<string, UISpriteEntry> BuildEntries()
         {
             var d = new Dictionary<string, UISpriteEntry>();
-            // Add entries here, grouped by category. The short add-helpers (Block / Icon / Overlay / Background / Shade)
-            // wait in Legacy/UI/UISpriteLeftovers.cs and come back with the first entries.
+            d[LoadingImage] = new UISpriteEntry(UISpriteCategory.Background, vanilla: VanillaSprites.LoadingImage);
             return d;
         }
     }

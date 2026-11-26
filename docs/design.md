@@ -255,6 +255,20 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
 - **Language:** the mod is **English only**; other people make translation add-ons (through our translation
   feature).
 
+## Mini-map
+_Theorising, Mistress, 2026-11-26. Answers the open point in `docs/plan.md` → "Slimepedia as an overlay + own
+Map" (orientation, zoom, size)._
+- A view of the **Pedia HUD** (locked to the Map with Alt + right-click; Alt + drag moves it; show / hide).
+- **North is always up**; the player's arrow turns.
+- **Shape:** the Pedia's own **rectangle tablet look**.
+- **Zoom:** **Alt + scroll**.
+- **Size:** its **own slider** (separate from the HUD scale).
+- **Markers:** all of them, following the **Map filters**. Each filter can be set to **both / only mini-map /
+  only map**.
+- Not for now: zone name, edge north marker, tracked icons pinned to the edge.
+- Maybe: use the ranch area images (Ranch station Overview) on the ranch for more detail.
+- Performance: per frame while shown, only the player arrow and the map scroll (rect writes, no allocations).
+
 ## Ranch station Overview
 _Theorising, Mistress, 2026-11-25._
 - The Overview tab has **sub-tabs**: **Ranch** (overall totals) and **one per expansion area**, each showing a

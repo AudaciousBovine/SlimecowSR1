@@ -147,6 +147,18 @@ Rules:
   - Outlines are an add-on, `UIOutline` (`UI/UIBehaviors/`), for windows, panels, buttons, tooltips, ...
     Options: colour role, width (window 6, tab 3), when (always / only while selected). One extra image just
     behind the part, slightly bigger (the part isn't rebuilt); nothing per frame.
+  - **Sprite library** (Mistress, 2026-11-25; replaces the UiSprites name list; lives in `UI/UIStyle/`): one
+    universal library, like the colour library; starts empty and is rebuilt as pieces come back (old entries in
+    `Legacy/UI/UISpriteLeftovers.cs`). Each entry: name, **category** (building blocks, icons, overlays, backgrounds / titles; the
+    category gives defaults such as 9-slice for blocks, freed-after-use for backgrounds), cutting info (borders,
+    crop, art scale, processing) and **source** (our bundled PNG, a vanilla sprite by name, or ours with vanilla as
+    fallback; absorbs the planned `VanillaSprites`). Screens look images up by name once when built. Three
+    classes: `UISpriteLibrary` (entries + lookup), `UISpriteLoader` (decode once, cache, free),
+    `UISpriteProcessing` (pixel processing for tinting: Mask / Shade / Brighten; was `SpriteLayers`, renamed so it
+    isn't confused with real layered art like overlays). Entries are written in code for now; a data file later
+    (like the colour presets). **Open:** how vanilla sprites are found
+    (game lists like `LookupDirector.GetIcon` where they exist, one scan per session, or a local image cache;
+    measure first).
   - Surfaces work the same way: panel and row colours are **derived from the window colour by default**, and a
     theme **can set them explicitly** instead.
   - The old `SlimeColors` struct is **dropped** (duplicated `ColorBlock`, misnamed); `ColorStates` and the

@@ -242,6 +242,14 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
       count toward zone progress or the Pedia journal list),
     - makes the **Spare Key available from the start**.
     Other mail, vaults and everything in "Not story" stay.
+  - **Vault unlock in Sandbox:** reading a journal grants progress (`JournalEntry.Activate` →
+    `ProgressDirector.SetProgress(ensureProgress)`), and vaults open on progress (`AccessDoor.progress`,
+    `ActivateOnProgressRange`). With the journals hidden, Sandbox grants that progress itself once **all** are
+    true: **5 slime doors opened**, **the plort door opened**, **the Glass Desert teleporter activated**. All
+    vaults open at once, with **no hint or notification** (players notice the change).
+    Listens to `ProgressDirector.onProgressChanged` (public event; checked once at load too), nothing per frame.
+    To read at runtime: which progress each journal grants, and which progress the Glass Desert teleporter sets
+    (`TeleportSource.setProgressTypesOnActivate`).
 - **Names:** fields for the character's **first and last name**, and the **partner's name** in Story. They
   change in-game text (names substituted into the game's text).
 - **Language:** the mod is **English only**; other people make translation add-ons (through our translation

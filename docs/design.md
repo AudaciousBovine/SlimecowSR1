@@ -177,12 +177,15 @@ Additions to `docs/plan.md` → "Slimepedia as an overlay + own Map" (Mistress, 
   - **Compass:** shows **tracked** icons only (custom ones included), so the strip doesn't clutter.
 
 ## Ranch station Overview
-_Theorising, Mistress, 2026-11-25 (in progress)._
+_Theorising, Mistress, 2026-11-25._
 - The Overview tab has **sub-tabs**: **Ranch** (overall totals) and **one per expansion area**, each showing a
   **map of that area with a symbol at each plot** (what's there).
 - Map image options (open): (1) a top-down camera snapshot drawn once and cached, ground / buildings only, device
   colour filter (common Unity mini-map technique; one render, re-render on change); (2) a height scan painted into
   our own stylised image (~65k ground checks once); (3) plot shapes only on a plain background. Suggested: (1).
-  Caveat: (1) and (2) need the area loaded when drawn (unknown whether SR1 unloads far ranch areas).
-- Open: plot symbols as a marker layer with hover details; locked expansions (greyed or hidden); does the main
-  ranch area get its own sub-tab besides "overall".
+  Caveat: (1) and (2) need the area loaded when drawn. SR1 likely unloads far ranch areas (unconfirmed), so
+  draw each area's map **while the player is there** (e.g. on entering it, or when a plot changes there) and
+  cache the image (per save); until then the sub-tab shows plot symbols only.
+- **Plot symbols** are a **marker layer** (like the Map); hovering shows what's inside (slime kind, crop).
+- **Locked expansions:** their sub-tab shows **greyed with a lock**.
+- **Main ranch** gets its own sub-tab besides the overall one: Ranch (overall), Main ranch, then each expansion.

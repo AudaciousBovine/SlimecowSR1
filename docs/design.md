@@ -176,6 +176,22 @@ Additions to `docs/plan.md` → "Slimepedia as an overlay + own Map" (Mistress, 
     saved **per save**.
   - **Compass:** shows **tracked** icons only (custom ones included), so the strip doesn't clutter.
 
+## New Game and Load Game
+_Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Game and Load Game" point._
+- **New Game = the ship:** you live on Earth and fly to the slime planet to start your career. Its own
+  **Ship theme** (a role-based palette beside Pink Slime), from two game ship images Mistress found. Approximate
+  colours (sample exact values when built): hull lavender white ~#E6E4F3 (shade ~#C7C3E0), navy band ~#2B2E5C,
+  caramel trim ~#D9A267 (dark ~#B9824A), cyan-teal thrust ~#39D6C4 (deep ~#1FA9A6); details: panel lines,
+  rivets, glass dome, the 7Z badge.
+- Ideas (not decided): options on the ship's **console / flight plan**, hull panels as sections, navy bands as
+  headers, caramel buttons, cyan for proceed.
+- **Start button:** playful text, e.g. **"Start career"** or **"To the Far, Far Range!"**.
+- **No launch animation**; instead maybe a **special loading screen** for starting a new game.
+- **Load Game** stays the **Save Manager** (saves are saves, no themed name; "Career" keeps its plan meaning:
+  the profile-wide side). Only the **menu style** is themed: more of a **device look**, possibly in the ship's
+  colours.
+- Our own text (playful labels) goes through **our own translation feature**.
+
 ## Ranch station Overview
 _Theorising, Mistress, 2026-11-25._
 - The Overview tab has **sub-tabs**: **Ranch** (overall totals) and **one per expansion area**, each showing a

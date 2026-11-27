@@ -47,6 +47,9 @@ _Theorising, Mistress, 2026-11-26._
 - **Crouch is part of Core now**, no longer Survival (the old crouch code and notes: `status/Survival.md`).
 - **Crouch-jump and jetpack launch** belong to the equipment rework (Vacpack's gear), not Survival.
 - **Survival is about stats and needs** (for now). No part in stealth: that's Core's crouch + Ecology.
+- **Philosophy (Mistress, 2026-11-27): only hazards can knock you out; neglect can't.** Effects you can't avoid
+  (needs: starving, dehydrated, exhausted; the general climate) never kill you, they only weaken you. Hazards can:
+  radiation, Tarr / Rancher Tarr, Fire slimes, explosions.
 
 - **Categories (Mistress, 2026-11-26):**
   - **Needs:** hunger, thirst, sleep (was "fatigue").
@@ -211,8 +214,8 @@ full (100) in about 50 s. `HEALTH_RECOVERED_PER_SECOND = 2` matches that average
   per family** (needs, statuses, injuries) so even similar symbols can't be confused (not decided).
 
 ### Temperature and wetness (2026-11-26)
-Effects as before (`plan.md` → "Player stats"): heat / cold slow stamina regeneration; at the maximum, regeneration
-stops and the player takes damage.
+Effects: heat / cold slow stamina regeneration; at the maximum, regeneration **stops**. **No health damage from
+temperature** (2026-11-27, the "only hazards knock you out" rule; replaces "takes damage" in `plan.md`).
 - **One temperature scale**, cold ↔ hot (not two bars). **Arbitrary numbers, not real ones** (Mistress: real
   numbers invite accuracy criticism and ask too much). **0 = comfortable**, the base.
 - **Heat tolerance / cold tolerance:** how far temperature can go before negative effects start. Heat tolerance 40
@@ -230,7 +233,7 @@ stops and the player takes damage.
   | 25 – 50 | **Cool** | **Warm** | none, a cue |
   | 50 – 75 | **Chilly** | **Toasty** | stamina regen slows (ramp starts) |
   | 75 – 100 | **Shivering** | **Sweltering** | ramp continues to full |
-  | 100 + (hidden) | **Freezing** | **Scorching** | regen stopped, damage, injury (frostbite / burn) |
+  | 100 + (hidden) | **Freezing** | **Scorching** | regen stopped, injury (frostbite / burn); no damage |
 - **Overflow drains normally** (the standard gap behaviour, no special rate).
 - **Reaching overflow gives an injury** (see "Injuries"): it sits alongside the overflow and stays after cooling
   down.
@@ -258,8 +261,9 @@ stops and the player takes damage.
 - **Warming up:** fire sources: Fire slimes, the **torches already placed around the world** (placeable torches
   undecided). The way to stay warm in the cold: **carry a Fire slime**, let it out to warm up, vac it back when warm.
 - **Fire slime:** a **warming aura**. Near one you keep gaining heat with **no cap**: once it has warmed you to the
-  maximum, it starts **burning** you. There's a **safe distance**; **touching** it burns, unless you're **wet**: then
-  it **evaporates the water** instead (a quick way to dry off).
+  maximum, it pushes you into the overflow (Scorching: injury, no damage). There's a **safe distance**;
+  **touching** it burns, unless you're **wet**: then it **evaporates the water** instead (a quick way to dry off).
+  **Only the contact burn does damage** and can knock you out; the aura can't.
 - Open (later): whether fire flowers, active Boom slimes and torches are uncapped like the Fire slime or warm only
   up to a point; how much wetness one touch evaporates.
 - **Balance comes from other modules:** Survival builds the logic; e.g. Ecology (maybe named **Slimeology**)

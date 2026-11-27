@@ -1,0 +1,116 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SlimecowCore
+{
+    // A system window (Mistress's slime roles, docs/plan.md): Pink Slime body (the game's window sprite) with a 6 px
+    // white outline, a white title (40), the Esc keycap in Boom to close it, a content area and an optional footer row
+    // (Mistress: buttons go in the footer so they don't take space from the content). Dragged by its title strip.
+    // [CHANGED] Restructure (2026-11-26): was Kit.Window; the outline is the UIOutline add-on, the close key UIKeycap,
+    // colours from ColorPresetLibrary + UIColorShades.
+    // [SOURCE] Old kit window (sizes tuned with Mistress 2026-11-21 to 24).
+    // [PERFORMANCE] Built once per open; nothing per frame (drag only while dragging).
+
+    /// <summary>A system window. Build with <see cref="Add"/>, then fill <see cref="Content"/> and <see cref="Footer"/>.</summary>
+    public sealed class UIWindow
+    {
+        /// <summary>Title text size (Mistress, 2026-11-26).</summary>
+        public const float TitleSize = 40f;
+        /// <summary>Title area height: the label and the drag strip.</summary>
+        public const float TitleStrip = 76f;
+        /// <summary>Footer row height (when there is one).</summary>
+        public const float FooterHeight = 72f;
+        /// <summary>Space between the body's edges and the content / footer.</summary>
+        public const float Padding = 24f;
+        private const float CloseKeyInset = 16f; // Esc key inside the top-right corner (Mistress)
+        private const float TitleTopInset = 12f;
+        private const string CloseKeyLabel = "Esc";
+
+        /// <summary>The window's root (moved when dragged; size = the window).</summary>
+        public RectTransform Root { get; private set; }
+        /// <summary>The pink body image (takes clicks, so nothing behind the window gets them).</summary>
+        public Image Body { get; private set; }
+        /// <summary>The title label.</summary>
+        public TextMeshProUGUI Title { get; private set; }
+        /// <summary>Where the window's content goes (below the title, above the footer, padded).</summary>
+        public RectTransform Content { get; private set; }
+        /// <summary>The footer row (bottom, padded), or null when built without one.</summary>
+        public RectTransform Footer { get; private set; }
+        /// <summary>The window colour (panels / rows derive from it with UIColorShades).</summary>
+        public Color Color { get; private set; }
+
+        /// <summary>
+        /// Builds a window of <paramref name="size"/> centred in <paramref name="parent"/> (e.g. a layer's Content),
+        /// titled <paramref name="title"/>. The Esc key calls <paramref name="onClose"/> (may be null: no key).
+        /// <paramref name="footer"/>: add a footer row. Never null.
+        /// </summary>
+        public static UIWindow Add(Transform parent, string title, Vector2 size, Action onClose, bool footer)
+        {
+            var window = new UIWindow { Color = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime) };
+            var root = new GameObject("Window " + title, typeof(RectTransform));
+            window.Root = (RectTransform)root.transform;
+            window.Root.SetParent(parent, false);
+            window.Root.sizeDelta = size;
+
+            window.Body = UISpriteImage.Add(window.Root, "Body", UISpriteLibrary.Window, window.Color);
+            UIStretch.Fill(window.Body.rectTransform);
+            UIOutline.Behind(window.Body, ColorPresetLibrary.Get(ColorPresetLibrary.White), UIOutline.WindowWidth);
+
+            window.Title = AddTitle(window.Root, title);
+            window.Content = AddArea(window.Root, "Content", footer ? FooterHeight + Padding : Padding, TitleStrip);
+            if (footer) window.Footer = AddFooter(window.Root);
+            if (onClose != null) AddCloseKey(window.Root, onClose);
+
+            UIDraggable.AddTo(root).StripHeight = TitleStrip;
+            return window;
+        }
+
+        private static TextMeshProUGUI AddTitle(RectTransform root, string title)
+        {
+            var label = UILabel.Add(root, title, TitleSize, UILabel.TextOnDark, TextAlignmentOptions.Center);
+            label.fontStyle = FontStyles.Bold;
+            var rect = label.rectTransform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.offsetMin = new Vector2(0f, -TitleStrip);
+            rect.offsetMax = new Vector2(0f, -TitleTopInset);
+            return label;
+        }
+
+        // A padded area filling the body between bottom and top insets.
+        private static RectTransform AddArea(RectTransform root, string name, float bottom, float top)
+        {
+            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            rect.SetParent(root, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(Padding, bottom);
+            rect.offsetMax = new Vector2(-Padding, -top);
+            return rect;
+        }
+
+        private static RectTransform AddFooter(RectTransform root)
+        {
+            var rect = (RectTransform)new GameObject("Footer", typeof(RectTransform)).transform;
+            rect.SetParent(root, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.offsetMin = new Vector2(Padding, Padding);
+            rect.offsetMax = new Vector2(-Padding, Padding + FooterHeight);
+            return rect;
+        }
+
+        private static void AddCloseKey(RectTransform root, Action onClose)
+        {
+            var key = UIKeycap.Add(root, CloseKeyLabel, ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime),
+                                   UILabel.TextOnDark, onClose);
+            var rect = key.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-CloseKeyInset, -CloseKeyInset);
+        }
+    }
+}

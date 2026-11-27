@@ -146,7 +146,9 @@ Rules:
     bounce amounts, tooltip draw order, ...). `UIStyle` keeps only what many share.
   - Outlines are an add-on, `UIOutline` (`UI/UIBehaviors/`), for windows, panels, buttons, tooltips, ...
     Options: colour role, width (window 6, tab 3), when (always / only while selected). One extra image just
-    behind the part, slightly bigger (the part isn't rebuilt); nothing per frame.
+    behind the part, slightly bigger (the part isn't rebuilt); nothing per frame. **Flat** (Mistress, 2026-11-26):
+    the game's window / panel art keeps its shading, but the outline uses a flat white rounded shape (the bubble
+    fill), since a tinted shaded shape reads grey.
   - **Sprite library** (Mistress, 2026-11-25; replaces the UiSprites name list; lives in `UI/UIStyle/`): one
     universal library, like the colour library; starts empty and is rebuilt as pieces come back (old entries in
     `Legacy/UI/UISpriteLeftovers.cs`). Each entry: name, **category** (building blocks, icons, overlays, backgrounds / titles; the
@@ -513,17 +515,21 @@ exact values from the icons when the themes are built):
   | Primary "proceed" (Continue, Start Game, Apply) | **Pink with a white outline** (bigger shape than tooltips; thicker outline if they read alike) |
   | Disabled | A **very dark version** of the element's own colour |
   | Danger (close window, delete save, revert defaults) | **Boom** (base #D80100, derived); hold buttons spread cracks + shake + pop; Esc / revert crack on hover; revert = Boom slime icon (or arrow-into-box in Icons mode, no cracks) |
-  | Surfaces | window #FF7391 with a **6 px solid white outline**; panel #FFC2CF; rows / cards / text fields / tracks #FFE0E7; plum text |
+  | Surfaces | window #FF7391 with a **6 px solid white outline**; panel and rows / cards / text fields / tracks derived from it (below) |
+  | Text (Mistress, 2026-11-26; replaces "plum") | **White**; **black** on light backgrounds (panels, rows, cards, Phosphor Core yellow) |
 
   **Colours (Mistress's exact values):**
 
   | Slime | Regular | Highlighted | Pressed | Disabled | Extra |
   |---|---|---|---|---|---|
-  | Pink | #FF7391 | #FF99AF | #E06580 | #6B303D | Panel #FFC2CF, Row #FFE0E7 (all derived from Regular, Mistress 2026-11-24) |
+  | Pink | #FF7391 | derived | derived | derived | Panel, Row derived from Regular (Mistress 2026-11-24 / 26) |
   | Phosphor | #8685CB (derived states) | | | | Glow middle #FCFD86 (selected), Glow outer #B2B2A1 |
   | Boom | #D80100 (derived states) | | | | Cracks #FFFF00 |
 
-  **Derived states** (`ColorStates`): hover = base blended 27 % to white, pressed 12 % darker, disabled 58 % darker; panel 56 % and row 78 % toward white. `SlimeColors.FromBase`.
+  **Derived colours** (Mistress, 2026-11-26; rounded from the old 27 / 12 / 58 / 56 / 78): hover = base **25 %**
+  toward white, pressed **15 %** darker, disabled **60 %** darker; panel **50 %** and rows / cards / tracks **75 %**
+  toward white. One fixed set for every colour (the old `ColorStates` / `SlimeColors.FromBase` are dropped).
+  The Mods window (the first window) uses these roles with the window in Pink Slime #FF7391.
 
   - Shared slime anatomy on every element: lighter rim, white highlight dot near the top, rounded jiggly shapes.
   - Each slime's own states: Regular / Highlighted (hover) / Pressed / Disabled from the colour table; selected

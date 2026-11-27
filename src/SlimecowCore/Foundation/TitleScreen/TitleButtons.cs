@@ -75,7 +75,7 @@ namespace SlimecowCore
         // The Mods button opens "Test A" / "Test B" in turn: plain panels, offset so they overlap. SRML's Mods menu is
         // off meanwhile (its listener is dropped).
         private const string TestButtonName = "ModsButton";
-        private static readonly Vector2 TestSize = new Vector2(700f, 450f);
+        private static readonly Vector2 TestSize = new Vector2(800f, 500f);
         private static bool _testNextIsB;
 
         private static void HookLayerTest(Transform column)
@@ -95,31 +95,24 @@ namespace SlimecowCore
 
         private static bool BuildTestPanel(UIMenuLayer layer, bool b)
         {
-            // Step 3: A = the game's window, B = its panel; a row of every new library block inside.
-            var body = UISpriteImage.Add(layer.Content, "Panel", b ? UISpriteLibrary.Panel : UISpriteLibrary.Window, Color.white);
-            var rect = body.rectTransform;
-            rect.sizeDelta = TestSize;
-            rect.anchoredPosition = b ? new Vector2(150f, -100f) : new Vector2(-150f, 100f);
-            UIDraggable.AddTo(body.gameObject); // step 2: drag by the top strip (76)
+            // Step 4a: real windows. A has a footer, B doesn't; each shows a panel with a row inside.
+            var window = UIWindow.Add(layer.Content, b ? "Test B" : "Test A", TestSize, layer.Close, footer: !b);
+            window.Root.anchoredPosition = b ? new Vector2(150f, -100f) : new Vector2(-150f, 100f);
 
-            float x = -280f;
-            TestPart(rect, UISpriteLibrary.Slot, new Vector2(120f, 120f), UIStyle.CornersLarge, ref x);
-            TestPart(rect, UISpriteLibrary.Capsule, new Vector2(160f, 60f), UIStyle.CornersCapsule, ref x);
-            TestPart(rect, UISpriteLibrary.ScrollTrack, new Vector2(30f, 200f), UIStyle.CornersSmall, ref x);
-            TestPart(rect, UISpriteLibrary.ScrollHandle, new Vector2(30f, 120f), UIStyle.CornersSmall, ref x);
-            TestPart(rect, UISpriteLibrary.Keycap, new Vector2(50f, 56f), UIStyle.CornersKeycap, ref x);
-            TestPart(rect, UISpriteLibrary.FrameButton, new Vector2(110f, 128f), UIStyle.CornersBoxy, ref x);
-            TestPart(rect, UISpriteLibrary.FrameButtonGlow, new Vector2(110f, 128f), UIStyle.CornersBoxy, ref x);
+            var panel = UISpriteImage.Add(window.Content, "Panel", UISpriteLibrary.Panel, UIColorShades.Panel(window.Color));
+            UIStretch.Fill(panel.rectTransform);
+            var row = UISpriteImage.Add(panel.transform, "Row", UISpriteLibrary.Slot, UIColorShades.Row(window.Color), UIStyle.CornersSmall);
+            UIStretch.Fill(row.rectTransform, 16f, 16f, 16f, 16f);
+            var text = UILabel.Add(row.transform, "Black text on a light row", UIStyle.BodySize, UILabel.TextOnLight);
+            UIStretch.Fill(text.rectTransform, 16f, 0f, 16f, 0f);
+
+            if (window.Footer != null)
+            {
+                var capsule = UISpriteImage.Add(window.Footer, "Capsule", UISpriteLibrary.Capsule, window.Color, UIStyle.CornersCapsule);
+                capsule.rectTransform.anchorMin = capsule.rectTransform.anchorMax = capsule.rectTransform.pivot = new Vector2(0f, 0.5f);
+                capsule.rectTransform.sizeDelta = new Vector2(240f, 60f);
+            }
             return true;
-        }
-
-        private static void TestPart(RectTransform parent, string sprite, Vector2 size, float corners, ref float x)
-        {
-            var image = UISpriteImage.Add(parent, sprite, sprite, Color.white, corners);
-            image.rectTransform.sizeDelta = size;
-            image.rectTransform.anchoredPosition = new Vector2(x + size.x / 2f, -40f);
-            image.raycastTarget = false;
-            x += size.x + 10f;
         }
         // ==== [/TEMPORARY] ==============================================================================================
 

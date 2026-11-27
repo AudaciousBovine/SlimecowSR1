@@ -15,7 +15,8 @@ _Last updated: 2026-11-27. Theorising sessions on modules start here (`docs/desi
 
 **Survival (2026-11-26/27):** categories (Needs, Exposure, Coatings, Status effects), temperature model + states,
 coatings (interactions, states, effects), needs in hours + states + drain modifiers + body-module display,
-radiation in seconds, health regen by difficulty, the overflow rule. Open: Survival's regen numbers (tuning), buffs, injuries (effects beyond frostbite, healing, severities), thirst details, the
+radiation in seconds, health regen by difficulty, the overflow rule, injuries (list, prevention by coatings,
+stacks, healing). Open: buffs; numbers to tune (regen, injury chances, stack strength); thirst details; the
 zone temperature scale (Mistress writes it), whether the Weather module is renamed Weather and Seasons, the
 Ecology / Slimeology name.
 
@@ -272,7 +273,47 @@ stops and the player takes damage.
   no blood or grim medical feel. Fits SR1's cozy, low-stakes damage (Mistress: "that's fun").
 - **From temperature:** reaching heat overflow → a burn-type injury; cold overflow → a frostbite-type injury.
 - **Effects are creative gameplay changes**, not just stat cuts (Mistress). Each injury changes how you play.
-  - **Frostbite:** your grip weakens: the vac **can't be held for longer than a few seconds** at a time.
+- **Injury list** (Mistress, 2026-11-27; replaces the earlier frostbite = weak grip):
+
+  | Injury | Sources | Effects |
+  |---|---|---|
+  | **Bonked** | any blunt damage, Rock slimes | max stamina cut; staggered movement (a limp) |
+  | **Boomed** | a Boom slime exploding on you | max stamina cut; random camera sway; sound muffles now and then |
+  | **Poked** | Crystal slimes | max health cut; random short hops while walking / sprinting |
+  | **Chomped** | any slime bite | max health cut; periodic aim sway |
+  | **Burned** | touching a Fire slime, heat overflow | temperature tolerance cut (both sides); touching water costs stamina; weak vac grip (a held key is randomly let go now and then) |
+  | **Frostbitten** | cold overflow | the same as Burned |
+
+  - **Burned and Frostbitten are the same injury, caused oppositely** (Mistress: in real life both leave you
+    sensitive to temperature and touch, with a higher risk of infection; infection is a possible later idea).
+  - **Coatings prevent injuries:**
+
+    | Coating | From | Prevents |
+    |---|---|---|
+    | **Honey** | 25+ | **Chomped**, and reduces chomp damage; costs **10 honey** per chomp |
+    | **Slime** | 50+ | **Boomed, Poked, Bonked, Chomped** |
+    | **Tar** | 50+ | **Poked, Bonked, Chomped** |
+    | **Tar** | 100+ | **all injuries** |
+    | **Wet** | 25+ | Burned from touching a Fire slime (the water evaporates instead; decided earlier) |
+    | **Ancient Water** | any | **Chomped by Tarr** (bites also hurt the Tarr and do less damage); it's for **healing** more than preventing |
+
+  - **Injuries stack**, up to about **10 stacks**; higher stacks raise the effects' **severity and frequency**.
+  - **Healing** (before a later module adds specific remedies as consumables). "Once a day" = each method removes
+    at most 1 stack per day:
+
+    | Injury | Healing |
+    |---|---|
+    | **Bonked** | sleep removes 1; a **chance to lose 1 every 6 hours** |
+    | **Boomed** | sleep removes 1; a **chance to lose 1 every 6 hours** |
+    | **Chomped** | coat in **honey to 100** removes 1; sleep has a **chance** to remove 1 |
+    | **Poked** | coat in **honey or slime to 100** removes 1; sleep has a chance to remove 1 |
+    | **Burned** | soak in **Ancient Water to 100** removes 1; sleep has a chance to remove 1 |
+    | **Frostbitten** | soak in **Ancient Water to 100** removes 1; sleep has a chance to remove 1 |
+
+    - **Sleep's chance** is a **home modifier**: better at **max health**, with a **good bed** (home upgrade),
+      having **eaten well** and **slept properly**.
+  - **Build note:** weak grip briefly cancels a held input (vac / jetpack) on a random timer that only runs while
+    the injury is active.
 - **Injuries have severities.**
 - Tar became a **coating** (see "Coating effects"), not an injury.
 - Possible other sources (ideas, not decided): impacts (Boom explosions, Rock spikes, feral largos), Tarr.

@@ -20,7 +20,7 @@ stacks, healing). Open: buffs; numbers to tune (regen, injury chances, stack str
 zone temperature scale (Mistress writes it), whether the Weather module is renamed Weather and Seasons, the
 Ecology / Slimeology name.
 
-**Runtime checks when built:** Tarr hit counter = HP (water hits by day / night, for Ancient Water's fixed hit); vanilla `FleeThreats` (slimes fearing a
+**Runtime checks when built:** whether Slime Sea water can be vacced; `secsPerGameDay` (real seconds per game day); Tarr hit counter = HP (water hits by day / night, for Ancient Water's fixed hit); vanilla `FleeThreats` (slimes fearing a
 tarred player); vanilla health regen ticks.
 
 ## Overview
@@ -136,6 +136,30 @@ Each need counts down in hours from its base (32 in the examples) through 0 into
 | **−65 – −128** | **Starving**: lower cold tolerance, health regen stops, **dizzy spells** (camera effect) | **Dehydrated**: lower heat tolerance, periodic **screen blur** | **Exhausted**: **hallucinations** (sounds and sights that aren't there: a Tarr, slime noises, a Gold slime in the distance) |
 
 - **Thirst is deliberately milder** than the other needs, so it never gets tedious.
+- **Thirst and Tarr:** Tarr damage × **½ Hydrated**, **×1 Parched**, **×2 Thirsty**, **×2 Dehydrated**.
+  - **Tarr damage is tuned really high** (Mistress): Tarr kill slimes in one bite, so they're a **danger, not a
+    nuisance**. Facing Tarr, you want to be **hydrated and ideally wet**. **Only on the Survival difficulty**
+    (Casual / Adventure keep vanilla Tarr damage).
+  - **Multipliers stack** (multiply): Hydrated ½ × Wet ½ = **¼ damage**; the same with Ancient Water.
+- **Drinking** (2026-11-27):
+  - **Geysers:** standing in one replenishes thirst; maybe an **interaction (E) to drink** from it without getting
+    wet.
+  - **Vac water:** you'd have to **splash yourself**, unless you have a **hydration module** (gear) that hydrates
+    you from the tank automatically.
+  - **At home:** you **drink automatically when you eat**, plus a dedicated **Drink** button / icon. With the upkeep
+    module installed, it needs **stored water**.
+  - **Ancient Water:** drinking it also **heals**, speeds **radiation decay**, and maybe a **chance to heal an
+    injury**.
+  - **Splashing yourself** makes you wet **and quenches thirst**.
+  - **Ancient Water** is drunk the same ways as water: an E interaction or splashing yourself.
+  - **Water types:** **geyser water** (fresh spring water, safe), **standing water** (unsafe: Queasy chance),
+    **Slime Sea water** (not drinkable), **Ancient Water**. The **vac tank keeps the type** it was filled with, so
+    splashing yourself / the hydration module follow the same rules.
+  - **Only geysers (and home water) are safe.** Any other water in the world can be drunk but has a **chance to
+    make you Queasy** (an injury, see "Injuries"). **The Slime Sea isn't drinkable.**
+  - **One splash or drink ≈ 10** thirst (placeholder).
+  - **Fruits** replenish thirst as well as hunger.
+  - **Rain** doesn't count (too small an amount).
 - **Time scale:** about one real minute per in-game hour is fine (Mistress). (Clock units and `START_HOUR = 9`
   read from `TimeDirector`; the real seconds per game day is a scene value, commonly 24 min: check in game.)
 - **Gradual ticks** (2026-11-27): Survival values **tick about every 5 real seconds** (≈ 5 game minutes) instead
@@ -297,6 +321,7 @@ temperature** (2026-11-27, the "only hazards knock you out" rule; replaces "take
   | **Chomped** | any slime bite | max health cut; periodic aim sway |
   | **Burned** | touching a Fire slime, heat overflow | temperature tolerance cut (both sides); touching water costs stamina; weak vac grip (a held key is randomly let go now and then) |
   | **Frostbitten** | cold overflow | the same as Burned |
+  | **Queasy** | drinking unsafe water (anything but geysers / home water; a chance) | periodic **sideways stumble**; food fills **less hunger**; a **chance to reject food** (you spit the Pogofruit back out; it **drops back into the world**) |
 
   - **Burned and Frostbitten are the same injury, caused oppositely** (Mistress: in real life both leave you
     sensitive to temperature and touch, with a higher risk of infection; infection is a possible later idea).
@@ -323,6 +348,7 @@ temperature** (2026-11-27, the "only hazards knock you out" rule; replaces "take
     | **Poked** | coat in **honey or slime to 100** removes 1; sleep has a chance to remove 1 |
     | **Burned** | soak in **Ancient Water to 100** removes 1; sleep has a chance to remove 1 |
     | **Frostbitten** | soak in **Ancient Water to 100** removes 1; sleep has a chance to remove 1 |
+    | **Queasy** | **Ancient Water** (drinking or coating) cures it; sleep has a chance to remove 1 |
 
     - **Sleep's chance** is a **home modifier**: better at **max health**, with a **good bed** (home upgrade),
       having **eaten well** and **slept properly**.

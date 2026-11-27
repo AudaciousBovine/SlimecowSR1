@@ -40,6 +40,7 @@ namespace SlimecowCore
             try
             {
                 TitleTransition.Show(picture); // TitleButtons hides it once the menu is ready
+                TitleBackground.Apply();       // [CHANGED] 2026-11-27: random picture, 3D scene off behind it
                 TitleLogo.Apply();             // the game's logo bounces on hover / press
                 TitleAddOns.Apply();           // Slimecow / Reslimed next to the logo, hidden until the entrance
                 TitleButtons.Apply();          // bubbles + bounce, the Mods hook, the language selector (next frame)

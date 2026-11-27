@@ -19,14 +19,26 @@ namespace SlimecowCore
     {
         // Must match the LogicalName prefix of the embedded images in SlimecowCore.csproj.
         private const string ResourcePrefix = "SlimecowCore.UI.";
-        private const string Extension = ".png";
+        // [CHANGED] 2026-11-27: .jpg too (Mistress's backgrounds); tried in this order.
+        private static readonly string[] Extensions = { ".png", ".jpg" };
         private const float PixelsPerUnit = 100f; // matches the game canvases' reference pixels per unit
 
         private static readonly Dictionary<string, float> ShadeReferences = new Dictionary<string, float>();
 
-        /// <summary>True if a PNG named <paramref name="file"/> is bundled. Doesn't load it.</summary>
-        internal static bool Exists(string file) =>
-            typeof(UISpriteLoader).Assembly.GetManifestResourceInfo(ResourcePrefix + file + Extension) != null;
+        /// <summary>True if an image named <paramref name="file"/> (.png or .jpg) is bundled. Doesn't load it.</summary>
+        internal static bool Exists(string file) => ResourceName(file) != null;
+
+        // The embedded resource name of a bundled image, or null if there is none.
+        private static string ResourceName(string file)
+        {
+            var assembly = typeof(UISpriteLoader).Assembly;
+            foreach (var extension in Extensions)
+            {
+                string resource = ResourcePrefix + file + extension;
+                if (assembly.GetManifestResourceInfo(resource) != null) return resource;
+            }
+            return null;
+        }
 
         /// <summary>
         /// Our bundled image for <paramref name="name"/>, processed and cut as the entry says. Null if the file is
@@ -88,10 +100,13 @@ namespace SlimecowCore
             UnityEngine.Object.Destroy(sprite);
         }
 
-        // A bundled PNG as a texture, or null if missing / undecodable. Readable textures keep their CPU copy.
+        // A bundled image as a texture, or null if missing / undecodable. Readable textures keep their CPU copy.
+        // [SOURCE] Texture2D.LoadImage decodes both PNG and JPG.
         private static Texture2D Decode(string file, bool readable)
         {
-            using (var stream = typeof(UISpriteLoader).Assembly.GetManifestResourceStream(ResourcePrefix + file + Extension))
+            string resource = ResourceName(file);
+            if (resource == null) return null;
+            using (var stream = typeof(UISpriteLoader).Assembly.GetManifestResourceStream(resource))
             {
                 if (stream == null) return null;
                 var bytes = new byte[stream.Length];
@@ -102,7 +117,7 @@ namespace SlimecowCore
                 if (!texture.LoadImage(bytes, !readable)) // true = free the CPU copy
                 {
                     UnityEngine.Object.Destroy(texture);
-                    Main.Log.Warn($"UISpriteLoader: '{file}{Extension}' could not be decoded.");
+                    Main.Log.Warn($"UISpriteLoader: '{resource}' could not be decoded.");
                     return null;
                 }
                 texture.wrapMode = TextureWrapMode.Clamp;

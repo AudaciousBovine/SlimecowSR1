@@ -111,6 +111,27 @@ namespace SlimecowCore
         public const string TitleSlimecow = "UI_Title_Slimecow";
         /// <summary>[CHANGED] The "Reslimed" header (784×376).</summary>
         public const string TitleReslimed = "UI_Title_Reslimed";
+        // [CHANGED] 2026-11-27: Mistress's backgrounds (.jpg, Assets/Backgrounds), loaded with LoadUncached when shown.
+        // Picked by UIBackgrounds (time of day / random).
+        public const string BgAncientRuins = "UI_BG_AncientRuins";
+        /// <summary>Special: promotional art (Mistress), not a zone.</summary>
+        public const string BgGadgets = "UI_BG_Gadgets";
+        public const string BgGlassDesert = "UI_BG_GlassDesert";
+        public const string BgHomeDawn = "UI_BG_HomeDawn";
+        public const string BgHomeDay = "UI_BG_HomeDay";
+        public const string BgHomeDusk = "UI_BG_HomeDusk";
+        public const string BgHomeNight = "UI_BG_HomeNight";
+        public const string BgIndigoQuarry = "UI_BG_IndigoQuarry";
+        public const string BgMossBlanket = "UI_BG_MossBlanket";
+        public const string BgNimbleValley = "UI_BG_NimbleValley";
+        public const string BgRanchDream = "UI_BG_RanchDream";
+        public const string BgWilds = "UI_BG_Wilds";
+        /// <summary>Every bundled background (declared before the entries: they're built from it).</summary>
+        internal static readonly string[] Backgrounds =
+        {
+            BgAncientRuins, BgGadgets, BgGlassDesert, BgHomeDawn, BgHomeDay, BgHomeDusk,
+            BgHomeNight, BgIndigoQuarry, BgMossBlanket, BgNimbleValley, BgRanchDream, BgWilds,
+        };
 
         private static readonly Dictionary<string, UISpriteEntry> Entries = BuildEntries();
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
@@ -167,6 +188,24 @@ namespace SlimecowCore
         /// <summary>Destroys a sprite from <see cref="LoadUncached"/> and its texture. Null is ignored.</summary>
         public static void Free(Sprite sprite) => UISpriteLoader.Free(sprite);
 
+        /// <summary>
+        /// [CHANGED] 2026-11-27: frees <paramref name="sprite"/> (from <see cref="LoadUncached"/>) when
+        /// <paramref name="owner"/> is destroyed, e.g. with the scene it lives in. Null sprite is ignored. Edge case:
+        /// Unity skips OnDestroy on objects that were never active, so give it an owner that is shown.
+        /// </summary>
+        // [PERFORMANCE] One tiny component, nothing per frame.
+        public static void FreeWith(GameObject owner, Sprite sprite)
+        {
+            if (owner == null || sprite == null) return;
+            owner.AddComponent<FreeOnDestroy>().Sprite = sprite;
+        }
+
+        private sealed class FreeOnDestroy : MonoBehaviour
+        {
+            internal Sprite Sprite;
+            private void OnDestroy() => Free(Sprite);
+        }
+
         // A lookup that throws counts as not found (fail soft).
         private static Sprite FindVanilla(string name, Func<Sprite> lookup)
         {
@@ -206,6 +245,7 @@ namespace SlimecowCore
             d[LoadingImage] = new UISpriteEntry(UISpriteCategory.Background, vanilla: VanillaSprites.LoadingImage);
             d[TitleSlimecow] = new UISpriteEntry(UISpriteCategory.Background);
             d[TitleReslimed] = new UISpriteEntry(UISpriteCategory.Background);
+            foreach (var background in Backgrounds) d[background] = new UISpriteEntry(UISpriteCategory.Background);
             return d;
         }
 

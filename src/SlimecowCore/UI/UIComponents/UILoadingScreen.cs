@@ -37,7 +37,7 @@ namespace SlimecowCore
 
         /// <summary>
         /// Builds a full loading screen under <paramref name="parent"/> (stretched over it): <paramref name="picture"/>
-        /// (null = the game's loading picture), a random bouncing icon, "Loading..." and a random tip. Parts the game
+        /// (null = a random background), a random bouncing icon, "Loading..." and a random tip. Parts the game
         /// can't provide are skipped (logged). Returns the picture image (e.g. to block clicks). Never null.
         /// </summary>
         public static Image Add(Transform parent, Sprite picture = null)
@@ -50,13 +50,15 @@ namespace SlimecowCore
         }
 
         /// <summary>
-        /// Adds just the full-screen picture under <paramref name="parent"/>, cropped to fill (null = the game's
-        /// loading picture); a plain colour when no picture is found. Doesn't take clicks.
+        /// Adds just the full-screen picture under <paramref name="parent"/>, cropped to fill (null = a random
+        /// background, freed with the picture; the game's loading picture if that fails); a plain colour when
+        /// no picture is found. Doesn't take clicks. A sprite passed in stays the caller's.
         /// </summary>
         public static Image AddPicture(Transform parent, Sprite sprite = null)
         {
             var image = NewPart(parent, "Picture").gameObject.AddComponent<Image>();
             image.raycastTarget = false;
+            if (sprite == null) sprite = RandomPicture(image.gameObject);
             if (sprite == null) sprite = UISpriteLibrary.Get(UISpriteLibrary.LoadingImage);
             if (sprite == null)
             {
@@ -68,6 +70,17 @@ namespace SlimecowCore
             image.sprite = sprite;
             UIImageFit.Apply(image, UIImageFitMode.Fill); // Mistress: aspect kept, edges trimmed off 16:9
             return image;
+        }
+
+        // [CHANGED] 2026-11-27 (Mistress): the default picture is a random background (was Home at the time of day);
+        // decoded for this screen and freed when its picture goes. Null if it can't load. Shares the no-repeat memory
+        // with the title background, so a loading screen and the menu behind it never show the same picture.
+        // [PERFORMANCE] One JPG decode per loading screen (~20–40 ms, while loading anyway); never kept.
+        private static Sprite RandomPicture(GameObject owner)
+        {
+            var sprite = UISpriteLibrary.LoadUncached(UIBackgrounds.Random());
+            UISpriteLibrary.FreeWith(owner, sprite);
+            return sprite;
         }
 
         // A random icon from the game's list, bouncing with the game's own animation (unscaled time: also while paused).

@@ -123,6 +123,14 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   graphic, LoadingUI logic untouched). Lookups: `VanillaSprites.LoadingIcons / LoadingIconAnimation /
   LoadingTemplate`, `VanillaText.RandomLoadingTip / LoadingTextSetup`. **Fixed:** the game's `XlateTextEllipsize` on
   our text broke the profile load (Continue gone, loading stuck); never add the game's Xlate components (CLAUDE.md).
+- **Backgrounds (2026-11-27, tested):** Mistress's 12 pictures (`Assets/Backgrounds`, .jpg; `UISpriteLoader` reads
+  .png / .jpg) in the library (`UISpriteLibrary.Backgrounds`, `FreeWith` frees a picture with its object).
+  `UI/UIStyle/UIBackgrounds`: `Random()` (all 12 incl. Gadgets, no repeat) and `ForTimeOfDay()` (Home, hours 6 / 10
+  / 17 / 21; unused until the Options setting). Every loading screen (title transition + the game's) and every title
+  visit shows a random one. `Foundation/TitleScreen/TitleBackground` (canvas -2 in the MainMenu scene) switches the
+  menu's 3D off (cameras + Art / Slimes / Fallthrough Net / Range Lights) and adds an empty stand-in main camera
+  (the menu slimes' CameraFacingBillboard threw 12 NREs per load without one). Setting (vanilla 3D / random / time of
+  day) waits for the Options menu.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

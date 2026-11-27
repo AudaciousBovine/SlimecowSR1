@@ -6,7 +6,7 @@ namespace SlimecowCore
 {
     // Turns a bundled library entry into a sprite: decodes our PNG (embedded in SlimecowCore.dll), processes and cuts
     // it. Keeps nothing except the shade reference greys; caching is the library's job. Vanilla sprites come from
-    // VanillaSprites, not from here.
+    // VanillaSprites; [CHANGED] 2026-11-26: Recut gives them our own 9-slice border.
     // [CHANGED] Restructure (2026-11-25): split out of UiSprites (Mistress: library / loader / processing); namespace
     // SlimecowCore. A PNG that fails to decode now destroys its empty texture (was leaked). The shade reference is
     // per reference file (was hard-wired to the bubble).
@@ -60,6 +60,24 @@ namespace SlimecowCore
                 Main.Log.Warn($"UISpriteLoader: loading bundled '{name}' failed: {e.Message}");
                 return null;
             }
+        }
+
+        /// <summary>
+        /// [CHANGED] A game sprite cut our way: a new sprite on the game's own texture with the entry's 9-slice border
+        /// and art scale (game textures aren't readable, so no pixel processing). Returns <paramref name="source"/>
+        /// unchanged when the entry has no border. The texture stays the game's: never <see cref="Free"/> the result.
+        /// </summary>
+        // [SOURCE] Sprite.Create works on unreadable textures (it only references them).
+        // [PERFORMANCE] Once per sprite (the library caches); no pixels copied.
+        internal static Sprite Recut(Sprite source, string name, UISpriteEntry entry)
+        {
+            if (source == null || entry.Border == Vector4.zero) return source;
+            float scale = entry.ArtScale > 0f ? entry.ArtScale : 1f;
+            var rect = source.packed ? source.textureRect : source.rect;
+            var sprite = Sprite.Create(source.texture, rect, new Vector2(0.5f, 0.5f), PixelsPerUnit * scale, 0,
+                                       SpriteMeshType.FullRect, entry.Border * scale);
+            sprite.name = name;
+            return sprite;
         }
 
         /// <summary>Destroys a sprite and its texture. Null is ignored.</summary>

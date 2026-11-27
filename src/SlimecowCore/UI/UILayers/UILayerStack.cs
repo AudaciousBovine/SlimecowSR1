@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace SlimecowCore
+{
+    // [CHANGED] 2026-11-26: new (Mistress's UI layers, docs/plan.md → "UI layers"). Menus are layers stacked on top of
+    // what's open; nothing below is hidden or blocked. Opening puts a layer on top (or brings it to the front if it's
+    // already open), clicking a lower layer brings it to the front, Esc (the game's cancel action) closes the top one.
+    // [SOURCE] General desktop window-manager practice; BaseUI decompile (Esc = SRInput.PauseActions.cancel).
+    // [PERFORMANCE] Draw orders are only rewritten when a layer opens, closes or comes to the front. A watcher runs per
+    //               frame only while a layer is open: one key read, plus (with 2+ layers) one mouse-button read; on a
+    //               press, one EventSystem raycast into reused buffers. No allocations per frame.
+
+    /// <summary>The stack of open menu layers.</summary>
+    public static class UILayerStack
+    {
+        private const string HostName = "Slimecow Layer Stack";
+        private static readonly List<UIMenuLayer> Layers = new List<UIMenuLayer>(); // bottom → top
+        private static Watcher _watcher;
+
+        /// <summary>The top layer, or null when none is open.</summary>
+        public static UIMenuLayer Top => Layers.Count > 0 ? Layers[Layers.Count - 1] : null;
+
+        /// <summary>Number of open layers.</summary>
+        public static int Count => Layers.Count;
+
+        /// <summary>
+        /// Opens the menu <paramref name="id"/> on top. If it's already open, brings it to the front and returns it
+        /// (<paramref name="build"/> isn't called). Otherwise makes a layer canvas scaled like
+        /// <paramref name="scaleFrom"/> (a game canvas; may be null) and calls <paramref name="build"/> to fill it;
+        /// if that returns false or throws, the layer is removed again (logged) and null returned.
+        /// </summary>
+        public static UIMenuLayer OpenLayer(string id, Func<UIMenuLayer, bool> build, Canvas scaleFrom)
+        {
+            var existing = Find(id);
+            if (existing != null) { BringToFront(existing); return existing; }
+
+            var canvas = UILayerCanvas.Create("Slimecow Layer " + id, UIBand.Layers, scaleFrom);
+            var layer = canvas.gameObject.AddComponent<UIMenuLayer>();
+            layer.Id = id;
+            layer.Canvas = canvas;
+            Layers.Add(layer);
+            Reorder();
+
+            bool built;
+            try { built = build != null && build(layer); }
+            catch (Exception e) { Main.Log.Error($"UILayerStack: building '{id}' failed: " + e); built = false; }
+            if (!built)
+            {
+                Main.Log.Warn($"UILayerStack: '{id}' couldn't be built; closed again.");
+                Close(layer);
+                return null;
+            }
+            if (Main.Log.DebugEnabled) Main.Log.Debug($"UILayerStack: opened '{id}' ({Layers.Count} open).");
+            return layer;
+        }
+
+        /// <summary>The open layer with <paramref name="id"/>, or null.</summary>
+        public static UIMenuLayer Find(string id)
+        {
+            for (int i = 0; i < Layers.Count; i++)
+                if (Layers[i].Id == id) return Layers[i];
+            return null;
+        }
+
+        /// <summary>Moves <paramref name="layer"/> to the top. No-op if it's already there or not open.</summary>
+        public static void BringToFront(UIMenuLayer layer)
+        {
+            int index = Layers.IndexOf(layer);
+            if (index < 0 || index == Layers.Count - 1) return;
+            Layers.RemoveAt(index);
+            Layers.Add(layer);
+            Reorder();
+            if (Main.Log.DebugEnabled) Main.Log.Debug($"UILayerStack: brought '{layer.Id}' to the front.");
+        }
+
+        /// <summary>Closes <paramref name="layer"/>: raises its Closed event, then destroys it. No-op if not open.</summary>
+        public static void Close(UIMenuLayer layer)
+        {
+            if (layer == null || !Layers.Remove(layer)) return;
+            layer.RaiseClosed();
+            UnityEngine.Object.Destroy(layer.gameObject);
+            Reorder();
+            if (Main.Log.DebugEnabled) Main.Log.Debug($"UILayerStack: closed '{layer.Id}' ({Layers.Count} open).");
+        }
+
+        // A layer destroyed outside Close (e.g. with its scene): drop it without touching it further.
+        internal static void Forget(UIMenuLayer layer)
+        {
+            if (Layers.Remove(layer)) Reorder();
+        }
+
+        // Bottom layer at the band's first order, each next one a step higher (capped at the band's end). Switches the
+        // watcher on while anything is open.
+        private static void Reorder()
+        {
+            for (int i = 0; i < Layers.Count; i++)
+            {
+                int order = UILayerCanvas.LayersFirstOrder + i * UILayerCanvas.LayersStep;
+                Layers[i].Canvas.sortingOrder = Mathf.Min(order, UILayerCanvas.LayersLastOrder);
+            }
+            EnsureWatcher();
+            if (_watcher != null) _watcher.enabled = Layers.Count > 0;
+        }
+
+        private static void EnsureWatcher()
+        {
+            if (_watcher != null || Layers.Count == 0) return;
+            var host = new GameObject(HostName);
+            UnityEngine.Object.DontDestroyOnLoad(host);
+            _watcher = host.AddComponent<Watcher>();
+        }
+
+        // The layer a press at the pointer lands on (top-most hit), or null.
+        private static readonly List<RaycastResult> Hits = new List<RaycastResult>(); // reused
+        private static PointerEventData _pointer;
+
+        private static UIMenuLayer LayerUnderPointer()
+        {
+            var events = EventSystem.current;
+            if (events == null) return null;
+            if (_pointer == null || _pointer.currentInputModule == null) _pointer = new PointerEventData(events);
+            _pointer.position = Input.mousePosition;
+            events.RaycastAll(_pointer, Hits); // sorted top-most first
+            var hit = Hits.Count > 0 ? Hits[0].gameObject : null;
+            Hits.Clear();
+            return hit != null ? hit.GetComponentInParent<UIMenuLayer>() : null;
+        }
+
+        /// <summary>Per frame while a layer is open: Esc closes the top layer, a press brings its layer to the front.</summary>
+        private sealed class Watcher : MonoBehaviour
+        {
+            private void Update()
+            {
+                try
+                {
+                    if (SRInput.PauseActions != null && SRInput.PauseActions.cancel.WasPressed) { Close(Top); return; }
+                    if (Layers.Count < 2 || !Input.GetMouseButtonDown(0)) return;
+                    var layer = LayerUnderPointer();
+                    if (layer != null) BringToFront(layer);
+                }
+                catch (Exception e) { Main.Log.Error("UILayerStack: watcher failed: " + e); }
+            }
+        }
+    }
+}

@@ -35,7 +35,7 @@ namespace SlimecowCore
         public readonly UISpriteCategory Category;
         /// <summary>Vanilla source: the VanillaSprites lookup that finds it. Null = our bundled PNG.</summary>
         public readonly Func<Sprite> Vanilla;
-        /// <summary>9-slice border in art pixels (left, bottom, right, top). Bundled only.</summary>
+        /// <summary>9-slice border in art pixels (left, bottom, right, top). Vanilla: re-cut with it ([CHANGED]).</summary>
         public readonly Vector4 Border;
         /// <summary>Crop in pixels (x, y from the bottom-left, width, height); zero size = the whole image. Bundled only.</summary>
         public readonly Rect Crop;
@@ -60,6 +60,33 @@ namespace SlimecowCore
     public static class UISpriteLibrary
     {
         // ---- Building blocks ---------------------------------------------------------------------------------------
+        // [CHANGED] 2026-11-26 (Mistress): window / panel / slot / scroll / capsule are the game's own sprites (loaded on
+        // the menu and in game), re-cut with our borders; keycap and the frame buttons are bundled copies (their game
+        // sprites belong to one scene). Borders from the old UiSprites table, in the game art's pixels.
+        /// <summary>Window body (vanilla window_layer00).</summary>
+        public const string Window = "Vanilla Window";
+        /// <summary>Panel inside a window (vanilla window_layer01).</summary>
+        public const string Panel = "Vanilla Panel";
+        /// <summary>Slot / card inside a panel (vanilla window_layer02).</summary>
+        public const string Slot = "Vanilla Slot";
+        /// <summary>Capsule button (vanilla button_capsule).</summary>
+        public const string Capsule = "Vanilla Capsule";
+        /// <summary>Scroll bar track (vanilla scroll_back).</summary>
+        public const string ScrollTrack = "Vanilla Scroll Track";
+        /// <summary>Scroll bar handle (vanilla scroll_slider).</summary>
+        public const string ScrollHandle = "Vanilla Scroll Handle";
+        /// <summary>Keycap (Mistress's copy of the game's ammo_key, 58×67; not loaded on the menu).</summary>
+        public const string Keycap = "UI_Keycap";
+        /// <summary>Boxy frame button (copy of rancherselect_button_down at half size, 123×143).</summary>
+        public const string FrameButton = "UI_Frame_Button";
+        /// <summary>Its glow version (copy of rancherselect_button_over).</summary>
+        public const string FrameButtonGlow = "UI_Frame_ButtonGlow";
+        private static readonly Vector4 CornerBorder = new Vector4(28, 28, 28, 28); // window / panel / slot
+        private static readonly Vector4 CapsuleBorder = new Vector4(115, 121, 115, 90);
+        private static readonly Vector4 ScrollBorder = new Vector4(39, 39, 39, 39);
+        private static readonly Vector4 KeycapBorder = new Vector4(16, 16, 16, 16);
+        private static readonly Vector4 FrameBorder = new Vector4(20, 32, 20, 20); // ~10 px corners, lip below
+
         // [CHANGED] Main menu bubble buttons (2026-11-26), split from Mistress's greyscale art when loaded: a white fill
         // (tinted), a shading layer per state (black / white with alpha), and a white ring. 128×64 pills.
         public const string Bubble = "UI_Button_Bubble";
@@ -102,7 +129,9 @@ namespace SlimecowCore
             if (Missing.Contains(name)) return null;
 
             Entries.TryGetValue(name, out var entry);
-            var sprite = entry.Vanilla != null ? FindVanilla(name, entry.Vanilla) : UISpriteLoader.LoadBundled(name, entry);
+            var sprite = entry.Vanilla != null
+                ? UISpriteLoader.Recut(FindVanilla(name, entry.Vanilla), name, entry)
+                : UISpriteLoader.LoadBundled(name, entry);
             if (sprite == null)
             {
                 if (entry.Vanilla == null) Missing.Add(name);
@@ -156,6 +185,15 @@ namespace SlimecowCore
         private static Dictionary<string, UISpriteEntry> BuildEntries()
         {
             var d = new Dictionary<string, UISpriteEntry>();
+            VanillaBlock(d, Window, CornerBorder, "window_layer00");
+            VanillaBlock(d, Panel, CornerBorder, "window_layer01");
+            VanillaBlock(d, Slot, CornerBorder, "window_layer02");
+            VanillaBlock(d, Capsule, CapsuleBorder, "button_capsule");
+            VanillaBlock(d, ScrollTrack, ScrollBorder, "scroll_back");
+            VanillaBlock(d, ScrollHandle, ScrollBorder, "scroll_slider");
+            Block(d, Keycap, KeycapBorder);
+            Block(d, FrameButton, FrameBorder);
+            Block(d, FrameButtonGlow, FrameBorder);
             Block(d, Bubble, BubbleBorder, process: UISpriteProcess.Mask);
             Block(d, BubbleFrame, BubbleBorder, process: UISpriteProcess.Mask);
             Shade(d, BubbleShade, Bubble);
@@ -174,6 +212,10 @@ namespace SlimecowCore
         private static void Block(Dictionary<string, UISpriteEntry> d, string name, Vector4 border,
                                   float artScale = 1f, UISpriteProcess process = UISpriteProcess.None) =>
             d[name] = new UISpriteEntry(UISpriteCategory.Block, border, process: process, artScale: artScale);
+
+        // [CHANGED] A building block from the game's sprite called gameName (found once by name, re-cut with border).
+        private static void VanillaBlock(Dictionary<string, UISpriteEntry> d, string name, Vector4 border, string gameName) =>
+            d[name] = new UISpriteEntry(UISpriteCategory.Block, border, vanilla: () => VanillaSprites.ByName(gameName));
 
         // A bubble shading layer read from another PNG, relative to the normal bubble's body grey.
         private static void Shade(Dictionary<string, UISpriteEntry> d, string name, string source) =>

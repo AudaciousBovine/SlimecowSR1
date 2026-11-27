@@ -17,16 +17,6 @@ namespace SlimecowCore
     internal static class UISpriteLeftovers
     {
         // ---- Building blocks ---------------------------------------------------------------------------------------
-        public const string Window = "UI_Window";
-        public const string Panel = "UI_Panel";
-        public const string Slot = "UI_Slot";
-        public const string Capsule = "UI_Button_Capsule";
-        public const string Keycap = "UI_Keycap";
-        public const string ScrollTrack = "UI_Scroll_Back";
-        public const string ScrollHandle = "UI_Scroll_Handle";
-        // Slimepedia device frame and its glow version (white, tinted).
-        public const string FrameBoxy = "UI_Frame_Boxy";
-        public const string FrameBoxyGlow = "UI_Frame_BoxyGlow";
         // Main menu bubble buttons, split from Mistress's greyscale art: white fill, shading per state, white ring.
         public const string Bubble = "UI_Button_Bubble";
         public const string BubbleShade = "Bubble Shade";
@@ -91,13 +81,7 @@ namespace SlimecowCore
         public const string BgHomeNight = "UI_BG_HomeNight";
 
         // ---- Cutting values ----------------------------------------------------------------------------------------
-        private static readonly Vector4 CornerBorder = new Vector4(28, 28, 28, 28); // window / panel / slot
-        private static readonly Vector4 CapsuleBorder = new Vector4(115, 121, 115, 90);
-        private static readonly Vector4 ScrollBorder = new Vector4(39, 39, 39, 39);
-        private static readonly Vector4 KeycapBorder = new Vector4(16, 16, 16, 16);
         private static readonly Vector4 BubbleBorder = new Vector4(32, 32, 32, 32); // 128×64 pills: 32 px round ends
-        private static readonly Vector4 BoxyBorder = new Vector4(20, 32, 20, 20);   // 123×143, ~10 px corners, lip below
-        private const float HalfSize = 0.5f; // art re-saved at 50 %, borders still in the original art's pixels
         // Mouse layers (424², Mistress's art): all cropped to the same area (every layer's visible pixels: x 20–339,
         // rows 46–423 from the bottom, +1 px) so the mouse fills more and the layers still line up.
         private static readonly Rect MouseCrop = new Rect(19, 45, 322, 379);
@@ -105,15 +89,6 @@ namespace SlimecowCore
         // ---- Entry lines (go into UISpriteLibrary.BuildEntries) ----------------------------------------------------
         private static void Entries(System.Collections.Generic.Dictionary<string, UISpriteEntry> d)
         {
-            Block(d, Window, CornerBorder, "window_layer00", HalfSize);
-            Block(d, Panel, CornerBorder, "window_layer01", HalfSize);
-            Block(d, Slot, CornerBorder, "window_layer02", HalfSize);
-            Block(d, Capsule, CapsuleBorder, "button_capsule");
-            Block(d, Keycap, KeycapBorder, "ammo_key");
-            Block(d, ScrollTrack, ScrollBorder, "scroll_back");
-            Block(d, ScrollHandle, ScrollBorder, "scroll_slider");
-            Block(d, FrameBoxy, BoxyBorder);
-            Block(d, FrameBoxyGlow, BoxyBorder);
             Block(d, Bubble, BubbleBorder, process: UISpriteProcess.Mask);
             Block(d, BubbleFrame, BubbleBorder, process: UISpriteProcess.Mask);
             Shade(d, BubbleShade, Bubble);

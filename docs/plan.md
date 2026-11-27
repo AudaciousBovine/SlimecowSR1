@@ -157,9 +157,15 @@ Rules:
     classes: `UISpriteLibrary` (entries + lookup), `UISpriteLoader` (decode once, cache, free),
     `UISpriteProcessing` (pixel processing for tinting: Mask / Shade / Brighten; was `SpriteLayers`, renamed so it
     isn't confused with real layered art like overlays). Entries are written in code for now; a data file later
-    (like the colour presets). **Open:** how vanilla sprites are found
-    (game lists like `LookupDirector.GetIcon` where they exist, one scan per session, or a local image cache;
-    measure first).
+    (like the colour presets). **Vanilla sprites are found by name with one scan** (decided 2026-11-26 from a
+    probe: `Resources.FindObjectsOfTypeAll<Sprite>()` saw 784 sprites on the menu / 917 in game in ~0.1 ms; cached
+    by the library). None of the game's textures are readable, so vanilla entries are only re-cut (own border /
+    scale via `Sprite.Create`), never pixel-processed.
+    - **From the game** (loaded on the menu and in game): Window `window_layer00`, Panel `window_layer01`, Slot
+      `window_layer02`, Scroll handle `scroll_slider`, Scroll back `scroll_back`, Capsule `button_capsule`.
+    - **Bundled** (Mistress's copies): Keycap (`ammo_key` isn't loaded on the menu), Frame_Button / ButtonGlow
+      (`rancherselect_*` belong to the MainMenu scene; in game they're only leftovers the game may free).
+    - A vanilla sprite that isn't found fails soft: logged, the piece falls back to a plain colour.
   - Surfaces work the same way: panel and row colours are **derived from the window colour by default**, and a
     theme **can set them explicitly** instead.
   - The old `SlimeColors` struct is **dropped** (duplicated `ColorBlock`, misnamed); `ColorStates` and the

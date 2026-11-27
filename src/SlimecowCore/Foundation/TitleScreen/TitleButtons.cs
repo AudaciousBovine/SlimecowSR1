@@ -63,12 +63,65 @@ namespace SlimecowCore
                 styled++;
             }
             Main.Log.Debug($"TitleButtons: {styled} buttons styled.");
+            HookLayerTest(column); // [TEMPORARY] layer stack test (see the block below)
             UILanguageSelector.Build(); // [CHANGED] moves to its own canvas (hides the column's row); popped in last below
 
             _stagger = UIStagger.AddTo(column.gameObject);
             _stagger.Hide(); // each button waits in its intro start state
             if (_pendingDelay >= 0f) PlayEntrance(_pendingDelay); // the entrance was asked for already
         }
+
+        // ==== [TEMPORARY] Layer stack test (Mistress, 2026-11-26; removed when the Mods menu takes the button) =========
+        // The Mods button opens "Test A" / "Test B" in turn: plain panels, offset so they overlap. SRML's Mods menu is
+        // off meanwhile (its listener is dropped).
+        private const string TestButtonName = "ModsButton";
+        private static readonly Vector2 TestSize = new Vector2(700f, 450f);
+        private static bool _testNextIsB;
+
+        private static void HookLayerTest(Transform column)
+        {
+            var mods = column.Find(TestButtonName);
+            var button = mods != null ? mods.GetComponent<Button>() : null;
+            if (button == null) { Main.Log.Warn("Layer test: Mods button not found."); return; }
+            button.onClick = new Button.ButtonClickedEvent(); // drops SRML's listener
+            var scaleFrom = button.GetComponentInParent<Canvas>();
+            button.onClick.AddListener(() =>
+            {
+                bool b = _testNextIsB;
+                _testNextIsB = !_testNextIsB;
+                UILayerStack.OpenLayer(b ? "Test B" : "Test A", layer => BuildTestPanel(layer, b), scaleFrom);
+            });
+        }
+
+        private static bool BuildTestPanel(UIMenuLayer layer, bool b)
+        {
+            // Step 3: A = the game's window, B = its panel; a row of every new library block inside.
+            var body = UISpriteImage.Add(layer.Content, "Panel", b ? UISpriteLibrary.Panel : UISpriteLibrary.Window, Color.white);
+            var rect = body.rectTransform;
+            rect.sizeDelta = TestSize;
+            rect.anchoredPosition = b ? new Vector2(150f, -100f) : new Vector2(-150f, 100f);
+            UIDraggable.AddTo(body.gameObject); // step 2: drag by the top strip (76)
+
+            float x = -280f;
+            TestPart(rect, UISpriteLibrary.Slot, new Vector2(120f, 120f), UIStyle.CornersLarge, ref x);
+            TestPart(rect, UISpriteLibrary.Capsule, new Vector2(160f, 60f), UIStyle.CornersCapsule, ref x);
+            TestPart(rect, UISpriteLibrary.ScrollTrack, new Vector2(30f, 200f), UIStyle.CornersSmall, ref x);
+            TestPart(rect, UISpriteLibrary.ScrollHandle, new Vector2(30f, 120f), UIStyle.CornersSmall, ref x);
+            TestPart(rect, UISpriteLibrary.Keycap, new Vector2(50f, 56f), UIStyle.CornersKeycap, ref x);
+            TestPart(rect, UISpriteLibrary.FrameButton, new Vector2(110f, 128f), UIStyle.CornersBoxy, ref x);
+            TestPart(rect, UISpriteLibrary.FrameButtonGlow, new Vector2(110f, 128f), UIStyle.CornersBoxy, ref x);
+            return true;
+        }
+
+        private static void TestPart(RectTransform parent, string sprite, Vector2 size, float corners, ref float x)
+        {
+            var image = UISpriteImage.Add(parent, sprite, sprite, Color.white, corners);
+            image.rectTransform.sizeDelta = size;
+            image.rectTransform.anchoredPosition = new Vector2(x + size.x / 2f, -40f);
+            image.raycastTarget = false;
+            x += size.x + 10f;
+        }
+        // ==== [/TEMPORARY] ==============================================================================================
 
         /// <summary>
         /// [CHANGED] Pops the buttons in one after another, starting after <paramref name="delay"/> seconds (called by

@@ -60,6 +60,33 @@ namespace SlimecowCore
             catch (FormatException) { return fallbackFormat; }
         }
 
+        // [CHANGED] 2026-11-27: the loading screen's texts (UILoadingScreen).
+        private const string LoadingTipPrefix = "m.loadingtip.";
+
+        /// <summary>
+        /// A random loading-screen tip in the current language ("m.loadingtip.N", as the game's LoadingUI picks one), or
+        /// null if the game isn't ready or has none.
+        /// </summary>
+        // [SOURCE] LoadingUI decompile (Awake): counts m.loadingtip.0.. until one is missing, then picks one at random.
+        // [PERFORMANCE] One lookup per tip key (a few dozen) per call; call once per loading screen.
+        public static string RandomLoadingTip()
+        {
+            int count = 0;
+            while (Get(LoadingTipPrefix + count, null) != null) count++;
+            return count > 0 ? Get(LoadingTipPrefix + UnityEngine.Random.Range(0, count), null) : null;
+        }
+
+        /// <summary>
+        /// The game loading screen's "Loading..." text setup (its XlateTextEllipsize: bundle, key, dot timing), to read
+        /// the key from (never add that component ourselves: see UILoadingScreen). Null if the template isn't there.
+        /// </summary>
+        public static XlateTextEllipsize LoadingTextSetup()
+        {
+            var context = SRSingleton<GameContext>.Instance;
+            var template = context != null && context.UITemplates != null ? context.UITemplates.loadingUI : null;
+            return template != null ? template.GetComponentInChildren<XlateTextEllipsize>(true) : null;
+        }
+
         /// <summary>Like <see cref="Get(string, string)"/>, without vanilla's trailing ":" (our rows have none).</summary>
         public static string Label(string key, string fallback)
         {

@@ -27,13 +27,11 @@ namespace SlimecowCore
 
         public override void Load()
         {
-            // [CHANGED] First visible piece: cover the screen with the game's loading picture until the main menu is
-            // in. Load is the earliest point with GameContext (it holds the picture's template).
-            TitleTransition.Show(); // TitleButtons hides it once the menu is ready
-            TitleLogo.Apply(); // [CHANGED] the game's logo bounces on hover / press (the menu scene is loaded by now)
-            TitleAddOns.Apply(); // [CHANGED] Slimecow / Reslimed next to the logo, hidden until the entrance
-            TitleButtons.Apply(); // [CHANGED] the game's main menu buttons as bubbles with a bounce
-            TitleEntrance.Start(); // [CHANGED] plays the parts in order once the transition has faded
+            // [CHANGED] First visible piece: the title screen (transition, logo, add-ons, buttons, entrance). Load is the
+            // earliest point with GameContext (it holds the loading picture's template). TitleSequence also replays it
+            // on every return to the main menu (Mistress, 2026-11-26).
+            TitleSequence.Start();
+            UILoadingScreen.HookGameScreens(); // [CHANGED] 2026-11-27: the game's own loading screens (Continue, Load) show ours
         }
 
         public override void PostLoad()

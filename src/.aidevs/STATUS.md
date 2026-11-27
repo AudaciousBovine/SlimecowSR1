@@ -112,13 +112,24 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   Mods / Config Folder; pops in on every open (window, then parts; `UIBounce.AddIntroOnly` for non-buttons). Data from
   `Foundation/GameLookups/SrmlMods` (SRML public API). The main menu's Mods button opens it (`TitleButtons`,
   `VanillaMainMenu.ModsButton`; SRML's listener dropped). The temporary test windows and value dump are gone.
-  Known: labels English until Localization; the hook is startup-only (after returning from a save, SRML's menu is back).
+  Known: labels English until Localization.
+- **Title replay + loading screens (2026-11-27, tested, Mistress: "looks good"):** `Foundation/TitleScreen/
+  TitleSequence` runs the title (transition, logo, add-ons, buttons + Mods hook + selector, entrance) from Main.Load
+  and again on every return to the main menu (MainMenu sceneLoaded). Quit has no game loading screen (lesson in
+  CLAUDE.md), so the transition provides it. `UI/UIComponents/UILoadingScreen` matches the vanilla layout: picture
+  (fill), a random bouncing icon (the game's 13 + its "Icon" animation), "Loading" with our own dots (the game's
+  timing), a random tip; auto-save note left out. The transition uses it, and `HookGameScreens` (Main.Load) puts a
+  hook on the game's loading screen template so Continue / Load / New Game show ours too (game parts hidden by
+  graphic, LoadingUI logic untouched). Lookups: `VanillaSprites.LoadingIcons / LoadingIconAnimation /
+  LoadingTemplate`, `VanillaText.RandomLoadingTip / LoadingTextSetup`. **Fixed:** the game's `XlateTextEllipsize` on
+  our text broke the profile load (Continue gone, loading stuck); never add the game's Xlate components (CLAUDE.md).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
 0. **Start here next session:** ask Mistress what's next: enable / disable mods (rename the file, on restart;
-   safeguards: dependants warned, Core can't be disabled), the Mods button after returning from a save, the language
-   selector's popup list, or the items below. Later: `MenuShortcut` / `MenuShortcutKeys`.
+   safeguards: dependants warned, Core can't be disabled), the language selector's popup list, Mistress's own
+   loading screens (e.g. the New Game ship, `docs/design.md`), or the items below. Later: `MenuShortcut` /
+   `MenuShortcutKeys`.
 1. The elements / behaviors the title buttons need (incl. `UIStateColoring`, `UIOutline`, the colour preset
    library), then the rest of `Foundation/TitleScreen/`. Sprites /
    colours / sizes come back from the leftovers files as each piece needs them.

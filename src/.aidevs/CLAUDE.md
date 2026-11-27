@@ -146,3 +146,8 @@ Mark recent work in code so it can be reviewed:
   but logs read badly). Shared folders come from one place (e.g. `SettingsRegistry.ConfigDirectory`).
 - Getting a type's real API: read the game / SRML DLLs by reflection (PowerShell `ReflectionOnlyLoad` with an assembly
   resolver for `SlimeRancher_Data/Managed`) when a decompile isn't at hand.
+- Never add the game's `XlateText` / `XlateTextEllipsize` components to our own objects. They register a bundle
+  listener with the MessageDirector; ours threw in `InitBundles` during the game's profile load (startup) and broke
+  it (Continue gone, loading stuck). Look text up once with `VanillaText` instead (2026-11-27).
+- The pause menu's Quit loads "MainMenu" directly, with **no** loading screen; the game's loading screen only shows
+  while a save loads (AutoSaveDirector). Our title transition provides the one for returning to the menu.

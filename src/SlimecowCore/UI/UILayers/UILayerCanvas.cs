@@ -73,7 +73,11 @@ namespace SlimecowCore
             return canvas;
         }
 
-        private static void CopyScaler(Canvas from, CanvasScaler to)
+        /// <summary>
+        /// [CHANGED] Makes <paramref name="to"/> scale like <paramref name="from"/>'s root canvas (e.g. a game menu), so
+        /// copied layouts keep their size. No-op if <paramref name="from"/> has no scaler.
+        /// </summary>
+        public static void CopyScaler(Canvas from, CanvasScaler to)
         {
             var src = from != null ? from.rootCanvas.GetComponent<CanvasScaler>() : null;
             if (src == null) return;

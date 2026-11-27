@@ -29,6 +29,8 @@ namespace SlimecowCore
         /// </summary>
         internal static void Apply()
         {
+            _stagger = null;       // [CHANGED] a fresh menu (startup or back from a save): nothing pending from before
+            _pendingDelay = -1f;
             var menu = VanillaMainMenu.Menu();
             if (menu == null)
             {

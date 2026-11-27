@@ -28,7 +28,6 @@ namespace SlimecowCore
     internal static class TitleTransition
     {
         private const string RootName = "Slimecow Title Transition";
-        private const string PictureName = "Picture";
         // Above the game's MainMenuUI (0) and its 3D scene; the game's TitleUI (-1, logo + version text) is lifted to
         // LiftedTitleOrder meanwhile. Both well below the game's LoadingUI (999).
         private const int SortingOrder = 1;
@@ -36,7 +35,6 @@ namespace SlimecowCore
         private const float MinSeconds = 0.5f;      // Mistress: a short hold, no blink
         internal const float FadeSeconds = 0.25f;   // Mistress
         private const float TimeoutSeconds = 5f;    // hide anyway if nobody calls Hide
-        private static readonly Color FallbackColor = new Color(0.1f, 0.1f, 0.14f, 1f); // picture not found
 
         private static Cover _cover;
 
@@ -49,8 +47,12 @@ namespace SlimecowCore
         /// <summary>[CHANGED] True while a transition is up (so <see cref="Faded"/> is still to come).</summary>
         internal static bool Showing => _cover != null;
 
-        /// <summary>Covers the screen now; it stays until <see cref="Hide"/> (or the safety timeout). Called from Main.Load.</summary>
-        internal static void Show()
+        /// <summary>
+        /// Covers the screen now with <paramref name="picture"/> (null = the game's loading picture); it stays until
+        /// <see cref="Hide"/> (or the safety timeout). Called by TitleSequence ([CHANGED] at startup and on every return
+        /// to the main menu, then with the loading screen's picture).
+        /// </summary>
+        internal static void Show(Sprite picture = null)
         {
             try
             {
@@ -60,8 +62,12 @@ namespace SlimecowCore
                 var canvas = root.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = SortingOrder;
+                // [CHANGED] 2026-11-27: scaled like the game's menus, so the loading screen's parts keep vanilla sizes.
+                UILayerCanvas.CopyScaler(VanillaTitle.TitleCanvas(), root.AddComponent<CanvasScaler>());
                 root.AddComponent<GraphicRaycaster>(); // swallows clicks meant for the menu below
-                AddPicture(root.transform).raycastTarget = true;
+                // [CHANGED] 2026-11-27: the full loading screen (Mistress: icon, "Loading..." and tip too), not just the
+                // picture; it all holds and fades together.
+                UILoadingScreen.Add(root.transform, picture).raycastTarget = true;
                 _cover = root.AddComponent<Cover>();
                 _cover.Begin(VanillaTitle.TitleCanvas(), VanillaTitle.VersionText());
             }
@@ -72,30 +78,6 @@ namespace SlimecowCore
         internal static void Hide()
         {
             if (_cover != null) _cover.BeginHide();
-        }
-
-        /// <summary>
-        /// Adds a full-screen picture under <paramref name="parent"/>, cropped to fill (null = the game's loading
-        /// picture); a plain colour when no picture is found. The static title background will share it (its final
-        /// home is decided when that piece comes back).
-        /// </summary>
-        internal static Image AddPicture(Transform parent, Sprite sprite = null)
-        {
-            var go = new GameObject(PictureName, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            var image = go.AddComponent<Image>();
-            image.raycastTarget = false;
-            if (sprite == null) sprite = UISpriteLibrary.Get(UISpriteLibrary.LoadingImage);
-            if (sprite == null)
-            {
-                UIStretch.Fill(image.rectTransform);
-                image.color = FallbackColor;
-                Main.Log.Warn("TitleTransition: loading picture not found; plain colour used.");
-                return image;
-            }
-            image.sprite = sprite;
-            UIImageFit.Apply(image, UIImageFitMode.Fill); // Mistress: aspect kept, edges trimmed off 16:9
-            return image;
         }
 
         private static void RaiseFaded()

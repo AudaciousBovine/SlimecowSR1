@@ -174,6 +174,9 @@ namespace SlimecowCore
                 {
                     var row = VanillaMainMenu.LanguageRow(); // back on the main menu: hide the game's own again
                     if (row != null) row.gameObject.SetActive(false);
+                    // [CHANGED] 2026-11-26: the title replays (TitleSequence runs first): wait hidden for its entrance,
+                    // which pops the selector in last, instead of showing over the transition.
+                    if (TitleTransition.Showing) _waitingForEntrance = true;
                 }
                 else
                 {

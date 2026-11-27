@@ -14,9 +14,10 @@ namespace SlimecowCore
     // [CHANGED] Restructure (2026-11-26): from the old MainMenuStyle; no restore / setting for now (Mistress). Colours
     // from ColorPresetLibrary.
     // [SOURCE] MeshButtonStyler decompile (OnEnable → ApplyStyle); Unity Selectable sprite-swap transition.
-    // [CHANGED] Padding (Mistress, 2026-11-26): content keeps 16 from each round end (icons' outer edge, or the text when
+    // [CHANGED] Padding (Mistress, 2026-11-26): content keeps SidePadding (8, was 16) from each round end (icons' outer edge, or the text when
     // there's no icon), text keeps 4 from icons, and long text shrinks to a minimum size of 14 (TMP auto-size).
-    // [CHANGED] Text size (Mistress, 2026-11-26): every bubble's text is TextSize (36), shrinking to fit down to 14.
+    // [CHANGED] Sizes (Mistress, 2026-11-26): every bubble is 56 high, text 32 (shrinks to 14), 8 from the ends,
+    // 6 top / bottom, 4 between icons and text.
     // [PERFORMANCE] Once per button when styled. Auto-size only recalculates when the text changes. Hover / press is Unity's own sprite swap; nothing per frame.
 
     /// <summary>Gives a game button the Slimecow bubble look.</summary>
@@ -25,15 +26,22 @@ namespace SlimecowCore
         private const string ShadeName = "Slimecow Bubble Shade";
         private const string FrameName = "Slimecow Bubble Frame";
         private const float BubbleArtHeight = 64f; // the PNGs' height: their 32 px ends make a full half-circle
-        /// <summary>Distance of content from each round end (Mistress).</summary>
-        public const float SidePadding = 16f;
-        /// <summary>Minimum gap between an icon and the text (Mistress).</summary>
+        /// <summary>Distance of content from each round end ([CHANGED] Mistress, 2026-11-26: 8; was 16).</summary>
+        public const float SidePadding = 8f;
+        /// <summary>[CHANGED] Text's distance from the top and bottom (Mistress, 2026-11-26).</summary>
+        public const float TextPaddingVertical = 6f;
+        /// <summary>Gap between an icon and the text (Mistress: 4 everywhere).</summary>
         public const float IconTextGap = 4f;
+        /// <summary>
+        /// [CHANGED] Every bubble's height (Mistress, 2026-11-26: 56, so 32 text fits inside the 6 padding; the game's
+        /// were 55).
+        /// </summary>
+        public const float Height = 56f;
         /// <summary>
         /// [CHANGED] Every bubble's text size (Mistress, 2026-11-26; the game's buttons use 37.5, its dropdown 40).
         /// Shrinks to fit down to <see cref="MinTextSize"/>.
         /// </summary>
-        public const float TextSize = 36f;
+        public const float TextSize = 32f; // [CHANGED] Mistress, 2026-11-26 (was 36)
         /// <summary>Smallest the text may shrink to when it doesn't fit (Mistress).</summary>
         public const float MinTextSize = 14f;
 
@@ -51,7 +59,8 @@ namespace SlimecowCore
             var dropdownStyler = control.GetComponent<MeshDropdownStyler>();
             if (dropdownStyler != null) dropdownStyler.enabled = false;
 
-            float height = ((RectTransform)control.transform).rect.height;
+            SetHeight(control); // [CHANGED] every bubble is Height tall (Mistress)
+            float height = Height;
             float corners = BubbleArtHeight / Mathf.Max(1f, height); // ends stay a half-circle at any height
             var white = ColorPresetLibrary.Get(ColorPresetLibrary.White);
             UISpriteImage.Set(control.image, UISpriteLibrary.Bubble, ColorPresetLibrary.Get(ColorPresetLibrary.BubblePink), corners);
@@ -108,8 +117,8 @@ namespace SlimecowCore
             var rect = label.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(left, 0f);
-            rect.offsetMax = new Vector2(-right, 0f);
+            rect.offsetMin = new Vector2(left, TextPaddingVertical);
+            rect.offsetMax = new Vector2(-right, -TextPaddingVertical);
             label.alignment = VerticallyCentred(label.alignment);
             // [CHANGED] One size for every bubble (was the game's own per control), shrinking to fit.
             label.fontSize = TextSize;
@@ -125,6 +134,18 @@ namespace SlimecowCore
         private const int VerticalMiddle = 0x200;
         private static TextAlignmentOptions VerticallyCentred(TextAlignmentOptions alignment)
             => (TextAlignmentOptions)(((int)alignment & HorizontalBits) | VerticalMiddle);
+
+        // [CHANGED] Fixes the control's height: in a layout group through a LayoutElement, otherwise its own size
+        // (a vertically stretched control keeps its anchors; its parent sets the height then).
+        private static void SetHeight(Selectable control)
+        {
+            var rect = (RectTransform)control.transform;
+            var layout = control.GetComponent<LayoutElement>() ?? control.gameObject.AddComponent<LayoutElement>();
+            layout.minHeight = Height;
+            layout.preferredHeight = Height;
+            if (Mathf.Approximately(rect.anchorMin.y, rect.anchorMax.y))
+                rect.sizeDelta = new Vector2(rect.sizeDelta.x, Height);
+        }
 
         // Anchors an icon to the middle of one side (x 0 = left, 1 = right), its outer edge at x from that side.
         private static void PinToSide(RectTransform icon, float side, float x)

@@ -21,9 +21,12 @@ namespace SlimecowCore
         public const float Height = 52f;
         /// <summary>Label size of a normal keycap.</summary>
         public const float FontSize = 20f;
-        private const float SourceWidth = 58f, SourceHeight = 67f; // UI_Keycap.png: one 1× key's shape
-        private const float LipFraction = 6f / 67f;                // the sprite's bottom lip; text sits above it
-        private const float SidePadding = 6f;
+        /// <summary>[CHANGED] Width of one key unit (Mistress, 2026-11-26: 48; was 45 from the art's shape).</summary>
+        public const float UnitWidth = 48f;
+        private const float TextPadding = 6f; // [CHANGED] all round on the key's face (Mistress, 2026-11-26: 6)
+        // [CHANGED] The art's bottom lip (light band + dark edge): 14 of its 67 px (measured 2026-11-26). The text is
+        // padded on the face above it, so it's centred on the key (like the capsule buttons).
+        private const float LipPixels = 14f;
 
         /// <summary>
         /// Adds a keycap labelled <paramref name="label"/> (e.g. "Esc") under <paramref name="parent"/>, in
@@ -36,15 +39,16 @@ namespace SlimecowCore
         {
             var image = UISpriteImage.Add(parent, "Keycap " + label, UISpriteLibrary.Keycap, color, UIStyle.CornersKeycap);
             int units = widthUnits > 0 ? Mathf.Clamp(widthUnits, 1, 3) : WidthFor(label);
-            image.rectTransform.sizeDelta = new Vector2(Height * SourceWidth / SourceHeight * units, Height);
+            image.rectTransform.sizeDelta = new Vector2(UnitWidth * units, Height);
 
             var text = UILabel.Add(image.transform, label, FontSize, textColor, TextAlignmentOptions.Center);
             text.fontStyle = FontStyles.Bold;
             var rect = text.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(SidePadding, Height * LipFraction); // keep the label on the key face
-            rect.offsetMax = new Vector2(-SidePadding, 0f);
+            float lip = LipPixels / UIStyle.CornersKeycap; // the lip on screen, scaled like the corners (~7)
+            rect.offsetMin = new Vector2(TextPadding, lip + TextPadding);
+            rect.offsetMax = new Vector2(-TextPadding, -TextPadding);
 
             if (onClick != null)
             {
@@ -52,6 +56,7 @@ namespace SlimecowCore
                 button.targetGraphic = image;
                 UIColorShades.ApplyStates(button, color);
                 button.onClick.AddListener(() => onClick());
+                UIBounce.AddTo(image.gameObject); // [CHANGED] Mistress: clickable keys jiggle like every button
             }
             return image;
         }

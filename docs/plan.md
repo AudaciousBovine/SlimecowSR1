@@ -168,6 +168,15 @@ Rules:
     - **Bundled** (Mistress's copies): Keycap (`ammo_key` isn't loaded on the menu), Frame_Button / ButtonGlow
       (`rancherselect_*` belong to the MainMenu scene; in game they're only leftovers the game may free).
     - A vanilla sprite that isn't found fails soft: logged, the piece falls back to a plain colour.
+  - **Surface roles** (Mistress, 2026-11-26): **Window** = the frame of a window; **Panel** = a section of content
+    inside it (a window's content always sits in a panel); **Slot** = one piece of content inside a panel (a card, a
+    description, a row). Buttons usually sit outside the panel (e.g. the window's footer). **Slots have no fixed
+    height**: a slot grows to fit its content (text, icons) plus its padding. Slots have a **fixed 20 curve**
+    (Mistress, 2026-11-26): the panel's 28 minus its 8 padding, so the ring between panel and slot stays even.
+  - **Spacing rules** (Mistress, 2026-11-26): the gap between an icon and its text is **4 everywhere**; a window's
+    header (title strip) and footer are the same height (72); window content keeps 8 from everything around it.
+    Element sizes live with each element (UIWindow, UIKeycap, UIScrollList, UICapsuleButton, UISlotCard,
+    UIBubbleButton).
   - Surfaces work the same way: panel and row colours are **derived from the window colour by default**, and a
     theme **can set them explicitly** instead.
   - The old `SlimeColors` struct is **dropped** (duplicated `ColorBlock`, misnamed); `ColorStates` and the

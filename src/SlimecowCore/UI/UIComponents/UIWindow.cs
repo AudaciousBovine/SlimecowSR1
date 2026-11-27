@@ -18,14 +18,18 @@ namespace SlimecowCore
     {
         /// <summary>Title text size (Mistress, 2026-11-26).</summary>
         public const float TitleSize = 40f;
-        /// <summary>Title area height: the label and the drag strip.</summary>
-        public const float TitleStrip = 76f;
-        /// <summary>Footer row height (when there is one).</summary>
+        /// <summary>
+        /// Header height: the title and the drag strip ([CHANGED] Mistress, 2026-11-26: 72, matching the footer; was 76).
+        /// </summary>
+        public const float HeaderHeight = 72f;
+        /// <summary>Footer row height (when there is one); matches the header.</summary>
         public const float FooterHeight = 72f;
-        /// <summary>Space between the body's edges and the content / footer.</summary>
-        public const float Padding = 24f;
+        /// <summary>
+        /// Space between the body's edges and the content / footer ([CHANGED] Mistress, 2026-11-26: 8, was 24).
+        /// </summary>
+        public const float Padding = 8f;
         private const float CloseKeyInset = 16f; // Esc key inside the top-right corner (Mistress)
-        private const float TitleTopInset = 12f;
+        private const float TitleTopInset = 8f; // [CHANGED] Mistress, 2026-11-26 (was 12)
         private const string CloseKeyLabel = "Esc";
 
         /// <summary>The window's root (moved when dragged; size = the window).</summary>
@@ -59,11 +63,13 @@ namespace SlimecowCore
             UIOutline.Behind(window.Body, ColorPresetLibrary.Get(ColorPresetLibrary.White), UIOutline.WindowWidth);
 
             window.Title = AddTitle(window.Root, title);
-            window.Content = AddArea(window.Root, "Content", footer ? FooterHeight + Padding : Padding, TitleStrip);
+            // [CHANGED] Content keeps Padding from everything around it: sides, header, footer (Mistress: 8 all round).
+            float bottom = footer ? Padding + FooterHeight + Padding : Padding;
+            window.Content = AddArea(window.Root, "Content", bottom, HeaderHeight + Padding);
             if (footer) window.Footer = AddFooter(window.Root);
             if (onClose != null) AddCloseKey(window.Root, onClose);
 
-            UIDraggable.AddTo(root).StripHeight = TitleStrip;
+            UIDraggable.AddTo(root).StripHeight = HeaderHeight;
             return window;
         }
 
@@ -75,7 +81,7 @@ namespace SlimecowCore
             rect.anchorMin = new Vector2(0f, 1f);
             rect.anchorMax = Vector2.one;
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.offsetMin = new Vector2(0f, -TitleStrip);
+            rect.offsetMin = new Vector2(0f, -HeaderHeight);
             rect.offsetMax = new Vector2(0f, -TitleTopInset);
             return label;
         }

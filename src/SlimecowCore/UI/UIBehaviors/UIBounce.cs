@@ -11,8 +11,8 @@ namespace SlimecowCore
     // neighbours don't move. The fade uses a CanvasGroup's alpha only (never "interactable"). Hover / press need a
     // raycast-target graphic under a canvas with a GraphicRaycaster.
     // [CHANGED] Restructure (2026-11-26): was KitBounce; namespace SlimecowCore. Sizes live here (were UiStyle.Bounce*).
-    // The intro is back (Mistress, for the title buttons' stagger); the visibility check and lift still wait in
-    // Legacy/UI/Kit/UIBounceLeftovers.cs. The rest size is read when first used, not in Awake (Awake hasn't run on
+    // The intro is back (Mistress, for the title buttons' stagger). [CHANGED] 2026-11-26: the visibility check and
+    // Lift are back too (with scroll lists; Mistress: no clipping); the leftovers file is empty of them now. The rest size is read when first used, not in Awake (Awake hasn't run on
     // an object that isn't switched on yet, which would have made its rest size 0).
     // [SOURCE] General UI practice (spring easing, staggered entrances); Unity EventSystem pointer / select events.
     // [PERFORMANCE] A coroutine runs only while it moves and stops once settled: idle cost is zero. One small
@@ -47,6 +47,12 @@ namespace SlimecowCore
         /// </summary>
         public float Wobble;
 
+        /// <summary>
+        /// [CHANGED] Draw above clipping (scroll lists) while enlarged, e.g. cards or buttons in a list, so the bounce
+        /// isn't cut off at the list's edge. Off by default.
+        /// </summary>
+        public bool Lift;
+
         private Vector3 _baseScale;
         private bool _hasBase;
         private float _scale = 1f, _velocity;
@@ -66,11 +72,13 @@ namespace SlimecowCore
             return bounce != null ? bounce : go.AddComponent<UIBounce>();
         }
 
-        public void OnPointerEnter(PointerEventData e) { _hover = true; Retarget(); }
+        // [CHANGED] Hover / press / select only animate a fully visible element (Mistress: one half scrolled under a
+        // list's edge bounced and lifted out over the frame). Leaving always resets.
+        public void OnPointerEnter(PointerEventData e) { if (!FullyVisible()) return; _hover = true; Retarget(); }
         public void OnPointerExit(PointerEventData e) { _hover = false; _pressed = false; Retarget(); }
-        public void OnPointerDown(PointerEventData e) { _pressed = true; Retarget(); }
+        public void OnPointerDown(PointerEventData e) { if (!FullyVisible()) return; _pressed = true; Retarget(); }
         public void OnPointerUp(PointerEventData e) { _pressed = false; Retarget(); }
-        public void OnSelect(BaseEventData e) { _selected = true; Retarget(); }
+        public void OnSelect(BaseEventData e) { if (!FullyVisible()) return; _selected = true; Retarget(); }
         public void OnDeselect(BaseEventData e) { _selected = false; Retarget(); }
 
         /// <summary>
@@ -237,6 +245,65 @@ namespace SlimecowCore
             float squash = _velocity * Wobble;
             transform.localScale = new Vector3(_baseScale.x * (_scale - squash), _baseScale.y * (_scale + squash),
                                                _baseScale.z * _scale);
+            // Only hover / press lift (then it stays lifted while shrinking back). An intro's overshoot never does:
+            // lifted, items scrolled out of view showed over the frame while popping in (Mistress).
+            if (Lift) SetLifted(_scale > LiftThreshold && (Target() > 1f || _lifted));
+        }
+
+        // ---- Visibility ([CHANGED] back 2026-11-26) ------------------------------------------------------------------
+        // True unless the element sits in a clipping list (RectMask2D above it) and isn't wholly inside it. The clip is
+        // found once; corners are compared in world space at the element's resting size.
+        // [PERFORMANCE] Only on pointer enter / down / select: two GetWorldCorners into reused buffers.
+        private const float VisibleSlack = 1f; // world units of tolerance (rounding)
+        private static readonly Vector3[] Corners = new Vector3[4], ClipCorners = new Vector3[4];
+        private UnityEngine.UI.RectMask2D _clip;
+        private bool _clipSearched;
+
+        private bool FullyVisible()
+        {
+            if (!_clipSearched)
+            {
+                _clipSearched = true;
+                var parent = transform.parent;
+                _clip = parent != null ? parent.GetComponentInParent<UnityEngine.UI.RectMask2D>() : null;
+            }
+            if (_clip == null) return true;
+            var rect = (RectTransform)transform;
+            var current = transform.localScale;
+            if (_hasBase) transform.localScale = _baseScale; // measure at the resting size
+            rect.GetWorldCorners(Corners);
+            transform.localScale = current;
+            _clip.rectTransform.GetWorldCorners(ClipCorners);
+            float slack = VisibleSlack * rect.lossyScale.x;
+            return Corners[0].x >= ClipCorners[0].x - slack && Corners[0].y >= ClipCorners[0].y - slack
+                && Corners[2].x <= ClipCorners[2].x + slack && Corners[2].y <= ClipCorners[2].y + slack;
+        }
+
+        // ---- Lift ([CHANGED] back 2026-11-26; Mistress: a hovered card grew and got clipped by its scroll list) ---------
+        // While enlarged, the element draws on its own canvas (override sorting, just above its layer): a RectMask2D
+        // doesn't clip graphics below a nested override-sorting canvas, so it can bounce out over the frame. Back at
+        // normal size it drops into the list again. The nested canvas needs its own raycaster.
+        // [SOURCE] Unity UI MaskUtilities.GetRectMaskForClippable (override-sorting canvases stop RectMask2D clipping).
+        // [PERFORMANCE] A canvas toggle when an element starts / stops being enlarged.
+        private const float LiftThreshold = 1.001f;
+        private const int LiftSorting = 1; // above its layer (layers are UILayerCanvas.LayersStep apart)
+        private Canvas _liftCanvas;
+        private bool _lifted;
+
+        private void SetLifted(bool lifted)
+        {
+            if (lifted == _lifted) return;
+            _lifted = lifted;
+            if (_liftCanvas == null)
+            {
+                if (!lifted) return;
+                _liftCanvas = gameObject.AddComponent<Canvas>();
+                gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+            }
+            _liftCanvas.overrideSorting = lifted;
+            if (!lifted) return;
+            var root = _liftCanvas.rootCanvas;
+            _liftCanvas.sortingOrder = (root != null ? root.sortingOrder : 0) + LiftSorting;
         }
 
         // Never left half-hidden or mid-bounce (e.g. a menu closed during an intro). Unity stops the coroutine on

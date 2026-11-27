@@ -98,11 +98,23 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   the buttons (`UIStagger.Play` returns the next delay). **Bubble text size** `UIBubbleButton.TextSize` = 36 for every
   bubble, shrinks to 14; the text box fills the bubble's height (the caption's insets made it smaller). The game's
   links (`ContactPanel`) overlap it: hidden later, with their own menu (Mistress: wait until we have menus).
+- **Layer stack + window kit (2026-11-26, tested with temporary test windows on the Mods button):**
+  `UI/UILayers/UILayerStack` + `UIMenuLayer` (open / bring to front on click / reopen = front / Esc closes the top),
+  `UIDraggable` (header strip; half off screen at sides and bottom, never the top), vanilla sprites by name
+  (`VanillaSprites.ByName`, one scan, nothing kept; window / panel / slot / scroll / capsule re-cut; keycap and frame
+  buttons bundled), `UIColorShades` (25 / 15 / 60 / 50 / 75), `VanillaFonts`, `UILabel` (white; black on light),
+  `UIOutline` (flat white), `UIKeycap`, `UIWindow`, `UIScrollList`, `UICapsuleButton`, `UISlotCard`; `UIBounce` lift +
+  visibility check back. All sizes / paddings set with Mistress (plan → "Surface roles", "Spacing rules"; values in
+  each element). Text sits on the face above the art's lip (capsule, keycap). The test windows and a UI value dump
+  are a `[TEMPORARY]` block in `TitleButtons` until the Mods menu takes the button.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
-0. **Start here next session:** ask Mistress what's next: the selector's popup list (skipped for now), the layer
-   stack (`UILayerStack`, with the first window), or the items below.
+0. **Start here next session:** step 5, the **Mods menu** (first real layer): left a scroll list of mod cards (name +
+   version), right one panel (name heading, Author, Version, Dependencies, Description), footer Open Mods Folder /
+   Open Config Folder; opens from the Mods button (SRML's listener dropped); mods read from SRML
+   (`SRModLoader.LoadedMods`) in `Foundation/GameLookups/SrmlMods`. Sizes: ask Mistress. Then remove the test block.
+   Later: enable / disable mods (rename the file, on restart; safeguards), `MenuShortcut` / `MenuShortcutKeys`.
 1. The elements / behaviors the title buttons need (incl. `UIStateColoring`, `UIOutline`, the colour preset
    library), then the rest of `Foundation/TitleScreen/`. Sprites /
    colours / sizes come back from the leftovers files as each piece needs them.

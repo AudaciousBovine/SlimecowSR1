@@ -2,8 +2,7 @@
 // Back already (UI/UIBehaviors): KitMotion → UIMotion (switch + spring), hover / press / select → UIBounce.
 // Still waiting here (Mistress: little by little):
 // - Intro (PlayIntro / IntroStep / ShowAtOnce, IntroScale 0.9, IntroFadeSeconds 0.15): returns with Stagger / Cascade.
-// - Visibility check (FullyVisible): returns with scroll lists.
-// - Lift (SetLifted, override-sorting canvas while enlarged): returns with scroll lists.
+// - Visibility check and Lift: BACK in UIBounce (2026-11-26); nothing else is left here, delete this file with Legacy/.
 // Not compiled (Legacy/). Delete this file once those are back.
 
 using System.Collections;

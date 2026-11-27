@@ -60,7 +60,7 @@ namespace SlimecowCore
             _host = canvas.gameObject.AddComponent<Host>();
             _content = Object.Instantiate(row.gameObject, canvas.transform, false);
             _content.name = row.name;
-            PlaceBottomRight((RectTransform)_content.transform, row.rect.size);
+            PlaceBottomRight((RectTransform)_content.transform, new Vector2(row.rect.width, UIBubbleButton.Height));
             row.gameObject.SetActive(false);
 
             _dropdown = _content.GetComponentInChildren<TMP_Dropdown>(true);

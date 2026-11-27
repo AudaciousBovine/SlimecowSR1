@@ -17,8 +17,8 @@
     <EmbeddedResource Include="Assets\UI\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
     <!-- [CHANGED] Icons, same resource prefix so UiSprites loads them by file name too. -->
     <EmbeddedResource Include="Assets\Icons\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
-    <!-- [CHANGED] Main menu titles and static backgrounds, same prefix. -->
-    <EmbeddedResource Include="Assets\Background\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
+    <!-- [CHANGED] Backgrounds (folder renamed Backgrounds by Mistress, 2026-11-27; her art is .jpg), same prefix. -->
+    <EmbeddedResource Include="Assets\Backgrounds\*.png;Assets\Backgrounds\*.jpg" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
     <!-- [CHANGED] Title add-ons (Mistress's art, 2026-11-26), same prefix. -->
     <EmbeddedResource Include="Assets\Title\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
   </ItemGroup>

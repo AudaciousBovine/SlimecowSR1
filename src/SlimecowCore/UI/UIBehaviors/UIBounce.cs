@@ -72,6 +72,17 @@ namespace SlimecowCore
             return bounce != null ? bounce : go.AddComponent<UIBounce>();
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-11-26: a bounce for the entrance only (pops in with a UIStagger) that doesn't react to hover
+        /// or press, for parts that aren't buttons (windows, info cards). Null-safe.
+        /// </summary>
+        public static UIBounce AddIntroOnly(GameObject go)
+        {
+            var bounce = AddTo(go);
+            if (bounce != null) bounce.HoverScale = bounce.PressScale = 1f;
+            return bounce;
+        }
+
         // [CHANGED] Hover / press / select only animate a fully visible element (Mistress: one half scrolled under a
         // list's edge bounced and lifted out over the frame). Leaving always resets.
         public void OnPointerEnter(PointerEventData e) { if (!FullyVisible()) return; _hover = true; Retarget(); }

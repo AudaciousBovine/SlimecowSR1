@@ -105,16 +105,20 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   buttons bundled), `UIColorShades` (25 / 15 / 60 / 50 / 75), `VanillaFonts`, `UILabel` (white; black on light),
   `UIOutline` (flat white), `UIKeycap`, `UIWindow`, `UIScrollList`, `UICapsuleButton`, `UISlotCard`; `UIBounce` lift +
   visibility check back. All sizes / paddings set with Mistress (plan → "Surface roles", "Spacing rules"; values in
-  each element). Text sits on the face above the art's lip (capsule, keycap). The test windows and a UI value dump
-  are a `[TEMPORARY]` block in `TitleButtons` until the Mods menu takes the button.
+  each element). Text sits on the face above the art's lip (capsule, keycap).
+- **Mods menu (2026-11-26, tested, Mistress: "looks and behaves great"):** `UI/UIMenus/UIModsMenu`, the first real
+  layer: 1100×680 window "Mods (N)", left a 320 list of mod cards (name centred, version right; selected = Phosphor
+  Core yellow), right the info panel (name heading centred, Author / Version / Dependencies, description), footer Open
+  Mods / Config Folder; pops in on every open (window, then parts; `UIBounce.AddIntroOnly` for non-buttons). Data from
+  `Foundation/GameLookups/SrmlMods` (SRML public API). The main menu's Mods button opens it (`TitleButtons`,
+  `VanillaMainMenu.ModsButton`; SRML's listener dropped). The temporary test windows and value dump are gone.
+  Known: labels English until Localization; the hook is startup-only (after returning from a save, SRML's menu is back).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
-0. **Start here next session:** step 5, the **Mods menu** (first real layer): left a scroll list of mod cards (name +
-   version), right one panel (name heading, Author, Version, Dependencies, Description), footer Open Mods Folder /
-   Open Config Folder; opens from the Mods button (SRML's listener dropped); mods read from SRML
-   (`SRModLoader.LoadedMods`) in `Foundation/GameLookups/SrmlMods`. Sizes: ask Mistress. Then remove the test block.
-   Later: enable / disable mods (rename the file, on restart; safeguards), `MenuShortcut` / `MenuShortcutKeys`.
+0. **Start here next session:** ask Mistress what's next: enable / disable mods (rename the file, on restart;
+   safeguards: dependants warned, Core can't be disabled), the Mods button after returning from a save, the language
+   selector's popup list, or the items below. Later: `MenuShortcut` / `MenuShortcutKeys`.
 1. The elements / behaviors the title buttons need (incl. `UIStateColoring`, `UIOutline`, the colour preset
    library), then the rest of `Foundation/TitleScreen/`. Sprites /
    colours / sizes come back from the leftovers files as each piece needs them.

@@ -136,7 +136,17 @@ Each need counts down in hours from its base (32 in the examples) through 0 into
 | **−65 – −128** | **Starving**: lower cold tolerance, health regen stops, **dizzy spells** (camera effect) | **Dehydrated**: lower heat tolerance, periodic **screen blur** | **Exhausted**: **hallucinations** (sounds and sights that aren't there: a Tarr, slime noises, a Gold slime in the distance) |
 
 - **Thirst is deliberately milder** than the other needs, so it never gets tedious.
-- **Time scale:** about one real minute per in-game hour is fine (Mistress).
+- **Time scale:** about one real minute per in-game hour is fine (Mistress). (Clock units and `START_HOUR = 9`
+  read from `TimeDirector`; the real seconds per game day is a scene value, commonly 24 min: check in game.)
+- **Gradual ticks** (2026-11-27): Survival values **tick about every 5 real seconds** (≈ 5 game minutes) instead
+  of once per game hour, and **all Survival values are floats**, so needs drain in small steps rather than
+  noticeable chunks. Rates stay "per hour"; each tick applies its share.
+- **Clocks: unavoidable = game time, avoidable = real time** (Mistress, 2026-11-27). Unavoidable values tick
+  regardless of anything and set **how long you can stay away from the ranch without preparing**.
+  - **Game time:** **needs**; **temperature from the environment** (zone, time of day, weather).
+  - **Real time:** **coatings**, **radiation**, **temperature from hazards** (e.g. a Fire slime's aura).
+  - "Real time" = play time (stops when paused). Matches the "only hazards knock you out" rule: the same line
+    between unavoidable and avoidable.
 - **Drain modifiers** ("normal conditions" = none of these):
   - **Heat drains thirst** faster, the further from comfortable (0).
   - **Cold drains hunger** faster, the further from comfortable.

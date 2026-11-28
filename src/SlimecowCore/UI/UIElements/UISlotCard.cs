@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace SlimecowCore
@@ -44,6 +45,24 @@ namespace SlimecowCore
             column.childForceExpandWidth = true;
             column.childForceExpandHeight = false;
             return card;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-11-27: a card that is a button (Mods cards, Settings tabs): row shade of
+        /// <paramref name="windowColor"/> with its hover / pressed states, a lifting bounce, <paramref name="onClick"/>
+        /// on click. Add its labels to the button's transform. Show it selected with
+        /// <c>UIColorShades.ApplyStates(button, selectedColor)</c>. Never null.
+        /// </summary>
+        // [SOURCE] Moved from UIModsMenu.AddCard (shared now that the Settings tabs use it too).
+        public static Button AddButton(Transform parent, Color windowColor, UnityAction onClick)
+        {
+            var card = Add(parent, windowColor);
+            var button = card.gameObject.AddComponent<Button>();
+            button.targetGraphic = card;
+            UIColorShades.ApplyStates(button, UIColorShades.Row(windowColor));
+            button.onClick.AddListener(onClick);
+            UIBounce.AddTo(card.gameObject).Lift = true;
+            return button;
         }
 
         /// <summary>

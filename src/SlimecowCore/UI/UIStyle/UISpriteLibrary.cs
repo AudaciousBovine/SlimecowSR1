@@ -103,6 +103,10 @@ namespace SlimecowCore
         public const string IconLanguage = "UI_Icon_Language";
         /// <summary>[CHANGED] White dropdown arrow (Mistress's art), 2026-11-26.</summary>
         public const string IconDropdownArrow = "UI_Icon_DropdownArrow";
+        /// <summary>[CHANGED] Green tick, the checkbox's "on" (Mistress's copy of the game's Checkmark, 2026-11-27).</summary>
+        public const string IconCheckmark = "UI_Icon_EnableCheckmark";
+        /// <summary>[CHANGED] Arrow into a box: a setting row's reset (Mistress's art, 2026-11-27).</summary>
+        public const string IconRevert = "UI_Icon_RevertArrow";
 
         // ---- Backgrounds -------------------------------------------------------------------------------------------
         /// <summary>The game's loading picture (vanilla; the title transition and the static title background).</summary>
@@ -241,6 +245,8 @@ namespace SlimecowCore
 
             d[IconLanguage] = new UISpriteEntry(UISpriteCategory.Icon);
             d[IconDropdownArrow] = new UISpriteEntry(UISpriteCategory.Icon);
+            d[IconCheckmark] = new UISpriteEntry(UISpriteCategory.Icon);
+            d[IconRevert] = new UISpriteEntry(UISpriteCategory.Icon);
 
             d[LoadingImage] = new UISpriteEntry(UISpriteCategory.Background, vanilla: VanillaSprites.LoadingImage);
             d[TitleSlimecow] = new UISpriteEntry(UISpriteCategory.Background);

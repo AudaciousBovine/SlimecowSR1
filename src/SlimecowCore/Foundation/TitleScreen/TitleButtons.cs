@@ -66,6 +66,7 @@ namespace SlimecowCore
             }
             Main.Log.Debug($"TitleButtons: {styled} buttons styled.");
             HookModsButton(); // [CHANGED] the Mods button opens our Mods menu (Mistress, 2026-11-26)
+            HookOptionsButton(); // [CHANGED] the Options button opens our Settings window (Mistress, 2026-11-27)
             UILanguageSelector.Build(); // [CHANGED] moves to its own canvas (hides the column's row); popped in last below
 
             _stagger = UIStagger.AddTo(column.gameObject);
@@ -82,6 +83,17 @@ namespace SlimecowCore
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
             button.onClick.AddListener(() => UIModsMenu.Open(scaleFrom));
+        }
+
+        // [CHANGED] 2026-11-27: the game's Options button opens our Settings window (label kept, Mistress). Replacing the
+        // click event drops the game's own Options listener.
+        private static void HookOptionsButton()
+        {
+            var button = VanillaMainMenu.OptionsButton();
+            if (button == null) { Main.Log.Warn("TitleButtons: the Options button wasn't found; the game's Options stay."); return; }
+            var scaleFrom = button.GetComponentInParent<Canvas>();
+            button.onClick = new Button.ButtonClickedEvent();
+            button.onClick.AddListener(() => UISettingsMenu.Open(scaleFrom));
         }
 
         /// <summary>

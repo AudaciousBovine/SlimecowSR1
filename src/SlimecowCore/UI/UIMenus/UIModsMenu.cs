@@ -99,16 +99,11 @@ namespace SlimecowCore
 
         private Button AddCard(Transform parent, SRModInfo mod, int index)
         {
-            var card = UISlotCard.Add(parent, _windowColor);
+            // [CHANGED] 2026-11-27: the card button is UISlotCard.AddButton (shared with the Settings tabs).
+            var button = UISlotCard.AddButton(parent, _windowColor, () => Select(index));
             // [CHANGED] Mistress: name centred, version right-aligned.
-            UILabel.Add(card.transform, mod.Name ?? mod.Id, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Center);
-            UILabel.Add(card.transform, mod.Version.ToString(), UIStyle.SmallSize, UILabel.TextOnLight, TextAlignmentOptions.MidlineRight);
-
-            var button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = card;
-            UIColorShades.ApplyStates(button, _cardColor);
-            button.onClick.AddListener(() => Select(index));
-            UIBounce.AddTo(card.gameObject).Lift = true;
+            UILabel.Add(button.transform, mod.Name ?? mod.Id, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Center);
+            UILabel.Add(button.transform, mod.Version.ToString(), UIStyle.SmallSize, UILabel.TextOnLight, TextAlignmentOptions.MidlineRight);
             return button;
         }
 

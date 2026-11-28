@@ -131,6 +131,13 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   menu's 3D off (cameras + Art / Slimes / Fallthrough Net / Range Lights) and adds an empty stand-in main camera
   (the menu slimes' CameraFacingBillboard threw 12 NREs per load without one). Setting (vanilla 3D / random / time of
   day) waits for the Options menu.
+- **Settings window (2026-11-27, in progress, slices tested):** the main menu's Options button (label kept) opens
+  `UI/UIMenus/UISettingsMenu` (1200×720 "Options": main tabs left in "as built" order, game tabs / gap / mod tabs;
+  right panel with wrapping subtabs, hidden for one category, and section headers; pages built on first visit per
+  open; saves on close). `UI/UIComponents/UISettingRows`: label | 300 control column | reset (Mistress's
+  `UI_Icon_RevertArrow`, shown while changed); Bool = Pink Slime checkbox 40 with her `UI_Icon_EnableCheckmark`.
+  `UISlotCard.AddButton` (Mods cards + tabs). Next: Int / Float slider (Pink fill, Phosphor knob, typed value), then
+  the other types, then the game pages (slice 3) and Reset Options.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

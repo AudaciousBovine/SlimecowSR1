@@ -16,6 +16,7 @@ namespace SlimecowCore
     {
         private const string LanguageRowName = "LanguageRow"; // UI dump: standardModePanel/LanguageRow
         private const string ModsButtonName = "ModsButton";   // [CHANGED] added to the column by SRML (UI dump)
+        private const string OptionsButtonName = "OptionsButton"; // [CHANGED] 2026-11-27 (UI dump; old MenuButtons)
 
         /// <summary>The game's MainMenuUI. Null if the main menu scene isn't loaded.</summary>
         public static MainMenuUI Menu()
@@ -50,6 +51,14 @@ namespace SlimecowCore
             var column = ButtonColumn();
             var mods = column != null ? column.Find(ModsButtonName) : null;
             return mods != null ? mods.GetComponent<UnityEngine.UI.Button>() : null;
+        }
+
+        /// <summary>[CHANGED] 2026-11-27: the game's Options button in the column. Null if not found.</summary>
+        public static UnityEngine.UI.Button OptionsButton()
+        {
+            var column = ButtonColumn();
+            var options = column != null ? column.Find(OptionsButtonName) : null;
+            return options != null ? options.GetComponent<UnityEngine.UI.Button>() : null;
         }
 
         /// <summary>The column holding the main menu buttons. Null if not found.</summary>

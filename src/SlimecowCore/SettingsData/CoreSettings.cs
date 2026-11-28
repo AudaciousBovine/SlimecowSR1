@@ -24,5 +24,13 @@ namespace SlimecowCore
 
         internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
             "Debug logging", "Extra log lines for troubleshooting.", DebugTab);
+
+        // [TEMPORARY] 2026-11-27: test settings for the Settings window's slider rows; remove this block once the real
+        // pages are back (their keys then stay in settings.json untouched, which is harmless).
+        internal static readonly IntSetting TestWhole = Group.Int("testWhole", 50, 0, 100,
+            "Test whole number", "Temporary: a 0–100 slider.", "Test");
+        internal static readonly FloatSetting TestDecimal = Group.Float("testDecimal", 1f, 0f, 2f, 0.05f,
+            "Test decimal", "Temporary: a 0–2 slider in 0.05 steps.", "Test");
+        // [TEMPORARY] end
     }
 }

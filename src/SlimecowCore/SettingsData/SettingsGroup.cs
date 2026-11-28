@@ -27,6 +27,7 @@ namespace SlimecowCore
         private readonly ModLog _log;
         private JObject _raw = new JObject(); // last loaded file, keeps keys we don't know
         private bool _readOnly;                // file was unreadable: don't overwrite it this session
+        private bool _writeFailed;             // [CHANGED] the last write failed: retry on the next save
 
         /// <summary>The owning module's id (also the settings folder name).</summary>
         public string ModId { get; }
@@ -194,9 +195,13 @@ namespace SlimecowCore
         }
 
         /// <summary>
-        /// Writes all settings to the file (atomic replace). Unknown keys from the loaded file are kept. Does nothing for
-        /// game-backed groups (the game saves those) or when the file was unreadable at startup (logged).
+        /// Writes all settings to the file (atomic replace) when a value differs from the file's, or the file is missing.
+        /// Unknown keys from the loaded file are kept. Does nothing for game-backed groups (the game saves those) or when
+        /// the file was unreadable at startup (logged).
         /// </summary>
+        // [CHANGED] 2026-11-27 (Mistress): only writes when something changed (closing Settings and quitting both saved
+        // the same values).
+        // [PERFORMANCE] One JSON compare per setting per save (menu close / quit); a write only on a real change.
         public void Save()
         {
             if (IsGameBacked) return;
@@ -207,9 +212,18 @@ namespace SlimecowCore
                 return;
             }
 
+            bool changed = _writeFailed || !File.Exists(FilePath);
             foreach (var s in _settings)
-                if (s.Stored) _raw[s.Key] = s.ToJson();
-            if (JsonFile.WriteAtomic(FilePath, _raw, _log)) _log?.Debug($"Saved settings to {FilePath}.");
+            {
+                if (!s.Stored) continue;
+                var value = s.ToJson();
+                if (_raw.TryGetValue(s.Key, out JToken old) && JToken.DeepEquals(old, value)) continue;
+                _raw[s.Key] = value;
+                changed = true;
+            }
+            if (!changed) return;
+            _writeFailed = !JsonFile.WriteAtomic(FilePath, _raw, _log);
+            if (!_writeFailed) _log?.Debug($"Saved settings to {FilePath}.");
         }
     }
 }

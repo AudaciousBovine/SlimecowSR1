@@ -149,5 +149,8 @@ Mark recent work in code so it can be reviewed:
 - Never add the game's `XlateText` / `XlateTextEllipsize` components to our own objects. They register a bundle
   listener with the MessageDirector; ours threw in `InitBundles` during the game's profile load (startup) and broke
   it (Continue gone, loading stuck). Look text up once with `VanillaText` instead (2026-11-27).
+- Text boxes must be a legacy `InputField` (we use the game's `SRInputField`): the game's input module deselects any
+  mouse-selected object without one, so a `TMP_InputField` never gets focus. Show TMP text over it while not editing
+  (Mistress's pattern, `UISettingRows.EditView`). Hit twice (2026-11-22, 2026-11-27).
 - The pause menu's Quit loads "MainMenu" directly, with **no** loading screen; the game's loading screen only shows
   while a save loads (AutoSaveDirector). Our title transition provides the one for returning to the menu.

@@ -4,7 +4,7 @@ Theorising sessions write here; `docs/plan.md` holds the architecture and older 
 file). Moved out of the plan on 2026-11-25 so two sessions don't write to the same file.
 
 ## Theorising status (start here)
-_Last updated: 2026-11-26. Theorising sessions read this instead of `STATUS.md` (which is for building) and
+_Last updated: 2026-11-27. Theorising sessions read this instead of `STATUS.md` (which is for building) and
 update it at the end of each session._
 
 **How we work:** Mistress designs, I listen: short notes ("Noted"), small numbered suggestions and questions,
@@ -18,6 +18,10 @@ Overview; World hologram spots; Map icons / filters / custom icons; Mini-map; Ne
 difficulty split, Hardcore checkbox, names) and Load Game (Save Manager, device look); Sandbox (research +
 targeted removal + vault unlock); Hardcore (`docs/plan.md` → "Game modes", now superseded by the split here).
 
+**Designed (2026-11-27):** game categories (Game mode / Difficulty Casual-Adventure-Expedition-Nightmare /
+Gameplay Survival + Hardcore); Tarrmageddon (idea); Career (variety, not power); multiplayer (co-op + visiting);
+lore start (7Zee, arrivals). All under "New Game and Load Game".
+
 **Open (pick up here):**
 1. New Game: the console / flight-plan layout (ideas only), the special loading screen, the Save Manager's
    device look.
@@ -28,6 +32,12 @@ targeted removal + vault unlock); Hardcore (`docs/plan.md` → "Game modes", now
 6. Upgrades: the purchase menu facelift (not theorised yet).
 7. Runtime checks when built: Sandbox journal progress values, the Glass Desert teleporter's progress, whether
    SR1 unloads far ranch areas, which vanilla modes set `suppressStory`, vanilla profit total.
+8. Lore: Mistress brings wiki pages; decide what Slime Rancher is lore-wise (plort buyers, companies).
+
+**Focus (Mistress, 2026-11-27): Story mode first.** Refine Story based on Slime Rancher's own vision: you play
+Beatrix, it's her journey. **Not more story**, but polish what exists and make **progression more interesting**.
+Survival (richer interactions with the world) and Hardcore are gameplay, so they fit Story too. Other game modes
+(Sandbox, Rush, Tarrmageddon, Crash Landing) come after Story is properly fleshed out.
 
 ## Core v1 scope
 Scope set by Mistress, 2026-11-25. Comes **after the Core restructure** (`STATUS.md` → "start here"). Designs in the sections named (all in this file unless noted):
@@ -227,12 +237,89 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
   | **Sandbox** | story disabled | **Adventure** | vanilla |
   | **Rush** | vanilla | **Survival** | from the Survival module |
 
-  A **Hardcore checkbox** switches the difficulty icons to their hardcore versions; it's **disabled on Casual**.
+  A **Hardcore checkbox** switches the difficulty icons to their hardcore versions. **Allowed on Casual too**
+  (Mistress, 2026-11-27; was disabled): "Hardcore Casual" is a funny contradiction, and dying in Casual is silly
+  on purpose.
   - Any game mode combines with any difficulty (e.g. Survival Rush).
+  - **Casual vs Adventure** (vanilla): in Casual, largos don't eat plorts, so Tarr can't spawn.
+  - **Casual Survival** (Mistress, 2026-11-27, wish): all the Survival values and status effects, for the *feel*
+    of survival, not the difficulty. Survival values never knock you out (Survival philosophy, `docs/modules.md`);
+    slime hazards (Boom, Rock, Crystal, Fire) still can, as in vanilla. In effect: Casual's rules (no Tarr) + the
+    Survival systems.
+  - **Three categories, in progress** (Mistress, 2026-11-27; replaces the table above once settled):
+    **Game mode** = the game's story or challenges (Story / Sandbox / Rush). **Difficulty** = easy / medium / hard
+    (tiers below). **Gameplay** = how you play, toggles
+    such as **Survival** and **Hardcore**. Survival stops being a difficulty, which makes Casual Survival a plain
+    combination.
+  - **Difficulty philosophy** (Mistress): **Casual**: consequences are very small. **Adventure**: some actions have
+    consequences. **Hard tier**: you have to pay attention; everything has consequences if you're not prepared.
+  - **Four tiers** (Mistress, 2026-11-27): **Casual** (no care in the world) / **Adventure** (stroll about,
+    exploring) / **Expedition** (hard: an expedition needs preparation) / **Nightmare** (very hard). Casual keeps
+    the vanilla name. **Nightmare**: even being prepared isn't always enough.
+  - **What each category does** (Mistress): **Difficulty** scales numbers *and* adds or removes features (each
+    module decides what its tiers change; Core holds the tier). **Gameplay** adds new mechanics (Survival,
+    Hardcore). Save modifiers stay their own thing (plan → "Save modifiers").
+  - **Game mode idea: Tarrmageddon** (Mistress, 2026-11-27; Tarr + Armageddon). Feels like a game mode, not a
+    difficulty. Ideas (Mistress likes all three, to combine): **Tarr spreads** over time and the range slowly
+    corrupts while you hold the ranch; **waves**, Tarr outbreaks every few days that grow each time; **last ranch
+    standing**, reach a goal before the Tarr takes everything. Details later.
   - **Sandbox** turns off **Casey's mail** and the **story ending**; the story triggers get a deeper look when
     built, to see what else to alter or skip so it feels polished.
   - A locked Hardcore save is unlocked by **unticking Hardcore** in Edit Save (hold to confirm); lowering the
     difficulty is separate.
+- **Career (meta-progression idea, Mistress, 2026-11-27):** a Career is a profile; **every save always belongs to
+  one** (no standalone saves). Builds on the plan's Career side (`docs/plan.md` → "Slimepedia: Save and Career").
+  - Achievements (and the lifetime Slimepedia) belong to the Career, not the save.
+  - **Finishing a save** (e.g. leaving the ranch) **cashes out** money / a score to the Career; a new save spends it
+    on a different start (configuration, some supplies).
+  - **Why:** a reason to play every game mode, not just a favourite: each mode gives something the others can't.
+  - **Variety, not power:** Career rewards are new *ways to start* (zone, starting slime, challenge starts,
+    titles, cosmetics), not a stronger start. Keeps the "start with nothing" philosophy and the difficulty tiers
+    intact.
+  - **Mistress wants it regardless** (for herself). Carry-over ideas: **unlockable save-slot icons** (start with
+    few, unlock more by playing); **very small power bonuses** (e.g. +5 starting health on 100) that feel rewarding
+    but break nothing; **starting blueprints / crafting recipes** for variety (e.g. an explore-first start with no
+    ranching; could also be a game mode or modifier). Multiplayer: see below.
+  - Open (Mistress said yes to all, details later): several Careers per player; what ends a save (story ending,
+    retiring any time, both) and whether it can be played on; what carries over; start options; each game mode
+    cashing out its own way (Story ending, Rush timer, Tarrmageddon overrun). Idea source: roguelite
+    meta-progression (Rogue Legacy, Hades).
+- **Multiplayer is a real goal** (Mistress, 2026-11-27): co-op, **designed for up to 4**, but **no hard cap**; a
+  note warns that more than 4 may cause issues. Since every feature would need to work with several players, new
+  designs should keep it in mind (per player or shared?). Theory so far (host-authoritative, separate money /
+  upgrades, the Core **player registry** rule): `src/.aidevs/status/Core.md` → "Research" → "Co-op multiplayer".
+  Two kinds (Mistress):
+  - **Co-op:** one shared ranch (the host's); you just play together. **Sleep: everyone has to sleep** to skip time.
+  - **Visiting** (not co-op): each player keeps **their own world**, and players visit each other's ranches and
+    worlds, a bit like Dark Souls. A visitor can help, just have fun, or **hinder**. Sleeping only skips time in
+    your own world. Could become a **competitive game mode** (e.g. who makes more money).
+    - **Your world keeps going while you visit**, like an unloaded area: it still runs, it just isn't drawn.
+    - **Everything travels:** you can bring anything back, no limits.
+    - **What a visitor can't do:** use the owner's ranch interfaces (plots, corrals, silos, …), so nothing can be
+      deleted and **silo contents are safe**. General interfaces still work.
+    - **What a visitor can do:** take anything **loose in the world**: steal slimes and garden crops, empty a
+      corral and release the slimes everywhere, or start a **Tarr outbreak** by shooting a plort at a largo.
+    - **Opt-in:** you choose to open your world to visitors, and being open gives **bonuses** (for the excitement).
+    - Open: catch-up on return (the home world works out the time that passed; Mistress to confirm how vanilla
+      unloaded areas behave), whether home time passes while you visit, which bonuses.
+- **Lore (to theorise next, Mistress, 2026-11-27):** the lore decides what fits the game. Starting point: **who
+  buys the plorts**, i.e. what makes slime ranching viable. The **7Zee Rewards Club** (vanilla) reads as an eccentric
+  metropolitan mega-company and the expeditions' main investor. Look into the game's companies and **make up
+  more**; a buyer can be a **villain or an eccentric ally**.
+  - **7Zee** (vanilla): the extravagant company. You raise your rank just by giving them more money, and they give
+    more extravagant upgrades and rewards. Seems to be the main player.
+  - **How you got there** (from Mistress's two ship images, a general ship and a 7Zee ship): you travel on **your
+    own ship** or **sponsored by 7Zee**, who bring you. Ties into the New Game ship theme and its loading screen.
+  - **Rush = a 7Zee contract:** they ship you there, and you must make as much money as you can during your visit
+    to make it worth it for them.
+  - **Crash landing (game mode idea):** the starting version of Survival, name open. You came on purpose or not,
+    but the landing failed: you spawn somewhere in the world, maybe injured, with no equipment, and find your way.
+    Needs the **world grid building** system (a ranch can be built anywhere), so it's an advanced topic.
+  - Ideas (Mistress: "something like that"): **each game mode has its own arrival story** (Story: own ship, taking
+    over the ranch; Rush: 7Zee ship; Crash Landing: failed landing; Sandbox / Tarrmageddon: to find). The arrival
+    ship could be a Career cosmetic unlock.
+  - **Next:** the game's lore is deliberately vague, so Mistress decides what Slime Rancher is, lore-wise. She'll
+    share wiki pages to build from.
 - **Sandbox research** (2026-11-25, game code read by reflection: calls / constants only, so the tables below
   are a careful reading, to confirm in game):
   - **Story = Casey's letters + the ending.** `ProgressDirector.InitDelayedProgressTrackers` sets up timed

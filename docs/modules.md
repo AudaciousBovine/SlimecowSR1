@@ -16,7 +16,10 @@ _Last updated: 2026-11-27. Theorising sessions on modules start here (`docs/desi
 **Survival (2026-11-26/27):** categories (Needs, Exposure, Coatings, Status effects), temperature model + states,
 coatings (interactions, states, effects), needs in hours + states + drain modifiers + body-module display,
 radiation in seconds, health regen by difficulty, the overflow rule, injuries (list, prevention by coatings,
-stacks, healing). Open: buffs; numbers to tune (regen, injury chances, stack strength); thirst details; the
+stacks, healing), thirst (drinking, water types, Queasy, Tarr damage). Open: buffs; numbers to tune (regen, injury
+chances, stack strength); **re-map the "Survival difficulty" rules** (high Tarr damage, needs-based regen) onto
+the new difficulty tiers, since Survival is now **gameplay**, not a difficulty (`docs/design.md` → "New Game and
+Load Game"; Casual has no Tarr; Mistress tunes the per-tier values on paper); the
 zone temperature scale (Mistress writes it), whether the Weather module is renamed Weather and Seasons, the
 Ecology / Slimeology name.
 
@@ -357,3 +360,37 @@ temperature** (2026-11-27, the "only hazards knock you out" rule; replaces "take
 - **Injuries have severities.**
 - Tar became a **coating** (see "Coating effects"), not an injury.
 - Possible other sources (ideas, not decided): impacts (Boom explosions, Rock spikes, feral largos), Tarr.
+
+## World scale (idea)
+_Mistress, 2026-11-27. Home module not decided (own module, or Construction)._
+- **Goal: the world feels bigger** and more alien: giant compared with you. Adding land mass needs the world
+  building tool; this enlarges the existing world instead.
+- **How:** shrink the player and entities to **half size** (Gordos stay huge), which doubles the perceived world.
+  (Scaling the world up gives the same ratio but breaks more: area loading bounds, draw distance / fog, every placed
+  position.)
+- **Wanted side effects** (Mistress): ledges become platforming and give jump / jetpack upgrades more purpose;
+  travel takes twice as long, so teleporters matter more; more room, so slimes aren't cramped.
+- **Ranch:** plots keep their regular size, placed anywhere by the **grid building** system (Construction).
+- To check when built: gravity / jump feel at half size, camera and vac range, slime spawn density over the bigger
+  feel (more slimes cost performance), how it combines with Ecology's slime scaling. First step: an Experimental
+  test that only scales Beatrix (speed, jump, camera) to feel it.
+
+## World generation from hand-made pieces (idea)
+_Mistress, 2026-11-27. Home module not decided._
+- New world layouts per save, built from **hand-made pieces**: zones are moved around (e.g. the Indigo Quarry's
+  entrance leads to the Moss Blanket instead), **duplicated** (several Moss Blankets), and **flipped / mirrored**.
+- Other levels considered: randomising only the contents of the fixed world (slimes, gordos, food, treasure pods;
+  easy) and fully generated terrain (too big for SR1, loses the handcrafted look).
+- **The world is one big scene** (Mistress, 2026-11-27), so each zone is part of it, not loaded on its own.
+- To research before deciding (game data, runtime): whether each zone has its own root object to move; whether zone
+  geometry is **static-batched** or has baked lighting / occlusion data (those can't simply move or copy);
+  **save ids** of placed objects (gordos, pods) for duplicates; mirrored colliders and signs; zone connections
+  (matching entrances, e.g. tunnels as fixed connectors); the in-game map (a fixed picture); story ties to
+  specific zones; the cost of extra zones loaded.
+- **Teleporters as connectors** (Mistress, 2026-11-27): zones link by teleporter instead of touching. Zones can
+  then **stay where they are** in the scene (no moving geometry, so batching / baked data stop mattering for the
+  layout); the layout is just which teleporter leads where. New generated zones can sit far away in empty space,
+  reached only by teleporter. Mistress to confirm: vanilla already reaches some areas this way (e.g. the Glass
+  Desert, the Wilds).
+  Mixed is fine: **some zones still connect by walking**, the rest by teleporter.
+- Fits non-Story modes (Crash Landing, Career variety) rather than Story.

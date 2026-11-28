@@ -8,8 +8,9 @@ _Last updated: 2026-11-27. Theorising sessions read this instead of `STATUS.md` 
 update it at the end of each session._
 
 **How we work:** Mistress designs, I listen: short notes ("Noted"), small numbered suggestions and questions,
-answer her questions first. Write decisions here as they land; commit only when she says, and only this file
-(`git commit -- docs/design.md`; another session may be working in the same repo). Game code questions:
+answer her questions first. Write decisions here as they land (Core / game-wide here, modules in `docs/modules.md`);
+commit only when she says, and only these files (`git commit -- docs/design.md docs/modules.md`; another session
+may be working in the same repo). Game code questions:
 reflection scripts (CLAUDE.md → "Getting a type's real API").
 
 **Designed (2026-11-25/26):** Core v1 scope; Upgrades (method 2); Slimepedia keys, tab layout, Contacts tab;
@@ -38,6 +39,10 @@ lore start (7Zee, arrivals). All under "New Game and Load Game".
 Beatrix, it's her journey. **Not more story**, but polish what exists and make **progression more interesting**.
 Survival (richer interactions with the world) and Hardcore are gameplay, so they fit Story too. Other game modes
 (Sandbox, Rush, Tarrmageddon, Crash Landing) come after Story is properly fleshed out.
+
+**Next session starts here:** lore (open item 8) with the wiki pages Mistress brings, then Story progression:
+where vanilla progression feels flat, whether "more interesting" means pacing, goals or rewards, and which moments
+feel most "Slime Rancher". Module ideas from 2026-11-27 (World scale, World generation): `docs/modules.md`.
 
 ## Core v1 scope
 Scope set by Mistress, 2026-11-25. Comes **after the Core restructure** (`STATUS.md` → "start here"). Designs in the sections named (all in this file unless noted):

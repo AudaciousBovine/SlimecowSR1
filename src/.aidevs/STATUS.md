@@ -160,6 +160,16 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   right-click clears, 56 tall, slider-track shade), `SettingsData/ControlSettings` (31 options; other mods' keys on
   `Opening`). Temporary test settings removed. **The Settings window is complete.** Open: pause menu opening,
   descriptions as tooltips.
+- **After the Settings window (2026-11-29, tested):** language selector uses `UIDropdown.AttachList`; tooltips
+  (`UI/UIComponents/UITooltip`: one shared tooltip on the Popups band, panel shade + 3 px white outline, follows the
+  mouse; setting descriptions on whole-row hover, descriptions for every game option); About / Manage DLC / the link
+  panel / the SR2 advert (setting "Hide Slime Rancher 2 advert", Core + Main Settings → General) hidden on the main
+  menu; `UI/UIMenus/UIAboutMenu` (+ `VanillaAbout`: the game's logo, credits, copyright; privacy / Forum / Support) and
+  `UI/UIMenus/UIDlcMenu` (+ `VanillaDlc`: items, View in Store / Installed, refresh on open and focus) open on top of
+  Options; `Foundation/TitleScreen/TitleVersion` (one line "Slime Rancher v … SRML v …" bottom right; SRML's version by
+  reflection, it's internal); "Use Slimecow defaults" (Core → General; `WithSlimecowDefault` / `WithSlimecowKeys` /
+  `WithSlimecowPrimary`, Mistress's overrides in Gameplay / Control settings; `HideFromMenu` for Radar / Report Issue);
+  Reset per tab ("Reset Control Settings" …).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

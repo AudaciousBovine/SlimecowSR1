@@ -42,7 +42,7 @@ namespace SlimecowCore
 
         // [CHANGED] 2026-11-29 (slice 3d-1): back. Main menu buttons moved here (Mistress); labels are the game's own.
         internal static readonly ActionSetting ManageDlc = Group.Action("manageDlc",
-            UISettingsMenu.OpenManageDlc, "Manage DLC", "Opens the game's Manage DLC window. Options comes back when you close it.", General).WithLabelKey("b.dlc");
+            UISettingsMenu.OpenManageDlc, "Manage DLC", "Your DLC packs: what's installed, and their store pages.", General).WithLabelKey("b.dlc");
 
         internal static readonly ActionSetting About = Group.Action("about",
             UISettingsMenu.OpenAbout, "About", "Who made Slime Rancher, its links and version.", General).WithLabelKey("b.about");

@@ -130,30 +130,19 @@ namespace SlimecowCore
             Main.Log.Debug($"UISettingsMenu: reset {count} settings on '{group.ModId}'.");
         }
 
-        // ---- The game's own windows ([CHANGED] 2026-11-29, slice 3d-1) -----------------------------------------------
-        // Main Settings' buttons open the game's windows the way the main menu's buttons do. Ours closes first (our
-        // layers sit above the game's windows and would cover them) and reopens when the game's window closes.
-        // [SOURCE] MainMenuUI.InstantiateAndWaitForDestroy decompile; our old SettingsWindow.OpenGameWindow.
+        // ---- Our own windows for the game's ([CHANGED] 2026-11-29) ----------------------------------------------------
+        // Main Settings' buttons open ours on top of Options (Mistress: About, Manage DLC; the game's are replaced).
 
-        /// <summary>Opens the game's Manage DLC window (main menu only); Settings reopens when it closes.</summary>
-        internal static void OpenManageDlc() => OpenGameWindow(m => m.manageDLCUI, "Manage DLC");
+        /// <summary>Opens our Manage DLC window on top of Options.</summary>
+        internal static void OpenManageDlc() => UIDlcMenu.Open(OptionsCanvas());
 
-        /// <summary>[CHANGED] 2026-11-29: opens our About page on top of Options (Mistress; was the game's window).</summary>
-        internal static void OpenAbout()
+        /// <summary>Opens our About page on top of Options.</summary>
+        internal static void OpenAbout() => UIAboutMenu.Open(OptionsCanvas());
+
+        private static Canvas OptionsCanvas()
         {
             var settings = UILayerStack.Find(LayerId);
-            UIAboutMenu.Open(settings != null ? settings.Canvas : _scaleFrom);
-        }
-
-        private static void OpenGameWindow(Func<MainMenuUI, GameObject> prefab, string what)
-        {
-            var menu = VanillaMainMenu.Menu();
-            if (menu == null) { Main.Log.Warn($"UISettingsMenu: {what} only opens from the main menu."); return; }
-            UILayerStack.Close(UILayerStack.Find(LayerId));
-            var opened = menu.InstantiateAndWaitForDestroy(prefab(menu));
-            var ui = opened != null ? opened.GetComponent<BaseUI>() : null;
-            if (ui == null) { Main.Log.Warn($"UISettingsMenu: the game's {what} window didn't open."); Open(_scaleFrom); return; }
-            ui.onDestroy += () => Open(_scaleFrom);
+            return settings != null ? settings.Canvas : _scaleFrom;
         }
 
         // ---- Left: main tabs ----------------------------------------------------------------------------------------

@@ -14,8 +14,8 @@ namespace SlimecowCore
     // on every main menu load. Fixed bottom right, above the version text (plan; the placement setting comes back
     // later). At startup it waits hidden for the title entrance, which pops it in last (TitleButtons).
     // [CHANGED] Restructure (2026-11-26): from the old MainMenuStyle (look) and LanguageCorner (canvas, options,
-    // picking, visibility). Moved from Foundation/TitleScreen (was TitleLanguage): it's reused, not title-only. Its
-    // popup list comes later.
+    // picking, visibility). Moved from Foundation/TitleScreen (was TitleLanguage): it's reused, not title-only.
+    // [CHANGED] 2026-11-29: our popup list (UIDropdown.AttachList).
     // [SOURCE] UI dump: standardModePanel/LanguageRow holds a TMP_Dropdown with children "Image" (globe), "Arrow".
     //          MainMenuUI.SetupLanguages (options "l.lang_<code>", SetCulture + SaveProfile); PauseMenu decompile
     //          (PauseGame / UnPauseGame toggle pauseUI; sub-windows hide the PauseMenu object, not pauseUI).
@@ -65,6 +65,7 @@ namespace SlimecowCore
 
             _dropdown = _content.GetComponentInChildren<TMP_Dropdown>(true);
             if (_dropdown == null || !Style(_dropdown)) return; // logged
+            AttachList(_dropdown);
             FillOptions(_dropdown);
             _dropdown.onValueChanged.AddListener(OnPicked);
             _bounce = UIBounce.AddTo(_dropdown.gameObject);
@@ -105,6 +106,16 @@ namespace SlimecowCore
             var arrow = SetIcon(dropdown.transform, ArrowName, UISpriteLibrary.IconDropdownArrow, white);
             UIBubbleButton.Pad(dropdown, dropdown.captionText, globe, arrow);
             return true;
+        }
+
+        // [CHANGED] 2026-11-29 (Mistress): our popup list (UIDropdown: panel-shade list, row-shade rows, the current
+        // language in Phosphor Core yellow; placed on top, opening upward from the bottom right). The game's own list
+        // template is removed (a clone: the main menu's original keeps its own).
+        private static void AttachList(TMP_Dropdown dropdown)
+        {
+            var old = dropdown.template;
+            UIDropdown.AttachList(dropdown, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime));
+            if (old != null && old != dropdown.template) Object.Destroy(old.gameObject);
         }
 
         // Puts our white icon on one of the dropdown's own images (the game's are dark). Returns its rect, or null

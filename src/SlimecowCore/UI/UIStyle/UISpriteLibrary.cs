@@ -108,6 +108,10 @@ namespace SlimecowCore
         /// <summary>[CHANGED] Arrow into a box: a setting row's reset (Mistress's art, 2026-11-27).</summary>
         public const string IconRevert = "UI_Icon_RevertArrow";
 
+        // ---- Overlays ----------------------------------------------------------------------------------------------
+        /// <summary>[CHANGED] Boom's cracks (Mistress's art, 512×256, white + alpha; tinted and tiled by its user), 2026-11-29.</summary>
+        public const string OverlayBoomCracks = "UI_Overlay_BoomCracks";
+
         // ---- Backgrounds -------------------------------------------------------------------------------------------
         /// <summary>The game's loading picture (vanilla; the title transition and the static title background).</summary>
         public const string LoadingImage = "Vanilla Loading Image";
@@ -247,6 +251,7 @@ namespace SlimecowCore
             d[IconDropdownArrow] = new UISpriteEntry(UISpriteCategory.Icon);
             d[IconCheckmark] = new UISpriteEntry(UISpriteCategory.Icon);
             d[IconRevert] = new UISpriteEntry(UISpriteCategory.Icon);
+            d[OverlayBoomCracks] = new UISpriteEntry(UISpriteCategory.Overlay);
 
             d[LoadingImage] = new UISpriteEntry(UISpriteCategory.Background, vanilla: VanillaSprites.LoadingImage);
             d[TitleSlimecow] = new UISpriteEntry(UISpriteCategory.Background);

@@ -141,7 +141,13 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   Phosphor Core selected, placed on the root canvas, `AttachList` for game dropdowns). Tabs and subtabs are
   `UI/UIElements/UITabButton` (capsule-button size via shared `UICapsuleButton.Corners / AddLabel`; selected =
   Phosphor Core + 4 px white outline). Settings save only when changed. `[TEMPORARY]` test settings in `CoreSettings`
-  (Test tab). Next: String text box, Colour, KeyBind, then the game pages (slice 3) and Reset Options.
+  (Test tab). Then (2026-11-29): String = `UI/UIElements/UITextBox` (game's `SRInputField` + TMP on top; shared),
+  sliders = `UI/UIElements/UISlider` (shared, own value box); Colour = [preset dropdown] / [swatch] [hex], swatch opens
+  `UI/UIMenus/UIColorPicker` (layer 640×540: Original / Current, presets, hex, name + Save + hold Delete, RGBA, live);
+  player presets back in `ColorPresetLibrary` (`color_presets.json`, group "Yours", built-ins can't be deleted,
+  `Changed` refreshes open dropdowns); `UI/UIElements/UIHoldButton` (Boom, 1 s, Mistress's `UI_Overlay_BoomCracks`
+  spreading from the centre, shake, big pop; no press tint; its key waits for `MenuKey`). Next: KeyBind, then the
+  game pages (slice 3) and Reset Options.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

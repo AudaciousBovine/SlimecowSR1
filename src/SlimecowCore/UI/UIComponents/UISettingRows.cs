@@ -174,9 +174,15 @@ namespace SlimecowCore
 
             var presets = ColorPresetLibrary.Visible();
             var names = new List<string>(presets.Count + 1);
-            foreach (var p in presets) names.Add(p.Name);
-            names.Add(CustomPresetLabel); // last option
-            int custom = names.Count - 1;
+            int custom = 0;
+            void FillNames()
+            {
+                names.Clear();
+                foreach (var p in presets) names.Add(p.Name);
+                names.Add(CustomPresetLabel); // last option
+                custom = names.Count - 1;
+            }
+            FillNames();
 
             var dropdown = UIDropdown.Add(column, names, _windowColor, new Vector2(UIStyle.ControlWidth, DropdownHeight));
             var line = NewRect(column, "Swatch Line");
@@ -213,6 +219,21 @@ namespace SlimecowCore
                 hex.text = ColorSetting.ToHex(setting.Value); // normalises, or reverts invalid input
             });
             Follow(setting, show);
+
+            // [CHANGED] 2026-11-29: the player saved / deleted a preset (in the picker): new list, same colour.
+            Action presetsChanged = () =>
+            {
+                presets.Clear();
+                presets.AddRange(ColorPresetLibrary.Visible());
+                FillNames();
+                syncing = true;
+                dropdown.ClearOptions();
+                dropdown.AddOptions(names);
+                syncing = false;
+                show();
+            };
+            ColorPresetLibrary.Changed += presetsChanged;
+            _teardown.Add(() => ColorPresetLibrary.Changed -= presetsChanged);
         }
 
         // The colour row's swatch: shows the colour; clicking opens the picker on this setting (changes apply live).

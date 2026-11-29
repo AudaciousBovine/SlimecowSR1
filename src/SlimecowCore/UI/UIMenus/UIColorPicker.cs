@@ -10,7 +10,8 @@ namespace SlimecowCore
     //   [Original | Current] [preset dropdown] [hex]      (click Original to revert)
     //   R / G / B / A: [slider + value]                   (each fill in its channel's colour)
     // Every change applies live through the owner's callback. Esc / the Esc keycap closes it (the colour stays).
-    // Your own presets (name, Save, hold-to-Delete, the presets file) come in step 2c.
+    //   [name] [Save] [hold to Delete]                    (the player's own presets; [CHANGED] 2026-11-29, step 2c)
+    // Built-in presets can't be deleted (Mistress): Delete is dimmed while one (or Custom) is shown.
     // [CHANGED] 2026-11-29: new; replaces Legacy KitColorPicker (a hidden overlay inside the Settings window) with a
     // layer of its own: one at a time, opening it for another colour replaces it.
     // [SOURCE] Our old KitColorPicker layout; UIWindow / UISlider / UITextBox / UIDropdown.
@@ -28,6 +29,11 @@ namespace SlimecowCore
         private const float ChannelLabelWidth = 30f;
         private const int HexMaxLength = 9; // "#RRGGBBAA"
         private const string CustomPresetLabel = "Custom";
+        private const float SaveWidth = 130f;   // old sizes
+        private const float DeleteWidth = 160f;
+        private const int NameMaxLength = 24;
+        private const string SaveText = "Save";
+        private const string DeleteText = "Delete";
         private static readonly string[] ChannelNames = { "R", "G", "B", "A" };
         private static readonly Color[] ChannelFills = { new Color(0.9f, 0.2f, 0.2f), new Color(0.2f, 0.75f, 0.3f),
                                                           new Color(0.25f, 0.45f, 0.95f), Color.white }; // alpha white (Mistress)
@@ -40,7 +46,11 @@ namespace SlimecowCore
         private InputField _hex;
         private readonly UISlider[] _channels = new UISlider[4];
         private List<ColorPreset> _presets;
+        private readonly List<string> _names = new List<string>();
         private int _custom;
+        private InputField _name;
+        private Image _nameBox;
+        private UIHoldButton _delete;
 
         private UIColorPicker(Color start, Action<Color> onChange)
         {
@@ -75,8 +85,11 @@ namespace SlimecowCore
             column.childForceExpandHeight = false;
 
             BuildTopLine(panel.transform);
+            BuildPresetLine(panel.transform);
             for (int i = 0; i < _channels.Length; i++) BuildChannel(panel.transform, i);
             Show();
+            ColorPresetLibrary.Changed += RefreshPresets;
+            layer.Closed += OnClosed;
             UIBounce.AddIntroOnly(window.Root.gameObject);
             UIStagger.AddTo(window.Root.gameObject).Play();
             return true;
@@ -96,12 +109,8 @@ namespace SlimecowCore
             UIBounce.AddTo(original.gameObject).Lift = true;
             _currentSwatch = Swatch(line, "Current", _current);
 
-            _presets = ColorPresetLibrary.Visible();
-            var names = new List<string>(_presets.Count + 1);
-            foreach (var p in _presets) names.Add(p.Name);
-            names.Add(CustomPresetLabel);
-            _custom = names.Count - 1;
-            _presetBox = UIDropdown.Add(line, names, _windowColor, new Vector2(UIStyle.ControlWidth - SwatchSize, UICapsuleButton.Height));
+            FillNames();
+            _presetBox = UIDropdown.Add(line, _names, _windowColor, new Vector2(UIStyle.ControlWidth - SwatchSize, UICapsuleButton.Height));
             _presetBox.onValueChanged.AddListener(i =>
             {
                 if (i < _presets.Count) Set(_presets[i].Color);
@@ -116,6 +125,76 @@ namespace SlimecowCore
                 if (ColorSetting.TryParseHex(text, out var c)) Set(c);
                 _hex.text = ColorSetting.ToHex(_current); // normalises, or reverts invalid input
             });
+        }
+
+        // [name] [Save] [hold to Delete], on one card.
+        private void BuildPresetLine(Transform parent)
+        {
+            var card = UISlotCard.Add(parent, _windowColor);
+            var line = NewRow(card.transform, "Preset Line");
+            _name = UITextBox.Add(line, 0f, InputField.ContentType.Standard, centred: false);
+            _name.characterLimit = NameMaxLength;
+            _name.GetComponent<LayoutElement>().flexibleWidth = 1f;
+            _nameBox = _name.GetComponent<Image>();
+            _name.onValueChanged.AddListener(_ => _nameBox.color = Color.white); // clears the "refused" flash
+
+            var save = UICapsuleButton.Add(line, SaveText, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
+                                           new Vector2(SaveWidth, 0f), SavePreset);
+            save.GetComponent<LayoutElement>().minWidth = SaveWidth;
+            _delete = UIHoldButton.Add(line, DeleteText, DeleteWidth, DeleteSelected);
+        }
+
+        // Saves the current colour under the typed name (empty = "Custom N") and selects it. A built-in's name is
+        // refused: the name box flashes pink until it's edited.
+        private void SavePreset()
+        {
+            if (!ColorPresetLibrary.Save(_name.text, _current, out string saved))
+            {
+                _nameBox.color = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
+                return;
+            }
+            Main.Log.Debug($"UIColorPicker: saved colour preset '{saved}'.");
+            _name.text = "";
+            for (int i = 0; i < _presets.Count; i++) // select it, even if a built-in has the same colour
+                if (_presets[i].Name == saved) { _presetBox.SetValueWithoutNotify(i); break; }
+            Show();
+        }
+
+        // Deletes the shown preset if it's the player's own (built-ins never: the button is dimmed for them).
+        private void DeleteSelected()
+        {
+            int i = _presetBox.value;
+            if (i < 0 || i >= _presets.Count || _presets[i].BuiltIn) return;
+            string name = _presets[i].Name;
+            if (ColorPresetLibrary.Delete(name)) Main.Log.Debug($"UIColorPicker: deleted colour preset '{name}'.");
+        }
+
+        // The library changed (here or elsewhere): new list, same colour.
+        private void RefreshPresets()
+        {
+            string shown = _presetBox.value < _presets.Count ? _presets[_presetBox.value].Name : null;
+            FillNames();
+            _presetBox.ClearOptions();
+            _presetBox.AddOptions(_names);
+            int keep = shown != null ? _presets.FindIndex(p => p.Name == shown) : -1;
+            _presetBox.SetValueWithoutNotify(keep >= 0 ? keep : _custom);
+            Show();
+        }
+
+        private void FillNames()
+        {
+            _presets = ColorPresetLibrary.Visible();
+            _names.Clear();
+            foreach (var p in _presets) _names.Add(p.Name);
+            _names.Add(CustomPresetLabel); // last option
+            _custom = _names.Count - 1;
+        }
+
+        // The one teardown.
+        private void OnClosed(UIMenuLayer layer)
+        {
+            layer.Closed -= OnClosed;
+            ColorPresetLibrary.Changed -= RefreshPresets;
         }
 
         // "R" [slider 0–255 + value], on its own card; the fill in the channel's colour.
@@ -155,6 +234,7 @@ namespace SlimecowCore
             if (!_hex.isFocused) _hex.text = ColorSetting.ToHex(_current);
             int index = ColorPresetLibrary.IndexFor(_presets, _current, _presetBox.value);
             _presetBox.SetValueWithoutNotify(index >= 0 ? index : _custom);
+            _delete.Interactable = index >= 0 && !_presets[index].BuiltIn; // built-ins can't be deleted (Mistress)
             Color32 c = _current;
             _channels[0].SetValueWithoutNotify(c.r);
             _channels[1].SetValueWithoutNotify(c.g);

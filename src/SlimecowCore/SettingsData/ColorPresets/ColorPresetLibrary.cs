@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace SlimecowCore
@@ -12,7 +15,11 @@ namespace SlimecowCore
     // renamed "Bubble Pink".
     // [SOURCE] Slime values are Mistress's; vanilla values read from the game's UI (UI dumps + the close button's
     //          ColorBlock, 2026-11-21).
+    // [CHANGED] 2026-11-29 (step 2c): the player's own presets are back from the leftovers: color_presets.json next to
+    // the settings ({ "name": "#RRGGBB[AA]" }), loaded at PreLoad, written on every Save / Delete; Changed lets open
+    // dropdowns rebuild. Built-ins can't be deleted or overwritten (Mistress).
     // [PERFORMANCE] A short list; Get is a linear scan (~10 entries), used when something is built, never per frame.
+    //               The file is read once and written only on Save / Delete.
 
     /// <summary>The named colours. Use the name constants, never raw strings.</summary>
     public static class ColorPresetLibrary
@@ -21,6 +28,8 @@ namespace SlimecowCore
         public const string GroupSlimes = "Slimes";
         /// <summary>The game's own menu colours.</summary>
         public const string GroupVanilla = "Vanilla";
+        /// <summary>[CHANGED] The player's own presets.</summary>
+        public const string GroupPlayer = "Yours";
 
         // ---- Names -------------------------------------------------------------------------------------------------
         public const string PinkSlime = "Pink Slime";
@@ -67,9 +76,104 @@ namespace SlimecowCore
         public static Color Get(string name)
         {
             for (int i = 0; i < _all.Count; i++)
-                if (string.Equals(_all[i].Name, name, System.StringComparison.OrdinalIgnoreCase)) return _all[i].Color;
+                if (string.Equals(_all[i].Name, name, StringComparison.OrdinalIgnoreCase)) return _all[i].Color;
             Main.Log.Warn($"ColorPresetLibrary: no colour called '{name}'; magenta used.");
             return Missing;
+        }
+
+        // ---- The player's presets ([CHANGED] 2026-11-29, step 2c) -------------------------------------------------
+        private const string FileName = "color_presets.json";
+        private const string AutoNamePrefix = "Custom ";
+        private static bool _readOnly; // the file was unreadable: never overwritten this session
+
+        /// <summary>Fires after the player saved or deleted a preset (open dropdowns rebuild their lists).</summary>
+        public static event Action Changed;
+
+        private static string FilePath =>
+            Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, CoreSettings.ModId, FileName));
+
+        /// <summary>Loads the player's presets. Call once (Main.PreLoad). Invalid entries are skipped (logged).</summary>
+        internal static void Load()
+        {
+            var result = JsonFile.TryRead(FilePath, Main.Log, out var json);
+            _readOnly = result == JsonReadResult.Unreadable;
+            if (result != JsonReadResult.Ok) return;
+            int loaded = 0;
+            foreach (var entry in json)
+            {
+                string name = entry.Key?.Trim();
+                if (string.IsNullOrEmpty(name) || Find(name) >= 0 || entry.Value.Type != JTokenType.String
+                    || !ColorSetting.TryParseHex((string)entry.Value, out var color))
+                {
+                    Main.Log.Warn($"{FileName}: skipped invalid entry '{entry.Key}'.");
+                    continue;
+                }
+                _all.Add(new ColorPreset(name, color, GroupPlayer, false, false));
+                loaded++;
+            }
+            Main.Log.Debug($"Loaded {loaded} colour presets from {FilePath}.");
+        }
+
+        /// <summary>
+        /// Saves <paramref name="color"/> as the player's preset <paramref name="name"/> (empty = "Custom N"); one of the
+        /// player's with that name is overwritten. Returns false (nothing saved) for a built-in's name.
+        /// <paramref name="savedName"/> is the name used.
+        /// </summary>
+        public static bool Save(string name, Color color, out string savedName)
+        {
+            savedName = string.IsNullOrEmpty(name?.Trim()) ? NextAutoName() : name.Trim();
+            int index = Find(savedName);
+            if (index >= 0 && _all[index].BuiltIn) return false;
+            var preset = new ColorPreset(savedName, color, GroupPlayer, false, false);
+            if (index >= 0) _all[index] = preset;
+            else _all.Add(preset);
+            WriteFile();
+            RaiseChanged();
+            return true;
+        }
+
+        /// <summary>Deletes the player's preset <paramref name="name"/>. Built-ins and unknown names: false.</summary>
+        public static bool Delete(string name)
+        {
+            int index = Find(name);
+            if (index < 0 || _all[index].BuiltIn) return false;
+            _all.RemoveAt(index);
+            WriteFile();
+            RaiseChanged();
+            return true;
+        }
+
+        private static int Find(string name)
+        {
+            for (int i = 0; i < _all.Count; i++)
+                if (string.Equals(_all[i].Name, name, StringComparison.OrdinalIgnoreCase)) return i;
+            return -1;
+        }
+
+        private static string NextAutoName()
+        {
+            for (int n = 1; ; n++)
+                if (Find(AutoNamePrefix + n) < 0) return AutoNamePrefix + n;
+        }
+
+        private static void WriteFile()
+        {
+            if (_readOnly)
+            {
+                Main.Log.Warn($"{FileName} was unreadable at startup, so it is not overwritten (preset changes this " +
+                              "session are not saved). Fix or delete the file and restart.");
+                return;
+            }
+            var json = new JObject();
+            foreach (var p in _all)
+                if (!p.BuiltIn) json[p.Name] = ColorSetting.ToHex(p.Color);
+            JsonFile.WriteAtomic(FilePath, json, Main.Log);
+        }
+
+        private static void RaiseChanged()
+        {
+            try { Changed?.Invoke(); }
+            catch (Exception e) { Main.Log.Error("ColorPresetLibrary: a Changed handler failed: " + e); }
         }
 
         /// <summary>

@@ -3,14 +3,17 @@ using System.Collections.Generic;
 using InControl;
 using SRML.SR;
 
-namespace SlimecowCore.Settings
+namespace SlimecowCore
 {
     // [CHANGED] The "Controls" main tab (Mistress), in subtabs:
     //   General (Behavior: Toggle Grip; Gamepad) / Gameplay (Interaction; Tools) / Menu (Navigation) /
     //   Movement (Behavior: hold toggles; Controls: keys) / Vacpack (Vacgun; Slots) / Other (Shortcuts; "Other Mods":
     //   other SRML mods' keys, found when the window opens). Modules add theirs with
-    //   ShowIn(CoreSettings.ControlsTab, <subtab>, <section>), e.g. Survival's Hold to Crouch (Movement, Behavior).
+    //   ShowIn(SettingsRegistry.ControlsTab, <subtab>, <section>), e.g. Survival's Hold to Crouch (Movement, Behavior).
     //   Bound to the game like MainSettings; vanilla labels and defaults.
+    // [CHANGED] Restructure (2026-11-29, slice 4c): moved from Legacy/Settings, namespace SlimecowCore, the group from
+    // SettingsRegistry.ForGame, the menu keys from MenuKeyLibrary. Other mods' keys are added on
+    // SettingsRegistry.Opening (Init) instead of by the old window; values are re-read by the window itself.
     // [SOURCE] OptionsUI (SetupInput: actions, label keys and order) / GamepadPanel / InputDirector decompiles,
     //          OptionsDirector.ResetProfile defaults; SRML OptionsUISetupInputPatch (modded keys: "key." + name).
     // [PERFORMANCE] Values are read when the settings window opens and after a change; each is a field / property
@@ -19,7 +22,7 @@ namespace SlimecowCore.Settings
     /// <summary>The game's control options and key bindings, bound to the game.</summary>
     internal static class ControlSettings
     {
-        internal const string Id = CoreSettings.ControlsTab;
+        internal const string Id = SettingsRegistry.ControlsTab;
         private const string TabName = "Controls";
         private const string General = "General";
         private const string Gamepad = "Gamepad";
@@ -43,7 +46,7 @@ namespace SlimecowCore.Settings
 
         static ControlSettings() { } // see CLAUDE.md lessons (field initialisers use Main.Log)
 
-        internal static readonly SettingsGroup Group = CoreSettings.ForGame(Id, TabName, Main.Log);
+        internal static readonly SettingsGroup Group = SettingsRegistry.ForGame(Id, TabName, Main.Log);
 
         private static OptionsDirector Options => SRSingleton<GameContext>.Instance.OptionsDirector;
         private static InputDirector Input => SRSingleton<GameContext>.Instance.InputDirector;
@@ -69,9 +72,9 @@ namespace SlimecowCore.Settings
 
         // ---- Menu (Slimecow's menu keys) --------------------------------------------------------------------------
 
-        internal static readonly KeyBindSetting MenuBack = ModdedKey(MenuKeys.BackId, "Menu Back", Menu, () => MenuKeys.Back);
-        internal static readonly KeyBindSetting MenuProceed = ModdedKey(MenuKeys.ProceedId, "Menu Proceed", Menu, () => MenuKeys.Proceed);
-        internal static readonly KeyBindSetting MenuDelete = ModdedKey(MenuKeys.DeleteId, "Menu Delete", Menu, () => MenuKeys.Delete);
+        internal static readonly KeyBindSetting MenuBack = ModdedKey(MenuKeyLibrary.BackId, "Menu Back", Menu, () => MenuKeyLibrary.Back);
+        internal static readonly KeyBindSetting MenuProceed = ModdedKey(MenuKeyLibrary.ProceedId, "Menu Proceed", Menu, () => MenuKeyLibrary.Proceed);
+        internal static readonly KeyBindSetting MenuDelete = ModdedKey(MenuKeyLibrary.DeleteId, "Menu Delete", Menu, () => MenuKeyLibrary.Delete);
 
         // ---- Movement ---------------------------------------------------------------------------------------------
 
@@ -115,15 +118,14 @@ namespace SlimecowCore.Settings
             .InSection(Gamepad)
             .Bind(() => Input.GetDisableGamepad(), v => Input.SetDisableGamepad(v));
 
-        /// <summary>Forces the static fields to initialise (Core PreLoad), so the group exists before the UI opens.</summary>
-        internal static void Init() => Main.Log.Debug($"Control settings: {Group.All.Count} options.");
-
-        /// <summary>Before the settings window shows them: the current values and rows for other mods' keys.</summary>
-        /// <returns>[CHANGED] True if rows were added (the cached settings content then rebuilds).</returns>
-        internal static bool PrepareForWindow()
+        /// <summary>
+        /// Forces the static fields to initialise (Core PreLoad), so the page exists before the window opens, and adds
+        /// other mods' keys each time the Settings window opens.
+        /// </summary>
+        internal static void Init()
         {
-            Group.PullFromGame(false);
-            return AddOtherModKeys();
+            SettingsRegistry.Opening += AddOtherModKeys; // whole session, so no unregister
+            Main.Log.Debug($"Control settings: {Group.All.Count} options.");
         }
 
         // ---- Helpers ----------------------------------------------------------------------------------------------
@@ -141,11 +143,11 @@ namespace SlimecowCore.Settings
 
         // [CHANGED] Rows for SRML-registered keys no Slimecow setting shows (other mods): Other subtab, "Other Mods"
         // section (Mistress). Added before Disable Gamepad, so they stay out of General. Each is added once per session.
-        private static bool AddOtherModKeys()
+        private static void AddOtherModKeys()
         {
-            bool added = false;
+            int added = 0;
             var shown = new HashSet<string>();
-            foreach (var group in CoreSettings.Groups)
+            foreach (var group in SettingsRegistry.Groups)
                 foreach (var s in group.All)
                     if (s is KeyBindSetting k && k.Action != null) shown.Add(k.Action.Name);
 
@@ -157,9 +159,9 @@ namespace SlimecowCore.Settings
                 var row = new KeyBindSetting("mod_" + action.Name, () => captured, action.Name, null, Other)
                     .WithLabelKey(ModdedKeyPrefix + action.Name.ToLowerInvariant()).InSection(OtherMods);
                 Group.AddBefore(row, DisableGamepad);
-                added = true;
+                added++;
             }
-            return added;
+            if (added > 0) Main.Log.Debug($"Control settings: {added} keys from other mods.");
         }
     }
 }

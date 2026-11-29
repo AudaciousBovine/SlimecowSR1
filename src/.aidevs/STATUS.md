@@ -153,8 +153,13 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   VSync; Quality. Audio volumes), `SettingsData/GameplaySettings` (Interface, Camera; slider ranges read once from the
   game's Options prefab via `Foundation/GameLookups/VanillaOptionsMenu`). The window re-reads game values on open,
   saves the game's profile on close; footer: Reset Options (hold). `UI/UIBehaviors/UICracks` (hold buttons + every
-  window's Esc keycap on hover). Vanilla Options button dropped (Mistress). Next: Controls tab with KeyBind rows
-  (needs `MenuKey` / `MenuKeys`, keycaps, mouse icons, the rebinder).
+  window's Esc keycap on hover). Vanilla Options button dropped (Mistress). Controls (slice 4, tested):
+  `Foundation/Input/MenuKeyLibrary` + `MenuKey` (Menu Back / Proceed / Delete; Back closes the top layer, never while
+  typing or rebinding; hold buttons can take a key, picker Delete = Menu Delete; `UIKeycap` small size),
+  `UI/UIElements/UIKeySlot` (keycaps full size / Mistress's two-layer mouse / text, click to rebind the game's way,
+  right-click clears, 56 tall, slider-track shade), `SettingsData/ControlSettings` (31 options; other mods' keys on
+  `Opening`). Temporary test settings removed. **The Settings window is complete.** Open: pause menu opening,
+  descriptions as tooltips.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

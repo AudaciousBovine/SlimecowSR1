@@ -36,6 +36,8 @@ namespace SlimecowCore
             .WithChoices(new[] { "Pink", "Rock", "Tabby", "Phosphor", "Honey", "Boom", "Rad" });
         internal static readonly StringSetting TestText = Group.String("testText", "Hello Rancher",
             "Test text", "Temporary: a text box.", "Test");
+        internal static readonly ColorSetting TestColor = Group.Color("testColor", new UnityEngine.Color32(0xFF, 0x73, 0x91, 0xFF),
+            "Test colour", "Temporary: a colour row.", "Test");
         // [TEMPORARY] end
     }
 }

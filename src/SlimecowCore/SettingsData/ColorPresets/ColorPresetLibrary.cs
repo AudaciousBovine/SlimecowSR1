@@ -72,6 +72,17 @@ namespace SlimecowCore
             return Missing;
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-11-29: true when two colours are the same at 8 bits per channel (what a hex code can show), so
+        /// float rounding never hides a match. For finding a colour's preset (Settings colour rows, the picker).
+        /// </summary>
+        // [SOURCE] Our old ColorPresets.SameColor (Legacy/Settings/ColorPresetsLeftovers.cs).
+        public static bool SameColor(Color a, Color b)
+        {
+            Color32 x = a, y = b;
+            return x.r == y.r && x.g == y.g && x.b == y.b && x.a == y.a;
+        }
+
         private static ColorPreset BuiltIn(string name, Color color, string group, bool hidden = false) =>
             new ColorPreset(name, color, group, hidden, true);
     }

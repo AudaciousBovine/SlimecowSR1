@@ -75,6 +75,7 @@ namespace SlimecowCore
         {
             layer.Closed -= OnClosed;
             _rows.Teardown();
+            UIColorPicker.Close(); // [CHANGED] 2026-11-29: a picker left open would keep editing a closed row
             SettingsRegistry.SaveAll();
         }
 

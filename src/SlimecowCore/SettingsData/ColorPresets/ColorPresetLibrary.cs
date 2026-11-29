@@ -83,6 +83,31 @@ namespace SlimecowCore
             return x.r == y.r && x.g == y.g && x.b == y.b && x.a == y.a;
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-11-29: the presets a player can pick (hidden ones left out), in order, as a new list. Call when
+        /// building a picker / dropdown, not per frame.
+        /// </summary>
+        public static List<ColorPreset> Visible()
+        {
+            var list = new List<ColorPreset>();
+            foreach (var p in _all) if (!p.Hidden) list.Add(p);
+            return list;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-11-29: the index in <paramref name="presets"/> to show for <paramref name="color"/>:
+        /// <paramref name="current"/> if that preset has this colour (keeps a chosen preset when two share a colour),
+        /// else the first match, else -1.
+        /// </summary>
+        // [SOURCE] Our old ColorPresets.IndexFor.
+        public static int IndexFor(IReadOnlyList<ColorPreset> presets, Color color, int current)
+        {
+            if (current >= 0 && current < presets.Count && SameColor(presets[current].Color, color)) return current;
+            for (int i = 0; i < presets.Count; i++)
+                if (SameColor(presets[i].Color, color)) return i;
+            return -1;
+        }
+
         private static ColorPreset BuiltIn(string name, Color color, string group, bool hidden = false) =>
             new ColorPreset(name, color, group, hidden, true);
     }

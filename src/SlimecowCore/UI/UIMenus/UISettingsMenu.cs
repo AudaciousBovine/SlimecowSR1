@@ -60,6 +60,7 @@ namespace SlimecowCore
 
         private bool Build(UIMenuLayer layer)
         {
+            SettingsRegistry.RaiseOpening(); // [CHANGED] 2026-11-29: pages refresh what they show (e.g. resolutions)
             PullGameValues(); // [CHANGED] 2026-11-29: the game's pages show its current options
             var window = UIWindow.Add(layer.Content, Title, WindowSize, layer.Close, footer: true);
             _windowColor = window.Color;
@@ -83,6 +84,7 @@ namespace SlimecowCore
             layer.Closed -= OnClosed;
             _rows.Teardown();
             UIColorPicker.Close(); // [CHANGED] 2026-11-29: a picker left open would keep editing a closed row
+            UIConfirmDialog.Close(); // [CHANGED] 2026-11-29: an open question is cancelled (e.g. reverts the display)
             SettingsRegistry.SaveAll();
             VanillaOptions.SaveIfChanged(); // [CHANGED] 2026-11-29: the game's own options, like its Options window on close
         }

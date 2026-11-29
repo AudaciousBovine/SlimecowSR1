@@ -9,8 +9,8 @@ namespace SlimecowCore
     // declaration order (Mistress: General first). Interface / camera options live in GameplaySettings, controls in
     // ControlSettings (later).
     // [CHANGED] Restructure (2026-11-29, slice 3a): moved from Legacy/Settings, namespace SlimecowCore, the group from
-    // SettingsRegistry.ForGame. Left out until their pieces return (3d): the Vanilla Options window button (3d-2) and Display's Resolution / Fullscreen /
-    // Apply (DisplayResolution + its keep / revert dialog). PrepareForWindow is gone: the Settings window re-reads
+    // SettingsRegistry.ForGame. Dropped (Mistress, 2026-11-29): the Vanilla Options window button (our windows replace it). Display's Resolution / Fullscreen / Apply are back
+    // (3d-3, DisplayResolution + UIConfirmDialog). PrepareForWindow is gone: the Settings window re-reads
     // every game-backed page when it opens.
     // [SOURCE] OptionsUI decompile (which system each control drives), defaults from OptionsDirector.ResetProfile /
     //          SetDefaultVolumes and SRQualitySettings (Level.DEFAULT row); label keys from the UI dump.
@@ -52,6 +52,20 @@ namespace SlimecowCore
             .Bind(() => Options.bufferForGif, v => Options.bufferForGif = v);
 
         // ---- Video --------------------------------------------------------------------------------------------------
+        // [CHANGED] 2026-11-29 (slice 3d-3): Display back, first (Mistress). Resolution / Fullscreen are pending until
+        // Apply (DisplayResolution); their choices and values are set each time the Settings window opens.
+
+        internal static readonly StringSetting Resolution = Group.String("resolution", "", "Resolution",
+                "Applies when you press Apply.", Video)
+            .WithLabelKey("l.resolution").InSection(Display);
+
+        internal static readonly BoolSetting Fullscreen = Group.Bool("fullscreen", true, "Fullscreen",
+                "Applies when you press Apply.", Video)
+            .WithLabelKey("l.fullscreen").InSection(Display);
+
+        internal static readonly ActionSetting ApplyDisplay = Group.Action("applyDisplay", DisplayResolution.Apply, "Apply",
+                "Switches to the chosen resolution and fullscreen setting, then asks whether to keep it.", Video)
+            .WithLabelKey("b.apply").InSection(Display);
 
         internal static readonly BoolSetting Vsync = Group.Bool("vsync", true, "Enable VSync", null, Video)
             .WithLabelKey("l.enable_vsync").InSection(Display)

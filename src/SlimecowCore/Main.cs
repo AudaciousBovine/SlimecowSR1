@@ -26,6 +26,7 @@ namespace SlimecowCore
             ColorPresetLibrary.Load(); // [CHANGED] 2026-11-29: the player's colour presets
             MainSettings.Init();       // [CHANGED] 2026-11-29: the game's options page (Settings window)
             GameplaySettings.Init();   // [CHANGED] 2026-11-29: the game's interface / camera page
+            DisplayResolution.Init();  // [CHANGED] 2026-11-29: the resolution list, rebuilt per Settings open
         }
 
         public override void Load()

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -27,6 +28,24 @@ namespace SlimecowCore
         private const string ConfigFolder = "Config";
 
         private static readonly List<SettingsGroup> _groups = new List<SettingsGroup>();
+
+        /// <summary>
+        /// [CHANGED] 2026-11-29: raised when the Settings window opens, before it reads values or builds rows: pages
+        /// refresh what they show (e.g. the resolution list). Handlers run in subscription order; one that throws is
+        /// logged and the rest still run.
+        /// </summary>
+        public static event Action Opening;
+
+        /// <summary>Raises <see cref="Opening"/> (the Settings window calls it).</summary>
+        internal static void RaiseOpening()
+        {
+            if (Opening == null) return;
+            foreach (Action handler in Opening.GetInvocationList())
+            {
+                try { handler(); }
+                catch (Exception e) { Main.Log.Error("SettingsRegistry: an Opening handler failed: " + e); }
+            }
+        }
         private static bool _quitHooked;
 
         /// <summary>SRML's config folder: ...\LocalLow\Monomi Park\Slime Rancher\SRML\Config.</summary>

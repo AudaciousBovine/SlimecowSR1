@@ -146,8 +146,15 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   `UI/UIMenus/UIColorPicker` (layer 640×540: Original / Current, presets, hex, name + Save + hold Delete, RGBA, live);
   player presets back in `ColorPresetLibrary` (`color_presets.json`, group "Yours", built-ins can't be deleted,
   `Changed` refreshes open dropdowns); `UI/UIElements/UIHoldButton` (Boom, 1 s, Mistress's `UI_Overlay_BoomCracks`
-  spreading from the centre, shake, big pop; no press tint; its key waits for `MenuKey`). Next: KeyBind, then the
-  game pages (slice 3) and Reset Options.
+  spreading from the centre, shake, big pop; no press tint; its key waits for `MenuKey`). Game pages (slice 3, tested):
+  `SettingsData/MainSettings` (General: Manage DLC / About as full-row Pink action buttons opening the game's windows,
+  Settings reopens after; Buffer Video. Video: Display = Resolution / Fullscreen pending + Apply → `UI/UIMenus/
+  UIConfirmDialog` keep / revert 15 s (`SettingsData/DisplayResolution`, list rebuilt on `SettingsRegistry.Opening`),
+  VSync; Quality. Audio volumes), `SettingsData/GameplaySettings` (Interface, Camera; slider ranges read once from the
+  game's Options prefab via `Foundation/GameLookups/VanillaOptionsMenu`). The window re-reads game values on open,
+  saves the game's profile on close; footer: Reset Options (hold). `UI/UIBehaviors/UICracks` (hold buttons + every
+  window's Esc keycap on hover). Vanilla Options button dropped (Mistress). Next: Controls tab with KeyBind rows
+  (needs `MenuKey` / `MenuKeys`, keycaps, mouse icons, the rebinder).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

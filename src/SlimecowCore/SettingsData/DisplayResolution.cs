@@ -1,13 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace SlimecowCore.Settings
+namespace SlimecowCore
 {
-    // [CHANGED] Resolution + Fullscreen for Main Settings → Video → Display (Mistress). Both are pending choices until
-    // Apply: then the game switches, and our dialog asks to keep it; no answer within 15 s (or Revert / Esc) restores
-    // the previous mode, like vanilla. The rows' "default" is what's applied now, so their reset arrows show (and undo)
-    // unapplied changes. Not bound to the game: re-reading the game's options (after any other change) would
-    // otherwise throw the pending choice away.
+    // Resolution + Fullscreen for Main Settings → Video → Display (Mistress). Both are pending choices until Apply: then
+    // the game switches, and our dialog asks to keep it; no answer within 15 s (or Revert / Esc) restores the previous
+    // mode, like vanilla. The rows' "default" is what's applied now, so their reset arrows show (and undo) unapplied
+    // changes. Not bound to the game: re-reading the game's options (after any other change) would otherwise throw the
+    // pending choice away.
+    // [CHANGED] Restructure (2026-11-29, slice 3d-3): moved from Legacy/Settings, namespace SlimecowCore. The list is
+    // rebuilt on SettingsRegistry.Opening (subscribed in Init) instead of being called by the old window; the
+    // question is UIConfirmDialog; labels through VanillaText.
     // [SOURCE] OptionsUI decompile (resolution list: Screen.resolutions without repeats, 800×600 and up plus the
     //          current size; OnApplyResolution → OptionsDirector.SetScreenResolution; CreateConfirmResolutionDialog),
     //          ConfirmResolutionUI (15 s countdown).
@@ -18,7 +21,7 @@ namespace SlimecowCore.Settings
     {
         private const int MinWidth = 800, MinHeight = 600; // vanilla's list filter
         private const float ConfirmSeconds = 15f;          // vanilla's ConfirmResolutionUI countdown
-        private const char Separator = 'x';                // stored value: "1920x1080"
+        private const char Separator = 'x';                // the value: "1920x1080"
         private const string LabelKey = "m.resolution";    // the game's "{0} x {1}" text
         private const string LabelFallback = "{0} × {1}";
         private const string ConfirmTitle = "Keep these display settings?";
@@ -28,8 +31,11 @@ namespace SlimecowCore.Settings
 
         private static OptionsDirector Options => SRSingleton<GameContext>.Instance.OptionsDirector;
 
-        /// <summary>Before the settings window shows them: the resolution list, and the current mode as default + value.</summary>
-        internal static void Refresh()
+        /// <summary>Rebuilds the list each time the Settings window opens. Call once (Main.PreLoad).</summary>
+        internal static void Init() => SettingsRegistry.Opening += Refresh; // whole session, so no unregister
+
+        // The resolution list, and the current mode as default + value.
+        private static void Refresh()
         {
             int width = Screen.width, height = Screen.height;
             var values = new List<string>();
@@ -50,7 +56,6 @@ namespace SlimecowCore.Settings
                 values.Add(Key(width, height));
                 labels.Add(Label(width, height));
             }
-
             MainSettings.Resolution.WithChoices(values.ToArray(), labels.ToArray());
             MainSettings.Resolution.SetDefaultAndValue(Key(width, height));
             // Vanilla's fullscreen is already borderless (FullScreenWindow; probe 2026-11-22), so a checkbox is enough.
@@ -79,6 +84,7 @@ namespace SlimecowCore.Settings
                 resolution.SetDefaultAndValue(newKey);
                 fullscreen.SetDefaultAndValue(newFull);
             }
+
             void Revert()
             {
                 SetScreen(oldWidth, oldHeight, oldFull);
@@ -86,9 +92,9 @@ namespace SlimecowCore.Settings
                 fullscreen.SetDefaultAndValue(oldFull);
             }
 
-            var dialog = UI.SettingsWindow.Current != null ? UI.SettingsWindow.Current.Dialog : null;
-            if (dialog == null) { Keep(); return; } // no window to ask in: keep, like a confirmed change
-            dialog.Show(ConfirmTitle, ConfirmMessage, KeepText, RevertText, Keep, Revert, ConfirmSeconds);
+            var settings = UILayerStack.Find(UISettingsMenu.LayerId);
+            UIConfirmDialog.Show(ConfirmTitle, ConfirmMessage, KeepText, RevertText, Keep, Revert, ConfirmSeconds,
+                                 settings != null ? settings.Canvas : null);
         }
 
         // Through the game's own call, so the game stores it in its profile (saved when the window closes).
@@ -100,7 +106,7 @@ namespace SlimecowCore.Settings
 
         private static string Key(int width, int height) => width.ToString() + Separator + height;
 
-        private static string Label(int width, int height) => GameText.Format(LabelKey, LabelFallback, width, height);
+        private static string Label(int width, int height) => VanillaText.Format(LabelKey, LabelFallback, width, height);
 
         private static bool TryParse(string key, out int width, out int height)
         {

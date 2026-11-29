@@ -9,8 +9,8 @@ namespace SlimecowCore
     // Builds the Settings window's rows (Mistress, 2026-11-27): a section header, and one slot card per setting with
     // its label on the left and its control in a fixed column on the right (every control lines up). Each control and
     // its setting stay in sync both ways (live apply); every subscription is undone in Teardown when the window closes.
-    // Controls come back one type at a time (slice 2): Bool, Int / Float, choices, text and colour done; KeyBind shows
-    // its label only for now. A stored setting's row ends with its reset (shown while changed).
+    // Controls come back one type at a time (slice 2): Bool, Int / Float, choices, text, colour and actions done;
+    // KeyBind shows its label only for now. A stored setting's row ends with its reset (shown while changed).
     // [CHANGED] 2026-11-27: new; replaces Legacy/UI/SettingRows.cs (old Kit), rebuilt piece by piece.
     // [CHANGED] 2026-11-29: the slider and text box moved to UIElements (UISlider, UITextBox; the colour picker uses
     // them too); the colour row's swatch opens UIColorPicker.
@@ -52,6 +52,7 @@ namespace SlimecowCore
         /// </summary>
         internal GameObject Row(Transform page, Setting setting)
         {
+            if (setting is ActionSetting action) return ActionRow(page, action);
             var card = UISlotCard.Add(page, _windowColor);
             var line = NewLine(card.transform);
             var label = UILabel.Add(line, setting.Label, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
@@ -248,6 +249,16 @@ namespace SlimecowCore
                 UIColorPicker.Open(setting.Label, setting.Value, c => setting.Value = c, swatch.canvas));
             UIBounce.AddTo(swatch.gameObject).Lift = true;
             return swatch;
+        }
+
+        // [CHANGED] 2026-11-29 (slice 3d-1, Mistress's old design): an action is the whole row: one Pink capsule button
+        // (Pink = actions) named after the setting, the page's full width, in place of a card (a capsule inside a card
+        // looked nested). Nothing to reset, so no reset arrow.
+        private static GameObject ActionRow(Transform page, ActionSetting setting)
+        {
+            var button = UICapsuleButton.Add(page, setting.Label, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
+                                             Vector2.zero, setting.Invoke); // width from the page, button height
+            return button.gameObject;
         }
 
         // [CHANGED] 2026-11-27: choices (enums, strings with choices) as a UIDropdown filling the control column, synced

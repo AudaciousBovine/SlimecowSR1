@@ -9,8 +9,7 @@ namespace SlimecowCore
     // declaration order (Mistress: General first). Interface / camera options live in GameplaySettings, controls in
     // ControlSettings (later).
     // [CHANGED] Restructure (2026-11-29, slice 3a): moved from Legacy/Settings, namespace SlimecowCore, the group from
-    // SettingsRegistry.ForGame. Left out until their pieces return (3d): the General buttons (Vanilla Options window,
-    // Manage DLC, About: they need Action rows and the game windows' openers) and Display's Resolution / Fullscreen /
+    // SettingsRegistry.ForGame. Left out until their pieces return (3d): the Vanilla Options window button (3d-2) and Display's Resolution / Fullscreen /
     // Apply (DisplayResolution + its keep / revert dialog). PrepareForWindow is gone: the Settings window re-reads
     // every game-backed page when it opens.
     // [SOURCE] OptionsUI decompile (which system each control drives), defaults from OptionsDirector.ResetProfile /
@@ -39,6 +38,13 @@ namespace SlimecowCore
 
         // ---- General ------------------------------------------------------------------------------------------------
         // No Language row (Mistress): the language selector is the one place to pick it.
+
+        // [CHANGED] 2026-11-29 (slice 3d-1): back. Main menu buttons moved here (Mistress); labels are the game's own.
+        internal static readonly ActionSetting ManageDlc = Group.Action("manageDlc",
+            UISettingsMenu.OpenManageDlc, "Manage DLC", null, General).WithLabelKey("b.dlc");
+
+        internal static readonly ActionSetting About = Group.Action("about",
+            UISettingsMenu.OpenAbout, "About", null, General).WithLabelKey("b.about");
 
         // Own shorter label (Mistress), so not the game's translation.
         internal static readonly BoolSetting BufferForGif = Group.Bool("bufferForGif", true, "Buffer Video",

@@ -135,9 +135,13 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   `UI/UIMenus/UISettingsMenu` (1200×720 "Options": main tabs left in "as built" order, game tabs / gap / mod tabs;
   right panel with wrapping subtabs, hidden for one category, and section headers; pages built on first visit per
   open; saves on close). `UI/UIComponents/UISettingRows`: label | 300 control column | reset (Mistress's
-  `UI_Icon_RevertArrow`, shown while changed); Bool = Pink Slime checkbox 40 with her `UI_Icon_EnableCheckmark`.
-  `UISlotCard.AddButton` (Mods cards + tabs). Next: Int / Float slider (Pink fill, Phosphor knob, typed value), then
-  the other types, then the game pages (slice 3) and Reset Options.
+  `UI_Icon_RevertArrow`, shown while changed); Bool = Pink Slime checkbox 40 with her `UI_Icon_EnableCheckmark`;
+  Int / Float = slider (panel-shade track, Pink fill, Phosphor knob) + value box (game's `SRInputField` under a TMP
+  label, wheel steps while editing); choices = `UI/UIElements/UIDropdown` (Phosphor capsule 56, popup list with
+  Phosphor Core selected, placed on the root canvas, `AttachList` for game dropdowns). Tabs and subtabs are
+  `UI/UIElements/UITabButton` (capsule-button size via shared `UICapsuleButton.Corners / AddLabel`; selected =
+  Phosphor Core + 4 px white outline). Settings save only when changed. `[TEMPORARY]` test settings in `CoreSettings`
+  (Test tab). Next: String text box, Colour, KeyBind, then the game pages (slice 3) and Reset Options.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

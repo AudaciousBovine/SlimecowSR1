@@ -31,6 +31,9 @@ namespace SlimecowCore
             "Test whole number", "Temporary: a 0–100 slider.", "Test");
         internal static readonly FloatSetting TestDecimal = Group.Float("testDecimal", 1f, 0f, 2f, 0.05f,
             "Test decimal", "Temporary: a 0–2 slider in 0.05 steps.", "Test");
+        internal static readonly StringSetting TestChoice = Group.String("testChoice", "Pink",
+            "Test choice", "Temporary: a dropdown.", "Test")
+            .WithChoices(new[] { "Pink", "Rock", "Tabby", "Phosphor", "Honey", "Boom", "Rad" });
         // [TEMPORARY] end
     }
 }

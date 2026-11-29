@@ -35,8 +35,7 @@ namespace SlimecowCore
         public static Button Add(Transform parent, string text, Color color, Vector2 size, Action onClick)
         {
             if (size.y <= 0f) size.y = Height;
-            float corners = CornerPixels / (size.y / 2f); // round ends at any height
-            var image = UISpriteImage.Add(parent, "Button " + text, UISpriteLibrary.Capsule, color, corners);
+            var image = UISpriteImage.Add(parent, "Button " + text, UISpriteLibrary.Capsule, color, Corners(size.y));
             image.rectTransform.sizeDelta = size;
             var layout = image.gameObject.AddComponent<LayoutElement>(); // keeps its size in layout groups
             layout.preferredWidth = size.x;
@@ -47,15 +46,30 @@ namespace SlimecowCore
             UIColorShades.ApplyStates(button, color);
             if (onClick != null) button.onClick.AddListener(() => onClick());
 
-            var label = UILabel.Add(image.transform, text, UIStyle.BodySize, UILabel.TextOnDark, TextAlignmentOptions.Center);
+            AddLabel(image, text, size.y, UILabel.TextOnDark);
+            UIBounce.AddTo(image.gameObject).Lift = true;
+            return button;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-11-27: the capsule sprite's corner scale for a button <paramref name="height"/> tall (round ends
+        /// at any height). Shared with UITabButton, so tabs and buttons never drift apart.
+        /// </summary>
+        internal static float Corners(float height) => CornerPixels / (height / 2f);
+
+        /// <summary>
+        /// [CHANGED] 2026-11-27: the button text on <paramref name="capsule"/> (a capsule <paramref name="height"/> tall):
+        /// centred on the face above the lip, padded, shrinking to fit. Shared with UITabButton.
+        /// </summary>
+        internal static TextMeshProUGUI AddLabel(Image capsule, string text, float height, Color color)
+        {
+            var label = UILabel.Add(capsule.transform, text, UIStyle.BodySize, color, TextAlignmentOptions.Center);
             label.enableAutoSizing = true;
             label.fontSizeMax = UIStyle.BodySize;
             label.fontSizeMin = MinTextSize;
-            float lip = LipPixels / corners; // the lip on screen, scaled like the corners (~7.5 at 56)
+            float lip = LipPixels / Corners(height); // the lip on screen, scaled like the corners (~7.5 at 56)
             UIStretch.Fill(label.rectTransform, SidePadding, lip + TextPadding, SidePadding, TextPadding);
-
-            UIBounce.AddTo(image.gameObject).Lift = true;
-            return button;
+            return label;
         }
     }
 }

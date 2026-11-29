@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace SlimecowCore
 {
     // Outlines as an add-on (docs/plan.md → "Colours and state colouring"): one extra image just behind the part,
-    // the same shape, a little bigger. The part itself isn't rebuilt. Windows use 6 (Mistress), selected tabs 3.
+    // the same shape, a little bigger. The part itself isn't rebuilt. Windows use 6, selected tabs 4 (Mistress; UITabButton).
     // [CHANGED] Restructure (2026-11-26): new; replaces the old window frame's built-in outline. "Only while selected"
     // comes later with tabs.
     // [SOURCE] General UI practice (a backing shape); Unity RectTransform offsets.

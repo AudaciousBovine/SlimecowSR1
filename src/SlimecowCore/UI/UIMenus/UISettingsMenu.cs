@@ -27,7 +27,7 @@ namespace SlimecowCore
         private const float TabListWidth = 280f;
         private const float ColumnGap = 8f;
         private const float TabGap = 24f;          // between the game's tabs and the mod tabs
-        private static readonly Vector2 SubtabSize = new Vector2(180f, 44f);
+        private static readonly Vector2 SubtabSize = new Vector2(180f, UICapsuleButton.Height); // [CHANGED] tab buttons
         private const float SubtabSpacing = 6f;
         private const int PanelPadding = 8;
         private const string ModIdPrefix = "slimecow_";
@@ -37,12 +37,12 @@ namespace SlimecowCore
         private const string GeneralCategory = "General"; // subtab name for settings without a category
 
         private readonly List<SettingsGroup> _groups = new List<SettingsGroup>();
-        private readonly List<Button> _tabs = new List<Button>();
-        private readonly List<Button> _subtabButtons = new List<Button>();
+        private readonly List<UITabButton> _tabs = new List<UITabButton>();
+        private readonly List<UITabButton> _subtabButtons = new List<UITabButton>();
         private readonly List<string> _categories = new List<string>();
         private readonly Dictionary<string, GameObject> _pages = new Dictionary<string, GameObject>();
         private UISettingRows _rows;
-        private Color _windowColor, _rowColor, _selectedColor;
+        private Color _windowColor;
         private RectTransform _subtabs;
         private UIScrollList _list;
         private int _tab = -1, _subtab = -1;
@@ -57,8 +57,6 @@ namespace SlimecowCore
         {
             var window = UIWindow.Add(layer.Content, Title, WindowSize, layer.Close, footer: false);
             _windowColor = window.Color;
-            _rowColor = UIColorShades.Row(_windowColor);
-            _selectedColor = ColorPresetLibrary.Get(ColorPresetLibrary.PhosphorCore);
             _rows = new UISettingRows(_windowColor);
             layer.Closed += OnClosed;
 
@@ -105,10 +103,9 @@ namespace SlimecowCore
 
                     int index = _groups.Count;
                     _groups.Add(group);
-                    var tab = UISlotCard.AddButton(list.Content, _windowColor, () => SelectTab(index, playPage: true));
-                    UILabel.Add(tab.transform, group.DisplayName ?? DisplayName(group.ModId), UIStyle.BodySize,
-                                UILabel.TextOnLight, TextAlignmentOptions.Center);
-                    _tabs.Add(tab);
+                    // [CHANGED] Mistress, 2026-11-27: tabs are tab buttons (Phosphor capsules), not cards.
+                    _tabs.Add(UITabButton.Add(list.Content, group.DisplayName ?? DisplayName(group.ModId),
+                                              () => SelectTab(index, playPage: true)));
                 }
             }
         }
@@ -162,7 +159,7 @@ namespace SlimecowCore
         {
             for (int i = _subtabs.childCount - 1; i >= 0; i--)
             {
-                var old = _subtabs.GetChild(i).gameObject;
+                var old = _subtabs.GetChild(i).gameObject; // a tab button's root
                 old.SetActive(false); // out of the grid and the stagger now; destroyed at the frame's end
                 UnityEngine.Object.Destroy(old);
             }
@@ -171,10 +168,8 @@ namespace SlimecowCore
             for (int i = 0; i < _categories.Count; i++)
             {
                 int index = i;
-                var button = UISlotCard.AddButton(_subtabs, _windowColor, () => SelectSubtab(index, playPage: true));
                 string name = string.IsNullOrEmpty(_categories[i]) ? GeneralCategory : _categories[i];
-                UILabel.Add(button.transform, name, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Center);
-                _subtabButtons.Add(button);
+                _subtabButtons.Add(UITabButton.Add(_subtabs, name, () => SelectSubtab(index, playPage: true)));
             }
         }
 
@@ -275,11 +270,11 @@ namespace SlimecowCore
 
         // ---- Helpers ------------------------------------------------------------------------------------------------
 
-        // Moves the selected colour from one card button to another (-1 = none).
-        private void Highlight(List<Button> buttons, int from, int to)
+        // Moves the selection from one tab button to another (-1 = none).
+        private static void Highlight(List<UITabButton> tabs, int from, int to)
         {
-            if (from >= 0 && from < buttons.Count) UIColorShades.ApplyStates(buttons[from], _rowColor);
-            if (to >= 0 && to < buttons.Count) UIColorShades.ApplyStates(buttons[to], _selectedColor);
+            if (from >= 0 && from < tabs.Count) tabs[from].SetSelected(false);
+            if (to >= 0 && to < tabs.Count) tabs[to].SetSelected(true);
         }
 
         /// <summary>"slimecow_core" → "Core".</summary>

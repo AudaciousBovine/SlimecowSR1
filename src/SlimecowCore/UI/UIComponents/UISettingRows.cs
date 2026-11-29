@@ -11,7 +11,7 @@ namespace SlimecowCore
     // Builds the Settings window's rows (Mistress, 2026-11-27): a section header, and one slot card per setting with
     // its label on the left and its control in a fixed column on the right (every control lines up). Each control and
     // its setting stay in sync both ways (live apply); every subscription is undone in Teardown when the window closes.
-    // Controls come back one type at a time (slice 2): Bool and Int / Float done; other types show their label only for now. A stored
+    // Controls come back one type at a time (slice 2): Bool, Int / Float and choices done; other types show their label only for now. A stored
     // setting's row ends with its reset (shown while changed).
     // [CHANGED] 2026-11-27: new; replaces Legacy/UI/SettingRows.cs (old Kit), rebuilt piece by piece.
     // [SOURCE] Our old SettingRows (label | control column | reset layout, the checkbox and its sync); the new kit's
@@ -25,6 +25,7 @@ namespace SlimecowCore
         private const float LineSpacing = 8f;     // label ↔ control column
         private const float CheckboxSize = 40f;   // the old size; Mistress decides after seeing it
         private const float ControlHeight = 40f;  // slider / value box height, like the checkbox
+        private const float DropdownHeight = UICapsuleButton.Height; // [CHANGED] Mistress: button-sized (was 40)
         private const float ValueWidth = 90f;     // the slider's value box
         private const float ValueTextInset = 8f;  // text inside the value box (sides)
         private const float TrackHeight = 20f;    // the slider's track and fill (old)
@@ -65,6 +66,7 @@ namespace SlimecowCore
             var column = NewRect(line, "Control");
             var size = column.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = UIStyle.ControlWidth;
+            size.flexibleWidth = 0f; // [CHANGED] fixed: a slider inside made it stretch with the label (columns didn't line up)
 
             switch (setting)
             {
@@ -77,6 +79,9 @@ namespace SlimecowCore
                     size.minHeight = ControlHeight;
                     Slider(column, f, f.Min, f.Max, f.Step, false, () => f.Value, v => f.Value = v);
                     break;
+                case StringSetting s when s.HasChoices: size.minHeight = DropdownHeight; Dropdown(column, s, s); break;
+                case StringSetting _: break; // its text box comes next
+                case IChoiceSetting c: size.minHeight = DropdownHeight; Dropdown(column, setting, c); break;
             }
             if (setting.Stored) RevertButton(line, setting);
             return card.gameObject;
@@ -336,6 +341,27 @@ namespace SlimecowCore
                 if (transform.parent != null)
                     ExecuteEvents.ExecuteHierarchy(transform.parent.gameObject, data, ExecuteEvents.scrollHandler);
             }
+        }
+
+        // [CHANGED] 2026-11-27: choices (enums, strings with choices) as a UIDropdown filling the control column, synced
+        // both ways.
+        private void Dropdown(RectTransform column, Setting setting, IChoiceSetting choice)
+        {
+            var dropdown = UIDropdown.Add(column, choice.OptionNames, _windowColor, new Vector2(UIStyle.ControlWidth, DropdownHeight));
+            var rect = (RectTransform)dropdown.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+
+            bool syncing = false;
+            dropdown.SetValueWithoutNotify(Mathf.Max(0, choice.SelectedIndex));
+            dropdown.onValueChanged.AddListener(i => { if (!syncing) choice.SelectedIndex = i; });
+            Action changed = () =>
+            {
+                syncing = true;
+                dropdown.SetValueWithoutNotify(Mathf.Max(0, choice.SelectedIndex));
+                syncing = false;
+            };
+            setting.AnyChanged += changed;
+            _teardown.Add(() => setting.AnyChanged -= changed);
         }
 
         // [CHANGED] 2026-11-27: the row's reset (Mistress's arrow-into-box icon, own colours, lift bounce). Only shown

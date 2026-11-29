@@ -145,7 +145,7 @@ namespace SlimecowCore
                 {
                     bool back = _back != null && _back.WasPressed(); // read every frame: it tracks the previous one
                     bool cancel = SRInput.PauseActions != null && SRInput.PauseActions.cancel.WasPressed;
-                    if ((back || cancel) && !MenuKeyLibrary.TypingInTextField()) { Close(Top); return; }
+                    if ((back || cancel) && !MenuKeyLibrary.TypingInTextField() && !UIKeySlot.IsListening) { Close(Top); return; }
                     if (Layers.Count < 2 || !Input.GetMouseButtonDown(0)) return;
                     var layer = LayerUnderPointer();
                     if (layer != null) BringToFront(layer);

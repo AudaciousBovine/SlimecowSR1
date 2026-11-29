@@ -38,6 +38,8 @@ namespace SlimecowCore
             "Test text", "Temporary: a text box.", "Test");
         internal static readonly ColorSetting TestColor = Group.Color("testColor", new UnityEngine.Color32(0xFF, 0x73, 0x91, 0xFF),
             "Test colour", "Temporary: a colour row.", "Test");
+        internal static readonly KeyBindSetting TestKey = Group.KeyBind("testKey", () => MenuKeyLibrary.Delete,
+            "Test key (Menu Delete)", "Temporary: a key binding row.", "Test");
         // [TEMPORARY] end
     }
 }

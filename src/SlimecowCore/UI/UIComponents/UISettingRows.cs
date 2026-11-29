@@ -9,8 +9,8 @@ namespace SlimecowCore
     // Builds the Settings window's rows (Mistress, 2026-11-27): a section header, and one slot card per setting with
     // its label on the left and its control in a fixed column on the right (every control lines up). Each control and
     // its setting stay in sync both ways (live apply); every subscription is undone in Teardown when the window closes.
-    // Controls come back one type at a time (slice 2): Bool, Int / Float, choices, text, colour and actions done;
-    // KeyBind shows its label only for now. A stored setting's row ends with its reset (shown while changed).
+    // Controls come back one type at a time (slice 2): Bool, Int / Float, choices, text, colour, actions
+    // and key bindings done. A stored setting's row ends with its reset (shown while changed).
     // [CHANGED] 2026-11-27: new; replaces Legacy/UI/SettingRows.cs (old Kit), rebuilt piece by piece.
     // [CHANGED] 2026-11-29: the slider and text box moved to UIElements (UISlider, UITextBox; the colour picker uses
     // them too); the colour row's swatch opens UIColorPicker.
@@ -79,8 +79,9 @@ namespace SlimecowCore
                 case StringSetting t: size.minHeight = ControlHeight; TextBox(column, t); break;
                 case ColorSetting c: size.minHeight = DropdownHeight + LineSpacing + ControlHeight; ColorControl(column, c); break;
                 case IChoiceSetting c: size.minHeight = DropdownHeight; Dropdown(column, setting, c); break;
+                case KeyBindSetting k: size.minHeight = UIKeySlot.Height; KeySlots(column, k); break;
             }
-            if (setting.Stored) RevertButton(line, setting);
+            RevertButton(line, setting); // [CHANGED] 2026-11-29: every type with a value (keys too: the game's defaults)
             return card.gameObject;
         }
 
@@ -259,6 +260,30 @@ namespace SlimecowCore
             var button = UICapsuleButton.Add(page, setting.Label, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
                                              Vector2.zero, setting.Invoke); // width from the page, button height
             return button.gameObject;
+        }
+
+        // [CHANGED] 2026-11-29 (slice 4b): a key binding as two UIKeySlots (primary | secondary) filling the control
+        // column. Redrawn when the setting changes and when the game reports changed keys (one rebind can move another
+        // action's key, e.g. Reset Options).
+        // [SOURCE] InputDirector.onKeysChanged (decompile).
+        private void KeySlots(RectTransform column, KeyBindSetting setting)
+        {
+            var row = column.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = LineSpacing;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = row.childControlHeight = true;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            float width = (UIStyle.ControlWidth - LineSpacing) / 2f;
+            var slots = new UIKeySlot[KeyBindSetting.Slots.Length];
+            for (int i = 0; i < slots.Length; i++)
+                slots[i] = UIKeySlot.Add(column, width, setting, KeyBindSetting.Slots[i], _windowColor);
+            Follow(setting, () => { foreach (var s in slots) if (s != null) s.Refresh(); });
+
+            var input = SRSingleton<GameContext>.Instance != null ? SRSingleton<GameContext>.Instance.InputDirector : null;
+            if (input == null) return;
+            InputDirector.OnKeysChanged keysChanged = setting.Refresh;
+            input.onKeysChanged += keysChanged;
+            _teardown.Add(() => { if (input != null) input.onKeysChanged -= keysChanged; });
         }
 
         // [CHANGED] 2026-11-27: choices (enums, strings with choices) as a UIDropdown filling the control column, synced

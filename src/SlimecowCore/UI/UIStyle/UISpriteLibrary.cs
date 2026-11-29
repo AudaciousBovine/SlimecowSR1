@@ -108,6 +108,22 @@ namespace SlimecowCore
         /// <summary>[CHANGED] Arrow into a box: a setting row's reset (Mistress's art, 2026-11-27).</summary>
         public const string IconRevert = "UI_Icon_RevertArrow";
 
+        // ---- Mouse (Mistress's art, 424², 2026-11-29) --------------------------------------------------------------
+        // The greyscale base (brightened at load: tinted, its mid greys turned the pink mauve) and one overlay per button,
+        // all cropped to the same area (every layer's visible pixels, +1 px) so the mouse fills more and they line up.
+        /// <summary>[CHANGED] The mouse (base layer).</summary>
+        public const string MouseBase = "UI_Mouse_Base";
+        public const string MouseLeft = "UI_Mouse_LeftClick";
+        public const string MouseRight = "UI_Mouse_RightClick";
+        public const string MouseMiddle = "UI_Mouse_MiddleClick";
+        public const string MouseScrollUp = "UI_Mouse_ScrollUp";
+        public const string MouseScrollDown = "UI_Mouse_ScrollDown";
+        /// <summary>Not used yet (Mistress: keep).</summary>
+        public const string MouseScrollWheel = "UI_Mouse_ScrollWheel";
+        public const string MouseBack = "UI_Mouse_Back";
+        public const string MouseForward = "UI_Mouse_Forward";
+        private static readonly Rect MouseCrop = new Rect(19, 45, 322, 379);
+
         // ---- Overlays ----------------------------------------------------------------------------------------------
         /// <summary>[CHANGED] Boom's cracks (Mistress's art, 512×256, white + alpha; tinted and tiled by its user), 2026-11-29.</summary>
         public const string OverlayBoomCracks = "UI_Overlay_BoomCracks";
@@ -252,6 +268,10 @@ namespace SlimecowCore
             d[IconCheckmark] = new UISpriteEntry(UISpriteCategory.Icon);
             d[IconRevert] = new UISpriteEntry(UISpriteCategory.Icon);
             d[OverlayBoomCracks] = new UISpriteEntry(UISpriteCategory.Overlay);
+            d[MouseBase] = new UISpriteEntry(UISpriteCategory.Icon, crop: MouseCrop, process: UISpriteProcess.Brighten);
+            foreach (var overlay in new[] { MouseLeft, MouseRight, MouseMiddle, MouseScrollUp, MouseScrollDown,
+                                            MouseScrollWheel, MouseBack, MouseForward })
+                d[overlay] = new UISpriteEntry(UISpriteCategory.Overlay, crop: MouseCrop);
 
             d[LoadingImage] = new UISpriteEntry(UISpriteCategory.Background, vanilla: VanillaSprites.LoadingImage);
             d[TitleSlimecow] = new UISpriteEntry(UISpriteCategory.Background);

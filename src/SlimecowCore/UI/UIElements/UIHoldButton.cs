@@ -13,11 +13,11 @@ namespace SlimecowCore
     // [CHANGED] 2026-11-29: new; back from KitHoldButton without its key (Mistress, option A: the key returns with
     // MenuKey). Cracks back the same day with Mistress's UI_Overlay_BoomCracks (replacing the stand-in dark fill), and
     // a bigger pop (Mistress). Used by the colour picker's Delete; Reset Options later.
-    // [SOURCE] Our old KitHoldButton + KitCracks (yellow tiled cracks + shadow, clipped to the shape, revealed from the
-    //          centre); the common "hold to confirm" pattern; UICapsuleButton for shape and text.
+    // [CHANGED] 2026-11-29: the cracks moved to the shared UICracks behaviour (the Esc keycap uses them too).
+    // [SOURCE] Our old KitHoldButton; UICracks; the common "hold to confirm" pattern; UICapsuleButton for shape and text.
     // [PERFORMANCE] A small Ticker runs per frame only while held (one reveal width and a rotation); off otherwise. The
     //               button itself stays enabled: Unity sends pointer events only to enabled components (switching it
-    //               off made Delete deaf, 2026-11-29). Cracks: two tiled images and a stencil mask per button.
+    //               off made Delete deaf, 2026-11-29). Cracks: UICracks (two tiled images and a mask).
 
     /// <summary>A hold-to-confirm Boom button. Build with <see cref="Add"/>.</summary>
     public sealed class UIHoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
@@ -28,13 +28,9 @@ namespace SlimecowCore
         private const float ShakeSpeed = 60f;
         private const float PopStrength = -15f;  // a UIBounce jiggle that grows first (Mistress: big, bombastic; was 5)
         private const float PopWobble = 0.1f;    // squash-and-stretch on the pop (the title logo uses 0.05)
-        private const float CrackTileScale = 2f; // a 512 px tile shows at 256 (old)
-        private static readonly Color CrackColor = new Color32(0xFF, 0xFF, 0x00, 0xFF); // old BoomCracks yellow
-        private static readonly Color CrackShadowColor = new Color(0f, 0f, 0f, 0.55f);
-        private static readonly Vector2 CrackShadowOffset = new Vector2(2f, -2f);
 
         private Button _button;
-        private RectTransform _reveal;
+        private UICracks _cracks;
         private UIBounce _bounce;
         private Action _onConfirm;
         private Ticker _ticker;
@@ -76,7 +72,7 @@ namespace SlimecowCore
             states.pressedColor = states.normalColor; // no press darkening: the cracks are the feedback (Mistress)
             hold._button.colors = states;
 
-            hold._reveal = AddCracks(image, width, height);
+            hold._cracks = UICracks.AddTo(image, onHover: false); // driven by the hold
             UICapsuleButton.AddLabel(image, text, height, UILabel.TextOnDark);
             hold._bounce = UIBounce.AddTo(image.gameObject);
             hold._bounce.Lift = true;
@@ -85,48 +81,6 @@ namespace SlimecowCore
             hold._ticker.Owner = hold;
             hold._ticker.enabled = false; // per frame only while held
             return hold;
-        }
-
-        // Cracks over the button (under its text), clipped to its capsule shape by a stencil mask, inside a centred clip
-        // whose width is the progress (so they spread from the centre). Returns that clip. Without the art: no cracks.
-        private static RectTransform AddCracks(Image button, float width, float height)
-        {
-            var mask = UISpriteImage.Add(button.transform, "Crack Mask", UISpriteLibrary.Capsule, Color.white,
-                                         button.pixelsPerUnitMultiplier);
-            UIStretch.Fill(mask.rectTransform);
-            mask.raycastTarget = false;
-            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-
-            var reveal = (RectTransform)new GameObject("Crack Reveal", typeof(RectTransform)).transform;
-            reveal.SetParent(mask.transform, false);
-            reveal.anchorMin = new Vector2(0.5f, 0f);
-            reveal.anchorMax = new Vector2(0.5f, 1f);
-            reveal.sizeDelta = Vector2.zero;
-            reveal.gameObject.AddComponent<RectMask2D>();
-
-            var sprite = UISpriteLibrary.Get(UISpriteLibrary.OverlayBoomCracks);
-            if (sprite == null) return reveal; // logged by the library: the button still works, without cracks
-            sprite.texture.wrapMode = TextureWrapMode.Repeat; // tiled past one texture
-            CrackLayer(reveal, sprite, "Crack Shadow", CrackShadowColor, width, height, CrackShadowOffset);
-            CrackLayer(reveal, sprite, "Cracks", CrackColor, width, height, Vector2.zero);
-            return reveal;
-        }
-
-        // One tiled crack layer covering the whole button, centred on it (the reveal only shows its middle part).
-        private static void CrackLayer(Transform parent, Sprite sprite, string name, Color tint, float width, float height,
-                                       Vector2 offset)
-        {
-            var image = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
-            image.transform.SetParent(parent, false);
-            image.sprite = sprite;
-            image.type = Image.Type.Tiled;
-            image.pixelsPerUnitMultiplier = CrackTileScale;
-            image.color = tint;
-            image.raycastTarget = false;
-            var rect = image.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(width, height);
-            rect.anchoredPosition = offset;
         }
 
         public void OnPointerDown(PointerEventData e)
@@ -158,14 +112,13 @@ namespace SlimecowCore
         {
             _held = false;
             _progress = 0f;
-            if (_reveal != null) Show();
+            if (_cracks != null) Show();
             if (_ticker != null) _ticker.enabled = false;
         }
 
         private void Show()
         {
-            float width = ((RectTransform)transform).rect.width;
-            _reveal.sizeDelta = new Vector2(width * _progress, 0f);
+            _cracks.SetReveal(_progress);
             float angle = _progress > 0f ? Mathf.Sin(Time.unscaledTime * ShakeSpeed) * ShakeDegrees * _progress : 0f;
             transform.localRotation = Quaternion.Euler(0f, 0f, angle);
         }

@@ -35,6 +35,8 @@ namespace SlimecowCore
         // Text (English for now; Features/Localization later).
         private const string Title = "Options"; // matches the button that opens it
         private const string GeneralCategory = "General"; // subtab name for settings without a category
+        private const string ResetOptionsText = "Reset Options"; // the options only (Mistress), not achievements
+        private const float ResetWidth = 300f;
 
         private readonly List<SettingsGroup> _groups = new List<SettingsGroup>();
         private readonly List<UITabButton> _tabs = new List<UITabButton>();
@@ -56,13 +58,14 @@ namespace SlimecowCore
         private bool Build(UIMenuLayer layer)
         {
             PullGameValues(); // [CHANGED] 2026-11-29: the game's pages show its current options
-            var window = UIWindow.Add(layer.Content, Title, WindowSize, layer.Close, footer: false);
+            var window = UIWindow.Add(layer.Content, Title, WindowSize, layer.Close, footer: true);
             _windowColor = window.Color;
             _rows = new UISettingRows(_windowColor);
             layer.Closed += OnClosed;
 
             BuildTabs(window.Content);
             BuildPanel(window.Content);
+            BuildFooter(window.Footer);
             if (_groups.Count > 0) SelectTab(0, playPage: false); // the window's entrance pops the first page in
             else Main.Log.Warn("UISettingsMenu: no settings to show.");
             UIBounce.AddIntroOnly(window.Root.gameObject);
@@ -87,6 +90,24 @@ namespace SlimecowCore
         {
             foreach (var group in SettingsRegistry.Groups)
                 if (group.IsGameBacked) group.PullFromGame(false);
+        }
+
+        // [CHANGED] 2026-11-29 (slice 3c): the footer, bottom right: Reset Options as a hold button (the options half of
+        // the game's "Reset Options & Achievements", Mistress). Open rows follow the reset (the pages re-read the game).
+        // [SOURCE] OptionsUI.ResetProfile / AutoSaveDirector.ResetProfile decompiles (vanilla asks with a dialog).
+        private static void BuildFooter(RectTransform footer)
+        {
+            var reset = UIHoldButton.Add(footer, ResetOptionsText, ResetWidth, ResetGameOptions);
+            var rect = (RectTransform)reset.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f); // shakes and pops around its centre (Mistress: it pivoted on its right end)
+            rect.anchoredPosition = new Vector2(-ResetWidth / 2f, 0f);
+        }
+
+        private static void ResetGameOptions()
+        {
+            VanillaOptions.ResetGameOptions();
+            Main.Log.Debug("UISettingsMenu: the game's options were reset to its defaults.");
         }
 
         // ---- Left: main tabs ----------------------------------------------------------------------------------------

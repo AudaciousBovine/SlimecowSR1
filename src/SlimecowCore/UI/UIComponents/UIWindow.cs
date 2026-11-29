@@ -117,6 +117,7 @@ namespace SlimecowCore
             var rect = key.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
             rect.anchoredPosition = new Vector2(-CloseKeyInset, -CloseKeyInset);
+            UICracks.AddTo(key, onHover: true); // [CHANGED] 2026-11-29 (Mistress): Boom's cracks spread in on hover
         }
     }
 }

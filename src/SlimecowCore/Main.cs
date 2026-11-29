@@ -25,6 +25,7 @@ namespace SlimecowCore
             Log.Debug($"Loaded {CoreSettings.Group.All.Count} settings from {CoreSettings.Group.FilePath}.");
             ColorPresetLibrary.Load(); // [CHANGED] 2026-11-29: the player's colour presets
             MainSettings.Init();       // [CHANGED] 2026-11-29: the game's options page (Settings window)
+            GameplaySettings.Init();   // [CHANGED] 2026-11-29: the game's interface / camera page
         }
 
         public override void Load()
@@ -33,6 +34,7 @@ namespace SlimecowCore
             // earliest point with GameContext (it holds the loading picture's template). TitleSequence also replays it
             // on every return to the main menu (Mistress, 2026-11-26).
             TitleSequence.Start();
+            GameplaySettings.ReadRanges();     // [CHANGED] 2026-11-29: slider ranges from the game's Options window
             UILoadingScreen.HookGameScreens(); // [CHANGED] 2026-11-27: the game's own loading screens (Continue, Load) show ours
         }
 

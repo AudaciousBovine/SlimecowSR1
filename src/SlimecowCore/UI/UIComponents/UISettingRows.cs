@@ -54,6 +54,7 @@ namespace SlimecowCore
         {
             if (setting is ActionSetting action) return ActionRow(page, action);
             var card = UISlotCard.Add(page, _windowColor);
+            UITooltip.AddTo(card.gameObject, setting.Description); // [CHANGED] 2026-11-29: whole-row hover (Mistress)
             var line = NewLine(card.transform);
             var label = UILabel.Add(line, setting.Label, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
             label.enableWordWrapping = true; // long labels wrap instead of pushing the control out
@@ -259,6 +260,7 @@ namespace SlimecowCore
         {
             var button = UICapsuleButton.Add(page, setting.Label, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
                                              Vector2.zero, setting.Invoke); // width from the page, button height
+            UITooltip.AddTo(button.gameObject, setting.Description);
             return button.gameObject;
         }
 

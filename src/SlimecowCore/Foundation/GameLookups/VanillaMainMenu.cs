@@ -17,6 +17,8 @@ namespace SlimecowCore
         private const string LanguageRowName = "LanguageRow"; // UI dump: standardModePanel/LanguageRow
         private const string ModsButtonName = "ModsButton";   // [CHANGED] added to the column by SRML (UI dump)
         private const string OptionsButtonName = "OptionsButton"; // [CHANGED] 2026-11-27 (UI dump; old MenuButtons)
+        private const string AboutButtonName = "AboutButton";        // [CHANGED] 2026-11-29 (old MenuButtons)
+        private const string DlcButtonName = "Manage DLC Button";    // [CHANGED] 2026-11-29 (old MenuButtons)
 
         /// <summary>The game's MainMenuUI. Null if the main menu scene isn't loaded.</summary>
         public static MainMenuUI Menu()
@@ -59,6 +61,19 @@ namespace SlimecowCore
             var column = ButtonColumn();
             var options = column != null ? column.Find(OptionsButtonName) : null;
             return options != null ? options.GetComponent<UnityEngine.UI.Button>() : null;
+        }
+
+        /// <summary>[CHANGED] 2026-11-29: the game's About button in the column. Null if not found.</summary>
+        public static GameObject AboutButton() => ColumnChild(AboutButtonName);
+
+        /// <summary>[CHANGED] 2026-11-29: the game's Manage DLC button in the column. Null if not found.</summary>
+        public static GameObject ManageDlcButton() => ColumnChild(DlcButtonName);
+
+        private static GameObject ColumnChild(string name)
+        {
+            var column = ButtonColumn();
+            var child = column != null ? column.Find(name) : null;
+            return child != null ? child.gameObject : null;
         }
 
         /// <summary>The column holding the main menu buttons. Null if not found.</summary>

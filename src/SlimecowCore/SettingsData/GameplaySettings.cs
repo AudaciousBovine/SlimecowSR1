@@ -36,49 +36,49 @@ namespace SlimecowCore
 
         // ---- Interface ----------------------------------------------------------------------------------------------
 
-        internal static readonly BoolSetting MinimalHud = Group.Bool("minimalHud", false, "Minimal HUD", null, Interface)
+        internal static readonly BoolSetting MinimalHud = Group.Bool("minimalHud", false, "Minimal HUD", "Shows less of the interface while you play.", Interface)
             .WithLabelKey("l.minimal_hud").InSection(Hud)
             .Bind(() => Options.GetShowMinimalHUD(), v => Options.SetShowMinimalHUD(v));
 
-        internal static readonly EnumSetting<OptionsDirector.EnabledTutorials> Tutorials = Group.Enum("tutorials", OptionsDirector.EnabledTutorials.ALL, "Tutorials", null, Interface)
+        internal static readonly EnumSetting<OptionsDirector.EnabledTutorials> Tutorials = Group.Enum("tutorials", OptionsDirector.EnabledTutorials.ALL, "Tutorials", "Which tutorial pop-ups the game shows.", Interface)
             .WithOptionKeys("l.tutorials.").WithLabelKey("l.tutorials").InSection(Hud)
             .Bind(() => Options.enabledTutorials, v => Options.enabledTutorials = v);
 
         // ---- Camera: view -------------------------------------------------------------------------------------------
 
-        internal static readonly FloatSetting Fov = Group.Float("fov", 75f, FovMin, FovMax, 1f, "Field of View", null, Camera)
+        internal static readonly FloatSetting Fov = Group.Float("fov", 75f, FovMin, FovMax, 1f, "Field of View", "How wide your view is. Wider shows more around you.", Camera)
             .WithLabelKey("l.fov").InSection(View)
             .Bind(() => Options.GetFOV(), v => Options.SetFOV(v));
 
-        internal static readonly BoolSetting DisableCameraBob = Group.Bool("disableCameraBob", true, "Disable Camera Bob", null, Camera)
+        internal static readonly BoolSetting DisableCameraBob = Group.Bool("disableCameraBob", true, "Disable Camera Bob", "Stops the camera from bobbing as you walk and run.", Camera)
             .WithLabelKey("l.disable_camera_bob").InSection(View)
             .Bind(() => Options.disableCameraBob, v => Options.disableCameraBob = v);
 
         // ---- Camera: mouse ------------------------------------------------------------------------------------------
 
-        internal static readonly FloatSetting MouseSensitivity = Group.Float("mouseSensitivity", 0f, SensitivityMin, SensitivityMax, SensitivityStep, "Sensitivity", null, Camera)
+        internal static readonly FloatSetting MouseSensitivity = Group.Float("mouseSensitivity", 0f, SensitivityMin, SensitivityMax, SensitivityStep, "Sensitivity", "How fast the camera turns with the mouse.", Camera)
             .WithLabelKey("l.sensitivity").InSection(Mouse)
             .Bind(() => Input.MouseLookSensitivity, SetMouseSensitivity);
 
-        internal static readonly BoolSetting DisableMouseSmooth = Group.Bool("disableMouseLookSmooth", false, "Disable Mouse Look Smoothing", null, Camera)
+        internal static readonly BoolSetting DisableMouseSmooth = Group.Bool("disableMouseLookSmooth", false, "Disable Mouse Look Smoothing", "Turns the camera exactly with the mouse, without smoothing.", Camera)
             .WithLabelKey("l.disable_mouse_look_smooth").InSection(Mouse)
             .Bind(() => Input.GetDisableMouseLookSmooth(), v => Input.SetDisableMouseLookSmooth(v));
 
-        internal static readonly BoolSetting InvertMouseY = Group.Bool("invertMouseLookY", false, "Invert Mouse Look Y Axis", null, Camera)
+        internal static readonly BoolSetting InvertMouseY = Group.Bool("invertMouseLookY", false, "Invert Mouse Look Y Axis", "Moving the mouse up looks down.", Camera)
             .WithLabelKey("l.invert_mouse_look_y").InSection(Mouse)
             .Bind(() => Input.GetInvertMouseLookY(), v => Input.SetInvertMouseLookY(v));
 
         // ---- Camera: gamepad ----------------------------------------------------------------------------------------
 
-        internal static readonly BoolSetting InvertGamepadY = Group.Bool("invertGamepadLookY", false, "Invert Gamepad Look Y Axis", null, Camera)
+        internal static readonly BoolSetting InvertGamepadY = Group.Bool("invertGamepadLookY", false, "Invert Gamepad Look Y Axis", "Pushing the stick up looks down.", Camera)
             .WithLabelKey("l.invert_gamepad_look_y").InSection(Gamepad)
             .Bind(() => Input.GetInvertGamepadLookY(), v => Input.SetInvertGamepadLookY(v));
 
-        internal static readonly FloatSetting GamepadSensitivityX = Group.Float("gamepadLookSensitivityX", 0f, SensitivityMin, SensitivityMax, SensitivityStep, "X Look Sensitivity", null, Camera)
+        internal static readonly FloatSetting GamepadSensitivityX = Group.Float("gamepadLookSensitivityX", 0f, SensitivityMin, SensitivityMax, SensitivityStep, "X Look Sensitivity", "How fast the camera turns left and right with the stick.", Camera)
             .WithLabelKey("l.x_look_sensitivity").InSection(Gamepad)
             .Bind(() => Input.GamepadLookSensitivityX, SetGamepadSensitivityX);
 
-        internal static readonly FloatSetting GamepadSensitivityY = Group.Float("gamepadLookSensitivityY", -0.2f, SensitivityMin, SensitivityMax, SensitivityStep, "Y Look Sensitivity", null, Camera)
+        internal static readonly FloatSetting GamepadSensitivityY = Group.Float("gamepadLookSensitivityY", -0.2f, SensitivityMin, SensitivityMax, SensitivityStep, "Y Look Sensitivity", "How fast the camera turns up and down with the stick.", Camera)
             .WithLabelKey("l.y_look_sensitivity").InSection(Gamepad)
             .Bind(() => Input.GamepadLookSensitivityY, SetGamepadSensitivityY);
 

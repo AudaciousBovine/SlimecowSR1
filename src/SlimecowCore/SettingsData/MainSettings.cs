@@ -36,15 +36,16 @@ namespace SlimecowCore
 
         private static OptionsDirector Options => SRSingleton<GameContext>.Instance.OptionsDirector;
 
+        // [CHANGED] 2026-11-29 (Mistress): descriptions (tooltips) for the game's options, written by Claude.
         // ---- General ------------------------------------------------------------------------------------------------
         // No Language row (Mistress): the language selector is the one place to pick it.
 
         // [CHANGED] 2026-11-29 (slice 3d-1): back. Main menu buttons moved here (Mistress); labels are the game's own.
         internal static readonly ActionSetting ManageDlc = Group.Action("manageDlc",
-            UISettingsMenu.OpenManageDlc, "Manage DLC", null, General).WithLabelKey("b.dlc");
+            UISettingsMenu.OpenManageDlc, "Manage DLC", "Opens the game's Manage DLC window. Options comes back when you close it.", General).WithLabelKey("b.dlc");
 
         internal static readonly ActionSetting About = Group.Action("about",
-            UISettingsMenu.OpenAbout, "About", null, General).WithLabelKey("b.about");
+            UISettingsMenu.OpenAbout, "About", "Opens the game's About window (the credits). Options comes back when you close it.", General).WithLabelKey("b.about");
 
         // Own shorter label (Mistress), so not the game's translation.
         internal static readonly BoolSetting BufferForGif = Group.Bool("bufferForGif", true, "Buffer Video",
@@ -67,63 +68,63 @@ namespace SlimecowCore
                 "Switches to the chosen resolution and fullscreen setting, then asks whether to keep it.", Video)
             .WithLabelKey("b.apply").InSection(Display);
 
-        internal static readonly BoolSetting Vsync = Group.Bool("vsync", true, "Enable VSync", null, Video)
+        internal static readonly BoolSetting Vsync = Group.Bool("vsync", true, "Enable VSync", "Matches the frame rate to your screen's refresh rate, so the picture doesn't tear. Can add a little input delay.", Video)
             .WithLabelKey("l.enable_vsync").InSection(Display)
             .Bind(() => Options.enableVsync, v => Options.SetVsync(v));
 
         // Quality defaults: the Level.DEFAULT row of SRQualitySettings.
 
-        internal static readonly EnumSetting<Level> OverallQuality = Group.Enum("quality", Level.DEFAULT, "Master Graphics Quality", null, Video)
+        internal static readonly EnumSetting<Level> OverallQuality = Group.Enum("quality", Level.DEFAULT, "Master Graphics Quality", "Sets every quality option below at once.", Video)
             .WithOptionKeys("l.quality_").WithLabelKey("l.quality").InSection(Quality)
             .Bind(() => SRQualitySettings.CurrentLevel, v => SRQualitySettings.CurrentLevel = v);
 
-        internal static readonly EnumSetting<SRQualitySettings.LightingLevel> Lighting = Group.Enum("lighting", SRQualitySettings.LightingLevel.HIGH, "Lighting", null, Video)
+        internal static readonly EnumSetting<SRQualitySettings.LightingLevel> Lighting = Group.Enum("lighting", SRQualitySettings.LightingLevel.HIGH, "Lighting", "How detailed lights and their effects are.", Video)
             .WithOptionKeys("l.lighting_").WithLabelKey("l.lighting").InSection(Quality)
             .Bind(() => SRQualitySettings.Lighting, v => SRQualitySettings.Lighting = v);
 
-        internal static readonly EnumSetting<SRQualitySettings.ShadowsLevel> Shadows = Group.Enum("shadows", SRQualitySettings.ShadowsLevel.MEDIUM, "Shadows", null, Video)
+        internal static readonly EnumSetting<SRQualitySettings.ShadowsLevel> Shadows = Group.Enum("shadows", SRQualitySettings.ShadowsLevel.MEDIUM, "Shadows", "How sharp shadows are and how far away they're drawn.", Video)
             .WithOptionKeys("l.shadows_").WithLabelKey("l.shadows").InSection(Quality)
             .Bind(() => SRQualitySettings.Shadows, v => SRQualitySettings.Shadows = v);
 
-        internal static readonly EnumSetting<SRQualitySettings.TextureLevel> Textures = Group.Enum("textures", SRQualitySettings.TextureLevel.MEDIUM, "Textures", null, Video)
+        internal static readonly EnumSetting<SRQualitySettings.TextureLevel> Textures = Group.Enum("textures", SRQualitySettings.TextureLevel.MEDIUM, "Textures", "The resolution of surfaces. Lower saves video memory.", Video)
             .WithOptionKeys("l.textures_").WithLabelKey("l.textures").InSection(Quality)
             .Bind(() => SRQualitySettings.Textures, v => SRQualitySettings.Textures = v);
 
-        internal static readonly EnumSetting<SRQualitySettings.ParticlesLevel> Particles = Group.Enum("particles", SRQualitySettings.ParticlesLevel.MEDIUM, "Particles", null, Video)
+        internal static readonly EnumSetting<SRQualitySettings.ParticlesLevel> Particles = Group.Enum("particles", SRQualitySettings.ParticlesLevel.MEDIUM, "Particles", "How many particles effects use (splats, sparkles, smoke).", Video)
             .WithOptionKeys("l.particles_").WithLabelKey("l.particles").InSection(Quality)
             .Bind(() => SRQualitySettings.Particles, v => SRQualitySettings.Particles = v);
 
-        internal static readonly EnumSetting<SRQualitySettings.ModelDetailLevel> ModelDetail = Group.Enum("modelDetail", SRQualitySettings.ModelDetailLevel.MEDIUM, "Model Quality", null, Video)
+        internal static readonly EnumSetting<SRQualitySettings.ModelDetailLevel> ModelDetail = Group.Enum("modelDetail", SRQualitySettings.ModelDetailLevel.MEDIUM, "Model Quality", "How detailed slimes, plants and other models are, especially at a distance.", Video)
             .WithOptionKeys("l.model_detail_").WithLabelKey("l.model_detail").InSection(Quality)
             .Bind(() => SRQualitySettings.ModelDetail, v => SRQualitySettings.ModelDetail = v);
 
-        internal static readonly EnumSetting<SRQualitySettings.WaterDetailLevel> WaterDetail = Group.Enum("waterDetail", SRQualitySettings.WaterDetailLevel.MEDIUM, "Shader Quality", null, Video)
+        internal static readonly EnumSetting<SRQualitySettings.WaterDetailLevel> WaterDetail = Group.Enum("waterDetail", SRQualitySettings.WaterDetailLevel.MEDIUM, "Shader Quality", "How detailed water and other special surfaces look.", Video)
             .WithOptionKeys("l.water_detail_").WithLabelKey("l.water_detail").InSection(Quality)
             .Bind(() => SRQualitySettings.WaterDetail, v => SRQualitySettings.WaterDetail = v);
 
-        internal static readonly EnumSetting<SRQualitySettings.AntialiasingMode> Antialiasing = Group.Enum("antialiasing", SRQualitySettings.AntialiasingMode.NONE, "Antialiasing", null, Video)
+        internal static readonly EnumSetting<SRQualitySettings.AntialiasingMode> Antialiasing = Group.Enum("antialiasing", SRQualitySettings.AntialiasingMode.NONE, "Antialiasing", "Smooths jagged edges. Higher settings cost more performance.", Video)
             .WithOptionKeys("l.antialiasing_").WithLabelKey("l.antialiasing").InSection(Quality)
             .Bind(() => SRQualitySettings.Antialiasing, v => SRQualitySettings.Antialiasing = v);
 
-        internal static readonly BoolSetting AmbientOcclusion = Group.Bool("ambientOcclusion", false, "Ambient Occlusion", null, Video)
+        internal static readonly BoolSetting AmbientOcclusion = Group.Bool("ambientOcclusion", false, "Ambient Occlusion", "Soft shadows where surfaces meet, for more depth. Costs some performance.", Video)
             .WithLabelKey("l.ambient_occlusion").InSection(Quality)
             .Bind(() => SRQualitySettings.AmbientOcclusion, v => SRQualitySettings.AmbientOcclusion = v);
 
-        internal static readonly BoolSetting Bloom = Group.Bool("bloom", true, "Bloom", null, Video)
+        internal static readonly BoolSetting Bloom = Group.Bool("bloom", true, "Bloom", "A soft glow around bright lights.", Video)
             .WithLabelKey("l.bloom").InSection(Quality)
             .Bind(() => SRQualitySettings.Bloom, v => SRQualitySettings.Bloom = v);
 
         // ---- Audio (0–100 %, the game stores 0–1) -------------------------------------------------------------------
 
-        internal static readonly IntSetting MasterVolume = Group.Int("masterVolume", 80, 0, 100, "Master", null, Audio)
+        internal static readonly IntSetting MasterVolume = Group.Int("masterVolume", 80, 0, 100, "Master", "The volume of everything.", Audio)
             .WithLabelKey("l.master").InSection(Volume)
             .Bind(() => ToPercent(MasterBusOrNull()), v => SetVolume(MasterBusOrNull(), v));
 
-        internal static readonly IntSetting MusicVolume = Group.Int("musicVolume", 50, 0, 100, "Music", null, Audio)
+        internal static readonly IntSetting MusicVolume = Group.Int("musicVolume", 50, 0, 100, "Music", "The volume of the music.", Audio)
             .WithLabelKey("l.music").InSection(Volume)
             .Bind(() => ToPercent(ChildBus(MusicBus)), v => SetVolume(ChildBus(MusicBus), v));
 
-        internal static readonly IntSetting SfxVolume = Group.Int("sfxVolume", 90, 0, 100, "Effects", null, Audio)
+        internal static readonly IntSetting SfxVolume = Group.Int("sfxVolume", 90, 0, 100, "Effects", "The volume of sound effects.", Audio)
             .WithLabelKey("l.sfx").InSection(Volume)
             .Bind(() => ToPercent(ChildBus(SfxBus)), v => SetVolume(ChildBus(SfxBus), v));
 

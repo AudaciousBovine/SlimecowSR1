@@ -56,6 +56,7 @@ namespace SlimecowCore
 
         private static void Style(Transform column)
         {
+            HideMovedButtons();
             int styled = 0;
             foreach (Transform child in column)
             {
@@ -72,6 +73,20 @@ namespace SlimecowCore
             _stagger = UIStagger.AddTo(column.gameObject);
             _stagger.Hide(); // each button waits in its intro start state
             if (_pendingDelay >= 0f) PlayEntrance(_pendingDelay); // the entrance was asked for already
+        }
+
+        // [CHANGED] 2026-11-29 (Mistress): About and Manage DLC are in Options → Main Settings → General now, so their
+        // main menu buttons are hidden (on every menu load: the scene brings them back).
+        private static void HideMovedButtons()
+        {
+            Hide(VanillaMainMenu.AboutButton(), "About");
+            Hide(VanillaMainMenu.ManageDlcButton(), "Manage DLC");
+        }
+
+        private static void Hide(GameObject button, string what)
+        {
+            if (button == null) { Main.Log.Warn($"TitleButtons: the {what} button wasn't found; left as is."); return; }
+            button.SetActive(false);
         }
 
         // [CHANGED] 2026-11-26: SRML's Mods button opens our Mods menu (a layer over the main menu) instead of SRML's.

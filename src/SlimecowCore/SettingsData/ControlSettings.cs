@@ -42,6 +42,8 @@ namespace SlimecowCore
         internal const string Slots = "Slots";
         internal const string Shortcuts = "Shortcuts";
         internal const string OtherMods = "Other Mods";
+        // [CHANGED] 2026-11-29: the tooltip of every key row (Mistress: descriptions for the game's options).
+        private const string KeysDescription = "Click a slot, then press a key or mouse button. Right-click clears it; Esc cancels.";
         private const string ModdedKeyPrefix = "key."; // SRML's label key for a modded action: "key." + lower-case name
 
         static ControlSettings() { } // see CLAUDE.md lessons (field initialisers use Main.Log)
@@ -78,7 +80,7 @@ namespace SlimecowCore
 
         // ---- Movement ---------------------------------------------------------------------------------------------
 
-        internal static readonly BoolSetting SprintHold = Group.Bool("sprintHold", false, "Hold to Sprint", null, Movement)
+        internal static readonly BoolSetting SprintHold = Group.Bool("sprintHold", false, "Hold to Sprint", "On: hold the run key to sprint. Off: press it once to start and again to stop.", Movement)
             .InSection(Behavior) // [CHANGED] header (Mistress); Survival's Hold to Crouch joins it
             .WithLabelKey("l.sprint_hold")
             .Bind(() => Options.sprintHold, v => Options.sprintHold = v);
@@ -132,11 +134,11 @@ namespace SlimecowCore
 
         // A vanilla action, labelled like the game's controls menu ("key.<id>").
         private static KeyBindSetting GameKey(string id, string fallback, string subtab, string section, Func<PlayerAction> action) =>
-            Group.KeyBind("key_" + id, action, fallback, null, subtab).WithLabelKey("key." + id).InSection(section);
+            Group.KeyBind("key_" + id, action, fallback, KeysDescription, subtab).WithLabelKey("key." + id).InSection(section);
 
         // An SRML-registered action, labelled the way SRML labels it ("key." + its lower-case name). Menu → Navigation.
         private static KeyBindSetting ModdedKey(string actionName, string fallback, string subtab, Func<PlayerAction> action) =>
-            Group.KeyBind("key_" + actionName, action, fallback, null, subtab)
+            Group.KeyBind("key_" + actionName, action, fallback, KeysDescription, subtab)
                  .WithLabelKey(ModdedKeyPrefix + actionName.ToLowerInvariant()).InSection(Navigation);
 
         private static readonly HashSet<string> _otherModKeys = new HashSet<string>();
@@ -156,7 +158,7 @@ namespace SlimecowCore
                 if (!BindingRegistry.IsModdedAction(action) || shown.Contains(action.Name)) continue;
                 if (!_otherModKeys.Add(action.Name)) continue;
                 var captured = action;
-                var row = new KeyBindSetting("mod_" + action.Name, () => captured, action.Name, null, Other)
+                var row = new KeyBindSetting("mod_" + action.Name, () => captured, action.Name, KeysDescription, Other)
                     .WithLabelKey(ModdedKeyPrefix + action.Name.ToLowerInvariant()).InSection(OtherMods);
                 Group.AddBefore(row, DisableGamepad);
                 added++;

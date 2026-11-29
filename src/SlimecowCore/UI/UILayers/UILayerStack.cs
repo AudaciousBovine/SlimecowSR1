@@ -130,13 +130,22 @@ namespace SlimecowCore
         }
 
         /// <summary>Per frame while a layer is open: Esc closes the top layer, a press brings its layer to the front.</summary>
+        // [CHANGED] 2026-11-29 (slice 4a): Menu Back closes the top layer too (Mistress's menu keys), and neither key
+        // does while the player types (Esc leaving a text box shouldn't also close its window). The key is re-armed
+        // whenever the watcher starts, ignoring one already held (the key that opened a menu mustn't close it).
         private sealed class Watcher : MonoBehaviour
         {
+            private MenuKey _back;
+
+            private void OnEnable() => _back = new MenuKey(MenuKeyLibrary.Back, ignoreHeld: true);
+
             private void Update()
             {
                 try
                 {
-                    if (SRInput.PauseActions != null && SRInput.PauseActions.cancel.WasPressed) { Close(Top); return; }
+                    bool back = _back != null && _back.WasPressed(); // read every frame: it tracks the previous one
+                    bool cancel = SRInput.PauseActions != null && SRInput.PauseActions.cancel.WasPressed;
+                    if ((back || cancel) && !MenuKeyLibrary.TypingInTextField()) { Close(Top); return; }
                     if (Layers.Count < 2 || !Input.GetMouseButtonDown(0)) return;
                     var layer = LayerUnderPointer();
                     if (layer != null) BringToFront(layer);

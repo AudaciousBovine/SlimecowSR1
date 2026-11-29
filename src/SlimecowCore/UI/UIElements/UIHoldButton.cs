@@ -1,4 +1,6 @@
 using System;
+using InControl;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -15,7 +17,8 @@ namespace SlimecowCore
     // a bigger pop (Mistress). Used by the colour picker's Delete; Reset Options later.
     // [CHANGED] 2026-11-29: the cracks moved to the shared UICracks behaviour (the Esc keycap uses them too).
     // [SOURCE] Our old KitHoldButton; UICracks; the common "hold to confirm" pattern; UICapsuleButton for shape and text.
-    // [PERFORMANCE] A small Ticker runs per frame only while held (one reveal width and a rotation); off otherwise. The
+    // [PERFORMANCE] A small Ticker runs per frame only while held (one reveal width and a rotation); with a key, also
+    //               while shown (one key read per frame). The
     //               button itself stays enabled: Unity sends pointer events only to enabled components (switching it
     //               off made Delete deaf, 2026-11-29). Cracks: UICracks (two tiled images and a mask).
 
@@ -28,13 +31,16 @@ namespace SlimecowCore
         private const float ShakeSpeed = 60f;
         private const float PopStrength = -15f;  // a UIBounce jiggle that grows first (Mistress: big, bombastic; was 5)
         private const float PopWobble = 0.1f;    // squash-and-stretch on the pop (the title logo uses 0.05)
+        private const float KeycapInset = 18f;   // the key's keycap from the left end (old)
 
         private Button _button;
         private UICracks _cracks;
         private UIBounce _bounce;
         private Action _onConfirm;
         private Ticker _ticker;
-        private bool _held;
+        private MenuKey _key;            // null: mouse only
+        private bool _pointerHeld;
+        private bool _waitForRelease;    // after confirming, until mouse and key are let go
         private float _progress;
 
         /// <summary>Whether it can be used (dimmed and ignoring the mouse when not).</summary>
@@ -50,10 +56,11 @@ namespace SlimecowCore
 
         /// <summary>
         /// Adds a hold button labelled <paramref name="text"/> under <paramref name="parent"/>, <paramref name="width"/>
-        /// wide and <see cref="UICapsuleButton.Height"/> tall (also its layout size). Holding it calls
-        /// <paramref name="onConfirm"/>. Not positioned. Never null.
+        /// wide and <see cref="UICapsuleButton.Height"/> tall (also its layout size). Holding it (or
+        /// <paramref name="key"/>, shown on a small keycap at its left; null = mouse only) calls
+        /// <paramref name="onConfirm"/>. The key is ignored while typing. Not positioned. Never null.
         /// </summary>
-        public static UIHoldButton Add(Transform parent, string text, float width, Action onConfirm)
+        public static UIHoldButton Add(Transform parent, string text, float width, Action onConfirm, PlayerAction key = null)
         {
             const float height = UICapsuleButton.Height;
             float corners = UICapsuleButton.Corners(height);
@@ -73,47 +80,84 @@ namespace SlimecowCore
             hold._button.colors = states;
 
             hold._cracks = UICracks.AddTo(image, onHover: false); // driven by the hold
-            UICapsuleButton.AddLabel(image, text, height, UILabel.TextOnDark);
+            var label = UICapsuleButton.AddLabel(image, text, height, UILabel.TextOnDark);
+            if (key != null) hold.AddKeycap(image, label, key);
             hold._bounce = UIBounce.AddTo(image.gameObject);
             hold._bounce.Lift = true;
             hold._bounce.Wobble = PopWobble;
             hold._ticker = image.gameObject.AddComponent<Ticker>();
             hold._ticker.Owner = hold;
-            hold._ticker.enabled = false; // per frame only while held
+            hold._ticker.enabled = hold._key != null; // per frame only while held; with a key, while shown (OnEnable)
             return hold;
+        }
+
+        // [CHANGED] 2026-11-29 (slice 4a): the key is back. A small darker-Boom keycap at the left shows it, the text
+        // moves after it (left-aligned). Its name is read when built.
+        private void AddKeycap(Image button, TextMeshProUGUI label, PlayerAction key)
+        {
+            _key = new MenuKey(key, ignoreHeld: true);
+            var boom = ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime);
+            var cap = UIKeycap.Add(button.transform, MenuKeyLibrary.KeyName(key), UIColorShades.Pressed(boom),
+                                   UILabel.TextOnDark, small: true);
+            var rect = cap.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(KeycapInset, 0f);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            label.rectTransform.offsetMin = new Vector2(KeycapInset + rect.sizeDelta.x + UIBubbleButton.IconTextGap,
+                                                        label.rectTransform.offsetMin.y);
+        }
+
+        // With a key the hold is checked every frame while shown (the key can start it); without, only while pressed.
+        private void OnEnable() { if (_key != null && _ticker != null) _ticker.enabled = true; }
+
+        private void OnDisable()
+        {
+            _pointerHeld = false;
+            _waitForRelease = false;
+            ResetHold();
         }
 
         public void OnPointerDown(PointerEventData e)
         {
             if (!_button.interactable || e.button != PointerEventData.InputButton.Left) return;
-            _held = true;
+            _pointerHeld = true;
             _ticker.enabled = true;
         }
 
-        public void OnPointerUp(PointerEventData e) => ResetHold();
-        public void OnPointerExit(PointerEventData e) => ResetHold();
+        public void OnPointerUp(PointerEventData e) => _pointerHeld = false;
+        public void OnPointerExit(PointerEventData e) => _pointerHeld = false;
 
-        // One frame of holding (called by the Ticker).
+        // One frame (called by the Ticker): mouse or key held → the cracks grow; let go → back to rest.
         private void Tick()
         {
-            if (!_held) { ResetHold(); return; }
+            bool keyHeld = _key != null && _key.IsHeld && !MenuKeyLibrary.TypingInTextField();
+            if (_waitForRelease)
+            {
+                if (!_pointerHeld && !keyHeld) _waitForRelease = false;
+                return;
+            }
+            if (!(_pointerHeld || keyHeld) || !_button.interactable) { ResetHold(); return; }
+
             _progress = Mathf.Min(1f, _progress + Time.unscaledDeltaTime / HoldSeconds);
             Show();
             if (_progress < 1f) return;
 
             ResetHold();
+            _waitForRelease = true; // one confirm per hold
             _bounce.Jiggle(PopStrength);
             try { _onConfirm?.Invoke(); }
             catch (Exception ex) { Main.Log.Error("UIHoldButton: the action failed: " + ex); }
         }
 
-        // Back to rest: no cracks, no shake, the Ticker off.
+        // Back to rest: no cracks, no shake; the Ticker off unless a key keeps watch (or a release is awaited).
         private void ResetHold()
         {
-            _held = false;
-            _progress = 0f;
-            if (_cracks != null) Show();
-            if (_ticker != null) _ticker.enabled = false;
+            if (_progress > 0f || transform.localRotation != Quaternion.identity)
+            {
+                _progress = 0f;
+                if (_cracks != null) Show();
+            }
+            if (_ticker != null && _key == null && !_waitForRelease && !_pointerHeld) _ticker.enabled = false;
         }
 
         private void Show()
@@ -123,7 +167,7 @@ namespace SlimecowCore
             transform.localRotation = Quaternion.Euler(0f, 0f, angle);
         }
 
-        // Runs the hold per frame; enabled only while held.
+        // Runs the hold per frame; enabled only while held (or, with a key, while shown).
         private sealed class Ticker : MonoBehaviour
         {
             internal UIHoldButton Owner;

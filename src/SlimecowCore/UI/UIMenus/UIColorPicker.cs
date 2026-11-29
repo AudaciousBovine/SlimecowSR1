@@ -141,7 +141,7 @@ namespace SlimecowCore
             var save = UICapsuleButton.Add(line, SaveText, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
                                            new Vector2(SaveWidth, 0f), SavePreset);
             save.GetComponent<LayoutElement>().minWidth = SaveWidth;
-            _delete = UIHoldButton.Add(line, DeleteText, DeleteWidth, DeleteSelected);
+            _delete = UIHoldButton.Add(line, DeleteText, DeleteWidth, DeleteSelected, MenuKeyLibrary.Delete);
         }
 
         // Saves the current colour under the typed name (empty = "Custom N") and selects it. A built-in's name is

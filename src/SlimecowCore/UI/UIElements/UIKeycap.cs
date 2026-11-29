@@ -21,6 +21,10 @@ namespace SlimecowCore
         public const float Height = 52f;
         /// <summary>Label size of a normal keycap.</summary>
         public const float FontSize = 20f;
+        /// <summary>[CHANGED] 2026-11-29: height of a small keycap (keys inside buttons; old 36).</summary>
+        public const float SmallHeight = 36f;
+        /// <summary>[CHANGED] 2026-11-29: label size of a small keycap (old 14).</summary>
+        public const float SmallFontSize = 14f;
         /// <summary>[CHANGED] Width of one key unit (Mistress, 2026-11-26: 48; was 45 from the art's shape).</summary>
         public const float UnitWidth = 48f;
         private const float TextPadding = 6f; // [CHANGED] all round on the key's face (Mistress, 2026-11-26: 6)
@@ -32,23 +36,26 @@ namespace SlimecowCore
         /// Adds a keycap labelled <paramref name="label"/> (e.g. "Esc") under <paramref name="parent"/>, in
         /// <paramref name="color"/> with <paramref name="textColor"/> text. <paramref name="widthUnits"/>: 1–3, or 0 to
         /// pick from the label. If <paramref name="onClick"/> is given it's a button with hover / press shades.
+        /// <paramref name="small"/>: the small size (keys inside buttons), everything scaled to <see cref="SmallHeight"/>.
         /// Not positioned. Returns its image (never null).
         /// </summary>
         public static Image Add(Transform parent, string label, Color color, Color textColor, Action onClick = null,
-                                int widthUnits = 0)
+                                int widthUnits = 0, bool small = false)
         {
-            var image = UISpriteImage.Add(parent, "Keycap " + label, UISpriteLibrary.Keycap, color, UIStyle.CornersKeycap);
+            float scale = small ? SmallHeight / Height : 1f;
+            var image = UISpriteImage.Add(parent, "Keycap " + label, UISpriteLibrary.Keycap, color, UIStyle.CornersKeycap / scale);
             int units = widthUnits > 0 ? Mathf.Clamp(widthUnits, 1, 3) : WidthFor(label);
-            image.rectTransform.sizeDelta = new Vector2(UnitWidth * units, Height);
+            image.rectTransform.sizeDelta = new Vector2(UnitWidth * units * scale, Height * scale);
 
-            var text = UILabel.Add(image.transform, label, FontSize, textColor, TextAlignmentOptions.Center);
+            var text = UILabel.Add(image.transform, label, small ? SmallFontSize : FontSize, textColor, TextAlignmentOptions.Center);
             text.fontStyle = FontStyles.Bold;
             var rect = text.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            float lip = LipPixels / UIStyle.CornersKeycap; // the lip on screen, scaled like the corners (~7)
-            rect.offsetMin = new Vector2(TextPadding, lip + TextPadding);
-            rect.offsetMax = new Vector2(-TextPadding, -TextPadding);
+            float lip = LipPixels / UIStyle.CornersKeycap * scale; // the lip on screen, scaled like the corners (~7)
+            float padding = TextPadding * scale;
+            rect.offsetMin = new Vector2(padding, lip + padding);
+            rect.offsetMax = new Vector2(-padding, -padding);
 
             if (onClick != null)
             {

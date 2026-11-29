@@ -55,6 +55,7 @@ namespace SlimecowCore
 
         private bool Build(UIMenuLayer layer)
         {
+            PullGameValues(); // [CHANGED] 2026-11-29: the game's pages show its current options
             var window = UIWindow.Add(layer.Content, Title, WindowSize, layer.Close, footer: false);
             _windowColor = window.Color;
             _rows = new UISettingRows(_windowColor);
@@ -77,6 +78,15 @@ namespace SlimecowCore
             _rows.Teardown();
             UIColorPicker.Close(); // [CHANGED] 2026-11-29: a picker left open would keep editing a closed row
             SettingsRegistry.SaveAll();
+            VanillaOptions.SaveIfChanged(); // [CHANGED] 2026-11-29: the game's own options, like its Options window on close
+        }
+
+        // [CHANGED] 2026-11-29: re-reads every game-backed page (the game may have changed them meanwhile, e.g. in game).
+        // [PERFORMANCE] One field / property read per bound setting, once per open.
+        private static void PullGameValues()
+        {
+            foreach (var group in SettingsRegistry.Groups)
+                if (group.IsGameBacked) group.PullFromGame(false);
         }
 
         // ---- Left: main tabs ----------------------------------------------------------------------------------------

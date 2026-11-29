@@ -24,6 +24,7 @@ namespace SlimecowCore
             CoreSettings.DebugLogging.Changed += on => Log.DebugEnabled = on; // lives for the session
             Log.Debug($"Loaded {CoreSettings.Group.All.Count} settings from {CoreSettings.Group.FilePath}.");
             ColorPresetLibrary.Load(); // [CHANGED] 2026-11-29: the player's colour presets
+            MainSettings.Init();       // [CHANGED] 2026-11-29: the game's options page (Settings window)
         }
 
         public override void Load()

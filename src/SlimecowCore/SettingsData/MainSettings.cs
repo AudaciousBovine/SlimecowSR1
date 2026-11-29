@@ -2,22 +2,27 @@ using System;
 using UnityEngine;
 using Level = SRQualitySettings.Level;
 
-namespace SlimecowCore.Settings
+namespace SlimecowCore
 {
-    // [CHANGED] The game's own options as Slimecow settings: the "Main Settings" main tab (General, Video, Audio).
-    // Each is bound to the game system vanilla's Options window uses, with vanilla's translated label and default.
-    // Subtab order = declaration order (Mistress: General first). Interface / camera options live in
-    // GameplaySettings, controls in ControlSettings.
+    // The game's own options as Slimecow settings: the "Main Settings" main tab (General, Video, Audio). Each is bound
+    // to the game system vanilla's Options window uses, with vanilla's translated label and default. Subtab order =
+    // declaration order (Mistress: General first). Interface / camera options live in GameplaySettings, controls in
+    // ControlSettings (later).
+    // [CHANGED] Restructure (2026-11-29, slice 3a): moved from Legacy/Settings, namespace SlimecowCore, the group from
+    // SettingsRegistry.ForGame. Left out until their pieces return (3d): the General buttons (Vanilla Options window,
+    // Manage DLC, About: they need Action rows and the game windows' openers) and Display's Resolution / Fullscreen /
+    // Apply (DisplayResolution + its keep / revert dialog). PrepareForWindow is gone: the Settings window re-reads
+    // every game-backed page when it opens.
     // [SOURCE] OptionsUI decompile (which system each control drives), defaults from OptionsDirector.ResetProfile /
     //          SetDefaultVolumes and SRQualitySettings (Level.DEFAULT row); label keys from the UI dump.
     // [PERFORMANCE] Values are read when the settings window opens and after a game setting changes; each read is a
-    //          field / property access (the audio buses are looked up once and cached).
+    //               field / property access (the audio buses are looked up once and cached).
 
     /// <summary>The game's options (General, Video, Audio), bound to the game.</summary>
     internal static class MainSettings
     {
-        internal const string Id = CoreSettings.MainTab;
-        private const string TabName = "Main Settings"; // [CHANGED] (Mistress)
+        internal const string Id = SettingsRegistry.MainTab;
+        private const string TabName = "Main Settings"; // Mistress
         private const string General = "General";
         private const string Video = "Video";
         private const string Audio = "Audio";
@@ -28,45 +33,19 @@ namespace SlimecowCore.Settings
 
         static MainSettings() { } // see CLAUDE.md lessons (field initialisers use Main.Log)
 
-        internal static readonly SettingsGroup Group = CoreSettings.ForGame(Id, TabName, Main.Log);
+        internal static readonly SettingsGroup Group = SettingsRegistry.ForGame(Id, TabName, Main.Log);
 
         private static OptionsDirector Options => SRSingleton<GameContext>.Instance.OptionsDirector;
 
-        // ---- General ----------------------------------------------------------------------------------------------
+        // ---- General ------------------------------------------------------------------------------------------------
+        // No Language row (Mistress): the language selector is the one place to pick it.
 
-        // [CHANGED] Opens the game's own Options window (Mistress), e.g. for anything not mirrored here yet.
-        internal static readonly ActionSetting VanillaOptions = Group.Action("vanillaOptions",
-            UI.SettingsWindow.OpenVanillaOptions, "Vanilla Options window",
-            "Opens the game's original Options window. Settings comes back when you close it.", General);
-
-        // [CHANGED] Main menu buttons moved here (Mistress); labels are the game's own.
-        internal static readonly ActionSetting ManageDlc = Group.Action("manageDlc",
-            UI.SettingsWindow.OpenManageDlc, "Manage DLC", null, General).WithLabelKey("b.dlc");
-
-        internal static readonly ActionSetting About = Group.Action("about",
-            UI.SettingsWindow.OpenAbout, "About", null, General).WithLabelKey("b.about");
-
-        // [CHANGED] No Language row (Mistress): the main menu's language dropdown is the one place to pick it.
-
-        // [CHANGED] Own shorter label (Mistress), so not the game's translation.
+        // Own shorter label (Mistress), so not the game's translation.
         internal static readonly BoolSetting BufferForGif = Group.Bool("bufferForGif", true, "Buffer Video",
                 "Keeps the last few seconds of gameplay in memory for the game's GIF capture. Off saves memory.", General)
             .Bind(() => Options.bufferForGif, v => Options.bufferForGif = v);
 
-        // ---- Video ------------------------------------------------------------------------------------------------
-        // [CHANGED] Display section first (Mistress). Resolution / Fullscreen are pending until Apply (DisplayResolution).
-
-        internal static readonly StringSetting Resolution = Group.String("resolution", "", "Resolution",
-                "Applies when you press Apply.", Video)
-            .WithLabelKey("l.resolution").InSection(Display);
-
-        internal static readonly BoolSetting Fullscreen = Group.Bool("fullscreen", true, "Fullscreen",
-                "Applies when you press Apply.", Video)
-            .WithLabelKey("l.fullscreen").InSection(Display);
-
-        internal static readonly ActionSetting ApplyDisplay = Group.Action("applyDisplay", DisplayResolution.Apply, "Apply",
-                "Switches to the chosen resolution and fullscreen setting, then asks whether to keep it.", Video)
-            .WithLabelKey("b.apply").InSection(Display);
+        // ---- Video --------------------------------------------------------------------------------------------------
 
         internal static readonly BoolSetting Vsync = Group.Bool("vsync", true, "Enable VSync", null, Video)
             .WithLabelKey("l.enable_vsync").InSection(Display)
@@ -114,7 +93,7 @@ namespace SlimecowCore.Settings
             .WithLabelKey("l.bloom").InSection(Quality)
             .Bind(() => SRQualitySettings.Bloom, v => SRQualitySettings.Bloom = v);
 
-        // ---- Audio (0–100 %, the game stores 0–1) ----------------------------------------------------------------
+        // ---- Audio (0–100 %, the game stores 0–1) -------------------------------------------------------------------
 
         internal static readonly IntSetting MasterVolume = Group.Int("masterVolume", 80, 0, 100, "Master", null, Audio)
             .WithLabelKey("l.master").InSection(Volume)
@@ -128,17 +107,10 @@ namespace SlimecowCore.Settings
             .WithLabelKey("l.sfx").InSection(Volume)
             .Bind(() => ToPercent(ChildBus(SfxBus)), v => SetVolume(ChildBus(SfxBus), v));
 
-        /// <summary>Forces the static fields to initialise (Core PreLoad), so the group exists before the UI opens.</summary>
+        /// <summary>Forces the static fields to initialise (Core PreLoad), so the page exists before the window opens.</summary>
         internal static void Init() => Main.Log.Debug($"Main settings: {Group.All.Count} options.");
 
-        /// <summary>Before the settings window shows them: the current values.</summary>
-        internal static void PrepareForWindow()
-        {
-            Group.PullFromGame(false);
-            DisplayResolution.Refresh(); // [CHANGED]
-        }
-
-        // ---- Helpers ----------------------------------------------------------------------------------------------
+        // ---- Helpers ------------------------------------------------------------------------------------------------
 
         private static SECTR_AudioBus _master, _music, _sfx;
 
@@ -160,10 +132,11 @@ namespace SlimecowCore.Settings
                 if (name == MusicBus) _music = bus; else _sfx = bus;
                 return bus;
             }
-            Main.Log.Warn($"Game settings: audio bus '{name}' not found.");
+            Main.Log.Warn($"MainSettings: audio bus '{name}' not found.");
             return null;
         }
 
+        // Audio not ready: throws, so the setting keeps its value (PullFromGame catches and logs).
         private static int ToPercent(SECTR_AudioBus bus) =>
             bus != null ? Mathf.RoundToInt(bus.UserVolume * 100f) : throw new InvalidOperationException("audio not ready");
 

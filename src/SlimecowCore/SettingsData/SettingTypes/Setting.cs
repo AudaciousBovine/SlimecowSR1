@@ -92,6 +92,18 @@ namespace SlimecowCore
         /// <summary>Sets the default value without firing events (no stored value, or it was unusable).</summary>
         internal abstract void ResetSilently();
 
+        /// <summary>
+        /// [CHANGED] 2026-11-29 (Mistress): not shown in the Settings window (e.g. a key that's unused or broken with
+        /// mods), but still reset with its tab. Set with <see cref="SettingExtensions.HideFromMenu"/>.
+        /// </summary>
+        public bool Hidden { get; internal set; }
+
+        /// <summary>[CHANGED] 2026-11-29: true if a Slimecow default is set (it overrides the game's while it's on).</summary>
+        public virtual bool HasSlimecowDefault => false;
+
+        /// <summary>The default changed (Slimecow defaults switched): displays redraw their reset arrow.</summary>
+        internal void NotifyDefaultChanged() => RaiseAnyChanged();
+
         protected void RaiseAnyChanged()
         {
             try { AnyChanged?.Invoke(); }
@@ -119,8 +131,24 @@ namespace SlimecowCore
             _set = set;
         }
 
-        /// <summary>The value at declaration (or set by <see cref="SetDefaultAndValue"/>).</summary>
-        public T Default { get; private set; }
+        /// <summary>
+        /// The value it resets to: the Slimecow default while <see cref="SettingsRegistry.UseSlimecowDefaults"/> is on
+        /// and one is set, else the value at declaration (or set by <see cref="SetDefaultAndValue"/>).
+        /// </summary>
+        public T Default => _hasSlimecowDefault && SettingsRegistry.UseSlimecowDefaults ? _slimecowDefault : _default;
+
+        private T _default;
+        private T _slimecowDefault;      // [CHANGED] 2026-11-29: Slimecow's override of the game's default
+        private bool _hasSlimecowDefault;
+
+        public override bool HasSlimecowDefault => _hasSlimecowDefault;
+
+        /// <summary>See <see cref="SettingExtensions.WithSlimecowDefault"/>.</summary>
+        internal void SetSlimecowDefault(T value)
+        {
+            _slimecowDefault = Sanitize(value);
+            _hasSlimecowDefault = true;
+        }
 
         /// <summary>Fires with the new value after it changed. Exceptions in handlers are caught and logged.</summary>
         public event Action<T> Changed;
@@ -148,8 +176,8 @@ namespace SlimecowCore
             : base(key, label, description, category)
         {
             // No Sanitize here: derived ranges (Min / Max) aren't set yet during the base constructor.
-            Default = defaultValue;
-            _value = Default;
+            _default = defaultValue;
+            _value = defaultValue;
         }
 
         /// <summary>
@@ -158,8 +186,8 @@ namespace SlimecowCore
         /// </summary>
         internal void SetDefaultAndValue(T value)
         {
-            Default = Sanitize(value);
-            _value = Default;
+            _default = Sanitize(value);
+            _value = _default;
             RaiseChanged(_value);
         }
 

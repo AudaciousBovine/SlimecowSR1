@@ -20,6 +20,32 @@ namespace SlimecowCore
     /// <summary>Styles the main menu's buttons and plays the title screen's entrance.</summary>
     internal static class TitleButtons
     {
+        private const string GeneralCategory = CoreSettings.GeneralTab; // [CHANGED] Mistress: General, in Core and Main Settings
+
+        // Explicit static constructor: the setting below needs Main.Log / the Core group (see CLAUDE.md lessons).
+        static TitleButtons() { }
+
+        /// <summary>
+        /// [CHANGED] 2026-11-29 (Mistress): hide the game's Slime Rancher 2 advert on the main menu. The old key, so the
+        /// earlier choice carries over. Live: applies to the open menu at once.
+        /// </summary>
+        internal static readonly BoolSetting HideSr2Advert = CoreSettings.Group.Bool("hideSr2Advert", true,
+            "Hide Slime Rancher 2 advert", "Hides the \"Available Now!\" Slime Rancher 2 box on the main menu.", GeneralCategory)
+            .ShowIn(SettingsRegistry.MainTab, GeneralCategory); // also Main Settings → General (Mistress)
+
+        /// <summary>Declares this piece's settings (Main.PreLoad, before the Core group loads) and follows them.</summary>
+        internal static void DeclareSettings()
+        {
+            HideSr2Advert.Changed += _ => ApplyAdvert(); // whole session, like the setting
+        }
+
+        // Shows / hides the advert per the setting (no-op off the main menu).
+        private static void ApplyAdvert()
+        {
+            var advert = VanillaMainMenu.Advert();
+            if (advert != null) advert.SetActive(!HideSr2Advert.Value);
+        }
+
         private static UIStagger _stagger;
         private static float _pendingDelay = -1f; // >= 0: PlayEntrance came before the buttons were styled
 
@@ -79,6 +105,7 @@ namespace SlimecowCore
         // forum / support links on our About page, so they're hidden on the main menu (on every menu load: the scene brings them back).
         private static void HideMovedButtons()
         {
+            ApplyAdvert(); // [CHANGED] 2026-11-29: the SR2 advert, per its setting
             Hide(VanillaMainMenu.AboutButton(), "About");
             Hide(VanillaMainMenu.ManageDlcButton(), "Manage DLC");
             Hide(VanillaMainMenu.ContactPanel(), "links"); // [CHANGED] 2026-11-29: Forum / Support are on our About page

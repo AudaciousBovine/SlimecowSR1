@@ -36,6 +36,25 @@ namespace SlimecowCore
         /// </summary>
         public static event Action Opening;
 
+        /// <summary>
+        /// [CHANGED] 2026-11-29 (Mistress): while true, settings with a Slimecow default (see
+        /// <see cref="SettingExtensions.WithSlimecowDefault"/>) reset to it instead of the game's. Follows Core's
+        /// "Use Slimecow defaults" setting. Changing it redraws every reset arrow.
+        /// </summary>
+        public static bool UseSlimecowDefaults
+        {
+            get => _useSlimecowDefaults;
+            set
+            {
+                if (_useSlimecowDefaults == value) return;
+                _useSlimecowDefaults = value;
+                foreach (var g in _groups)
+                    foreach (var s in g.All)
+                        if (s.HasSlimecowDefault) s.NotifyDefaultChanged();
+            }
+        }
+        private static bool _useSlimecowDefaults = true;
+
         /// <summary>Raises <see cref="Opening"/> (the Settings window calls it).</summary>
         internal static void RaiseOpening()
         {

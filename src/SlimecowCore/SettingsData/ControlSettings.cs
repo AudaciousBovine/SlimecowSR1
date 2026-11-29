@@ -54,6 +54,8 @@ namespace SlimecowCore
         private static InputDirector Input => SRSingleton<GameContext>.Instance.InputDirector;
         private static SRInput.PlayerActions Actions => SRInput.Actions;
 
+        // [CHANGED] 2026-11-29 (Mistress): Slimecow default keys (WithSlimecowKeys: both slots; WithSlimecowPrimary: the first,
+        // the game's second stays) and Radar / Report Issue hidden from the menu (still reset with the tab).
         // ---- General ----------------------------------------------------------------------------------------------
 
         internal static readonly BoolSetting ToggleGrip = Group.Bool("vacLockOnHold", true, "Enable Toggle Grip",
@@ -66,11 +68,14 @@ namespace SlimecowCore
         // ---- Gameplay (was Tools; declared here so it's the subtab after General) ----------------------------------
 
         internal static readonly KeyBindSetting Interact = GameKey("interact", "Interact", Gameplay, Interaction, () => Actions.interact);
-        internal static readonly KeyBindSetting GadgetMode = GameKey("gadgetMode", "Gadget Mode", Gameplay, ToolKeys, () => Actions.toggleGadgetMode);
+        internal static readonly KeyBindSetting GadgetMode = GameKey("gadgetMode", "Gadget Mode", Gameplay, ToolKeys, () => Actions.toggleGadgetMode)
+            .WithSlimecowPrimary(new KeyBindingSource(Key.G));
         internal static readonly KeyBindSetting Flashlight = GameKey("flashlight", "Flashlight", Gameplay, ToolKeys, () => Actions.light);
-        internal static readonly KeyBindSetting Radar = GameKey("radar", "Radar", Gameplay, ToolKeys, () => Actions.radarToggle);
+        internal static readonly KeyBindSetting Radar = GameKey("radar", "Radar", Gameplay, ToolKeys, () => Actions.radarToggle)
+            .WithSlimecowKeys(null).HideFromMenu(); // unused (Mistress)
         internal static readonly KeyBindSetting Map = GameKey("map", "Map", Gameplay, ToolKeys, () => Actions.openMap);
-        internal static readonly KeyBindSetting Pedia = GameKey("pedia", "Slimepedia", Gameplay, ToolKeys, () => Actions.pedia);
+        internal static readonly KeyBindSetting Pedia = GameKey("pedia", "Slimepedia", Gameplay, ToolKeys, () => Actions.pedia)
+            .WithSlimecowKeys(new KeyBindingSource(Key.Tab));
 
         // ---- Menu (Slimecow's menu keys) --------------------------------------------------------------------------
 
@@ -85,10 +90,14 @@ namespace SlimecowCore
             .WithLabelKey("l.sprint_hold")
             .Bind(() => Options.sprintHold, v => Options.sprintHold = v);
 
-        internal static readonly KeyBindSetting Forward = GameKey("forward", "Forward", Movement, Keys, () => Actions.verticalPos);
-        internal static readonly KeyBindSetting Left = GameKey("left", "Left", Movement, Keys, () => Actions.horizontalNeg);
-        internal static readonly KeyBindSetting Back = GameKey("back", "Back", Movement, Keys, () => Actions.verticalNeg);
-        internal static readonly KeyBindSetting Right = GameKey("right", "Right", Movement, Keys, () => Actions.horizontalPos);
+        internal static readonly KeyBindSetting Forward = GameKey("forward", "Forward", Movement, Keys, () => Actions.verticalPos)
+            .WithSlimecowKeys(new KeyBindingSource(Key.W)); // WASD only, no arrow keys (Mistress)
+        internal static readonly KeyBindSetting Left = GameKey("left", "Left", Movement, Keys, () => Actions.horizontalNeg)
+            .WithSlimecowKeys(new KeyBindingSource(Key.A));
+        internal static readonly KeyBindSetting Back = GameKey("back", "Back", Movement, Keys, () => Actions.verticalNeg)
+            .WithSlimecowKeys(new KeyBindingSource(Key.S));
+        internal static readonly KeyBindSetting Right = GameKey("right", "Right", Movement, Keys, () => Actions.horizontalPos)
+            .WithSlimecowKeys(new KeyBindingSource(Key.D));
         internal static readonly KeyBindSetting Jump = GameKey("jump", "Jump", Movement, Keys, () => Actions.jump);
         internal static readonly KeyBindSetting Run = GameKey("run", "Run", Movement, Keys, () => Actions.run);
 
@@ -107,9 +116,12 @@ namespace SlimecowCore
 
         // ---- Other ------------------------------------------------------------------------------------------------
 
-        internal static readonly KeyBindSetting Screenshot = GameKey("screenshot", "Screenshot", Other, Shortcuts, () => Actions.screenshot);
-        internal static readonly KeyBindSetting RecordGif = GameKey("recordgif", "Record GIF", Other, Shortcuts, () => Actions.recordGif);
-        internal static readonly KeyBindSetting ReportIssue = GameKey("reportissue", "Report Issue", Other, Shortcuts, () => Actions.reportIssue);
+        internal static readonly KeyBindSetting Screenshot = GameKey("screenshot", "Screenshot", Other, Shortcuts, () => Actions.screenshot)
+            .WithSlimecowPrimary(new KeyBindingSource(Key.F10));
+        internal static readonly KeyBindSetting RecordGif = GameKey("recordgif", "Record GIF", Other, Shortcuts, () => Actions.recordGif)
+            .WithSlimecowPrimary(new KeyBindingSource(Key.F8));
+        internal static readonly KeyBindSetting ReportIssue = GameKey("reportissue", "Report Issue", Other, Shortcuts, () => Actions.reportIssue)
+            .WithSlimecowKeys(null).HideFromMenu(); // not usable with mods (Mistress)
 
         // ---- Gamepad ----------------------------------------------------------------------------------------------
 

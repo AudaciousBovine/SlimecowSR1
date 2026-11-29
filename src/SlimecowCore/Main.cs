@@ -19,9 +19,13 @@ namespace SlimecowCore
             Log = new ModLog(ConsoleInstance, false); // debug flag comes from settings, loaded next
 
             // Declare every setting before loading (owners' settings are declared here in tab order as they return).
+            TitleButtons.DeclareSettings(); // [CHANGED] 2026-11-29: Hide Slime Rancher 2 advert
             CoreSettings.Group.Load();
             Log.DebugEnabled = CoreSettings.DebugLogging.Value;
             CoreSettings.DebugLogging.Changed += on => Log.DebugEnabled = on; // lives for the session
+            // [CHANGED] 2026-11-29: Slimecow defaults follow their setting (whole session).
+            SettingsRegistry.UseSlimecowDefaults = CoreSettings.UseSlimecowDefaults.Value;
+            CoreSettings.UseSlimecowDefaults.Changed += on => SettingsRegistry.UseSlimecowDefaults = on;
             Log.Debug($"Loaded {CoreSettings.Group.All.Count} settings from {CoreSettings.Group.FilePath}.");
             MenuKeyLibrary.Register(); // [CHANGED] 2026-11-29: Menu Back / Proceed / Delete (SRML bindings: PreLoad only)
             ColorPresetLibrary.Load(); // [CHANGED] 2026-11-29: the player's colour presets

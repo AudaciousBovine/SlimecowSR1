@@ -21,6 +21,7 @@ namespace SlimecowCore
         private const string DlcButtonName = "Manage DLC Button";    // [CHANGED] 2026-11-29 (old MenuButtons)
         // [CHANGED] 2026-11-29: the forum / support links (About dump: ContactPanel/ForumsButton|SupportButton/Text).
         private const string ContactPanelName = "ContactPanel";
+        private const string AdvertName = "MessageOfTheDay"; // [CHANGED] 2026-11-29: the SR2 "Available Now!" box (old MenuButtons)
         private const string ForumPath = "ForumsButton/Text";
         private const string SupportPath = "SupportButton/Text";
 
@@ -84,6 +85,14 @@ namespace SlimecowCore
                 if (found != null) return found.gameObject;
             }
             return null;
+        }
+
+        /// <summary>[CHANGED] 2026-11-29: the Slime Rancher 2 advert box on the main menu. Null if not found.</summary>
+        public static GameObject Advert()
+        {
+            var menu = Menu();
+            var advert = menu != null ? menu.transform.Find(AdvertName) : null;
+            return advert != null ? advert.gameObject : null;
         }
 
         /// <summary>[CHANGED] 2026-11-29: the game's forum address (its link's text). Null if not found.</summary>

@@ -12,6 +12,26 @@ namespace SlimecowCore
     /// <summary>Fluent helpers for declaring settings.</summary>
     public static class SettingExtensions
     {
+        /// <summary>
+        /// [CHANGED] 2026-11-29 (Mistress): Slimecow's own default for a game option, overriding the game's while "Use
+        /// Slimecow defaults" is on (the reset arrow and Reset Options use it). Call at declaration.
+        /// </summary>
+        public static TSetting WithSlimecowDefault<TSetting, T>(this TSetting setting, T value) where TSetting : Setting<T>
+        {
+            setting.SetSlimecowDefault(value);
+            return setting;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-11-29: leaves the setting out of the Settings window (it's still reset with its tab). Call at
+        /// declaration.
+        /// </summary>
+        public static T HideFromMenu<T>(this T setting) where T : Setting
+        {
+            setting.Hidden = true;
+            return setting;
+        }
+
         /// <summary>Puts the setting under a header (section) within its subtab. Null = no header.</summary>
         public static T InSection<T>(this T setting, string section) where T : Setting
         {

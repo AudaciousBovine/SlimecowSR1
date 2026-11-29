@@ -52,7 +52,8 @@ namespace SlimecowCore
 
         internal static readonly BoolSetting DisableCameraBob = Group.Bool("disableCameraBob", true, "Disable Camera Bob", "Stops the camera from bobbing as you walk and run.", Camera)
             .WithLabelKey("l.disable_camera_bob").InSection(View)
-            .Bind(() => Options.disableCameraBob, v => Options.disableCameraBob = v);
+            .Bind(() => Options.disableCameraBob, v => Options.disableCameraBob = v)
+            .WithSlimecowDefault(false); // [CHANGED] 2026-11-29: Slimecow default (Mistress)
 
         // ---- Camera: mouse ------------------------------------------------------------------------------------------
 

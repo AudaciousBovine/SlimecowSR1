@@ -35,7 +35,9 @@ namespace SlimecowCore
         // Text (English for now; Features/Localization later).
         private const string Title = "Options"; // matches the button that opens it
         private const string GeneralCategory = "General"; // subtab name for settings without a category
-        private const string ResetOptionsText = "Reset Options"; // the options only (Mistress), not achievements
+        private const string ResetText = "Reset {0}"; // [CHANGED] 2026-11-29 (Mistress): names the tab, e.g. "Reset Core Settings"
+        private const string ResetTooltip = "Hold to reset every option on {0} to its default.";
+        private const string SettingsSuffix = " Settings";
         private const float ResetWidth = 300f;
 
         private readonly List<SettingsGroup> _groups = new List<SettingsGroup>();
@@ -44,6 +46,7 @@ namespace SlimecowCore
         private readonly List<string> _categories = new List<string>();
         private readonly Dictionary<string, GameObject> _pages = new Dictionary<string, GameObject>();
         private UISettingRows _rows;
+        private UIHoldButton _reset;
         private Color _windowColor;
         private RectTransform _subtabs;
         private UIScrollList _list;
@@ -69,7 +72,7 @@ namespace SlimecowCore
 
             BuildTabs(window.Content);
             BuildPanel(window.Content);
-            BuildFooter(window.Footer);
+            _reset = BuildFooter(window.Footer, ResetCurrentTab);
             if (_groups.Count > 0) SelectTab(0, playPage: false); // the window's entrance pops the first page in
             else Main.Log.Warn("UISettingsMenu: no settings to show.");
             UIBounce.AddIntroOnly(window.Root.gameObject);
@@ -97,22 +100,34 @@ namespace SlimecowCore
                 if (group.IsGameBacked) group.PullFromGame(false);
         }
 
-        // [CHANGED] 2026-11-29 (slice 3c): the footer, bottom right: Reset Options as a hold button (the options half of
-        // the game's "Reset Options & Achievements", Mistress). Open rows follow the reset (the pages re-read the game).
-        // [SOURCE] OptionsUI.ResetProfile / AutoSaveDirector.ResetProfile decompiles (vanilla asks with a dialog).
-        private static void BuildFooter(RectTransform footer)
+        // [CHANGED] 2026-11-29: the footer, bottom right: Reset to Defaults as a hold button (slice 3c; one tab since
+        // 2026-11-29, Mistress). Its tooltip names the tab it resets.
+        private static UIHoldButton BuildFooter(RectTransform footer, Action onReset)
         {
-            var reset = UIHoldButton.Add(footer, ResetOptionsText, ResetWidth, ResetGameOptions);
+            var reset = UIHoldButton.Add(footer, string.Format(ResetText, ""), ResetWidth, onReset); // named per tab
             var rect = (RectTransform)reset.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f); // shakes and pops around its centre (Mistress: it pivoted on its right end)
             rect.anchoredPosition = new Vector2(-ResetWidth / 2f, 0f);
+            return reset;
         }
 
-        private static void ResetGameOptions()
+        // [CHANGED] 2026-11-29 (Mistress): resets only the current tab: every setting shown on it (its own and those other
+        // tabs show here) back to its default (Slimecow's when on), like clicking each reset arrow. Game options go to
+        // the game as a player's change would (the profile is saved on close). The language isn't touched any more.
+        // [PERFORMANCE] One Reset per setting on the tab; rows update through their change events.
+        private void ResetCurrentTab()
         {
-            VanillaOptions.ResetGameOptions();
-            Main.Log.Debug("UISettingsMenu: the game's options were reset to its defaults.");
+            if (_tab < 0 || _tab >= _groups.Count) return;
+            var group = _groups[_tab];
+            int count = 0;
+            foreach (var e in Entries(group, includeHidden: true))
+            {
+                if (e.Setting is ActionSetting) continue;
+                try { e.Setting.Reset(); count++; }
+                catch (Exception ex) { Main.Log.Error($"UISettingsMenu: resetting '{e.Setting.Key}' failed: {ex}"); }
+            }
+            Main.Log.Debug($"UISettingsMenu: reset {count} settings on '{group.ModId}'.");
         }
 
         // ---- The game's own windows ([CHANGED] 2026-11-29, slice 3d-1) -----------------------------------------------
@@ -178,6 +193,9 @@ namespace SlimecowCore
             if (index == _tab) return;
             Highlight(_tabs, _tab, index);
             _tab = index;
+            string tabName = _groups[index].DisplayName ?? DisplayName(_groups[index].ModId);
+            if (_reset != null) _reset.Text = string.Format(ResetText, SettingsName(tabName));
+            UITooltip.SetText(_reset != null ? _reset.gameObject : null, string.Format(ResetTooltip, tabName));
 
             _categories.Clear();
             foreach (var e in Entries(_groups[index]))
@@ -314,18 +332,20 @@ namespace SlimecowCore
             public string Section;
         }
 
-        private static List<Entry> Entries(SettingsGroup tab)
+        // [CHANGED] 2026-11-29: hidden settings (HideFromMenu) are left out unless includeHidden (the tab's reset).
+        private static List<Entry> Entries(SettingsGroup tab, bool includeHidden = false)
         {
             var list = new List<Entry>();
             foreach (var s in tab.All)
-                list.Add(new Entry { Setting = s, Category = s.Category, Section = s.Section });
+                if (includeHidden || !s.Hidden)
+                    list.Add(new Entry { Setting = s, Category = s.Category, Section = s.Section });
 
             foreach (var group in SettingsRegistry.Groups)
             {
                 if (group == tab) continue;
                 foreach (var s in group.All)
                     foreach (var p in s.AlsoShownIn)
-                        if (p.TabId == tab.ModId)
+                        if (p.TabId == tab.ModId && (includeHidden || !s.Hidden))
                             list.Add(new Entry { Setting = s, Category = p.Category, Section = p.Section });
             }
             return list;
@@ -338,6 +358,18 @@ namespace SlimecowCore
         {
             if (from >= 0 && from < tabs.Count) tabs[from].SetSelected(false);
             if (to >= 0 && to < tabs.Count) tabs[to].SetSelected(true);
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-11-29: a tab's name as "… Settings" for the reset button: "Main Settings" stays, "Core" → "Core
+        /// Settings", "Controls" → "Control Settings" (a trailing plural "s" dropped first).
+        /// </summary>
+        private static string SettingsName(string tabName)
+        {
+            if (tabName.EndsWith(SettingsSuffix, StringComparison.Ordinal)) return tabName;
+            string single = tabName.Length > 3 && tabName.EndsWith("s", StringComparison.Ordinal) && !tabName.EndsWith("ss", StringComparison.Ordinal)
+                ? tabName.Substring(0, tabName.Length - 1) : tabName;
+            return single + SettingsSuffix;
         }
 
         /// <summary>"slimecow_core" → "Core".</summary>

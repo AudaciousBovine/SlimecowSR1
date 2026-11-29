@@ -38,10 +38,18 @@ namespace SlimecowCore
         private UIBounce _bounce;
         private Action _onConfirm;
         private Ticker _ticker;
+        private TextMeshProUGUI _label;
         private MenuKey _key;            // null: mouse only
         private bool _pointerHeld;
         private bool _waitForRelease;    // after confirming, until mouse and key are let go
         private float _progress;
+
+        /// <summary>[CHANGED] 2026-11-29: the button's text (e.g. "Reset Core Settings"); it shrinks to fit.</summary>
+        public string Text
+        {
+            get => _label != null ? _label.text : "";
+            set { if (_label != null) _label.text = value ?? ""; }
+        }
 
         /// <summary>Whether it can be used (dimmed and ignoring the mouse when not).</summary>
         public bool Interactable
@@ -81,6 +89,7 @@ namespace SlimecowCore
 
             hold._cracks = UICracks.AddTo(image, onHover: false); // driven by the hold
             var label = UICapsuleButton.AddLabel(image, text, height, UILabel.TextOnDark);
+            hold._label = label;
             if (key != null) hold.AddKeycap(image, label, key);
             hold._bounce = UIBounce.AddTo(image.gameObject);
             hold._bounce.Lift = true;

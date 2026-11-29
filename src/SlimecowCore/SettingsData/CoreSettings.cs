@@ -22,6 +22,17 @@ namespace SlimecowCore
         // Group must be declared first: static fields initialise in order.
         internal static readonly SettingsGroup Group = SettingsRegistry.For(ModId, Main.Log);
 
+        /// <summary>Core tab subtab for general settings.</summary>
+        internal const string GeneralTab = "General";
+
+        /// <summary>
+        /// [CHANGED] 2026-11-29 (Mistress): the reset arrows and Reset Options use Slimecow's defaults (a few overrides of
+        /// the game's, set where each option is declared). On by default.
+        /// </summary>
+        internal static readonly BoolSetting UseSlimecowDefaults = Group.Bool("useSlimecowDefaults", true,
+            "Use Slimecow defaults", "Resetting an option (its arrow, or Reset Options) uses Slimecow's defaults instead of the game's. Only a few options differ.",
+            GeneralTab);
+
         internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
             "Debug logging", "Extra log lines for troubleshooting.", DebugTab);
     }

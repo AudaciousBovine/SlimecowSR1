@@ -28,6 +28,46 @@ namespace SlimecowCore
 
         private readonly Func<PlayerAction> _resolve;
         private PlayerAction _action;
+        private BindingSource[] _slimecowKeys; // [CHANGED] 2026-11-29: primary / secondary (null = empty slot)
+        private bool _keepGameSecondary;       // WithSlimecowPrimary: the second slot stays the game's default
+
+        public override bool HasSlimecowDefault => _slimecowKeys != null;
+
+        /// <summary>
+        /// [CHANGED] 2026-11-29 (Mistress): Slimecow's default keys (primary, then secondary; null = empty), used instead of
+        /// the game's while "Use Slimecow defaults" is on. Gamepad bindings are left alone. Call at declaration.
+        /// </summary>
+        public KeyBindSetting WithSlimecowKeys(BindingSource primary, BindingSource secondary = null)
+        {
+            _slimecowKeys = new[] { primary, secondary };
+            return this;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-11-29: like <see cref="WithSlimecowKeys"/> for the first slot only; the second keeps the game's
+        /// default key.
+        /// </summary>
+        public KeyBindSetting WithSlimecowPrimary(BindingSource primary)
+        {
+            _slimecowKeys = new[] { primary, null };
+            _keepGameSecondary = true;
+            return this;
+        }
+
+        private bool UseSlimecowKeys => _slimecowKeys != null && SettingsRegistry.UseSlimecowDefaults;
+
+        // The default keyboard / mouse keys right now, slot by slot (into the reused buffer).
+        private void FillDefaults(PlayerAction action)
+        {
+            _defaultsBuffer.Clear();
+            foreach (var d in action.defaultBindings)
+                if (IsKeyboardMouse(d) && _defaultsBuffer.Count < Slots.Length) _defaultsBuffer.Add(d);
+            if (!UseSlimecowKeys) return;
+            var gameSecond = _defaultsBuffer.Count > 1 ? _defaultsBuffer[1] : null;
+            _defaultsBuffer.Clear();
+            _defaultsBuffer.Add(_slimecowKeys[0]);
+            _defaultsBuffer.Add(_keepGameSecondary ? gameSecond : _slimecowKeys[1]);
+        }
 
         /// <param name="key">Unique key (not stored; the game keeps the bindings).</param>
         /// <param name="action">Finds the game's action (e.g. <see cref="Named"/>). Called once, on first use.</param>
@@ -104,9 +144,7 @@ namespace SlimecowCore
                 if (action == null) return true;
                 // Slot by slot, by what the slot shows (type + name): bindings loaded from the profile don't compare
                 // equal to InControl's default objects, even for the same key (Mistress's test).
-                _defaultsBuffer.Clear();
-                foreach (var d in action.defaultBindings)
-                    if (IsKeyboardMouse(d) && _defaultsBuffer.Count < Slots.Length) _defaultsBuffer.Add(d);
+                FillDefaults(action);
                 for (int i = 0; i < Slots.Length; i++)
                 {
                     var now = SRInput.GetBinding(action, Slots[i]);
@@ -129,7 +167,25 @@ namespace SlimecowCore
             var action = Action;
             if (action == null) return;
             action.ResetBindings();
+            if (UseSlimecowKeys) ApplySlimecowKeys(action);
             NoteChanged();
+        }
+
+        // The game's keyboard / mouse bindings replaced by ours (primary first); gamepad bindings stay.
+        // [CHANGED] 2026-11-29: cleared in one go (ClearBindings is immediate; RemoveBinding only takes effect on
+        // InControl's next update, so the old key was still there and ours was added beside it: Mistress's test), then
+        // our keys (primary first) and the gamepad bindings put back.
+        private void ApplySlimecowKeys(PlayerAction action)
+        {
+            FillDefaults(action); // ours (+ the game's second when kept), before the bindings change
+            var keys = _defaultsBuffer.ToArray();
+            var gamepad = new List<BindingSource>();
+            foreach (var b in action.Bindings)
+                if (!IsKeyboardMouse(b)) gamepad.Add(b);
+            action.ClearBindings();
+            foreach (var key in keys)
+                if (key != null) action.AddBinding(key);
+            foreach (var b in gamepad) action.AddBinding(b);
         }
 
         internal override bool PullFromGame(bool notify) => false; // displays refresh on the game's onKeysChanged

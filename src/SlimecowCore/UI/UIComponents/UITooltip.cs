@@ -49,6 +49,18 @@ namespace SlimecowCore
             element.AddComponent<Trigger>().Text = text;
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-11-29: changes <paramref name="element"/>'s tooltip text (adds one if it has none). Null element
+        /// is ignored; empty text removes nothing but shows nothing.
+        /// </summary>
+        public static void SetText(GameObject element, string text)
+        {
+            if (element == null) return;
+            var trigger = element.GetComponent<Trigger>();
+            if (trigger == null) trigger = element.AddComponent<Trigger>();
+            trigger.Text = text;
+        }
+
         // The shared tooltip, built on first use, scaled like the element's canvas (all ours copy the game's scaler).
         private static UITooltip Get(Transform element)
         {
@@ -164,13 +176,13 @@ namespace SlimecowCore
         {
             internal string Text;
 
-            public void OnPointerEnter(PointerEventData e) => Get(transform).ShowAtCursor(this, Text);
+            public void OnPointerEnter(PointerEventData e) { if (!string.IsNullOrEmpty(Text)) Get(transform).ShowAtCursor(this, Text); }
             public void OnPointerExit(PointerEventData e) { if (_instance != null) _instance.Hide(this); }
 
             // Keyboard / gamepad only: a mouse click also selects, which flashed it (e.g. as a dropdown opened).
             public void OnSelect(BaseEventData e)
             {
-                if (e is PointerEventData) return;
+                if (e is PointerEventData || string.IsNullOrEmpty(Text)) return;
                 Get(transform).ShowBeside(this, (RectTransform)transform, Text);
             }
 

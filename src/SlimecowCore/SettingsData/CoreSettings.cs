@@ -34,6 +34,8 @@ namespace SlimecowCore
         internal static readonly StringSetting TestChoice = Group.String("testChoice", "Pink",
             "Test choice", "Temporary: a dropdown.", "Test")
             .WithChoices(new[] { "Pink", "Rock", "Tabby", "Phosphor", "Honey", "Boom", "Rad" });
+        internal static readonly StringSetting TestText = Group.String("testText", "Hello Rancher",
+            "Test text", "Temporary: a text box.", "Test");
         // [TEMPORARY] end
     }
 }

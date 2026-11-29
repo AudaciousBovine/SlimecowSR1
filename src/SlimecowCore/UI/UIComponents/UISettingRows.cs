@@ -11,7 +11,7 @@ namespace SlimecowCore
     // Builds the Settings window's rows (Mistress, 2026-11-27): a section header, and one slot card per setting with
     // its label on the left and its control in a fixed column on the right (every control lines up). Each control and
     // its setting stay in sync both ways (live apply); every subscription is undone in Teardown when the window closes.
-    // Controls come back one type at a time (slice 2): Bool, Int / Float and choices done; other types show their label only for now. A stored
+    // Controls come back one type at a time (slice 2): Bool, Int / Float, choices and text done; other types show their label only for now. A stored
     // setting's row ends with its reset (shown while changed).
     // [CHANGED] 2026-11-27: new; replaces Legacy/UI/SettingRows.cs (old Kit), rebuilt piece by piece.
     // [SOURCE] Our old SettingRows (label | control column | reset layout, the checkbox and its sync); the new kit's
@@ -80,7 +80,7 @@ namespace SlimecowCore
                     Slider(column, f, f.Min, f.Max, f.Step, false, () => f.Value, v => f.Value = v);
                     break;
                 case StringSetting s when s.HasChoices: size.minHeight = DropdownHeight; Dropdown(column, s, s); break;
-                case StringSetting _: break; // its text box comes next
+                case StringSetting t: size.minHeight = ControlHeight; TextBox(column, t); break;
                 case IChoiceSetting c: size.minHeight = DropdownHeight; Dropdown(column, setting, c); break;
             }
             if (setting.Stored) RevertButton(line, setting);
@@ -151,7 +151,9 @@ namespace SlimecowCore
             row.childForceExpandWidth = row.childForceExpandHeight = false;
 
             var slider = NewSlider(column);
-            var field = NewValueBox(column, whole);
+            var field = NewTextBox(column, ValueWidth,
+                                   whole ? InputField.ContentType.IntegerNumber : InputField.ContentType.DecimalNumber,
+                                   centred: true);
             string format = whole || step >= 1f ? "0" : step >= 0.1f ? "0.0" : "0.00";
             float wheelStep = whole ? 1f : step > 0f ? step : (max - min) / DefaultWheelSteps;
             slider.minValue = min;
@@ -223,18 +225,35 @@ namespace SlimecowCore
             return slider;
         }
 
-        // A white rounded box with a centred black number, lifting on hover. The box is the game's SRInputField (legacy
+        // [CHANGED] 2026-11-29 (Mistress): free text as a text box filling the control column, 40 tall like the value
+        // boxes. Applies on Enter / click away; any text is kept (no choices to check).
+        private void TextBox(RectTransform column, StringSetting setting)
+        {
+            var field = NewTextBox(column, UIStyle.ControlWidth, InputField.ContentType.Standard, centred: false);
+            var rect = (RectTransform)field.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+            rect.sizeDelta = new Vector2(UIStyle.ControlWidth, ControlHeight);
+            field.text = setting.Value;
+            field.onEndEdit.AddListener(text => setting.Value = text);
+            Action changed = () => { if (!field.isFocused) field.text = setting.Value; };
+            setting.AnyChanged += changed;
+            _teardown.Add(() => setting.AnyChanged -= changed);
+        }
+
+        // A white rounded text box, black text, lifting on hover; <paramref name="width"/> wide, ControlHeight tall.
+        // [CHANGED] 2026-11-29: shared by the slider's value box (centred numbers) and the String row (left text).
+        // The box is the game's SRInputField (legacy
         // Text) because the game's input module deselects any mouse-selected object without a legacy InputField, so a
         // TMP_InputField never gets focus (status/Core.md, 2026-11-22). Mistress's idea (2026-11-27): a TMP label in our
         // font shows the value on top while not editing; while selected it hides and the legacy text (caret, selection)
         // shows. Bonus: the Steam on-screen keyboard on gamepad.
         // [SOURCE] Our old KitInputs.TextField (SRInputField + legacy Text); InputField / ISelectHandler (Unity UI).
         // [PERFORMANCE] Switches on select / deselect events only; the label follows the box's onValueChanged.
-        private static InputField NewValueBox(RectTransform column, bool whole)
+        private static InputField NewTextBox(RectTransform column, float width, InputField.ContentType content, bool centred)
         {
-            var box = UISpriteImage.Add(column, "Value", UISpriteLibrary.Slot, Color.white, UIStyle.CornersSmall);
+            var box = UISpriteImage.Add(column, "Text Box", UISpriteLibrary.Slot, Color.white, UIStyle.CornersSmall);
             var size = box.gameObject.AddComponent<LayoutElement>();
-            size.minWidth = size.preferredWidth = ValueWidth;
+            size.minWidth = size.preferredWidth = width;
             size.minHeight = size.preferredHeight = ControlHeight;
 
             var area = NewRect(box.transform, "Text Area");
@@ -244,17 +263,18 @@ namespace SlimecowCore
             UIStretch.Fill(text.rectTransform);
             text.font = LegacyFont();
             text.fontSize = Mathf.RoundToInt(UIStyle.BodySize);
-            text.alignment = TextAnchor.MiddleCenter;
+            text.alignment = centred ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             text.supportRichText = false;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var label = UILabel.Add(area, "", UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Center);
+            var label = UILabel.Add(area, "", UIStyle.BodySize, UILabel.TextOnLight,
+                                    centred ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft);
             UIStretch.Fill(label.rectTransform);
 
             box.gameObject.SetActive(false); // wired while inactive, so the field starts with its parts in place
             var field = box.gameObject.AddComponent<SRInputField>();
             field.textComponent = text;
             field.lineType = InputField.LineType.SingleLine;
-            field.contentType = whole ? InputField.ContentType.IntegerNumber : InputField.ContentType.DecimalNumber;
+            field.contentType = content;
             field.caretColor = UILabel.TextOnLight;
             field.customCaretColor = true;
             field.descKey = "";

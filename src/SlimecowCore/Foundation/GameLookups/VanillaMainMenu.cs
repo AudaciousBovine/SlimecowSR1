@@ -19,6 +19,10 @@ namespace SlimecowCore
         private const string OptionsButtonName = "OptionsButton"; // [CHANGED] 2026-11-27 (UI dump; old MenuButtons)
         private const string AboutButtonName = "AboutButton";        // [CHANGED] 2026-11-29 (old MenuButtons)
         private const string DlcButtonName = "Manage DLC Button";    // [CHANGED] 2026-11-29 (old MenuButtons)
+        // [CHANGED] 2026-11-29: the forum / support links (About dump: ContactPanel/ForumsButton|SupportButton/Text).
+        private const string ContactPanelName = "ContactPanel";
+        private const string ForumPath = "ForumsButton/Text";
+        private const string SupportPath = "SupportButton/Text";
 
         /// <summary>The game's MainMenuUI. Null if the main menu scene isn't loaded.</summary>
         public static MainMenuUI Menu()
@@ -68,6 +72,44 @@ namespace SlimecowCore
 
         /// <summary>[CHANGED] 2026-11-29: the game's Manage DLC button in the column. Null if not found.</summary>
         public static GameObject ManageDlcButton() => ColumnChild(DlcButtonName);
+
+        /// <summary>[CHANGED] 2026-11-29: the main menu's links panel (forum / support). Null if not found.</summary>
+        public static GameObject ContactPanel()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByName(VanillaTitle.SceneName);
+            if (!scene.isLoaded) return null;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                var found = FindDeep(root.transform, ContactPanelName);
+                if (found != null) return found.gameObject;
+            }
+            return null;
+        }
+
+        /// <summary>[CHANGED] 2026-11-29: the game's forum address (its link's text). Null if not found.</summary>
+        public static string ForumUrl() => LinkText(ForumPath);
+
+        /// <summary>[CHANGED] 2026-11-29: the game's support address (its link's text). Null if not found.</summary>
+        public static string SupportUrl() => LinkText(SupportPath);
+
+        private static string LinkText(string path)
+        {
+            var panel = ContactPanel();
+            var part = panel != null ? panel.transform.Find(path) : null;
+            var text = part != null ? part.GetComponent<TMP_Text>() : null;
+            return text != null ? text.text.Trim() : null;
+        }
+
+        private static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            foreach (Transform child in t)
+            {
+                var found = FindDeep(child, name);
+                if (found != null) return found;
+            }
+            return null;
+        }
 
         private static GameObject ColumnChild(string name)
         {

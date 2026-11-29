@@ -75,12 +75,13 @@ namespace SlimecowCore
             if (_pendingDelay >= 0f) PlayEntrance(_pendingDelay); // the entrance was asked for already
         }
 
-        // [CHANGED] 2026-11-29 (Mistress): About and Manage DLC are in Options → Main Settings → General now, so their
-        // main menu buttons are hidden (on every menu load: the scene brings them back).
+        // [CHANGED] 2026-11-29 (Mistress): About and Manage DLC are in Options → Main Settings → General now, and the
+        // forum / support links on our About page, so they're hidden on the main menu (on every menu load: the scene brings them back).
         private static void HideMovedButtons()
         {
             Hide(VanillaMainMenu.AboutButton(), "About");
             Hide(VanillaMainMenu.ManageDlcButton(), "Manage DLC");
+            Hide(VanillaMainMenu.ContactPanel(), "links"); // [CHANGED] 2026-11-29: Forum / Support are on our About page
         }
 
         private static void Hide(GameObject button, string what)

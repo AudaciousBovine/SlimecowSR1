@@ -69,7 +69,7 @@ namespace SlimecowCore
                 // picture; it all holds and fades together.
                 UILoadingScreen.Add(root.transform, picture).raycastTarget = true;
                 _cover = root.AddComponent<Cover>();
-                _cover.Begin(VanillaTitle.TitleCanvas(), VanillaTitle.VersionText());
+                _cover.Begin(VanillaTitle.TitleCanvas(), TitleVersion.Label); // [CHANGED] 2026-11-29: our version line
             }
             catch (Exception e) { Main.Log.Error("TitleTransition: showing failed: " + e); }
         }

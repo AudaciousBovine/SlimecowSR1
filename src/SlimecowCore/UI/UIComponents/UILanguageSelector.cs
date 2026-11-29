@@ -31,7 +31,9 @@ namespace SlimecowCore
         private const string ArrowName = "Arrow"; // the dropdown's arrow child (UI dump)
         private const string LangKeyPrefix = "l.lang_";
         private const float RightMargin = 40f;    // from the screen's right edge (the old placement's edge margin)
-        private const float BottomMargin = 80f;   // edge margin + room for the version text below it
+        // [CHANGED] 2026-11-29: just above our one-line version text (was 80: room for the game's two lines).
+        private const float VersionGap = 8f;
+        private static float BottomMargin => TitleVersion.Top + VersionGap;
 
         private static GameObject _content; // the cloned row; shown / hidden
         private static Host _host;          // on the canvas root (always active): runs coroutines

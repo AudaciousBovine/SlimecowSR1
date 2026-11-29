@@ -1,0 +1,182 @@
+using System;
+using TMPro;
+using UnityEngine;
+
+namespace SlimecowCore
+{
+    // The About page (Mistress, 2026-11-29; replaces the game's About window, in its layout and size, our look):
+    //   [Monomi Park logo]  [credits: one slot card per section, title + names]
+    //   copyright / version
+    //   footer: [Unity privacy info] [Forum] [Support]
+    // The credits, logo and copyright are the game's own (VanillaAbout, translated). Forum / Support are the main menu's
+    // links (its ContactPanel, hidden there now). Opens on top of whatever is open (e.g. Options).
+    // [CHANGED] 2026-11-29: new. No "Play Credits Sequence" (Mistress: that plays when you beat the game).
+    // [SOURCE] About dump 2026-11-29 (layout, sizes); DataPrivacyHandler (the game's privacy button component).
+    // [PERFORMANCE] Built per open (one window, ~16 cards); nothing per frame. Labels English for now.
+
+    /// <summary>The About page. Open with <see cref="Open"/>.</summary>
+    internal sealed class UIAboutMenu
+    {
+        /// <summary>The menu's layer id (one at a time).</summary>
+        public const string LayerId = "About";
+        private static readonly Vector2 WindowSize = new Vector2(1180f, 800f); // the game's About window (Mistress)
+        private const float LogoWidth = 400f;      // the game's
+        private const float ColumnGap = 8f;
+        private const float InfoLineHeight = 36f;  // copyright / version lines (the game's)
+        private const float ButtonWidth = 340f;
+        private const float ButtonGap = 16f;
+
+        // Text (English for now; Features/Localization later).
+        private const string TitleFallback = "About Slime Rancher";
+        private const string CopyrightFallback = "Slime Rancher is developed by Monomi Park.";
+        private const string VersionPrefix = "Version: ";
+        private const string PrivacyText = "Unity privacy info";
+        private const string PrivacyKey = "b.unity_privacy_info";
+        private const string ForumText = "Forum";
+        private const string SupportText = "Support";
+
+        private Color _windowColor;
+
+        /// <summary>Opens the About page on top (or brings it to the front). <paramref name="scaleFrom"/>: a canvas to scale like.</summary>
+        public static void Open(Canvas scaleFrom)
+        {
+            UILayerStack.OpenLayer(LayerId, layer => new UIAboutMenu().Build(layer), scaleFrom);
+        }
+
+        private bool Build(UIMenuLayer layer)
+        {
+            var window = UIWindow.Add(layer.Content, VanillaAbout.Title(TitleFallback), WindowSize, layer.Close, footer: true);
+            _windowColor = window.Color;
+
+            float infoHeight = 2f * InfoLineHeight;
+            var top = NewArea(window.Content, "Top", infoHeight + UIWindow.Padding, 0f);
+            BuildLogo(top);
+            BuildCredits(top);
+            BuildInfo(window.Content, infoHeight);
+            BuildFooter(window.Footer);
+
+            UIBounce.AddIntroOnly(window.Root.gameObject);
+            UIStagger.AddTo(window.Root.gameObject).Play();
+            Main.Log.Debug("UIAboutMenu: opened.");
+            return true;
+        }
+
+        // The logo, in a panel on the left.
+        private void BuildLogo(RectTransform top)
+        {
+            var panel = UISpriteImage.Add(top, "Logo Panel", UISpriteLibrary.Panel, UIColorShades.Panel(_windowColor));
+            var rect = panel.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = new Vector2(LogoWidth, 0f);
+            UIBounce.AddIntroOnly(panel.gameObject);
+
+            var sprite = VanillaAbout.Logo();
+            if (sprite == null) return; // logged by VanillaAbout
+            var logo = new GameObject("Logo", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>();
+            logo.transform.SetParent(panel.transform, false);
+            logo.sprite = sprite;
+            logo.preserveAspect = true;
+            logo.raycastTarget = false;
+            UIStretch.Fill(logo.rectTransform, UIWindow.Padding, UIWindow.Padding, UIWindow.Padding, UIWindow.Padding);
+        }
+
+        // The credits: one card per section (title bold, names below), centred.
+        private void BuildCredits(RectTransform top)
+        {
+            var list = UIScrollList.Add(top, _windowColor);
+            UIStretch.Fill(list.Root, LogoWidth + ColumnGap, 0f, 0f, 0f);
+            foreach (var section in VanillaAbout.Credits())
+            {
+                var card = UISlotCard.Add(list.Content, _windowColor);
+                var title = UILabel.Add(card.transform, section.Title, UIStyle.HeaderSize, UILabel.TextOnLight, TextAlignmentOptions.Center);
+                title.fontStyle = FontStyles.Bold;
+                title.enableWordWrapping = true;
+                if (section.Lines.Count > 0)
+                {
+                    var names = UILabel.Add(card.transform, string.Join("\n", section.Lines.ToArray()), UIStyle.BodySize,
+                                            UILabel.TextOnLight, TextAlignmentOptions.Center);
+                    names.enableWordWrapping = true;
+                }
+                UIBounce.AddIntroOnly(card.gameObject);
+            }
+        }
+
+        // The copyright and version lines, under the logo and credits.
+        private static void BuildInfo(RectTransform content, float height)
+        {
+            var area = NewArea(content, "Info", 0f, -1f);
+            area.anchorMax = new Vector2(1f, 0f);
+            area.offsetMax = new Vector2(0f, height);
+            var copyright = UILabel.Add(area, VanillaAbout.Copyright(CopyrightFallback), UIStyle.BodySize,
+                                        UILabel.TextOnDark, TextAlignmentOptions.Center);
+            Line(copyright.rectTransform, 1);
+            var version = UILabel.Add(area, VersionPrefix + VanillaTitle.GameVersion(), UIStyle.BodySize,
+                                      UILabel.TextOnDark, TextAlignmentOptions.Center);
+            Line(version.rectTransform, 0);
+        }
+
+        // Line index from the bottom (0 = the lowest), shrinking long text to fit.
+        private static void Line(RectTransform rect, int fromBottom)
+        {
+            rect.anchorMin = new Vector2(0f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.offsetMin = new Vector2(0f, fromBottom * InfoLineHeight);
+            rect.offsetMax = new Vector2(0f, (fromBottom + 1) * InfoLineHeight);
+            var text = rect.GetComponent<TextMeshProUGUI>();
+            text.enableAutoSizing = true;
+            text.fontSizeMax = UIStyle.BodySize;
+            text.fontSizeMin = UICapsuleButton.MinTextSize;
+        }
+
+        // [Unity privacy info] [Forum] [Support], centred.
+        private static void BuildFooter(RectTransform footer)
+        {
+            var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
+            float step = ButtonWidth + ButtonGap;
+            var privacy = Button(footer, VanillaText.Get(PrivacyKey, PrivacyText), pink, -step, null);
+            AddPrivacyHandler(privacy);
+            Button(footer, ForumText, pink, 0f, () => OpenLink(VanillaMainMenu.ForumUrl()));
+            Button(footer, SupportText, pink, step, () => OpenLink(VanillaMainMenu.SupportUrl()));
+        }
+
+        private static UnityEngine.UI.Button Button(RectTransform footer, string text, Color color, float x, Action onClick)
+        {
+            var button = UICapsuleButton.Add(footer, text, color, new Vector2(ButtonWidth, 0f), onClick);
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(x, 0f);
+            return button;
+        }
+
+        // The game's own privacy button component, wired like its prefab (it fetches Unity's privacy page and opens it).
+        private static void AddPrivacyHandler(UnityEngine.UI.Button button)
+        {
+            var handler = button.gameObject.AddComponent<DataPrivacyHandler>();
+            handler.sourceButton = button;
+            button.onClick.AddListener(handler.OpenDataPrivacyUrl);
+        }
+
+        private static void OpenLink(string url)
+        {
+            if (string.IsNullOrEmpty(url)) { Main.Log.Warn("UIAboutMenu: the link wasn't found."); return; }
+            Application.OpenURL(url);
+            Main.Log.Debug("UIAboutMenu: opened " + url);
+        }
+
+        // An area filling content between bottom and top insets (top < 0: none, set by the caller).
+        private static RectTransform NewArea(RectTransform parent, string name, float bottom, float top)
+        {
+            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(0f, bottom);
+            rect.offsetMax = new Vector2(0f, top < 0f ? 0f : -top);
+            return rect;
+        }
+    }
+}

@@ -123,8 +123,12 @@ namespace SlimecowCore
         /// <summary>Opens the game's Manage DLC window (main menu only); Settings reopens when it closes.</summary>
         internal static void OpenManageDlc() => OpenGameWindow(m => m.manageDLCUI, "Manage DLC");
 
-        /// <summary>Opens the game's About window (main menu only); Settings reopens when it closes.</summary>
-        internal static void OpenAbout() => OpenGameWindow(m => m.creditsUI, "About");
+        /// <summary>[CHANGED] 2026-11-29: opens our About page on top of Options (Mistress; was the game's window).</summary>
+        internal static void OpenAbout()
+        {
+            var settings = UILayerStack.Find(LayerId);
+            UIAboutMenu.Open(settings != null ? settings.Canvas : _scaleFrom);
+        }
 
         private static void OpenGameWindow(Func<MainMenuUI, GameObject> prefab, string what)
         {

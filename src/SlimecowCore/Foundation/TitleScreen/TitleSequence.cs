@@ -39,6 +39,7 @@ namespace SlimecowCore
         {
             try
             {
+                TitleVersion.Apply();          // [CHANGED] 2026-11-29: our one-line version text (before the transition fades it in)
                 TitleTransition.Show(picture); // TitleButtons hides it once the menu is ready
                 TitleBackground.Apply();       // [CHANGED] 2026-11-27: random picture, 3D scene off behind it
                 TitleLogo.Apply();             // the game's logo bounces on hover / press

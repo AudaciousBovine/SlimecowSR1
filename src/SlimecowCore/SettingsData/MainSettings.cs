@@ -45,7 +45,7 @@ namespace SlimecowCore
             UISettingsMenu.OpenManageDlc, "Manage DLC", "Opens the game's Manage DLC window. Options comes back when you close it.", General).WithLabelKey("b.dlc");
 
         internal static readonly ActionSetting About = Group.Action("about",
-            UISettingsMenu.OpenAbout, "About", "Opens the game's About window (the credits). Options comes back when you close it.", General).WithLabelKey("b.about");
+            UISettingsMenu.OpenAbout, "About", "Who made Slime Rancher, its links and version.", General).WithLabelKey("b.about");
 
         // Own shorter label (Mistress), so not the game's translation.
         internal static readonly BoolSetting BufferForGif = Group.Bool("bufferForGif", true, "Buffer Video",

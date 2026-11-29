@@ -5,7 +5,7 @@ live in each area's own status file (below); read the one for the area being wor
 session): update that area's file, then the one-liners here. Facts live in one place only: here is a summary and a
 pointer, never the details.
 
-_Last updated: 2026-11-26 (Question numbers restart at 1 each session; Q-numbers in the status files are
+_Last updated: 2026-11-29 (Question numbers restart at 1 each session; Q-numbers in the status files are
 history)_
 
 ---
@@ -173,10 +173,12 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
-0. **Start here next session:** ask Mistress what's next: enable / disable mods (rename the file, on restart;
-   safeguards: dependants warned, Core can't be disabled), the language selector's popup list, Mistress's own
-   loading screens (e.g. the New Game ship, `docs/design.md`), or the items below. Later: `MenuShortcut` /
-   `MenuShortcutKeys`.
+0. **Start here next session (2026-11-29):** the Settings window, About, Manage DLC, tooltips and Slimecow defaults
+   are done and committed. Ask Mistress what's next: open Options from the **pause menu** in game; **enable / disable
+   mods** in the Mods menu (rename the file, on restart; dependants warned, Core can't be disabled); her own
+   **loading screens** (e.g. the New Game ship, `docs/design.md`); the **Slimecow side of About** (her title art, our
+   credits); or the items below. Slimecow default overrides are added per option as she lists them
+   (`WithSlimecowDefault` / `WithSlimecowKeys` / `WithSlimecowPrimary`). Later: `MenuShortcut` / `MenuShortcutKeys`.
 1. The elements / behaviors the title buttons need (incl. `UIStateColoring`, `UIOutline`, the colour preset
    library), then the rest of `Foundation/TitleScreen/`. Sprites /
    colours / sizes come back from the leftovers files as each piece needs them.

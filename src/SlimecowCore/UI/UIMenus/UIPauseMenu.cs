@@ -6,7 +6,7 @@ namespace SlimecowCore
     // [CHANGED] 2026-11-30: new (Mistress). The PauseMenu: the button column drawn on the PauseScreen when the player
     // presses Esc (the PauseScreen itself is Foundation/PauseScreen). Slice 1: the game's Options button opens our
     // Settings window, which stacks over the pause menu (it stays visible behind); Slimepedia, Achievements, Report an
-    // Issue and Screenshot hidden. Bubble buttons and Quit To Menu / Quit To Desktop follow in later slices.
+    // Issue and Screenshot hidden. Slice 2: bubble buttons. Quit To Menu / Quit To Desktop follow.
     // [SOURCE] TitleButtons.HookOptionsButton (same click replacement); PauseMenu decompile (Options() opens the game's
     //          Options prefab through a persistent listener, dropped here).
     // [PERFORMANCE] Once per game scene (PauseScreen.Ready). Nothing per frame.
@@ -21,6 +21,32 @@ namespace SlimecowCore
         {
             HookOptionsButton();
             HideButtons();
+            StyleButtons(); // after hiding: hidden ones are skipped
+        }
+
+        // [CHANGED] 2026-11-30 (Mistress): bubble buttons with bounce, popping in one after another every time the game
+        // pauses (the column turns on with the pause screen). Buttons other mods add to the column get it too.
+        // Styling while the pause screen is hidden works: the bubble layout only sets anchors.
+        // [SOURCE] TitleButtons (bubble + UIBounce per button, UIStagger on the column); the old MenuButtons (Legacy,
+        //          playOnEnable on the pause column).
+        // [PERFORMANCE] Once per game scene; the pop-in per pause is one child search into a reused list. Hover / press is
+        //               Unity's sprite swap. Nothing per frame.
+        private static void StyleButtons()
+        {
+            var column = VanillaPauseMenu.ButtonColumn();
+            if (column == null) { Main.Log.Warn("UIPauseMenu: the button column wasn't found; the game's look stays."); return; }
+            int styled = 0;
+            foreach (Transform child in column)
+            {
+                if (!child.gameObject.activeSelf) continue;
+                var button = child.GetComponent<Button>();
+                if (button == null || !UIBubbleButton.Apply(button)) continue;
+                UIBounce.AddTo(button.gameObject); // default hover 1.05 / press 0.95
+                styled++;
+            }
+            var stagger = UIStagger.AddTo(column.gameObject);
+            stagger.PlayOnEnable = true;
+            Main.Log.Debug($"UIPauseMenu: {styled} buttons styled.");
         }
 
         // [CHANGED] 2026-11-30 (Mistress): Slimepedia, Achievements, Report an Issue and Screenshot hidden (the

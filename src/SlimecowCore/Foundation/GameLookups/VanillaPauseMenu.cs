@@ -30,6 +30,16 @@ namespace SlimecowCore
         }
 
         /// <summary>
+        /// [CHANGED] 2026-11-30: the column holding the pause menu's buttons (the Resume button's parent; other mods add
+        /// theirs here too). Null if not found.
+        /// </summary>
+        public static Transform ButtonColumn()
+        {
+            var menu = Menu();
+            return menu != null && menu.resumeButton != null ? menu.resumeButton.transform.parent : null;
+        }
+
+        /// <summary>
         /// The canvas the pause menu is drawn on (to scale our layers like it). Only found while paused (Unity 2019's
         /// GetComponentInParent skips inactive objects); null otherwise or if not found.
         /// </summary>

@@ -178,12 +178,14 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   the language selector uses `PauseScreen` (its watcher moved there). `ShowWhen(condition)` on settings (About: main
   menu only). Fixes (Mistress: our code causes no errors anywhere): SRML's NRE on every main menu load (we hid its
   `TitleUI/Watermark` with SetActive; now only its text is off), "Missing translation" warnings (`VanillaText.Get`
-  checks `Exists` first). Next pause slices: bubble buttons, Quit To Menu / Quit To Desktop.
+  checks `Exists` first). Slice 2 (tested): bubble buttons + UIBounce, popping in (UIStagger `PlayOnEnable`) on every
+  pause (also after a game dialog like Emergency Return closes); `VanillaPauseMenu.ButtonColumn`. Next: Quit To Menu /
+  Quit To Desktop.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
 0. **Start here next session (2026-11-30):** Options from the pause menu is done (PauseScreen / UIPauseMenu). Ask
-   Mistress what's next: the pause menu's next slices (bubble buttons, Quit To Menu / Quit To Desktop); **enable / disable
+   Mistress what's next: the pause menu's next slice (Quit To Menu / Quit To Desktop; bubble buttons done); **enable / disable
    mods** in the Mods menu (rename the file, on restart; dependants warned, Core can't be disabled); her own
    **loading screens** (e.g. the New Game ship, `docs/design.md`); the **Slimecow side of About** (her title art, our
    credits); or the items below. Slimecow default overrides are added per option as she lists them

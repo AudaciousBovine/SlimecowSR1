@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Lang;
 using Slimecow.Core.SettingsData;
 
 namespace Slimecow.Core.UI
@@ -33,9 +34,6 @@ namespace Slimecow.Core.UI
         private const int PanelPadding = 8;
 
         // Text (English for now; Features/Localization later).
-        private const string Title = "Options"; // matches the button that opens it
-        private const string ResetText = "Reset {0}"; // [CHANGED] 2026-11-29 (Mistress): names the tab, e.g. "Reset Core Settings"
-        private const string ResetTooltip = "Hold to reset every option on {0} to its default.";
         private const float ResetWidth = 300f;
 
         private readonly List<SettingsGroup> _groups = new List<SettingsGroup>();
@@ -45,6 +43,8 @@ namespace Slimecow.Core.UI
         private readonly Dictionary<string, GameObject> _pages = new Dictionary<string, GameObject>();
         private UISettingRows _rows;
         private UIHoldButton _reset;
+        private RectTransform _footer, _legend; // [CHANGED] 2026-12-01: the tab's input legend, left in the footer
+        private const float LegendInset = 8f;
         private Color _windowColor;
         private RectTransform _subtabs;
         private UIScrollList _list;
@@ -63,13 +63,14 @@ namespace Slimecow.Core.UI
         {
             SettingsRegistry.RaiseOpening(); // [CHANGED] 2026-11-29: pages refresh what they show (e.g. resolutions)
             PullGameValues(); // [CHANGED] 2026-11-29: the game's pages show its current options
-            var window = UIWindow.Add(layer.Content, Title, WindowSize, layer.Close, footer: true);
+            var window = UIWindow.Add(layer.Content, CoreUITexts.SettingsTitle.Value, WindowSize, layer.Close, footer: true);
             _windowColor = window.Color;
             _rows = new UISettingRows(_windowColor);
             layer.Closed += OnClosed;
 
             BuildTabs(window.Content);
             BuildPanel(window.Content);
+            _footer = window.Footer;
             _reset = BuildFooter(window.Footer, ResetCurrentTab);
             if (_groups.Count > 0) SelectTab(0, playPage: false); // the window's entrance pops the first page in
             else Main.Log.Warn("UISettingsMenu: no settings to show.");
@@ -102,7 +103,7 @@ namespace Slimecow.Core.UI
         // 2026-11-29, Mistress). Its tooltip names the tab it resets.
         private static UIHoldButton BuildFooter(RectTransform footer, Action onReset)
         {
-            var reset = UIHoldButton.Add(footer, string.Format(ResetText, ""), ResetWidth, onReset); // named per tab
+            var reset = UIHoldButton.Add(footer, CoreUITexts.SettingsReset.Format(""), ResetWidth, onReset); // named per tab
             var rect = (RectTransform)reset.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f); // shakes and pops around its centre (Mistress: it pivoted on its right end)
@@ -126,6 +127,24 @@ namespace Slimecow.Core.UI
                 catch (Exception ex) { Main.Log.Error($"UISettingsMenu: resetting '{e.Setting.Key}' failed: {ex}"); }
             }
             Main.Log.Debug($"UISettingsMenu: reset {count} settings on '{group.ModId}'.");
+        }
+
+        // [CHANGED] 2026-12-01 (Mistress): the tab's input legend (e.g. Controls: how to rebind) on the footer's left,
+        // rebuilt per tab; none when the tab has none.
+        // [PERFORMANCE] Only on a tab switch.
+        private void ShowLegend(SettingsGroup tab)
+        {
+            if (_legend != null)
+            {
+                _legend.gameObject.SetActive(false);
+                UnityEngine.Object.Destroy(_legend.gameObject);
+                _legend = null;
+            }
+            if (_footer == null || tab.Legend.Count == 0) return;
+            _legend = UILegend.Add(_footer, tab.Legend, _windowColor);
+            if (_legend == null) return;
+            _legend.anchorMin = _legend.anchorMax = _legend.pivot = new Vector2(0f, 0.5f);
+            _legend.anchoredPosition = new Vector2(LegendInset, 0f); // [CHANGED] 2026-12-01 (Mistress): 8 from the edge
         }
 
         // ---- Our own windows for the game's ([CHANGED] 2026-11-29) ----------------------------------------------------
@@ -181,8 +200,9 @@ namespace Slimecow.Core.UI
             Highlight(_tabs, _tab, index);
             _tab = index;
             var tab = _groups[index]; // [CHANGED] 2026-12-01: names in the current language (SettingsGroup)
-            if (_reset != null) _reset.Text = string.Format(ResetText, tab.TabSettingsLabel);
-            UITooltip.SetText(_reset != null ? _reset.gameObject : null, string.Format(ResetTooltip, tab.TabLabel));
+            if (_reset != null) _reset.Text = CoreUITexts.SettingsReset.Format(tab.TabSettingsLabel);
+            UITooltip.SetText(_reset != null ? _reset.gameObject : null, CoreUITexts.SettingsResetTooltip.Format(tab.TabLabel));
+            ShowLegend(tab);
 
             _categories.Clear();
             foreach (var e in Entries(_groups[index]))

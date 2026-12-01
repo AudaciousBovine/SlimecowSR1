@@ -60,6 +60,13 @@ namespace Slimecow.Core.Foundation
         internal static LanguageEntry Ensure(string key, string english) => Find(key) ?? Add(key, english);
 
         /// <summary>
+        /// [CHANGED] 2026-12-01: an English name as one key part: "Other Mods" → "other_mods" (lower case, spaces and
+        /// dashes become "_", dots too so the key keeps its parts).
+        /// </summary>
+        public static string KeyPart(string english) =>
+            (english ?? "").Trim().ToLowerInvariant().Replace(' ', '_').Replace('-', '_').Replace('.', '_');
+
+        /// <summary>
         /// The text for an already declared <paramref name="key"/> in the current language. An unknown key returns the
         /// key itself (logged once). Never null.
         /// </summary>

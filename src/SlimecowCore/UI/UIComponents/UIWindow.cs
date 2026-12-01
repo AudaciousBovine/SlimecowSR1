@@ -31,7 +31,7 @@ namespace Slimecow.Core.UI
         public const float Padding = 8f;
         private const float CloseKeyInset = 16f; // Esc key inside the top-right corner (Mistress)
         private const float TitleTopInset = 8f; // [CHANGED] Mistress, 2026-11-26 (was 12)
-        private const string CloseKeyLabel = "Esc";
+        internal const string CloseKeyLabel = "Esc"; // [CHANGED] 2026-12-01: internal, the Controls legend shows the same key
 
         /// <summary>The window's root (moved when dragged; size = the window).</summary>
         public RectTransform Root { get; private set; }

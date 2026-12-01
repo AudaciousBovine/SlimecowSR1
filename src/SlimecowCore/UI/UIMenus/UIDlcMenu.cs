@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Lang;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.SettingsData;
 
@@ -34,10 +35,7 @@ namespace Slimecow.Core.UI
         private static readonly Color NotOwnedText = new Color(0f, 0f, 0f, 0.4f); // greyed, like the game's
 
         // Text (English fallbacks; the game's own keys first).
-        private const string TitleFallback = "Manage DLC";
-        private const string LoadingText = "Loading…";
-        private const string InstalledFallback = "Installed";
-        private const string ViewInStoreFallback = "View in Store";
+        // [CHANGED] 2026-12-01: texts in CoreUITexts (core.ui.dlc.…); the game's own text still wins where it has one.
 
         private Color _windowColor, _cardColor, _selectedColor;
         private UIMenuLayer _layer;
@@ -61,7 +59,7 @@ namespace Slimecow.Core.UI
         private bool Build(UIMenuLayer layer)
         {
             _layer = layer;
-            var window = UIWindow.Add(layer.Content, VanillaDlc.Title(TitleFallback), WindowSize, layer.Close, footer: true);
+            var window = UIWindow.Add(layer.Content, VanillaDlc.Title(CoreUITexts.DlcTitle.Value), WindowSize, layer.Close, footer: true);
             _windowColor = window.Color;
             _cardColor = UIColorShades.Row(_windowColor);
             _selectedColor = ColorPresetLibrary.Get(ColorPresetLibrary.PhosphorCore);
@@ -72,7 +70,7 @@ namespace Slimecow.Core.UI
             _list.Root.offsetMax = new Vector2(ListWidth, 0f);
             BuildInfo(window.Content);
             BuildAction(window.Footer);
-            _loading = UILabel.Add(window.Content, LoadingText, UIStyle.HeaderSize, UILabel.TextOnDark, TextAlignmentOptions.Center);
+            _loading = UILabel.Add(window.Content, CoreUITexts.DlcLoading.Value, UIStyle.HeaderSize, UILabel.TextOnDark, TextAlignmentOptions.Center);
             UIStretch.Fill(_loading.rectTransform);
 
             layer.gameObject.AddComponent<FocusWatcher>().Owner = this;
@@ -127,7 +125,7 @@ namespace Slimecow.Core.UI
         // View in Store / Installed, centred in the footer.
         private void BuildAction(RectTransform footer)
         {
-            _action = UICapsuleButton.Add(footer, ViewInStoreFallback, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
+            _action = UICapsuleButton.Add(footer, CoreUITexts.DlcViewInStore.Value, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
                                           new Vector2(ButtonWidth, 0f), ShowInStore);
             var rect = (RectTransform)_action.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
@@ -229,8 +227,8 @@ namespace Slimecow.Core.UI
                 _includedIcon.enabled = item.PackageIcon != null;
             }
             // Installed: dimmed and not clickable; otherwise its store page.
-            _actionText.text = item.Installed ? VanillaText.Get(VanillaDlc.InstalledKey, InstalledFallback)
-                                              : VanillaText.Get(VanillaDlc.ViewInStoreKey, ViewInStoreFallback);
+            _actionText.text = item.Installed ? VanillaText.Get(VanillaDlc.InstalledKey, CoreUITexts.DlcInstalled.Value)
+                                              : VanillaText.Get(VanillaDlc.ViewInStoreKey, CoreUITexts.DlcViewInStore.Value);
             _action.interactable = !item.Installed;
         }
 

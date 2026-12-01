@@ -4,6 +4,7 @@ using System.IO;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Slimecow.Core.Foundation;
+using Slimecow.Core.UI;
 
 namespace Slimecow.Core.SettingsData
 {
@@ -39,6 +40,12 @@ namespace Slimecow.Core.SettingsData
 
         /// <summary>Main-tab name in the settings menu; null = derived from the mod id.</summary>
         public string DisplayName { get; set; }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-01 (Mistress): an input legend the Settings window shows in its footer while this tab is
+        /// selected (e.g. Controls: left click Rebind, right click Clear, Esc Cancel). Empty = none. Fill at startup.
+        /// </summary>
+        public List<UILegend.Item> Legend { get; } = new List<UILegend.Item>();
 
         /// <summary>
         /// True for groups mirroring the game's own options (all settings bound to the game): never read from or
@@ -100,7 +107,7 @@ namespace Slimecow.Core.SettingsData
         {
             LanguageEntry entry;
             if (!cache.TryGetValue(english, out entry))
-                cache[english] = entry = LanguageLibrary.Ensure(TextPrefix + part + Slug(english), english);
+                cache[english] = entry = LanguageLibrary.Ensure(TextPrefix + part + LanguageLibrary.KeyPart(english), english);
             return entry.Value;
         }
 
@@ -112,9 +119,6 @@ namespace Slimecow.Core.SettingsData
 
         private static string Capitalised(string name) =>
             name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name.Substring(1);
-
-        // "Other Mods" → "other_mods" (a key part).
-        private static string Slug(string english) => english.Trim().ToLowerInvariant().Replace(' ', '_').Replace('-', '_');
 
         // [CHANGED] Moved from UISettingsMenu (2026-12-01): "Core" → "Core Settings", "Controls" → "Control Settings".
         private static string SettingsName(string tabName)

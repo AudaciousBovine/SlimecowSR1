@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using DLCPackage;
 using UnityEngine;
+using Slimecow.Core.Lang;
 
 namespace Slimecow.Core.Foundation
 {
@@ -39,7 +40,6 @@ namespace Slimecow.Core.Foundation
         private const string PackageKey = "m.dlc.{0}";
         private const string IncludedInKey = "m.dlc.included_in";
         private const string TitleKey = "t.dlc";
-        private const string IncludedInFallback = "Included in {0}";
         /// <summary>The "Installed" button text key (ui bundle).</summary>
         public const string InstalledKey = "b.dlc.installed";
         /// <summary>The "View in Store" button text key (ui bundle).</summary>
@@ -71,7 +71,7 @@ namespace Slimecow.Core.Foundation
                 if (package == null) continue;
                 string id = package.id.ToString().ToLowerInvariant();
                 string included = package.contents.Count > 1
-                    ? VanillaText.Format(IncludedInKey, IncludedInFallback, Pedia(string.Format(PackageKey, id), package.id.ToString()))
+                    ? VanillaText.Format(IncludedInKey, CoreUITexts.DlcIncludedIn.Value, /* [CHANGED] 2026-12-01 */ Pedia(string.Format(PackageKey, id), package.id.ToString()))
                     : null;
                 foreach (var content in package.contents)
                     items.Add(new VanillaDlcItem

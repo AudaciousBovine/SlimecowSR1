@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Slimecow.Core.Foundation;
+using Slimecow.Core.Lang;
 using Slimecow.Core.SettingsData;
 
 namespace Slimecow.Core.UI
@@ -28,14 +29,12 @@ namespace Slimecow.Core.UI
     {
         /// <summary>Slot height: a full-size keycap plus its padding (Mistress: keycaps and mouse icons at full size, 56).</summary>
         public const float Height = UIKeycap.Height + 2f * FillPadding;
-        private const string PressKeyKey = "m.press_key", PressKeyFallback = "Press a key…";
+        private const string PressKeyKey = "m.press_key"; // the game's text; ours (CoreUITexts) as fallback
         private const float TextInset = 8f;
         private const float MinTextSize = 12f;
         private const float KeyGap = 4f;
         private const float FillPadding = 2f;   // keycaps / mouse fill the slot
         private const string ComboJoin = "+";
-        private static readonly Color MouseBaseTint = new Color32(0xFF, 0x99, 0xAF, 0xFF); // old: Pink's hover shade
-        private static readonly Color MouseClickTint = Color.white;
 
         /// <summary>The slot waiting for a key, if any (one at a time).</summary>
         public static UIKeySlot Listening { get; private set; }
@@ -46,7 +45,7 @@ namespace Slimecow.Core.UI
         private Selectable _selectable;
         private RectTransform _keys;
         private TextMeshProUGUI _text;
-        private Image _mouseBase, _mouseClick;
+        private UIMouseIcon _mouse; // [CHANGED] 2026-12-01: the shared mouse icon (was two private layers here)
         private KeyBindSetting _setting;
         private SRInput.ButtonType _slot;
         private Color _boxColor; // the slider track's shade (Mistress)
@@ -80,9 +79,7 @@ namespace Slimecow.Core.UI
             s._text.fontSizeMax = UIStyle.BodySize;
             UIStretch.Fill(s._text.rectTransform, TextInset, 0f, TextInset, 0f);
 
-            s._mouseBase = MouseLayer(back.transform, "Mouse", MouseBaseTint);
-            s._mouseBase.sprite = UISpriteLibrary.Get(UISpriteLibrary.MouseBase);
-            s._mouseClick = MouseLayer(back.transform, "Mouse Click", MouseClickTint);
+            s._mouse = UIMouseIcon.AddFilling(back.transform, FillPadding);
 
             s._keys = (RectTransform)new GameObject("Keys", typeof(RectTransform)).transform;
             s._keys.SetParent(back.transform, false);
@@ -95,17 +92,6 @@ namespace Slimecow.Core.UI
             fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             s.Refresh();
             return s;
-        }
-
-        private static Image MouseLayer(Transform parent, string name, Color tint)
-        {
-            var image = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
-            image.transform.SetParent(parent, false);
-            image.color = tint;
-            image.preserveAspect = true;
-            image.raycastTarget = false;
-            UIStretch.Fill(image.rectTransform, FillPadding, FillPadding, FillPadding, FillPadding);
-            return image;
         }
 
         // ---- Clicks -------------------------------------------------------------------------------------------------
@@ -225,7 +211,7 @@ namespace Slimecow.Core.UI
             if (Listening == this)
             {
                 UIColorShades.ApplyStates(_selectable, ColorPresetLibrary.Get(ColorPresetLibrary.PhosphorCore));
-                ShowText(VanillaText.Get(PressKeyKey, PressKeyFallback), null);
+                ShowText(VanillaText.Get(PressKeyKey, CoreUITexts.KeySlotPressKey.Value)); // [CHANGED] 2026-12-01
                 return;
             }
             UIColorShades.ApplyStates(_selectable, _boxColor);
@@ -233,30 +219,27 @@ namespace Slimecow.Core.UI
             var binding = action != null ? SRInput.GetBinding(action, _slot) : null;
             switch (binding)
             {
-                case null: ShowText("", null); break;
+                case null: ShowText(""); break;
                 case KeyBindingSource key: ShowKeys(key); break;
                 case MouseBindingSource mouse:
-                    string icon = MouseIcon(mouse.Control);
-                    ShowText(icon != null ? "" : XlateKeyText.XlateKey(mouse.Control), icon);
+                    ShowText("");
+                    if (!_mouse.Show(mouse.Control)) _text.text = XlateKeyText.XlateKey(mouse.Control); // no icon: its name
                     break;
-                default: ShowText(binding.Name, null); break;
+                default: ShowText(binding.Name); break;
             }
         }
 
-        private void ShowText(string text, string mouseIcon)
+        private void ShowText(string text)
         {
             _text.text = text;
-            bool mouse = mouseIcon != null;
-            _mouseBase.enabled = mouse;
-            _mouseClick.sprite = mouse ? UISpriteLibrary.Get(mouseIcon) : null;
-            _mouseClick.enabled = mouse && _mouseClick.sprite != null;
+            _mouse.Hide();
         }
 
         // One Pink keycap per key of the combination, "+" between; full size (smaller only if too wide).
         // [PERFORMANCE] Only when the binding changes.
         private void ShowKeys(KeyBindingSource key)
         {
-            ShowText("", null);
+            ShowText("");
             var combo = key.Control;
             var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
             float width = 0f;
@@ -285,21 +268,6 @@ namespace Slimecow.Core.UI
                 var child = _keys.GetChild(i).gameObject;
                 child.SetActive(false); // out of the row now; destroyed at the frame's end
                 Destroy(child);
-            }
-        }
-
-        private static string MouseIcon(Mouse button)
-        {
-            switch (button)
-            {
-                case Mouse.LeftButton: return UISpriteLibrary.MouseLeft;
-                case Mouse.RightButton: return UISpriteLibrary.MouseRight;
-                case Mouse.MiddleButton: return UISpriteLibrary.MouseMiddle;
-                case Mouse.PositiveScrollWheel: return UISpriteLibrary.MouseScrollUp;
-                case Mouse.NegativeScrollWheel: return UISpriteLibrary.MouseScrollDown;
-                case Mouse.Button4: return UISpriteLibrary.MouseBack;
-                case Mouse.Button5: return UISpriteLibrary.MouseForward;
-                default: return null;
             }
         }
     }

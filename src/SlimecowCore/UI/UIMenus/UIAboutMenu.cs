@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using Slimecow.Core.Lang;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.SettingsData;
 
@@ -29,13 +30,8 @@ namespace Slimecow.Core.UI
         private const float ButtonGap = 16f;
 
         // Text (English for now; Features/Localization later).
-        private const string TitleFallback = "About Slime Rancher";
-        private const string CopyrightFallback = "Slime Rancher is developed by Monomi Park.";
-        private const string VersionPrefix = "Version: ";
-        private const string PrivacyText = "Unity privacy info";
+        // [CHANGED] 2026-12-01: texts in CoreUITexts (core.ui.about.…); the game's own text still wins where it has one.
         private const string PrivacyKey = "b.unity_privacy_info";
-        private const string ForumText = "Forum";
-        private const string SupportText = "Support";
 
         private Color _windowColor;
 
@@ -47,7 +43,7 @@ namespace Slimecow.Core.UI
 
         private bool Build(UIMenuLayer layer)
         {
-            var window = UIWindow.Add(layer.Content, VanillaAbout.Title(TitleFallback), WindowSize, layer.Close, footer: true);
+            var window = UIWindow.Add(layer.Content, VanillaAbout.Title(CoreUITexts.AboutTitle.Value), WindowSize, layer.Close, footer: true);
             _windowColor = window.Color;
 
             float infoHeight = 2f * InfoLineHeight;
@@ -112,10 +108,10 @@ namespace Slimecow.Core.UI
             var area = NewArea(content, "Info", 0f, -1f);
             area.anchorMax = new Vector2(1f, 0f);
             area.offsetMax = new Vector2(0f, height);
-            var copyright = UILabel.Add(area, VanillaAbout.Copyright(CopyrightFallback), UIStyle.BodySize,
+            var copyright = UILabel.Add(area, VanillaAbout.Copyright(CoreUITexts.AboutCopyright.Value), UIStyle.BodySize,
                                         UILabel.TextOnDark, TextAlignmentOptions.Center);
             Line(copyright.rectTransform, 1);
-            var version = UILabel.Add(area, VersionPrefix + VanillaTitle.GameVersion(), UIStyle.BodySize,
+            var version = UILabel.Add(area, CoreUITexts.AboutVersion.Format(VanillaTitle.GameVersion()), UIStyle.BodySize,
                                       UILabel.TextOnDark, TextAlignmentOptions.Center);
             Line(version.rectTransform, 0);
         }
@@ -139,10 +135,10 @@ namespace Slimecow.Core.UI
         {
             var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
             float step = ButtonWidth + ButtonGap;
-            var privacy = Button(footer, VanillaText.Get(PrivacyKey, PrivacyText), pink, -step, null);
+            var privacy = Button(footer, VanillaText.Get(PrivacyKey, CoreUITexts.AboutPrivacy.Value), pink, -step, null);
             AddPrivacyHandler(privacy);
-            Button(footer, ForumText, pink, 0f, () => OpenLink(VanillaMainMenu.ForumUrl()));
-            Button(footer, SupportText, pink, step, () => OpenLink(VanillaMainMenu.SupportUrl()));
+            Button(footer, CoreUITexts.AboutForum.Value, pink, 0f, () => OpenLink(VanillaMainMenu.ForumUrl()));
+            Button(footer, CoreUITexts.AboutSupport.Value, pink, step, () => OpenLink(VanillaMainMenu.SupportUrl()));
         }
 
         private static UnityEngine.UI.Button Button(RectTransform footer, string text, Color color, float x, Action onClick)

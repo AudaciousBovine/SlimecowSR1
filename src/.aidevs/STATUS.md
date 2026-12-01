@@ -189,9 +189,14 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   `LanguageLibrary` (`Text(key, english)` → `LanguageEntry`, follows the game's language live, `ExportTemplate`),
   `LanguageFiles`, `UI/UIBehaviors/UILanguageText`, `Lang/CoreUITexts` (Core's `core.ui.*`; one class per module and
   area, Mistress). English lives in code (option B). Settings build their keys (`core.ui.settings.<tab>.…`); each key
-  row describes its action. Core → Debug → Export Language Template (`Lang/template/core/ui.json`, 110 texts). Next:
-  slice 3 (remaining texts + the Controls footer legend for rebinding), 4 (drop-ins + add-on API), 5 (game text
-  overrides `game.<bundle>.…`).
+  row describes its action. Core → Debug → Export Language Template (`Lang/template/core/ui.json`). Slice 3 (tested): every Core
+  interface text in `CoreUITexts` (`core.ui.<screen>.…`, placeholders for built-up texts; the game's text still wins
+  where it has one), built-in colour preset names translatable (`ColorPreset.DisplayName`), our menu keys use our
+  labels; Controls footer legend (`UI/UIComponents/UILegend` + `UI/UIElements/UIMouseIcon`, `SettingsGroup.Legend`;
+  full-size icons, Reset's height, 8 inset); `UI/UIComponents/UIToast` (title / description / icon, `UIToastStyle` =
+  look + Position + Offset per context, Info / Success / Warning; for later Slimepedia popups and in-game
+  notifications); `Foundation/Files/FolderOpener`; Open Language Folder button. 168 texts. Next: 4 (drop-ins +
+  add-on API), 5 (game text overrides `game.<bundle>.…`).
 - **Fixed 2026-12-01 (tested, quiet):** a Boom slime exploded on the main menu. The game moves the menu's 37 slimes
   out of their (switched-off) group to the scene's top level a frame after we run, so they came back to life.
   `TitleBackground` now also switches off every actor on its own object ("… 37 actors off"). Found with temporary

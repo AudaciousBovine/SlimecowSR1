@@ -1,4 +1,5 @@
 using UnityEngine;
+using Slimecow.Core.Foundation;
 
 namespace Slimecow.Core.SettingsData
 {
@@ -20,6 +21,16 @@ namespace Slimecow.Core.SettingsData
         /// <summary>True for presets defined in code (can't be deleted).</summary>
         public bool BuiltIn { get; }
 
+        /// <summary>
+        /// [CHANGED] 2026-12-01 (Mistress): the name as shown, in the current language for built-in presets
+        /// ("core.ui.colors.&lt;name&gt;"); the player's own presets show their name as they typed it. <see cref="Name"/>
+        /// stays the id (code, saved files).
+        /// </summary>
+        public string DisplayName => _displayName != null ? _displayName.Value : Name;
+
+        private readonly LanguageEntry _displayName;
+        private const string KeyPrefix = "core.ui.colors.";
+
         public ColorPreset(string name, Color color, string group, bool hidden, bool builtIn)
         {
             Name = name;
@@ -27,6 +38,7 @@ namespace Slimecow.Core.SettingsData
             Group = group;
             Hidden = hidden;
             BuiltIn = builtIn;
+            if (builtIn) _displayName = LanguageLibrary.Ensure(KeyPrefix + LanguageLibrary.KeyPart(name), name);
         }
     }
 }

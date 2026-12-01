@@ -1,5 +1,7 @@
 using System.IO;
 using Slimecow.Core.Foundation;
+using Slimecow.Core.Lang;
+using Slimecow.Core.UI;
 
 namespace Slimecow.Core.SettingsData
 {
@@ -47,12 +49,32 @@ namespace Slimecow.Core.SettingsData
             "Export Language Template", "Writes every Slimecow text in English to SRML/Config/slimecow_core/Lang/template/, one file per module and area, for translators.",
             DebugTab);
 
+        /// <summary>
+        /// [CHANGED] 2026-12-01 (Mistress: its own button): opens SRML/Config/slimecow_core/Lang/ (translations and the
+        /// exported template) in the file browser.
+        /// </summary>
+        internal static readonly ActionSetting OpenLanguageFolder = Group.Action("openLanguageFolder", OpenLangFolder,
+            "Open Language Folder", "Opens the folder with the language files and the exported template.", DebugTab);
+
         private const string LangFolder = "Lang", TemplateFolder = "template";
 
+        private static string LangDirectory => Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, ModId, LangFolder));
+
+        private static void OpenLangFolder() => FolderOpener.Open(LangDirectory);
+
+        // [CHANGED] 2026-12-01 (Mistress): feedback (a toast), so it's clear it worked. The folder opens with its own button.
         private static void ExportTemplate()
         {
             SettingsRegistry.DeclareAllTexts(); // pages never opened too
-            LanguageLibrary.ExportTemplate(Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, ModId, LangFolder, TemplateFolder)));
+            string folder = Path.Combine(LangDirectory, TemplateFolder);
+            int written = LanguageLibrary.ExportTemplate(folder);
+            if (written == 0)
+            {
+                UIToast.Show(CoreUITexts.ExportFailedTitle.Value, CoreUITexts.ExportFailed.Value, UISpriteLibrary.IconRevert, UIToastStyle.Warning);
+                return;
+            }
+            UIToast.Show(CoreUITexts.ExportDoneTitle.Value, CoreUITexts.ExportDone.Format(written, folder),
+                         UISpriteLibrary.IconCheckmark, UIToastStyle.Success);
         }
     }
 }

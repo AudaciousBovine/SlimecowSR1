@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Lang;
 using Slimecow.Core.Foundation;
 
 namespace Slimecow.Core.UI
@@ -31,7 +32,7 @@ namespace Slimecow.Core.UI
         private const float TipHeight = 144f;
         private const float TextSize = 48f;          // both texts; they shrink to fit
         private const float MinTextSize = 18f;
-        private const string LoadingFallback = "Loading...";
+        // [CHANGED] 2026-12-01: the "Loading..." fallback is in CoreUITexts (core.ui.loading.text).
         private const float DefaultDotSeconds = 0.3f; // when the game's own timing can't be read
         private const int MaxDots = 3;
         private static readonly Color FallbackColor = new Color(0.1f, 0.1f, 0.14f, 1f); // picture not found
@@ -118,8 +119,8 @@ namespace Slimecow.Core.UI
             rect.sizeDelta = LoadingTextSize;
             var setup = VanillaText.LoadingTextSetup();
             string text = setup != null && !string.IsNullOrEmpty(setup.key)
-                ? VanillaText.Get(string.IsNullOrEmpty(setup.bundlePath) ? VanillaText.UiBundle : setup.bundlePath, setup.key, LoadingFallback)
-                : LoadingFallback;
+                ? VanillaText.Get(string.IsNullOrEmpty(setup.bundlePath) ? VanillaText.UiBundle : setup.bundlePath, setup.key, CoreUITexts.LoadingText.Value)
+                : CoreUITexts.LoadingText.Value;
             var label = AddText(rect, text, TextAlignmentOptions.Left);
             // [CHANGED] Mistress, 2026-11-27: the dots animate (our own, with the game's timing).
             float seconds = setup != null && setup.timePerChange > 0f ? setup.timePerChange : DefaultDotSeconds;

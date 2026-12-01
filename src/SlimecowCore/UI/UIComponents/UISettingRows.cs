@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Lang;
 using Slimecow.Core.SettingsData;
 
 namespace Slimecow.Core.UI
@@ -28,7 +29,6 @@ namespace Slimecow.Core.UI
         private const float ControlHeight = UITextBox.Height; // slider / text boxes
         private const float DropdownHeight = UICapsuleButton.Height; // Mistress: button-sized
         private const float SwatchSize = 40f;     // the colour row's swatch, square like the checkbox
-        private const string CustomPresetLabel = "Custom"; // the colour dropdown's last option (matches no preset)
         private const int HexMaxLength = 9;       // "#RRGGBBAA"
         private const float CheckmarkInset = 4f;  // the tick's gap inside the box
         private const float RevertSize = CheckboxSize; // the reset icon, square
@@ -182,8 +182,8 @@ namespace Slimecow.Core.UI
             void FillNames()
             {
                 names.Clear();
-                foreach (var p in presets) names.Add(p.Name);
-                names.Add(CustomPresetLabel); // last option
+                foreach (var p in presets) names.Add(p.DisplayName); // [CHANGED] 2026-12-01: translated built-in names
+                names.Add(CoreUITexts.CommonCustom.Value); // last option (matches no preset)
                 custom = names.Count - 1;
             }
             FillNames();

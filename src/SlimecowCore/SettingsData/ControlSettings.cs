@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using InControl;
 using SRML.SR;
 using Slimecow.Core.Foundation;
+using Slimecow.Core.Lang;
+using Slimecow.Core.UI;
 
 namespace Slimecow.Core.SettingsData
 {
@@ -166,6 +168,10 @@ namespace Slimecow.Core.SettingsData
         internal static void Init()
         {
             SettingsRegistry.Opening += AddOtherModKeys; // whole session, so no unregister
+            // [CHANGED] 2026-12-01 (Mistress): how to rebind, as a legend in the footer (was every key row's tooltip).
+            Group.Legend.Add(UILegend.Item.Click(Mouse.LeftButton, CoreUITexts.LegendRebind));
+            Group.Legend.Add(UILegend.Item.Click(Mouse.RightButton, CoreUITexts.LegendClear));
+            Group.Legend.Add(UILegend.Item.Press(UIWindow.CloseKeyLabel, CoreUITexts.LegendCancel));
             Main.Log.Debug($"Control settings: {Group.All.Count} options.");
         }
 
@@ -177,11 +183,11 @@ namespace Slimecow.Core.SettingsData
                                               Func<PlayerAction> action) =>
             Group.KeyBind("key_" + id, action, fallback, description, subtab).WithLabelKey("key." + id).InSection(section);
 
-        // An SRML-registered action, labelled the way SRML labels it ("key." + its lower-case name). Menu → Navigation.
+        // One of our own SRML-registered actions (Menu → Navigation). [CHANGED] 2026-12-01 (Mistress): labelled with our
+        // own text (translatable), no longer SRML's English-only "key." label.
         private static KeyBindSetting ModdedKey(string actionName, string fallback, string description, string subtab,
                                                 Func<PlayerAction> action) =>
-            Group.KeyBind("key_" + actionName, action, fallback, description, subtab)
-                 .WithLabelKey(ModdedKeyPrefix + actionName.ToLowerInvariant()).InSection(Navigation);
+            Group.KeyBind("key_" + actionName, action, fallback, description, subtab).InSection(Navigation);
 
         private static readonly HashSet<string> _otherModKeys = new HashSet<string>();
 

@@ -6,6 +6,7 @@ using SRML;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Lang;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.SettingsData;
 
@@ -33,14 +34,7 @@ namespace Slimecow.Core.UI
         private const float FooterGap = 8f;
 
         // Text (English for now; Features/Localization later).
-        private const string Title = "Mods";
-        private const string AuthorLabel = "Author: ";
-        private const string VersionLabel = "Version: ";
-        private const string DependenciesLabel = "Dependencies: ";
-        private const string NoDependencies = "None";
-        private const string NoDescription = "No description.";
-        private const string OpenModsText = "Open Mods Folder";
-        private const string OpenConfigText = "Open Config Folder";
+        // [CHANGED] 2026-12-01: texts in CoreUITexts (core.ui.mods.…).
 
         private readonly List<SRModInfo> _mods;
         private readonly List<Button> _cards = new List<Button>();
@@ -59,7 +53,7 @@ namespace Slimecow.Core.UI
 
         private bool Build(UIMenuLayer layer)
         {
-            var window = UIWindow.Add(layer.Content, Title + " (" + _mods.Count + ")", WindowSize, layer.Close, footer: true);
+            var window = UIWindow.Add(layer.Content, CoreUITexts.ModsTitle.Format(_mods.Count), WindowSize, layer.Close, footer: true);
             _windowColor = window.Color;
             _cardColor = UIColorShades.Row(_windowColor);
             _selectedColor = ColorPresetLibrary.Get(ColorPresetLibrary.PhosphorCore);
@@ -136,8 +130,8 @@ namespace Slimecow.Core.UI
 
             var mod = _mods[index];
             _name.text = mod.Name ?? mod.Id;
-            _details.text = AuthorLabel + mod.Author + "\n" + VersionLabel + mod.Version + "\n" + DependenciesLabel + Dependencies(mod);
-            _description.text = string.IsNullOrEmpty(mod.Description) ? NoDescription : mod.Description;
+            _details.text = CoreUITexts.ModsDetails.Format(mod.Author, mod.Version, Dependencies(mod));
+            _description.text = string.IsNullOrEmpty(mod.Description) ? CoreUITexts.ModsNoDescription.Value : mod.Description;
             _info.Scroll.verticalNormalizedPosition = 1f; // back to the top
         }
 
@@ -145,7 +139,7 @@ namespace Slimecow.Core.UI
         private static string Dependencies(SRModInfo mod)
         {
             var deps = mod.Dependencies;
-            if (deps == null || deps.Count == 0) return NoDependencies;
+            if (deps == null || deps.Count == 0) return CoreUITexts.ModsNoDependencies.Value;
             var text = new StringBuilder();
             foreach (var dep in deps)
             {
@@ -159,29 +153,17 @@ namespace Slimecow.Core.UI
 
         private static void BuildFooter(RectTransform footer)
         {
-            AddFolderButton(footer, OpenModsText, 0f, () => SrmlMods.ModsFolder);
-            AddFolderButton(footer, OpenConfigText, FolderButtonWidth + FooterGap, () => SrmlMods.ConfigFolder);
+            AddFolderButton(footer, CoreUITexts.ModsOpenModsFolder.Value, 0f, () => SrmlMods.ModsFolder);
+            AddFolderButton(footer, CoreUITexts.ModsOpenConfigFolder.Value, FolderButtonWidth + FooterGap, () => SrmlMods.ConfigFolder);
         }
 
         private static void AddFolderButton(RectTransform footer, string text, float x, Func<string> folder)
         {
             var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
-            var button = UICapsuleButton.Add(footer, text, pink, new Vector2(FolderButtonWidth, 0f), () => OpenFolder(folder()));
+            var button = UICapsuleButton.Add(footer, text, pink, new Vector2(FolderButtonWidth, 0f), () => FolderOpener.Open(folder())); // [CHANGED] 2026-12-01: shared
             var rect = (RectTransform)button.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
             rect.anchoredPosition = new Vector2(x, 0f);
-        }
-
-        // Opens a folder in the system's file browser (made first if missing). Fail soft: logged.
-        private static void OpenFolder(string path)
-        {
-            try
-            {
-                Directory.CreateDirectory(path);
-                Application.OpenURL(new Uri(path).AbsoluteUri);
-                Main.Log.Debug("UIModsMenu: opened " + path);
-            }
-            catch (Exception e) { Main.Log.Warn($"UIModsMenu: couldn't open '{path}': {e.Message}"); }
         }
     }
 }

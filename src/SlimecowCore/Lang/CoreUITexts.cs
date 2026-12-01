@@ -3,8 +3,9 @@ using Slimecow.Core.Foundation;
 namespace Slimecow.Core.Lang
 {
     // [CHANGED] 2026-12-01: new (Mistress: one central class per module and area; docs/plan.md → "Localization"). Every
-    // text of Core's "ui" area (keys "core.ui.…", template file core/ui.json) with its English. Settings build their own
-    // texts (core.ui.settings.<tab>.…) and aren't listed here.
+    // text of Core's "ui" area (keys "core.ui.<screen>.<name>", template file core/ui.json) with its English. Settings
+    // build their own texts (core.ui.settings.<tab>.…); built-in colour preset names build theirs (core.ui.colors.…).
+    // Texts marked "fallback" stand in for the game's own text when it's missing (the game's translation wins).
     // [SOURCE] General i18n practice (string tables); our settings declarations (one place, declared once).
     // [PERFORMANCE] One entry per field, created once at startup (Main.PreLoad touches the class).
 
@@ -17,8 +18,83 @@ namespace Slimecow.Core.Lang
         /// <summary>Main.PreLoad: declares every text below (so the template export is complete from the start).</summary>
         internal static void Register() { }
 
-        // ---- Pause menu ---------------------------------------------------------------------------------------------
-        internal static readonly LanguageEntry PauseQuitToMenu = LanguageLibrary.Text("core.ui.pause.quit_to_menu", "Quit To Menu");
-        internal static readonly LanguageEntry PauseQuitToDesktop = LanguageLibrary.Text("core.ui.pause.quit_to_desktop", "Quit To Desktop");
+        private static LanguageEntry T(string key, string english) => LanguageLibrary.Text("core.ui." + key, english);
+
+        // ---- Shared ---------------------------------------------------------------------------------------------------
+        /// <summary>The colour dropdowns' last option (a colour matching no preset).</summary>
+        internal static readonly LanguageEntry CommonCustom = T("common.custom", "Custom");
+
+        // ---- Title screen ---------------------------------------------------------------------------------------------
+        /// <summary>{0} = the game's version, {1} = SRML's (two spaces between, Mistress).</summary>
+        internal static readonly LanguageEntry TitleVersion = T("title.version", "Slime Rancher v {0}  SRML v {1}");
+
+        // ---- Loading screen -------------------------------------------------------------------------------------------
+        internal static readonly LanguageEntry LoadingText = T("loading.text", "Loading..."); // fallback
+
+        // ---- Pause menu -----------------------------------------------------------------------------------------------
+        internal static readonly LanguageEntry PauseQuitToMenu = T("pause.quit_to_menu", "Quit To Menu");
+        internal static readonly LanguageEntry PauseQuitToDesktop = T("pause.quit_to_desktop", "Quit To Desktop");
+
+        // ---- Settings window ------------------------------------------------------------------------------------------
+        internal static readonly LanguageEntry SettingsTitle = T("settings.title", "Options");
+        /// <summary>{0} = the tab as "… Settings" (e.g. "Reset Core Settings").</summary>
+        internal static readonly LanguageEntry SettingsReset = T("settings.reset", "Reset {0}");
+        /// <summary>{0} = the tab's name.</summary>
+        internal static readonly LanguageEntry SettingsResetTooltip = T("settings.reset_tooltip", "Hold to reset every option on {0} to its default.");
+        internal static readonly LanguageEntry LegendRebind = T("settings.legend.rebind", "Rebind");
+        internal static readonly LanguageEntry LegendClear = T("settings.legend.clear", "Clear");
+        internal static readonly LanguageEntry LegendCancel = T("settings.legend.cancel", "Cancel");
+        internal static readonly LanguageEntry KeySlotPressKey = T("settings.press_key", "Press a key…"); // fallback
+
+        // ---- Language template export (Core → Debug) ------------------------------------------------------------------
+        internal static readonly LanguageEntry ExportDoneTitle = T("export.done_title", "Language template exported");
+        /// <summary>{0} = number of texts, {1} = the folder.</summary>
+        internal static readonly LanguageEntry ExportDone = T("export.done", "{0} texts written to {1}");
+        internal static readonly LanguageEntry ExportFailedTitle = T("export.failed_title", "Export failed");
+        internal static readonly LanguageEntry ExportFailed = T("export.failed", "Nothing was written. The log says why.");
+
+        // ---- Display confirmation ---------------------------------------------------------------------------------------
+        internal static readonly LanguageEntry DisplayConfirmTitle = T("display.confirm_title", "Keep these display settings?");
+        /// <summary>{0} = seconds left.</summary>
+        internal static readonly LanguageEntry DisplayConfirmMessage = T("display.confirm_message", "Your previous display settings come back in {0} seconds.");
+        internal static readonly LanguageEntry DisplayKeep = T("display.keep", "Keep");
+        internal static readonly LanguageEntry DisplayRevert = T("display.revert", "Revert");
+        /// <summary>{0} = width, {1} = height (fallback).</summary>
+        internal static readonly LanguageEntry DisplayResolution = T("display.resolution", "{0} × {1}");
+
+        // ---- Colour picker --------------------------------------------------------------------------------------------
+        internal static readonly LanguageEntry ColorPickerSave = T("colorpicker.save", "Save");
+        internal static readonly LanguageEntry ColorPickerDelete = T("colorpicker.delete", "Delete");
+        internal static readonly LanguageEntry ColorPickerRed = T("colorpicker.red", "R");
+        internal static readonly LanguageEntry ColorPickerGreen = T("colorpicker.green", "G");
+        internal static readonly LanguageEntry ColorPickerBlue = T("colorpicker.blue", "B");
+        internal static readonly LanguageEntry ColorPickerAlpha = T("colorpicker.alpha", "A");
+
+        // ---- Mods menu ------------------------------------------------------------------------------------------------
+        /// <summary>{0} = number of mods.</summary>
+        internal static readonly LanguageEntry ModsTitle = T("mods.title", "Mods ({0})");
+        /// <summary>{0} = author, {1} = version, {2} = dependencies (one line each).</summary>
+        internal static readonly LanguageEntry ModsDetails = T("mods.details", "Author: {0}\nVersion: {1}\nDependencies: {2}");
+        internal static readonly LanguageEntry ModsNoDependencies = T("mods.no_dependencies", "None");
+        internal static readonly LanguageEntry ModsNoDescription = T("mods.no_description", "No description.");
+        internal static readonly LanguageEntry ModsOpenModsFolder = T("mods.open_mods_folder", "Open Mods Folder");
+        internal static readonly LanguageEntry ModsOpenConfigFolder = T("mods.open_config_folder", "Open Config Folder");
+
+        // ---- About ----------------------------------------------------------------------------------------------------
+        internal static readonly LanguageEntry AboutTitle = T("about.title", "About Slime Rancher"); // fallback
+        internal static readonly LanguageEntry AboutCopyright = T("about.copyright", "Slime Rancher is developed by Monomi Park."); // fallback
+        /// <summary>{0} = the game's version.</summary>
+        internal static readonly LanguageEntry AboutVersion = T("about.version", "Version: {0}");
+        internal static readonly LanguageEntry AboutPrivacy = T("about.privacy", "Unity privacy info"); // fallback
+        internal static readonly LanguageEntry AboutForum = T("about.forum", "Forum");
+        internal static readonly LanguageEntry AboutSupport = T("about.support", "Support");
+
+        // ---- Manage DLC -----------------------------------------------------------------------------------------------
+        internal static readonly LanguageEntry DlcTitle = T("dlc.title", "Manage DLC"); // fallback
+        internal static readonly LanguageEntry DlcLoading = T("dlc.loading", "Loading…");
+        internal static readonly LanguageEntry DlcInstalled = T("dlc.installed", "Installed"); // fallback
+        internal static readonly LanguageEntry DlcViewInStore = T("dlc.view_in_store", "View in Store"); // fallback
+        /// <summary>{0} = the DLC pack's name (fallback).</summary>
+        internal static readonly LanguageEntry DlcIncludedIn = T("dlc.included_in", "Included in {0}");
     }
 }

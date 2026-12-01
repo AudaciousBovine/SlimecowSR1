@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Slimecow.Core.Lang;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.UI;
 
@@ -25,11 +26,7 @@ namespace Slimecow.Core.SettingsData
         private const float ConfirmSeconds = 15f;          // vanilla's ConfirmResolutionUI countdown
         private const char Separator = 'x';                // the value: "1920x1080"
         private const string LabelKey = "m.resolution";    // the game's "{0} x {1}" text
-        private const string LabelFallback = "{0} × {1}";
-        private const string ConfirmTitle = "Keep these display settings?";
-        private const string ConfirmMessage = "Your previous display settings come back in {0} seconds.";
-        private const string KeepText = "Keep";
-        private const string RevertText = "Revert";
+        // [CHANGED] 2026-12-01: texts in CoreUITexts (core.ui.display.…).
 
         private static OptionsDirector Options => SRSingleton<GameContext>.Instance.OptionsDirector;
 
@@ -95,7 +92,8 @@ namespace Slimecow.Core.SettingsData
             }
 
             var settings = UILayerStack.Find(UISettingsMenu.LayerId);
-            UIConfirmDialog.Show(ConfirmTitle, ConfirmMessage, KeepText, RevertText, Keep, Revert, ConfirmSeconds,
+            UIConfirmDialog.Show(CoreUITexts.DisplayConfirmTitle.Value, CoreUITexts.DisplayConfirmMessage.Value,
+                CoreUITexts.DisplayKeep.Value, CoreUITexts.DisplayRevert.Value, Keep, Revert, ConfirmSeconds,
                                  settings != null ? settings.Canvas : null);
         }
 
@@ -108,7 +106,7 @@ namespace Slimecow.Core.SettingsData
 
         private static string Key(int width, int height) => width.ToString() + Separator + height;
 
-        private static string Label(int width, int height) => VanillaText.Format(LabelKey, LabelFallback, width, height);
+        private static string Label(int width, int height) => VanillaText.Format(LabelKey, CoreUITexts.DisplayResolution.Value, width, height);
 
         private static bool TryParse(string key, out int width, out int height)
         {

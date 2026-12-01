@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using Slimecow.Core.Lang;
 using Slimecow.Core.UI;
 
 namespace Slimecow.Core.Foundation
@@ -14,7 +15,6 @@ namespace Slimecow.Core.Foundation
     /// <summary>The title screen's one-line version text.</summary>
     internal static class TitleVersion
     {
-        private const string Format = "Slime Rancher v {0}  SRML v {1}"; // two spaces (Mistress)
         private const float TextSize = 24f;            // Mistress
         private const float RightMargin = 40f;         // like the language selector
         private const float BottomMargin = 12f;
@@ -59,7 +59,7 @@ namespace Slimecow.Core.Foundation
                 string game = VanillaTitle.GameVersion(); // read before the game's text is hidden
                 HideGameText(VanillaTitle.VersionText());
 
-                var label = UILabel.Add(canvas.transform, string.Format(Format, game, SrmlVersion()), TextSize,
+                var label = UILabel.Add(canvas.transform, CoreUITexts.TitleVersion.Format(game, SrmlVersion()) /* [CHANGED] 2026-12-01: translatable */, TextSize,
                                         UILabel.TextOnDark, TextAlignmentOptions.BottomRight);
                 label.name = "Slimecow Version";
                 var rect = label.rectTransform;

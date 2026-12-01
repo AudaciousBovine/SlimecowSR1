@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Lang;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.SettingsData;
 
@@ -30,13 +31,13 @@ namespace Slimecow.Core.UI
         private const float SwatchSize = 52f;
         private const float ChannelLabelWidth = 30f;
         private const int HexMaxLength = 9; // "#RRGGBBAA"
-        private const string CustomPresetLabel = "Custom";
         private const float SaveWidth = 130f;   // old sizes
         private const float DeleteWidth = 160f;
         private const int NameMaxLength = 24;
-        private const string SaveText = "Save";
-        private const string DeleteText = "Delete";
-        private static readonly string[] ChannelNames = { "R", "G", "B", "A" };
+        // [CHANGED] 2026-12-01: texts in CoreUITexts (core.ui.colorpicker.…).
+        private static readonly LanguageEntry[] ChannelNames =
+            { CoreUITexts.ColorPickerRed, CoreUITexts.ColorPickerGreen, CoreUITexts.ColorPickerBlue, CoreUITexts.ColorPickerAlpha };
+        private static readonly string[] ChannelIds = { "R", "G", "B", "A" }; // object names only
         private static readonly Color[] ChannelFills = { new Color(0.9f, 0.2f, 0.2f), new Color(0.2f, 0.75f, 0.3f),
                                                           new Color(0.25f, 0.45f, 0.95f), Color.white }; // alpha white (Mistress)
 
@@ -140,10 +141,10 @@ namespace Slimecow.Core.UI
             _nameBox = _name.GetComponent<Image>();
             _name.onValueChanged.AddListener(_ => _nameBox.color = Color.white); // clears the "refused" flash
 
-            var save = UICapsuleButton.Add(line, SaveText, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
+            var save = UICapsuleButton.Add(line, CoreUITexts.ColorPickerSave.Value, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
                                            new Vector2(SaveWidth, 0f), SavePreset);
             save.GetComponent<LayoutElement>().minWidth = SaveWidth;
-            _delete = UIHoldButton.Add(line, DeleteText, DeleteWidth, DeleteSelected, MenuKeyLibrary.Delete);
+            _delete = UIHoldButton.Add(line, CoreUITexts.ColorPickerDelete.Value, DeleteWidth, DeleteSelected, MenuKeyLibrary.Delete);
         }
 
         // Saves the current colour under the typed name (empty = "Custom N") and selects it. A built-in's name is
@@ -187,8 +188,8 @@ namespace Slimecow.Core.UI
         {
             _presets = ColorPresetLibrary.Visible();
             _names.Clear();
-            foreach (var p in _presets) _names.Add(p.Name);
-            _names.Add(CustomPresetLabel); // last option
+            foreach (var p in _presets) _names.Add(p.DisplayName); // [CHANGED] 2026-12-01: translated built-in names
+            _names.Add(CoreUITexts.CommonCustom.Value); // last option
             _custom = _names.Count - 1;
         }
 
@@ -203,8 +204,8 @@ namespace Slimecow.Core.UI
         private void BuildChannel(Transform parent, int channel)
         {
             var card = UISlotCard.Add(parent, _windowColor);
-            var line = NewRow(card.transform, "Channel " + ChannelNames[channel]);
-            var label = UILabel.Add(line, ChannelNames[channel], UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Center);
+            var line = NewRow(card.transform, "Channel " + ChannelIds[channel]);
+            var label = UILabel.Add(line, ChannelNames[channel].Value, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Center);
             label.fontStyle = FontStyles.Bold;
             var labelSize = label.gameObject.AddComponent<LayoutElement>();
             labelSize.minWidth = labelSize.preferredWidth = ChannelLabelWidth;

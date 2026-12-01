@@ -249,7 +249,7 @@ namespace Slimecow.Core.UI
             var open = swatch.gameObject.AddComponent<Button>();
             open.transition = Selectable.Transition.None; // its colour is the setting's, not a state tint
             open.onClick.AddListener(() =>
-                UIColorPicker.Open(setting.Label, setting.Value, c => setting.Value = c, swatch.canvas));
+                UIColorPicker.Open(() => setting.Label, setting.Value, c => setting.Value = c, swatch.canvas));
             UIBounce.AddTo(swatch.gameObject).Lift = true;
             return swatch;
         }

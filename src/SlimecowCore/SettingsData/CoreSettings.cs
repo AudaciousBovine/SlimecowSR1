@@ -56,9 +56,25 @@ namespace Slimecow.Core.SettingsData
         internal static readonly ActionSetting OpenLanguageFolder = Group.Action("openLanguageFolder", OpenLangFolder,
             "Open Language Folder", "Opens the folder with the language files and the exported template.", DebugTab);
 
+        /// <summary>
+        /// [CHANGED] 2026-12-01 (Mistress, slice 4): re-reads the language files, so translators see changes without a
+        /// restart (menus show them when they next open).
+        /// </summary>
+        internal static readonly ActionSetting ReloadLanguageFiles = Group.Action("reloadLanguageFiles", ReloadLanguage,
+            "Reload Language Files", "Reads the language files again, so changes show without restarting. Open menus update when they next open.",
+            DebugTab);
+
         private const string LangFolder = "Lang", TemplateFolder = "template";
 
-        private static string LangDirectory => Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, ModId, LangFolder));
+        private static void ReloadLanguage()
+        {
+            int texts = LanguageLibrary.Reload();
+            UIToast.Show(CoreUITexts.ReloadDoneTitle.Value, CoreUITexts.ReloadDone.Format(texts, LanguageLibrary.Language),
+                         UISpriteLibrary.IconCheckmark, UIToastStyle.Success);
+        }
+
+        /// <summary>SRML/Config/slimecow_core/Lang: players' language files (&lt;language&gt;/…) and the template.</summary>
+        internal static string LangDirectory => Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, ModId, LangFolder));
 
         private static void OpenLangFolder() => FolderOpener.Open(LangDirectory);
 

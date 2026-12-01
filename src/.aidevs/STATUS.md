@@ -195,8 +195,12 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   labels; Controls footer legend (`UI/UIComponents/UILegend` + `UI/UIElements/UIMouseIcon`, `SettingsGroup.Legend`;
   full-size icons, Reset's height, 8 inset); `UI/UIComponents/UIToast` (title / description / icon, `UIToastStyle` =
   look + Position + Offset per context, Info / Success / Warning; for later Slimepedia popups and in-game
-  notifications); `Foundation/Files/FolderOpener`; Open Language Folder button. 168 texts. Next: 4 (drop-ins +
-  add-on API), 5 (game text overrides `game.<bundle>.…`).
+  notifications); `Foundation/Files/FolderOpener`; Open Language Folder button. 168 texts. Slice 4 (tested):
+  players' files `Lang/<language>/**/*.json` (alphabetical, first wins), add-on API `LanguageLibrary.Add` / `AddJson`
+  (player wins), Reload Language Files button (toast); every open menu rebuilds in place on a language change
+  (`UILayerStack.RebuildAll`, `UIMenuLayer.IsRebuilding`; Settings keeps tab / subtab, picker / dialog / Mods keep
+  their state, dragged windows stay). Fonts: the game's `OpenSans SDF` carries Cyrillic / CJK fallbacks, nothing to
+  do. Test file `Lang/ru/core/test.json` in Mistress's config. Next: 5 (game text overrides `game.<bundle>.…`).
 - **Fixed 2026-12-01 (tested, quiet):** a Boom slime exploded on the main menu. The game moves the menu's 37 slimes
   out of their (switched-off) group to the scene's top level a frame after we run, so they came back to life.
   `TitleBackground` now also switches off every actor on its own object ("… 37 actors off"). Found with temporary

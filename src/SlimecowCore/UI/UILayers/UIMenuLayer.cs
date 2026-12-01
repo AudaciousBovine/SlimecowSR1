@@ -21,6 +21,17 @@ namespace Slimecow.Core.UI
         public RectTransform Content => (RectTransform)transform;
 
         /// <summary>
+        /// [CHANGED] 2026-12-01 (Mistress: texts update live on a language change): true while this layer is being
+        /// replaced by a rebuilt copy (its Closed handlers run). Owners then only undo their subscriptions and skip what a
+        /// real close does (saving, closing other windows, cancelling a question): the menu stays open.
+        /// </summary>
+        public bool IsRebuilding { get; internal set; }
+
+        /// <summary>How the layer was built (the stack calls it again to rebuild); the canvas it scales like.</summary>
+        internal Func<UIMenuLayer, bool> Build;
+        internal Canvas ScaleFrom;
+
+        /// <summary>
         /// Raised once when the layer closes (before its objects are destroyed): owners unsubscribe / clean up here.
         /// Exceptions in handlers are logged, never thrown.
         /// </summary>

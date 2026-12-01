@@ -48,11 +48,15 @@ namespace Slimecow.Core.UI
         /// <summary>Opens the Mods menu on top (or brings it to the front). <paramref name="scaleFrom"/>: a game canvas.</summary>
         public static void Open(Canvas scaleFrom)
         {
-            UILayerStack.OpenLayer(LayerId, layer => new UIModsMenu(SrmlMods.Loaded()).Build(layer), scaleFrom);
+            var menu = new UIModsMenu(SrmlMods.Loaded()); // [CHANGED] 2026-12-01: rebuilt in place on a language change
+            UILayerStack.OpenLayer(LayerId, menu.Build, scaleFrom);
         }
 
         private bool Build(UIMenuLayer layer)
         {
+            int keep = Mathf.Max(0, _selected); // [CHANGED] 2026-12-01: a rebuild keeps the selected mod
+            _cards.Clear();
+            _selected = -1;
             var window = UIWindow.Add(layer.Content, CoreUITexts.ModsTitle.Format(_mods.Count), WindowSize, layer.Close, footer: true);
             _windowColor = window.Color;
             _cardColor = UIColorShades.Row(_windowColor);
@@ -61,7 +65,7 @@ namespace Slimecow.Core.UI
             BuildList(window.Content);
             BuildInfo(window.Content);
             BuildFooter(window.Footer);
-            if (_mods.Count > 0) Select(0);
+            if (_mods.Count > 0) Select(Mathf.Min(keep, _mods.Count - 1));
             PlayEntrance(window.Root);
             Main.Log.Debug($"UIModsMenu: opened with {_mods.Count} mods.");
             return true;

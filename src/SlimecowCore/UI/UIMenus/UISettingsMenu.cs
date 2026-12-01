@@ -56,13 +56,21 @@ namespace Slimecow.Core.UI
         public static void Open(Canvas scaleFrom)
         {
             _scaleFrom = scaleFrom;
-            UILayerStack.OpenLayer(LayerId, layer => new UISettingsMenu().Build(layer), scaleFrom);
+            var menu = new UISettingsMenu(); // [CHANGED] 2026-12-01: one object per open, rebuilt in place on a language change
+            UILayerStack.OpenLayer(LayerId, menu.Build, scaleFrom);
         }
+
+        private bool _built; // [CHANGED] 2026-12-01: built once already (a rebuild keeps the tab, pending values)
 
         private bool Build(UIMenuLayer layer)
         {
-            SettingsRegistry.RaiseOpening(); // [CHANGED] 2026-11-29: pages refresh what they show (e.g. resolutions)
-            PullGameValues(); // [CHANGED] 2026-11-29: the game's pages show its current options
+            int keepTab = _tab, keepSubtab = _subtab;
+            if (!_built)
+            {
+                SettingsRegistry.RaiseOpening(); // [CHANGED] 2026-11-29: pages refresh what they show (e.g. resolutions)
+                PullGameValues(); // [CHANGED] 2026-11-29: the game's pages show its current options
+            }
+            ResetParts();
             var window = UIWindow.Add(layer.Content, CoreUITexts.SettingsTitle.Value, WindowSize, layer.Close, footer: true);
             _windowColor = window.Color;
             _rows = new UISettingRows(_windowColor);
@@ -72,19 +80,39 @@ namespace Slimecow.Core.UI
             BuildPanel(window.Content);
             _footer = window.Footer;
             _reset = BuildFooter(window.Footer, ResetCurrentTab);
-            if (_groups.Count > 0) SelectTab(0, playPage: false); // the window's entrance pops the first page in
+            if (_groups.Count > 0)
+            {
+                // the window's entrance pops the first page in; a rebuild returns to the tab / subtab it was on
+                SelectTab(_built ? Mathf.Clamp(keepTab, 0, _groups.Count - 1) : 0, playPage: false);
+                if (_built && keepSubtab > 0) SelectSubtab(keepSubtab, playPage: false);
+            }
             else Main.Log.Warn("UISettingsMenu: no settings to show.");
+            _built = true;
             UIBounce.AddIntroOnly(window.Root.gameObject);
             UIStagger.AddTo(window.Root.gameObject).Play();
             Main.Log.Debug($"UISettingsMenu: opened with {_groups.Count} tabs.");
             return true;
         }
 
+        // [CHANGED] 2026-12-01: a rebuild starts from empty lists (the old layer's parts are gone).
+        private void ResetParts()
+        {
+            _groups.Clear();
+            _tabs.Clear();
+            _subtabButtons.Clear();
+            _categories.Clear();
+            _pages.Clear();
+            _tab = _subtab = -1;
+            _legend = null;
+        }
+
         // The one teardown: the rows' subscriptions undone, then everything saved.
+        // [CHANGED] 2026-12-01: when the layer is only being rebuilt (language change), just the subscriptions.
         private void OnClosed(UIMenuLayer layer)
         {
             layer.Closed -= OnClosed;
             _rows.Teardown();
+            if (layer.IsRebuilding) return;
             UIColorPicker.Close(); // [CHANGED] 2026-11-29: a picker left open would keep editing a closed row
             UIConfirmDialog.Close(); // [CHANGED] 2026-11-29: an open question is cancelled (e.g. reverts the display)
             SettingsRegistry.SaveAll();

@@ -45,6 +45,60 @@ namespace Slimecow.Core.Foundation
             return written;
         }
 
+        // ---- Reading translations ([CHANGED] 2026-12-01, slice 4) -----------------------------------------------------
+
+        /// <summary>
+        /// Reads every <c>*.json</c> under <paramref name="languageDirectory"/> (any subfolder) into
+        /// <paramref name="into"/>, files in alphabetical order of their path, the first text for a key winning (a later
+        /// one is logged in debug). A broken file is logged by name and skipped; entries that aren't text are skipped
+        /// (logged). Returns how many texts were added. A missing folder adds nothing.
+        /// </summary>
+        // [PERFORMANCE] Once per language switch / reload: a directory walk and one parse per file.
+        internal static int ReadFolder(string languageDirectory, Dictionary<string, string> into)
+        {
+            if (!Directory.Exists(languageDirectory)) return 0;
+            string[] files;
+            try { files = Directory.GetFiles(languageDirectory, "*" + Extension, SearchOption.AllDirectories); }
+            catch (System.Exception e) { Main.Log.Error($"LanguageFiles: couldn't list '{languageDirectory}': {e.Message}"); return 0; }
+            System.Array.Sort(files, System.StringComparer.OrdinalIgnoreCase);
+
+            int added = 0;
+            foreach (var file in files)
+            {
+                string name = file.Substring(languageDirectory.Length).TrimStart('\\', '/');
+                JObject json;
+                try { json = JObject.Parse(File.ReadAllText(file)); }
+                catch (System.Exception e) { Main.Log.Error($"LanguageFiles: '{name}' can't be read ({e.Message}); skipped."); continue; }
+                added += AddEntries(json, name, into);
+            }
+            return added;
+        }
+
+        /// <summary>
+        /// Adds a JSON object's "key": "text" entries to <paramref name="into"/> (keys already there are kept; a clash
+        /// is logged in debug). <paramref name="source"/> names it in the log. Returns how many were added.
+        /// </summary>
+        internal static int AddEntries(JObject json, string source, Dictionary<string, string> into)
+        {
+            int added = 0;
+            foreach (var pair in json)
+            {
+                if (pair.Value == null || pair.Value.Type != JTokenType.String)
+                {
+                    Main.Log.Warn($"LanguageFiles: '{pair.Key}' in '{source}' isn't text; skipped.");
+                    continue;
+                }
+                if (into.ContainsKey(pair.Key))
+                {
+                    if (Main.Log.DebugEnabled) Main.Log.Debug($"LanguageFiles: '{pair.Key}' in '{source}' ignored (an earlier file has it).");
+                    continue;
+                }
+                into[pair.Key] = (string)pair.Value;
+                added++;
+            }
+            return added;
+        }
+
         // "core.ui.pause.x" → core\ui.json; "x" → other.json.
         private static string RelativePath(string key)
         {

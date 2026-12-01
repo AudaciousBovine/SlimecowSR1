@@ -62,13 +62,16 @@ namespace Slimecow.Core.UI
         }
 
         /// <summary>
-        /// Opens the picker titled <paramref name="title"/> at <paramref name="start"/>; <paramref name="onChange"/> gets
+        /// Opens the picker titled <paramref name="title"/> (asked again on a language change) at <paramref name="start"/>; <paramref name="onChange"/> gets
         /// every change, live. Replaces a picker that's already open. <paramref name="scaleFrom"/>: a canvas to scale like.
         /// </summary>
-        public static void Open(string title, Color start, Action<Color> onChange, Canvas scaleFrom)
+        // [CHANGED] 2026-12-01: the title is a provider (re-read when a language change rebuilds the picker); the same
+        // picker object is rebuilt, so the colours being edited stay.
+        public static void Open(Func<string> title, Color start, Action<Color> onChange, Canvas scaleFrom)
         {
             Close();
-            UILayerStack.OpenLayer(LayerId, layer => new UIColorPicker(start, onChange).Build(layer, title), scaleFrom);
+            var picker = new UIColorPicker(start, onChange);
+            UILayerStack.OpenLayer(LayerId, layer => picker.Build(layer, title != null ? title() : ""), scaleFrom);
         }
 
         /// <summary>Closes the picker if it's open (e.g. its owner closed).</summary>

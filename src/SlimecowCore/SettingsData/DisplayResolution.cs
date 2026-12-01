@@ -92,8 +92,8 @@ namespace Slimecow.Core.SettingsData
             }
 
             var settings = UILayerStack.Find(UISettingsMenu.LayerId);
-            UIConfirmDialog.Show(CoreUITexts.DisplayConfirmTitle.Value, CoreUITexts.DisplayConfirmMessage.Value,
-                CoreUITexts.DisplayKeep.Value, CoreUITexts.DisplayRevert.Value, Keep, Revert, ConfirmSeconds,
+            UIConfirmDialog.Show(() => CoreUITexts.DisplayConfirmTitle.Value, () => CoreUITexts.DisplayConfirmMessage.Value,
+                () => CoreUITexts.DisplayKeep.Value, () => CoreUITexts.DisplayRevert.Value, Keep, Revert, ConfirmSeconds,
                                  settings != null ? settings.Canvas : null);
         }
 

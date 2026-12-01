@@ -230,9 +230,12 @@ Our own text (not the game's) goes through keys, so it can be translated without
   Refreshes only on a language change; the export only on request. Nothing per frame.
 - [SOURCE] General i18n practice (key → string tables with an English fallback); the game's own bundles
   (`MessageDirector`, `bundle.Exists` / `Get`).
-- **Slices:** 1. library + the pause menu's quit labels, live switch (done); 2. English in code, text classes,
-  settings' keys, template export; 3. the remaining texts; 4. drop-in files + add-on API; 5. overriding the game's
-  text.
+- **Live update (Mistress, 2026-12-01):** a language change (or Reload) rebuilds every open menu in place
+  (`UILayerStack.RebuildAll`); menus keep their state. Fonts: the game's UI font already falls back to its Cyrillic
+  / CJK fonts, so our labels need no per-language font.
+- **Slices:** 1. library + the pause menu's quit labels, live switch; 2. English in code, text classes, settings'
+  keys, template export; 3. the remaining texts, legend, toast; 4. drop-in files + add-on API, Reload, live
+  rebuilding (1–4 done); 5. overriding the game's text.
 
 ## SRML patterns (from decompiling VacBack/BackpackMod)
 - **Entry point:** `ModEntryPoint` with `PreLoad()`, `Load()`, `PostLoad()` and `Update()`.

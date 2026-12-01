@@ -7,8 +7,8 @@ namespace Slimecow.Core.Foundation
     // game's current language. The language follows the game's MessageDirector and switches live (LanguageChanged).
     // [CHANGED] 2026-12-01 (Mistress, option B): the English lives in code next to its key (LanguageEntry, declared in
     // one class per module and area, e.g. Lang/CoreUITexts; settings build theirs). No embedded English file any more:
-    // the English files are a template exported from code (ExportTemplate). Translations (drop-in files, add-on mods)
-    // come in slice 4.
+    // the English files are a template exported from code (ExportTemplate).
+    // [CHANGED] 2026-12-01 (slice 4): translations from players' drop-in files and add-on mods (Add / AddJson), Reload.
     // [SOURCE] General i18n practice (key → text tables with an English fallback); BaseUI decompile
     //          (MessageDirector.RegisterBundlesListener: called when the language's bundles are (re)loaded).
     // [PERFORMANCE] Declaring a text: one dictionary insert (startup). Value: one dictionary lookup. LanguageChanged only
@@ -125,12 +125,81 @@ namespace Slimecow.Core.Foundation
         /// </summary>
         public static int ExportTemplate(string directory) => LanguageFiles.WriteTemplate(directory, InOrder);
 
+        // ---- Translations ([CHANGED] 2026-12-01, slice 4) ------------------------------------------------------------
+        // The current language's texts: players' drop-in files first (alphabetical, first wins), then add-on mods' entries
+        // for keys the files don't have (Mistress: the player wins). Rebuilt on a language switch, a reload, or an add for
+        // the current language.
+
+        private static readonly Dictionary<string, List<Dictionary<string, string>>> AddOns =
+            new Dictionary<string, List<Dictionary<string, string>>>(); // language → add-on mods' entries, in add order
+        private static string _folder; // SRML/Config/slimecow_core/Lang (players' files: <folder>/<language>/…)
+        private static bool _loaded;
+
+        /// <summary>
+        /// Adds translations from an add-on mod: <paramref name="entries"/> (key → text) for <paramref name="language"/>
+        /// (the game's two-letter code, e.g. "de"). A player's file wins over them; between mods, the first to add a key
+        /// wins. Call any time (PreLoad or later); the current language updates at once. Null / empty is ignored.
+        /// </summary>
+        public static void Add(string language, IDictionary<string, string> entries)
+        {
+            if (string.IsNullOrEmpty(language) || entries == null || entries.Count == 0) return;
+            string code = language.ToLowerInvariant();
+            if (!AddOns.TryGetValue(code, out var list)) AddOns[code] = list = new List<Dictionary<string, string>>();
+            list.Add(new Dictionary<string, string>(entries));
+            Main.Log.Debug($"LanguageLibrary: {entries.Count} '{code}' texts added by a mod.");
+            if (code == Language && _loaded) Reload();
+        }
+
+        /// <summary>
+        /// Like <see cref="Add"/>, from a JSON object of "key": "text" (e.g. a mod's own embedded language file). Returns
+        /// false (logged) if the JSON can't be read; entries that aren't text are skipped (logged).
+        /// </summary>
+        public static bool AddJson(string language, string json)
+        {
+            try
+            {
+                var entries = new Dictionary<string, string>();
+                LanguageFiles.AddEntries(Newtonsoft.Json.Linq.JObject.Parse(json ?? ""), "a mod's " + language + " JSON", entries);
+                Add(language, entries);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Main.Log.Error($"LanguageLibrary: a mod's '{language}' JSON can't be read: {e.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Re-reads the current language's texts (players' files, then add-on mods) and refreshes what's on screen. For
+        /// translators: changes show without a restart. Returns how many translated texts there are now.
+        /// </summary>
+        public static int Reload()
+        {
+            CurrentTexts.Clear();
+            int fromFiles = _folder != null ? LanguageFiles.ReadFolder(System.IO.Path.Combine(_folder, Language), CurrentTexts) : 0;
+            int fromMods = 0;
+            if (AddOns.TryGetValue(Language, out var lists))
+                foreach (var entries in lists)
+                    foreach (var pair in entries)
+                        if (!CurrentTexts.ContainsKey(pair.Key)) { CurrentTexts[pair.Key] = pair.Value; fromMods++; }
+            _loaded = true;
+            Reported.Clear(); // report broken texts of the new set once again
+            Main.Log.Debug($"LanguageLibrary: language '{Language}': {fromFiles} texts from files, {fromMods} from mods.");
+            RaiseLanguageChanged();
+            return CurrentTexts.Count;
+        }
+
         // ---- Following the game's language --------------------------------------------------------------------------
 
-        /// <summary>Main.Load: follows the game's language from now on (whole session). Safe to call twice.</summary>
-        internal static void FollowGameLanguage()
+        /// <summary>
+        /// Main.Load: follows the game's language from now on (whole session), reading players' files from
+        /// <paramref name="folder"/>/&lt;language&gt;/. Safe to call twice.
+        /// </summary>
+        internal static void FollowGameLanguage(string folder)
         {
             if (_following) return;
+            _folder = folder;
             var director = SRSingleton<GameContext>.Instance != null ? SRSingleton<GameContext>.Instance.MessageDirector : null;
             if (director == null) { Main.Log.Warn("LanguageLibrary: the game's MessageDirector wasn't found; staying English."); return; }
             _following = true;
@@ -145,17 +214,15 @@ namespace Slimecow.Core.Foundation
             try
             {
                 string code = director != null ? director.GetCulture().TwoLetterISOLanguageName.ToLowerInvariant() : English;
-                if (code == Language) return;
-                SetLanguage(code);
+                if (code == Language && _loaded) return;
+                Language = code;
+                Reload();
             }
             catch (Exception e) { Main.Log.Error("LanguageLibrary: following the game's language failed: " + e); }
         }
 
-        private static void SetLanguage(string code)
+        private static void RaiseLanguageChanged()
         {
-            Language = code;
-            CurrentTexts.Clear(); // slice 4 fills it from drop-in files and add-on mods
-            Main.Log.Debug($"LanguageLibrary: language '{code}' ({CurrentTexts.Count} translated texts).");
             var handlers = LanguageChanged;
             if (handlers == null) return;
             foreach (Action handler in handlers.GetInvocationList())

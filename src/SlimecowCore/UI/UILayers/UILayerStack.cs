@@ -52,25 +52,86 @@ namespace Slimecow.Core.UI
             var existing = Find(id);
             if (existing != null) { BringToFront(existing); return existing; }
 
+            var layer = NewLayer(id, build, scaleFrom);
+            Layers.Add(layer);
+            Reorder();
+            RaiseChanged();
+            if (!TryBuild(layer)) return null;
+            if (Main.Log.DebugEnabled) Main.Log.Debug($"UILayerStack: opened '{id}' ({Layers.Count} open).");
+            return layer;
+        }
+
+        private static UIMenuLayer NewLayer(string id, Func<UIMenuLayer, bool> build, Canvas scaleFrom)
+        {
             var canvas = UILayerCanvas.Create("Slimecow Layer " + id, UIBand.Layers, scaleFrom);
             var layer = canvas.gameObject.AddComponent<UIMenuLayer>();
             layer.Id = id;
             layer.Canvas = canvas;
-            Layers.Add(layer);
-            Reorder();
-            RaiseChanged();
-
-            bool built;
-            try { built = build != null && build(layer); }
-            catch (Exception e) { Main.Log.Error($"UILayerStack: building '{id}' failed: " + e); built = false; }
-            if (!built)
-            {
-                Main.Log.Warn($"UILayerStack: '{id}' couldn't be built; closed again.");
-                Close(layer);
-                return null;
-            }
-            if (Main.Log.DebugEnabled) Main.Log.Debug($"UILayerStack: opened '{id}' ({Layers.Count} open).");
+            layer.Build = build;
+            layer.ScaleFrom = scaleFrom;
             return layer;
+        }
+
+        // Builds the layer's menu; if that fails or throws it's closed again (logged). Returns whether it's built.
+        private static bool TryBuild(UIMenuLayer layer)
+        {
+            bool built;
+            try { built = layer.Build != null && layer.Build(layer); }
+            catch (Exception e) { Main.Log.Error($"UILayerStack: building '{layer.Id}' failed: " + e); built = false; }
+            if (built) return true;
+            Main.Log.Warn($"UILayerStack: '{layer.Id}' couldn't be built; closed again.");
+            Close(layer);
+            return false;
+        }
+
+        // ---- Rebuilding ([CHANGED] 2026-12-01, Mistress: every open menu updates live on a language change) -----------
+        // Each open layer is replaced, bottom to top, by a fresh one built by the same menu object (so it keeps its own
+        // state), at the same place in the stack. The old one's Closed runs with IsRebuilding set (owners skip what a real
+        // close does). Windows moved by dragging keep their place.
+        // [PERFORMANCE] Like opening the open menus again, once per language switch / reload. Nothing otherwise.
+
+        static UILayerStack() => LanguageLibrary.LanguageChanged += RebuildAll; // whole session
+
+        /// <summary>Rebuilds every open layer in place (e.g. after a language change).</summary>
+        public static void RebuildAll()
+        {
+            if (Layers.Count == 0) return;
+            var open = new List<UIMenuLayer>(Layers);
+            foreach (var layer in open) Rebuild(layer);
+            Main.Log.Debug($"UILayerStack: rebuilt {open.Count} open layers.");
+        }
+
+        private static void Rebuild(UIMenuLayer old)
+        {
+            int index = Layers.IndexOf(old);
+            if (index < 0 || old.Build == null) return;
+            var places = Places(old.Content);
+            old.IsRebuilding = true;
+            old.RaiseClosed();
+            Layers.RemoveAt(index);
+            UnityEngine.Object.Destroy(old.gameObject);
+
+            var layer = NewLayer(old.Id, old.Build, old.ScaleFrom);
+            Layers.Insert(index, layer);
+            Reorder();
+            if (TryBuild(layer)) Restore(layer.Content, places);
+        }
+
+        // The positions of a layer's top parts (its window, moved by dragging), in order. By order, not name: a window is
+        // named after its title, which a language change changes.
+        private static List<Vector2> Places(RectTransform content)
+        {
+            var places = new List<Vector2>();
+            foreach (Transform child in content)
+                places.Add(child is RectTransform rect ? rect.anchoredPosition : Vector2.zero);
+            return places;
+        }
+
+        private static void Restore(RectTransform content, List<Vector2> places)
+        {
+            int count = Mathf.Min(places.Count, content.childCount);
+            for (int i = 0; i < count; i++)
+                if (content.GetChild(i) is RectTransform rect) rect.anchoredPosition = places[i];
         }
 
         /// <summary>The open layer with <paramref name="id"/>, or null.</summary>

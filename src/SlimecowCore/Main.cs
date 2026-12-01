@@ -45,7 +45,7 @@ namespace Slimecow.Core
             // [CHANGED] First visible piece: the title screen (transition, logo, add-ons, buttons, entrance). Load is the
             // earliest point with GameContext (it holds the loading picture's template). TitleSequence also replays it
             // on every return to the main menu (Mistress, 2026-11-26).
-            LanguageLibrary.FollowGameLanguage(); // [CHANGED] 2026-11-30: our texts follow the game's language (live)
+            LanguageLibrary.FollowGameLanguage(CoreSettings.LangDirectory); // [CHANGED] 2026-11-30: our texts follow the game's language (live)
             TitleSequence.Start();
             GameplaySettings.ReadRanges();     // [CHANGED] 2026-11-29: slider ranges from the game's Options window
             UILoadingScreen.HookGameScreens(); // [CHANGED] 2026-11-27: the game's own loading screens (Continue, Load) show ours

@@ -25,7 +25,7 @@ namespace Slimecow.Core.UI
         private const float ButtonGap = 16f;
         private const float MessagePadding = 16f;
 
-        private readonly string _message;
+        private readonly Func<string> _message; // [CHANGED] 2026-12-01: asked on each showing (language changes)
         private readonly Action _onConfirm, _onCancel;
         private readonly float _seconds;
         private TextMeshProUGUI _text;
@@ -34,7 +34,7 @@ namespace Slimecow.Core.UI
         private float _endTime;
         private int _shownSeconds = -1;
 
-        private UIConfirmDialog(string message, Action onConfirm, Action onCancel, float seconds)
+        private UIConfirmDialog(Func<string> message, Action onConfirm, Action onCancel, float seconds)
         {
             _message = message;
             _onConfirm = onConfirm;
@@ -48,13 +48,17 @@ namespace Slimecow.Core.UI
         /// out; the message may hold "{0}" for the seconds left. Exactly one of the two callbacks runs (a dialog already
         /// open is cancelled first). <paramref name="scaleFrom"/>: a canvas to scale like (may be null).
         /// </summary>
-        public static void Show(string title, string message, string confirmText, string cancelText,
+        // [CHANGED] 2026-12-01: the texts are providers, asked again when a language change rebuilds the dialog; the same
+        // dialog object is rebuilt, so its countdown and answers stay.
+        public static void Show(Func<string> title, Func<string> message, Func<string> confirmText, Func<string> cancelText,
                                 Action onConfirm, Action onCancel, float seconds, Canvas scaleFrom)
         {
             Close(); // its own Closed handler cancels it
             var dialog = new UIConfirmDialog(message, onConfirm, onCancel, seconds);
-            UILayerStack.OpenLayer(LayerId, layer => dialog.Build(layer, title, confirmText, cancelText), scaleFrom);
+            UILayerStack.OpenLayer(LayerId, layer => dialog.Build(layer, Ask(title), Ask(confirmText), Ask(cancelText)), scaleFrom);
         }
+
+        private static string Ask(Func<string> text) => text != null ? text() ?? "" : "";
 
         /// <summary>Closes (cancels) an open dialog, if any.</summary>
         public static void Close() => UILayerStack.Close(UILayerStack.Find(LayerId));
@@ -75,7 +79,8 @@ namespace Slimecow.Core.UI
 
             if (_seconds > 0f)
             {
-                _endTime = Time.unscaledTime + _seconds;
+                if (_endTime <= 0f) _endTime = Time.unscaledTime + _seconds; // [CHANGED] a rebuild keeps the time left
+                _shownSeconds = -1; // the rebuilt text shows it again
                 var ticker = layer.gameObject.AddComponent<Ticker>();
                 ticker.Owner = this;
             }
@@ -105,7 +110,7 @@ namespace Slimecow.Core.UI
         private void OnClosed(UIMenuLayer layer)
         {
             layer.Closed -= OnClosed;
-            if (_answered) return;
+            if (_answered || layer.IsRebuilding) return; // [CHANGED] 2026-12-01: a rebuild isn't an answer
             _answered = true;
             Run(_onCancel);
         }
@@ -119,11 +124,11 @@ namespace Slimecow.Core.UI
         // The message, with the seconds left (only when they change).
         private void UpdateText()
         {
-            if (_seconds <= 0f) { _text.text = _message; return; }
+            if (_seconds <= 0f) { _text.text = Ask(_message); return; }
             int left = Mathf.Max(0, Mathf.CeilToInt(_endTime - Time.unscaledTime));
             if (left == _shownSeconds) return;
             _shownSeconds = left;
-            _text.text = string.Format(_message, left);
+            _text.text = string.Format(Ask(_message), left);
         }
 
         private void Tick()

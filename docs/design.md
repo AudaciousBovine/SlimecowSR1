@@ -4,7 +4,7 @@ Theorising sessions write here; `docs/plan.md` holds the architecture and older 
 file). Moved out of the plan on 2026-11-25 so two sessions don't write to the same file.
 
 ## Theorising status (start here)
-_Last updated: 2026-11-30. Theorising sessions read this instead of `STATUS.md` (which is for building) and
+_Last updated: 2026-12-01. Theorising sessions read this instead of `STATUS.md` (which is for building) and
 update it at the end of each session._
 
 **How we work:** Mistress designs, I listen: short notes ("Noted"), small numbered suggestions and questions,
@@ -26,23 +26,34 @@ lore start (7Zee, arrivals). All under "New Game and Load Game".
 **Designed (2026-11-30):** Core v1 scope updated (three selections; Hardcore; Casual / Adventure stay vanilla;
 Expedition / Nightmare later; Story + Rush + Sandbox; Career profiles). Column picking + Edit Save rules; Hardcore
 death (knockout screen, lock at knockout); save slot contents (icons + values, level slot reserved for Leveling);
-save slot icon pop-up; "Back on Earth" name field; Career profiles (Career button at the top of the main menu,
+save slot icon pop-up; Career profiles (Career button at the top of the main menu,
 Beatrix = the vanilla profile, profile menu + cards, per-profile achievements and icons, deleting / moving saves,
 profile selector on New Game / Load Game); the later Career story (7Zee debt, transfer share, Pack up and leave,
 Retired saves, starting perks, Career journal; tone: never punishing, almost absurd). All under "Core v1 scope"
 and "New Game and Load Game" → Career.
 
+**Designed (2026-12-01):** the New Game window (one window, page tabs + Back / Next; Boarding / Contract / Supplies
+/ Summary; Ship-theme body with device-theme screens; start only from the Summary; last options per profile, else
+Story + Adventure; "Ranch 1, 2 …"); the Contract page (three columns, Add modifier, description window, contract
+summary with the profit margin, hidden in v1); modifiers (overrides of difficulty values, green / red + / − against
+the chosen difficulty); Edit Save = the Summary window (only easier); profile creation = the trip from Earth (names,
+Earth contact Casey renameable, used in Story too; 7Zee's orbital station); first install (Play → new profile or
+Beatrix); the emergency contact (per save, default 7Zee Emergency Contact Services, knockout perks + itemised
+bill later); rule: build page slots now, fill them later; unbuilt tiers / modes hidden. All under "New Game and
+Load Game" → "Layout".
+
 **Open (pick up here):**
-1. New Game: the console / flight-plan layout (ideas only), where the columns and pop-ups (modifiers, save slot
-   icon) sit, the special loading screen, the Save Manager's device look. Career: the profile menu's layout, the
-   starter icon set, what the Hobson teleporter option does to a Career, the final name for "Back on Earth".
+1. New Game: page names (Boarding, Contract, … still working names), the special loading screen, the Save
+   Manager's device look, the profile creation screen's look. Career: the profile menu's layout, the starter icon
+   set, what the Hobson teleporter option does to a Career. Modifiers: the full list (one item forgotten).
 2. Translation feature (English only; add-ons translate): its own design.
 3. Mini-map: ranch area images on the ranch (maybe).
 4. Map: which new icons and their art (Mistress decides).
 5. Action slots: when they slide out (comes from another mod).
 6. Upgrades: the purchase menu facelift (not theorised yet).
 7. Runtime checks when built: Sandbox journal progress values, the Glass Desert teleporter's progress, whether
-   SR1 unloads far ranch areas, which vanilla modes set `suppressStory`, vanilla profit total.
+   SR1 unloads far ranch areas, which vanilla modes set `suppressStory`, vanilla profit total, how the game stores
+   saves (save slot numbering, saves under profiles).
 8. Lore: Mistress brings wiki pages; decide what Slime Rancher is lore-wise (plort buyers, companies).
 
 **Focus (Mistress, 2026-11-27): Story mode first.** Refine Story based on Slime Rancher's own vision: you play
@@ -50,7 +61,8 @@ Beatrix, it's her journey. **Not more story**, but polish what exists and make *
 Survival (richer interactions with the world) and Hardcore are gameplay, so they fit Story too. Other game modes
 (Sandbox, Rush, Tarrmageddon, Crash Landing) come after Story is properly fleshed out.
 
-**Next session starts here:** the New Game menu layout (open item 1), or lore (open item 8; Mistress runs lore in
+**Next session starts here:** the rest of open item 1 (loading screen, Save Manager look, Career profile menu),
+or lore (open item 8; Mistress runs lore in
 another session) and then Story progression:
 where vanilla progression feels flat, whether "more interesting" means pacing, goals or rewards, and which moments
 feel most "Slime Rancher". Module ideas from 2026-11-27 (World scale, World generation): `docs/modules.md`.
@@ -72,7 +84,7 @@ Scope set by Mistress, 2026-11-25. Comes **after the Core restructure** (`STATUS
   Save: **Game mode**, **Difficulty**, **Gameplay**. Core v1 adds **Hardcore** (a Gameplay selection, any tier),
   keeps **Casual and Adventure exactly vanilla** (only our own tiers change things), and gets a **new save slot design** and a **new New Game menu** ("New Game and
   Load Game"). **Core holds all four tiers**, but **Expedition and Nightmare come in a later update** (not in Core
-  v1). **Game modes in v1:** Story and Rush (vanilla) + **Sandbox** (ours).
+  v1; **hidden** in the difficulty column until built). **Game modes in v1:** Story and Rush (vanilla) + **Sandbox** (ours).
 - **Career profiles** are in **Core v1** (Mistress, 2026-11-30): persistent data that saves are **stored under**
   and **contribute to** ("New Game and Load Game" → Career). **v1 is only the profile itself**: it holds the
   profile data (saves stored under it), **no features yet**; features are added as we go. **Later:** Pack up and
@@ -335,7 +347,78 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
   rivets, glass dome, the 7Z badge.
 - Ideas (not decided): options on the ship's **console / flight plan**, hull panels as sections, navy bands as
   headers, caramel buttons, cyan for proceed.
-- **Start button:** playful text, e.g. **"Start career"** or **"To the Far, Far Range!"**.
+- **Start button:** playful text. **"Start career"** on the **first save of a Career profile**; after that
+  something like **"Travel to the Far, Far Range"** or **"To the ranch"** (Mistress, 2026-11-30).
+- **Layout (Mistress, 2026-11-30 / 12-01):** **one window that goes through pages**, filled out **like a travel
+  document / passport**, each page dressed up as part of the trip; Core builds the pages, **modules add to them**
+  later. Page names still to figure out.
+  - **Page 1, "Boarding":** **save slot name**, **save slot icon**, the **character name** (from the profile,
+    shown only), the **emergency contact**: a **dropdown** of NPCs you've **befriended** (maybe a relationship
+    carrying over). **Default: "7Zee Emergency Contact Services"**, the stand-in when you have nobody (corporate
+    humour; Mistress, 2026-12-01). **Separate from the Earth contact** (Casey, profile).
+    - **v1:** the emergency contact **slot is on the page but does nothing** (no perks, no bill), so the page
+      needn't be rearranged later. Perks and the bill come **later, with the debt**.
+    - **Emergency contact perks (idea, Mistress):** each contact gives a different perk, mainly about **what
+      happens when you're knocked out**: one might **save you**, **help you**, or let you **keep / transfer more**
+      of what you carried.
+    - **7Zee Emergency Contact Services** does **absolutely nothing**, except **send you a bill** when you're
+      knocked out. **Casual / Adventure:** the bill is shown, then waived as a joke ("your bill would be this,
+      but a malfunction in our system lost the authorization key that attaches it to your employee ID").
+      **Harder difficulties** (Expedition, Nightmare): the bill is **really charged**, and it **adds to the
+      Career debt** (the debt climbs with everything that happens to you).
+    - **The bill is itemised** by **how you were knocked out** (which services were needed); more line items once
+      **injuries** exist (Survival). Shown in **every game mode**; only **Story** uses it in game (Casey's
+    letters). Editable any time.
+  - **Contract:** the **game mode is the contract you accept with 7Zee** (Story, Sandbox, Rush, …), with
+    **difficulty**, **gameplay** and **modifiers** on the same page. Layout (Mistress, 2026-12-01):
+    - **three columns** (game mode, difficulty, gameplay) with an **"Add modifier" button underneath** (opens the
+      modifiers pop-up);
+    - **Modifiers (Mistress, 2026-12-01):** the pop-up offers **every value our difficulties control**, as
+      single modifiers: e.g. **profit margin**, **damage rate**, the **pause setting** ("Pause when menu open"),
+      **slime hunger rate** (list grows with the difficulty rules). Each chosen modifier shows as an **icon with
+      + or −** (raised / lowered), coloured by **what it means for you**: **green** when it helps (e.g. a green −
+      on damage), **red** when it hurts (e.g. a red + on damage). Outside the modifier window the icons have
+      **hover tooltips**. A modifier is an **override**: it **replaces** the difficulty's value (not added on
+      top); the + / − compares it with the difficulty's value.
+    - a **description window** for the **last selected** entry; **hovering** an entry shows its **tooltip**;
+    - a **contract summary**: each pick adds **its line** with **its profit-margin modifier** (e.g. a game mode
+      and its %), so the **profit margin lives here**, built up line by line.
+  - **Supplies:** what you take with you (buying supplies with Career money: later). **Built in v1**, never
+    empty: it shows the **gear you start with**, e.g. the **Vacpack** and the **Slimepedia** (Mistress,
+    2026-12-01). The foundation for **per-mode starting gear**: e.g. **Crashland** shows "a malfunction in
+    logging your equipment", and all that's listed is **your clothes**.
+  - **Look (Mistress, 2026-12-01):** the **window body is the Ship theme**; the **information slots** (fields,
+    selections, summary) are **blue screens**, since you fill everything out **digitally**. **One screen style**
+    for everything digital: the screens use the **device theme** (the Slimepedia's dark navy screen with cyan /
+    green readouts; `docs/plan.md`).
+  - **Navigation:** **page tabs at the top** (jump to any page) and **Back / Next in the footer**. You can **only
+    start from the Summary**.
+  - **Preselected:** your **last selected options** (per profile); otherwise **Story + Adventure**.
+  - **Default save slot name:** **"Ranch 1"**, **"Ranch 2"**, and so on. Numbering (per profile, skipping
+    numbers in use) **depends on how the game stores saves**: decide when built.
+  - **Summary:** everything on one screen, then Start; the Start button is **"Travel to the Range"** ("Start career" on a
+    profile's first save, "Start button" above). **Edit Save is just this Summary window** (Mistress,
+    2026-12-01), with the Edit Save rules (game mode fixed, difficulty only easier, gameplay only removed);
+    **save slot name, icon and emergency contact** can be changed freely there.
+  - **Profit margin** (the transfer share for when you return): shown in the **Contract page's summary** (above).
+    In v1 the **contract summary is hidden**; it appears once the profit margin works (later version).
+  - **Rule (Mistress, 2026-12-01): build the page slots now, fill them later**, so pages never need rearranging.
+  - (Earlier idea, before the Contract page: difficulty framed as **departure date** or **travel provisions**.)
+- **Profile creation = the trip from Earth (Mistress, 2026-11-30):** **creating a Career profile = starting the
+  career** = boarding the ship on Earth for the **one-year cryosleep** (~1000 light years; Beatrix slept about a
+  year in a 7Zee pod, "Lore") to the Far, Far Range's orbit. The profile holds your **first and last name**,
+  entered there. After creating a profile you go **straight into the New Game screen** (seamless).
+  - **Earth contact (Mistress, 2026-12-01):** **Casey** belongs to the **Career profile**, **renameable** (a
+    friend of yours, any name). Letters come under the chosen name. **Story mode uses your chosen names too**
+    (yours and the contact's); considered and dropped: Story always using the vanilla Beatrix / Casey.
+  - **Lore: 7Zee's orbital station / mothership** in permanent orbit over the Range (how else would they move
+    all the plorts). New saves start **from orbit**, down to a ranch.
+- **First install (Mistress, 2026-11-30):** the main menu has **no Continue / Load Game, just Play**. Play leads to
+  the choice: **create a new profile** or **continue as Beatrix**. A notice explains: **Beatrix keeps all your
+  achievements and saves; a new profile is like starting over.** After that the menu is the normal layout (Career
+  button, Continue / New Game / Load Game).
+  - **A new profile** goes through profile creation again, and while it has **no saves yet** the menu shows just
+    **Play** (into New Game) instead of Continue / Load Game.
 - **No launch animation**; instead maybe a **special loading screen** for starting a new game.
 - **Load Game** stays the **Save Manager** (saves are saves, no themed name; "Career" keeps its plan meaning:
   the profile-wide side). Only the **menu style** is themed: more of a **device look**, possibly in the ship's
@@ -388,7 +471,9 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
     any** (a collection of big, modifier-like options). **Save modifiers** are separate and open in a **pop-up
     menu** from the New Game menu.
   - **Edit Save rules (Mistress, 2026-11-30):** **Game mode** can't change. **Difficulty** can only go **easier**.
-    **Gameplay** options can only be **removed**, never added (e.g. unticking Hardcore, below).
+    **Gameplay** options can only be **removed**, never added (e.g. unticking Hardcore, below). **Modifiers** can
+    only change **toward easier** (remove a red one, add a green one). **Why:** otherwise you could raise the
+    difficulty just before cashing out to inflate the profit margin.
   - **Game mode idea: Tarrmageddon** (Mistress, 2026-11-27; Tarr + Armageddon). Feels like a game mode, not a
     difficulty. Ideas (Mistress likes all three, to combine): **Tarr spreads** over time and the range slowly
     corrupts while you hold the ranch; **waves**, Tarr outbreaks every few days that grow each time; **last ranch
@@ -625,8 +710,9 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
 - **Names:** fields for the character's **first and last name**, and the **partner's name** in Story. They
   change in-game text (names substituted into the game's text).
   - **Casey's field isn't "partner" (Mistress, 2026-11-30):** the game never states a relationship (that's
-    head canon), so the label is neutral. **For now: "Back on Earth"** (Pen pal felt too casual; final name
-    open). The person on Earth who writes to you.
+    head canon), so the label is neutral: **"Emergency contact"** (Mistress, 2026-11-30; replaces "Back on
+    Earth"), default **Casey**. The person on Earth who writes to you. Now a **dropdown of befriended NPCs**
+    (2026-12-01; "Layout" → Boarding); first and last name belong to the **Career profile**.
 - **Language:** the mod is **English only**; other people make translation add-ons (through our translation
   feature).
 

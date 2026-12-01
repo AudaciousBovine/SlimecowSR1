@@ -64,7 +64,28 @@ namespace Slimecow.Core.SettingsData
             "Reload Language Files", "Reads the language files again, so changes show without restarting. Open menus update when they next open.",
             DebugTab);
 
+        /// <summary>
+        /// [CHANGED] 2026-12-01 (Mistress, slice 5): writes the game's own texts (current language) to
+        /// Lang/template/game/&lt;bundle&gt;.json in our key format, for overriding them.
+        /// </summary>
+        internal static readonly ActionSetting ExportGameTexts = Group.Action("exportGameTexts", ExportGame,
+            "Export Game Texts", "Writes the game's own texts in the current language to SRML/Config/slimecow_core/Lang/template/game/, one file per kind (menus, Slimepedia, mail, …), ready to copy and change.",
+            DebugTab);
+
         private const string LangFolder = "Lang", TemplateFolder = "template";
+
+        private static void ExportGame()
+        {
+            string folder = Path.Combine(LangDirectory, TemplateFolder);
+            int written = LanguageLibrary.ExportGameTexts(folder, out int files);
+            if (written == 0)
+            {
+                UIToast.Show(CoreUITexts.ExportFailedTitle.Value, CoreUITexts.ExportFailed.Value, UISpriteLibrary.IconRevert, UIToastStyle.Warning);
+                return;
+            }
+            UIToast.Show(CoreUITexts.ExportGameDoneTitle.Value, CoreUITexts.ExportGameDone.Format(written, files, Path.Combine(folder, "game")),
+                         UISpriteLibrary.IconCheckmark, UIToastStyle.Success);
+        }
 
         private static void ReloadLanguage()
         {

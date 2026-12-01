@@ -220,8 +220,11 @@ Our own text (not the game's) goes through keys, so it can be translated without
   "Reset {0}"), so translators can move it. A broken translation falls back to English.
 - **Missing or broken texts** are logged once each, in debug.
 - **Override the game's own text too** (Mistress, 2026-11-30): dialogue, mail, ... The module part becomes `game`
-  and the area the game's bundle: `game.mail.<key>`, `game.pedia.<key>`, `game.ui.<key>`, passed into the game's
-  bundles (SRML's `TranslationPatcher`, "SRML patterns"). Details researched in its slice.
+  and the area the game's bundle: `game.mail.<key>`, `game.pedia.<key>`, `game.ui.<key>` (bundles: ui, pedia, actor,
+  mail, achieve, tutorial, exchange, global). `GameTextOverrides` writes them into the loaded bundle
+  (`ResourceBundle.dict`) after every bundle reload / Reload, remembers the game's text to undo removed overrides, and
+  refreshes visible `XlateText`. Not SRML's `TranslationPatcher` (no language: it would change every language).
+  Core → Debug → Export Game Texts writes the game's texts (current language) as `Lang/template/game/<bundle>.json`.
 - **The game's own text** otherwise stays with `VanillaText` / `WithLabelKey` (its translations, by its keys).
 - **Names and places (Mistress):** `Foundation/Localization/`: `LanguageLibrary` (`Text`, `Get`, `LanguageChanged`,
   `ExportTemplate`; follows the game from Load), `LanguageEntry`, `LanguageFiles` (template now, drop-ins later);
@@ -235,7 +238,7 @@ Our own text (not the game's) goes through keys, so it can be translated without
   / CJK fonts, so our labels need no per-language font.
 - **Slices:** 1. library + the pause menu's quit labels, live switch; 2. English in code, text classes, settings'
   keys, template export; 3. the remaining texts, legend, toast; 4. drop-in files + add-on API, Reload, live
-  rebuilding (1–4 done); 5. overriding the game's text.
+  rebuilding; 5. overriding the game's text, Export Game Texts. **All done (2026-12-01).**
 
 ## SRML patterns (from decompiling VacBack/BackpackMod)
 - **Entry point:** `ModEntryPoint` with `PreLoad()`, `Load()`, `PostLoad()` and `Update()`.

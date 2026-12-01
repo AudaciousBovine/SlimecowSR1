@@ -200,7 +200,10 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   (player wins), Reload Language Files button (toast); every open menu rebuilds in place on a language change
   (`UILayerStack.RebuildAll`, `UIMenuLayer.IsRebuilding`; Settings keeps tab / subtab, picker / dialog / Mods keep
   their state, dragged windows stay). Fonts: the game's `OpenSans SDF` carries Cyrillic / CJK fallbacks, nothing to
-  do. Test file `Lang/ru/core/test.json` in Mistress's config. Next: 5 (game text overrides `game.<bundle>.…`).
+  do. Test file `Lang/ru/core/test.json` in Mistress's config. Slice 5 (tested): `game.<bundle>.<key>` entries replace
+  the game's own text per language (`Foundation/Localization/GameTextOverrides`: written into the loaded bundle, originals
+  restored on reload, visible `XlateText` refreshed; not SRML's TranslationPatcher, it has no language); Export Game
+  Texts button (`Lang/template/game/<bundle>.json`, 8 bundles, ~2735 texts, current language). **Localization done.**
 - **Fixed 2026-12-01 (tested, quiet):** a Boom slime exploded on the main menu. The game moves the menu's 37 slimes
   out of their (switched-off) group to the scene's top level a frame after we run, so they came back to life.
   `TitleBackground` now also switches off every actor on its own object ("… 37 actors off"). Found with temporary

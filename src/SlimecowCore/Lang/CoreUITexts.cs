@@ -53,6 +53,9 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry ExportFailedTitle = T("export.failed_title", "Export failed");
         internal static readonly LanguageEntry ExportFailed = T("export.failed", "Nothing was written. The log says why.");
 
+        internal static readonly LanguageEntry ExportGameDoneTitle = T("export.game_done_title", "Game texts exported");
+        /// <summary>{0} = number of texts, {1} = number of files, {2} = the folder.</summary>
+        internal static readonly LanguageEntry ExportGameDone = T("export.game_done", "{0} texts in {1} files written to {2}");
         internal static readonly LanguageEntry ReloadDoneTitle = T("export.reload_title", "Language files reloaded");
         /// <summary>{0} = number of translated texts, {1} = the language code.</summary>
         internal static readonly LanguageEntry ReloadDone = T("export.reload", "{0} translated texts for '{1}'");

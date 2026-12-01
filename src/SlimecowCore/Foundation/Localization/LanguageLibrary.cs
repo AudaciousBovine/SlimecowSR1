@@ -133,6 +133,7 @@ namespace Slimecow.Core.Foundation
         private static readonly Dictionary<string, List<Dictionary<string, string>>> AddOns =
             new Dictionary<string, List<Dictionary<string, string>>>(); // language → add-on mods' entries, in add order
         private static string _folder; // SRML/Config/slimecow_core/Lang (players' files: <folder>/<language>/…)
+        private static MessageDirector _director; // [CHANGED] 2026-12-01 (slice 5): the game's texts, for "game." keys
         private static bool _loaded;
 
         /// <summary>
@@ -171,6 +172,15 @@ namespace Slimecow.Core.Foundation
         }
 
         /// <summary>
+        /// [CHANGED] 2026-12-01 (slice 5): writes the game's own texts in the current language to
+        /// <c>&lt;directory&gt;/game/&lt;bundle&gt;.json</c> with our keys ("game.&lt;bundle&gt;.&lt;key&gt;"), for translators to
+        /// copy and override. Returns how many texts were written (0 if the game's texts aren't available; logged);
+        /// <paramref name="files"/> = how many files.
+        /// </summary>
+        public static int ExportGameTexts(string directory, out int files) =>
+            GameTextOverrides.Export(_director, directory, CurrentTexts, out files);
+
+        /// <summary>
         /// Re-reads the current language's texts (players' files, then add-on mods) and refreshes what's on screen. For
         /// translators: changes show without a restart. Returns how many translated texts there are now.
         /// </summary>
@@ -184,6 +194,7 @@ namespace Slimecow.Core.Foundation
                     foreach (var pair in entries)
                         if (!CurrentTexts.ContainsKey(pair.Key)) { CurrentTexts[pair.Key] = pair.Value; fromMods++; }
             _loaded = true;
+            GameTextOverrides.Apply(_director, CurrentTexts); // [CHANGED] 2026-12-01 (slice 5): "game." keys into the game's texts
             Reported.Clear(); // report broken texts of the new set once again
             Main.Log.Debug($"LanguageLibrary: language '{Language}': {fromFiles} texts from files, {fromMods} from mods.");
             RaiseLanguageChanged();
@@ -202,6 +213,7 @@ namespace Slimecow.Core.Foundation
             _folder = folder;
             var director = SRSingleton<GameContext>.Instance != null ? SRSingleton<GameContext>.Instance.MessageDirector : null;
             if (director == null) { Main.Log.Warn("LanguageLibrary: the game's MessageDirector wasn't found; staying English."); return; }
+            _director = director;
             _following = true;
             director.RegisterBundlesListener(OnBundlesAvailable);
             OnBundlesAvailable(director); // the language may already be loaded
@@ -214,7 +226,11 @@ namespace Slimecow.Core.Foundation
             try
             {
                 string code = director != null ? director.GetCulture().TwoLetterISOLanguageName.ToLowerInvariant() : English;
-                if (code == Language && _loaded) return;
+                if (code == Language && _loaded)
+                {
+                    GameTextOverrides.Apply(director, CurrentTexts); // the game reloaded its texts: ours again
+                    return;
+                }
                 Language = code;
                 Reload();
             }

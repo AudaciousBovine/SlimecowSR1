@@ -88,9 +88,11 @@ namespace SlimecowCore
             {
                 var button = child.GetComponent<Button>();
                 if (button == null || !UIBubbleButton.Apply(button)) continue;
+                UIBubbleButton.SetMenuWidth(button); // [CHANGED] 2026-11-30: shared width (360, Mistress; the game's was 350)
                 UIBounce.AddTo(button.gameObject); // default hover 1.05 / press 0.95
                 styled++;
             }
+            UIBubbleButton.SetMenuSpacing(column); // [CHANGED] 2026-11-30: shared gap (8, the game's own here)
             Main.Log.Debug($"TitleButtons: {styled} buttons styled.");
             HookModsButton(); // [CHANGED] the Mods button opens our Mods menu (Mistress, 2026-11-26)
             HookOptionsButton(); // [CHANGED] the Options button opens our Settings window (Mistress, 2026-11-27)

@@ -46,6 +46,42 @@ namespace SlimecowCore
         public const float MinTextSize = 14f;
 
         /// <summary>
+        /// [CHANGED] 2026-11-30 (Mistress: the pause menu's buttons match the main menu's; 360 for the 4-px rule): the
+        /// width of a bubble in a menu column (the game's were 350 on the main menu, min 480 in the pause menu).
+        /// </summary>
+        public const float MenuWidth = 360f;
+
+        /// <summary>
+        /// [CHANGED] 2026-11-30 (Mistress): the gap between bubbles in a menu column (the main menu's 8; the pause
+        /// menu's was 16).
+        /// </summary>
+        public const float MenuSpacing = 8f;
+
+        /// <summary>
+        /// [CHANGED] 2026-11-30: sets a menu column's gap to <see cref="MenuSpacing"/> (its vertical layout group).
+        /// Returns false (nothing changed) if the column has no layout group.
+        /// </summary>
+        public static bool SetMenuSpacing(Transform column)
+        {
+            var group = column != null ? column.GetComponent<VerticalLayoutGroup>() : null;
+            if (group == null) return false;
+            group.spacing = MenuSpacing;
+            return true;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-11-30: makes <paramref name="control"/> <see cref="MenuWidth"/> wide in its column's layout
+        /// (min and preferred width on its LayoutElement, so a game minimum like the pause menu's 480 can't widen it).
+        /// </summary>
+        public static void SetMenuWidth(Selectable control)
+        {
+            if (control == null) return;
+            var layout = control.GetComponent<LayoutElement>() ?? control.gameObject.AddComponent<LayoutElement>();
+            layout.minWidth = MenuWidth;
+            layout.preferredWidth = MenuWidth;
+        }
+
+        /// <summary>
         /// Styles <paramref name="control"/> as a bubble. Returns false (nothing changed) if it has no image; true if
         /// styled or already styled.
         /// </summary>

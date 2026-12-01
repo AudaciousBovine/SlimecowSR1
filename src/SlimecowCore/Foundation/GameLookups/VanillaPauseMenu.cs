@@ -29,6 +29,13 @@ namespace SlimecowCore
             return menu != null ? menu.optionsButton : null;
         }
 
+        /// <summary>[CHANGED] 2026-11-30: the pause menu's Save & Quit button. Null if not found.</summary>
+        public static Button QuitButton()
+        {
+            var menu = Menu();
+            return menu != null ? menu.quitButton : null;
+        }
+
         /// <summary>
         /// [CHANGED] 2026-11-30: the column holding the pause menu's buttons (the Resume button's parent; other mods add
         /// theirs here too). Null if not found.

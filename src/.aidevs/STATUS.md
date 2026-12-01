@@ -179,13 +179,16 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   menu only). Fixes (Mistress: our code causes no errors anywhere): SRML's NRE on every main menu load (we hid its
   `TitleUI/Watermark` with SetActive; now only its text is off), "Missing translation" warnings (`VanillaText.Get`
   checks `Exists` first). Slice 2 (tested): bubble buttons + UIBounce, popping in (UIStagger `PlayOnEnable`) on every
-  pause (also after a game dialog like Emergency Return closes); `VanillaPauseMenu.ButtonColumn`. Next: Quit To Menu /
-  Quit To Desktop.
+  pause (also after a game dialog like Emergency Return closes); `VanillaPauseMenu.ButtonColumn`. Slice 3 (tested):
+  Save & Quit → "Quit To Menu" (game's click kept, its XlateText removed), a copy "Quit To Desktop" below it
+  (`SaveData/GameSession`: `SaveAndEnd` like the game's Save & Quit, `QuitToDesktop`; no confirmation, Mistress).
+  Menu bubbles share `UIBubbleButton.MenuWidth` 360 (Mistress's 4-px rule; game: main 350, pause min 480) and
+  `MenuSpacing` 8 (pause was 16), main + pause menus + language selector.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
 0. **Start here next session (2026-11-30):** Options from the pause menu is done (PauseScreen / UIPauseMenu). Ask
-   Mistress what's next: the pause menu's next slice (Quit To Menu / Quit To Desktop; bubble buttons done); **enable / disable
+   Mistress what's next: more pause menu (Options, bubbles, quit buttons done); **enable / disable
    mods** in the Mods menu (rename the file, on restart; dependants warned, Core can't be disabled); her own
    **loading screens** (e.g. the New Game ship, `docs/design.md`); the **Slimecow side of About** (her title art, our
    credits); or the items below. Slimecow default overrides are added per option as she lists them

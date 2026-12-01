@@ -6,7 +6,7 @@ namespace SlimecowCore
     // [CHANGED] 2026-11-30: new (Mistress). The PauseMenu: the button column drawn on the PauseScreen when the player
     // presses Esc (the PauseScreen itself is Foundation/PauseScreen). Slice 1: the game's Options button opens our
     // Settings window, which stacks over the pause menu (it stays visible behind); Slimepedia, Achievements, Report an
-    // Issue and Screenshot hidden. Slice 2: bubble buttons. Quit To Menu / Quit To Desktop follow.
+    // Issue and Screenshot hidden. Slice 2: bubble buttons. Slice 3: Quit To Menu / Quit To Desktop.
     // [SOURCE] TitleButtons.HookOptionsButton (same click replacement); PauseMenu decompile (Options() opens the game's
     //          Options prefab through a persistent listener, dropped here).
     // [PERFORMANCE] Once per game scene (PauseScreen.Ready). Nothing per frame.
@@ -21,7 +21,45 @@ namespace SlimecowCore
         {
             HookOptionsButton();
             HideButtons();
+            AddQuitButtons(); // before styling: the copy gets the bubble too
             StyleButtons(); // after hiding: hidden ones are skipped
+        }
+
+        // ---- Quit buttons ([CHANGED] 2026-11-30, Mistress) -------------------------------------------------------------
+        // The game's Save & Quit becomes "Quit To Menu" (its own click kept); a copy below it, "Quit To Desktop", saves
+        // the same way and closes the game. No confirmation (the game's has none; both save first). Labels English
+        // until Localization.
+        // [SOURCE] The old MenuButtons (Legacy): clone + fixed label; PauseMenu.Awake sets the quit label's key.
+        // [PERFORMANCE] Once per game scene: one copy, two label changes.
+        private const string QuitMenuLabel = "Quit To Menu";
+        private const string QuitDesktopLabel = "Quit To Desktop";
+        private const string QuitDesktopName = "Slimecow Quit To Desktop";
+
+        private static void AddQuitButtons()
+        {
+            var quit = VanillaPauseMenu.QuitButton();
+            if (quit == null) { Main.Log.Warn("UIPauseMenu: the Save & Quit button wasn't found; quit buttons left as they are."); return; }
+            var parent = quit.transform.parent;
+            if (parent.Find(QuitDesktopName) != null) return; // already added
+
+            var copy = Object.Instantiate(quit.gameObject, parent, false);
+            copy.name = QuitDesktopName;
+            copy.transform.SetSiblingIndex(quit.transform.GetSiblingIndex() + 1);
+            var desktop = copy.GetComponent<Button>();
+            desktop.onClick = new Button.ButtonClickedEvent(); // drops the game's Save & Quit listener
+            desktop.onClick.AddListener(GameSession.QuitToDesktop);
+            SetFixedLabel(copy, QuitDesktopLabel);
+            SetFixedLabel(quit.gameObject, QuitMenuLabel);
+        }
+
+        // Our own text on a game button: its XlateText (which would rewrite the text on a language change) is removed
+        // first. Only removes the game's component from the game's button (we never add Xlate components, CLAUDE.md).
+        private static void SetFixedLabel(GameObject button, string label)
+        {
+            foreach (var xlate in button.GetComponentsInChildren<XlateText>(true)) Object.DestroyImmediate(xlate);
+            var text = button.GetComponentInChildren<TMPro.TMP_Text>(true);
+            if (text != null) text.text = label;
+            else Main.Log.Warn($"UIPauseMenu: '{button.name}' has no text; label '{label}' not set.");
         }
 
         // [CHANGED] 2026-11-30 (Mistress): bubble buttons with bounce, popping in one after another every time the game
@@ -41,9 +79,11 @@ namespace SlimecowCore
                 if (!child.gameObject.activeSelf) continue;
                 var button = child.GetComponent<Button>();
                 if (button == null || !UIBubbleButton.Apply(button)) continue;
+                UIBubbleButton.SetMenuWidth(button); // [CHANGED] same as the main menu (the game's pause ones were 480)
                 UIBounce.AddTo(button.gameObject); // default hover 1.05 / press 0.95
                 styled++;
             }
+            if (!UIBubbleButton.SetMenuSpacing(column)) Main.Log.Warn("UIPauseMenu: the column has no layout group; its gaps stay.");
             var stagger = UIStagger.AddTo(column.gameObject);
             stagger.PlayOnEnable = true;
             Main.Log.Debug($"UIPauseMenu: {styled} buttons styled.");

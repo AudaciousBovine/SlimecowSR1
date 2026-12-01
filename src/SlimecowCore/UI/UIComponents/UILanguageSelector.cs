@@ -60,7 +60,8 @@ namespace SlimecowCore
             var canvas = UILayerCanvas.Create(RootName, UIBand.Pinned, row.GetComponentInParent<Canvas>());
             _content = Object.Instantiate(row.gameObject, canvas.transform, false);
             _content.name = row.name;
-            PlaceBottomRight((RectTransform)_content.transform, new Vector2(row.rect.width, UIBubbleButton.Height));
+            // [CHANGED] 2026-11-30 (Mistress): the menu bubbles' width (360; the game's row was 350).
+            PlaceBottomRight((RectTransform)_content.transform, new Vector2(UIBubbleButton.MenuWidth, UIBubbleButton.Height));
             row.gameObject.SetActive(false);
 
             _dropdown = _content.GetComponentInChildren<TMP_Dropdown>(true);
@@ -86,7 +87,7 @@ namespace SlimecowCore
             if (_bounce != null && _content != null && _content.activeSelf) _bounce.PlayIntro(delay);
         }
 
-        // Anchored to the bottom-right corner, keeping the size the game's layout gave the row.
+        // Anchored to the bottom-right corner at the given size.
         private static void PlaceBottomRight(RectTransform rect, Vector2 size)
         {
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0f);

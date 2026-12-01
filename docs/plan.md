@@ -80,6 +80,7 @@ SlimecowCore/
     HUD/                             FPS counter display, health, energy, vacpack, time, money, resources
   Foundation/
     TitleScreen/                     TitleTransition, TitleImage, TitleScene, TitleBackground, TitleButtons
+    PauseScreen/                     PauseScreen (the game's pause: freeze, input lock; the modifier switches it)
     Debug/                           UiDump
     GameLookups/                     what the game already has, by name, Vanilla-prefixed: VanillaText (was
                                      GameText), VanillaFonts (was GameFonts), VanillaSprites (game sprites by name)
@@ -846,6 +847,10 @@ from vanilla.
     device opens on the pause layer (below).
 - **Pause layer** (Mistress, decided 2026-11-24): the game's pause screen becomes one shared **pause layer**
   that freezes the game, locks gameplay input and allows menu input; what's drawn on it depends on the context:
+  - **PauseScreen vs PauseMenu** (Mistress, 2026-11-30): the **PauseScreen** (`Foundation/PauseScreen/`) is the
+    freeze + input lock, what the modifier "Pause When Menu Open" switches; the **PauseMenu** (`UI/UIMenus/
+    UIPauseMenu`) is the button column drawn on it on Esc. PauseScreen for now wraps the game's own pause: `Paused` /
+    `PausedChanged`, `Ready` per game scene, the game's Esc off while our layers are open, unpausing closes all layers.
   - **Esc:** our pause menu buttons. The vanilla button column is **kept and only hidden** in other contexts, so
     buttons other SRML mods add to the pause menu still show.
   - **Paused interface** ("Pause during menus" on): the interface that was opened (e.g. the Slimepedia overlay).

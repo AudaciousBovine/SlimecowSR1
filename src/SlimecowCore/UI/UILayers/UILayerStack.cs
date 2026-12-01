@@ -12,6 +12,8 @@ namespace SlimecowCore
     // [PERFORMANCE] Draw orders are only rewritten when a layer opens, closes or comes to the front. A watcher runs per
     //               frame only while a layer is open: one key read, plus (with 2+ layers) one mouse-button read; on a
     //               press, one EventSystem raycast into reused buffers. No allocations per frame.
+    //               [CHANGED] 2026-11-30: Changed is raised per open / close (GetInvocationList allocates a little:
+    //               fine at that rate).
 
     /// <summary>The stack of open menu layers.</summary>
     public static class UILayerStack
@@ -25,6 +27,18 @@ namespace SlimecowCore
 
         /// <summary>Number of open layers.</summary>
         public static int Count => Layers.Count;
+
+        /// <summary>
+        /// [CHANGED] 2026-11-30: raised after a layer opens or closes (not when one only comes to the front), e.g. for
+        /// PauseScreen's Esc guard. Exceptions in handlers are logged, never thrown.
+        /// </summary>
+        public static event Action Changed;
+
+        /// <summary>[CHANGED] 2026-11-30: closes every open layer, top first (e.g. when the game unpauses).</summary>
+        public static void CloseAll()
+        {
+            while (Layers.Count > 0) Close(Top);
+        }
 
         /// <summary>
         /// Opens the menu <paramref name="id"/> on top. If it's already open, brings it to the front and returns it
@@ -43,6 +57,7 @@ namespace SlimecowCore
             layer.Canvas = canvas;
             Layers.Add(layer);
             Reorder();
+            RaiseChanged();
 
             bool built;
             try { built = build != null && build(layer); }
@@ -84,12 +99,27 @@ namespace SlimecowCore
             UnityEngine.Object.Destroy(layer.gameObject);
             Reorder();
             if (Main.Log.DebugEnabled) Main.Log.Debug($"UILayerStack: closed '{layer.Id}' ({Layers.Count} open).");
+            RaiseChanged();
         }
 
         // A layer destroyed outside Close (e.g. with its scene): drop it without touching it further.
         internal static void Forget(UIMenuLayer layer)
         {
-            if (Layers.Remove(layer)) Reorder();
+            if (!Layers.Remove(layer)) return;
+            Reorder();
+            RaiseChanged();
+        }
+
+        // [CHANGED] 2026-11-30: one throwing handler doesn't stop the others.
+        private static void RaiseChanged()
+        {
+            var handlers = Changed;
+            if (handlers == null) return;
+            foreach (Action handler in handlers.GetInvocationList())
+            {
+                try { handler(); }
+                catch (Exception e) { Main.Log.Error("UILayerStack: a Changed handler failed: " + e); }
+            }
         }
 
         // Bottom layer at the band's first order, each next one a step higher (capped at the band's end). Switches the

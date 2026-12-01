@@ -56,8 +56,7 @@ namespace SlimecowCore
                 var canvas = VanillaTitle.TitleCanvas();
                 if (canvas == null) { Main.Log.Warn("TitleVersion: the title canvas wasn't found; the game's version text stays."); return; }
                 string game = VanillaTitle.GameVersion(); // read before the game's text is hidden
-                var mark = VanillaTitle.VersionText();
-                if (mark != null) mark.SetActive(false);
+                HideGameText(VanillaTitle.VersionText());
 
                 var label = UILabel.Add(canvas.transform, string.Format(Format, game, SrmlVersion()), TextSize,
                                         UILabel.TextOnDark, TextAlignmentOptions.BottomRight);
@@ -70,6 +69,17 @@ namespace SlimecowCore
                 Label = label.gameObject;
             }
             catch (System.Exception e) { Main.Log.Error("TitleVersion: failed: " + e); }
+        }
+
+        // [CHANGED] 2026-11-30: only its text is switched off; the object stays active. SRML finds it by
+        // GameObject.Find("TitleUI/Watermark") (skips inactive objects) and threw a NullReferenceException on every main
+        // menu load while it was hidden with SetActive(false).
+        // [SOURCE] SRML ModMenuUIHandler.OnMainMenuLoaded decompile.
+        private static void HideGameText(GameObject mark)
+        {
+            var text = mark != null ? mark.GetComponent<TMP_Text>() : null;
+            if (text != null) text.enabled = false;
+            else if (mark != null) mark.SetActive(false); // no text component (the game changed): hide it as before
         }
     }
 }

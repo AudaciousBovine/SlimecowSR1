@@ -43,6 +43,8 @@ namespace SlimecowCore
             TitleSequence.Start();
             GameplaySettings.ReadRanges();     // [CHANGED] 2026-11-29: slider ranges from the game's Options window
             UILoadingScreen.HookGameScreens(); // [CHANGED] 2026-11-27: the game's own loading screens (Continue, Load) show ours
+            PauseScreen.Init(); // [CHANGED] 2026-11-30: the game's pause (paused state, Esc guard, closes our layers on unpause)
+            UIPauseMenu.Init(); // [CHANGED] 2026-11-30: the pause menu's Options button opens our Settings window
         }
 
         public override void PostLoad()

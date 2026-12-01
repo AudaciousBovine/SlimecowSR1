@@ -32,6 +32,17 @@ namespace SlimecowCore
             return setting;
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-11-30: shows the setting in the Settings window only while <paramref name="condition"/> returns
+        /// true (checked per page build, e.g. main menu only). Hidden ones are still reset with their tab. Call at
+        /// declaration.
+        /// </summary>
+        public static T ShowWhen<T>(this T setting, System.Func<bool> condition) where T : Setting
+        {
+            setting.ShowCondition = condition;
+            return setting;
+        }
+
         /// <summary>Puts the setting under a header (section) within its subtab. Null = no header.</summary>
         public static T InSection<T>(this T setting, string section) where T : Setting
         {

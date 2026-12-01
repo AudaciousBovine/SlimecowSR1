@@ -322,11 +322,12 @@ namespace SlimecowCore
         }
 
         // [CHANGED] 2026-11-29: hidden settings (HideFromMenu) are left out unless includeHidden (the tab's reset).
+        // [CHANGED] 2026-11-30: and those whose ShowWhen condition doesn't hold now (ShownInMenu).
         private static List<Entry> Entries(SettingsGroup tab, bool includeHidden = false)
         {
             var list = new List<Entry>();
             foreach (var s in tab.All)
-                if (includeHidden || !s.Hidden)
+                if (includeHidden || s.ShownInMenu)
                     list.Add(new Entry { Setting = s, Category = s.Category, Section = s.Section });
 
             foreach (var group in SettingsRegistry.Groups)
@@ -334,7 +335,7 @@ namespace SlimecowCore
                 if (group == tab) continue;
                 foreach (var s in group.All)
                     foreach (var p in s.AlsoShownIn)
-                        if (p.TabId == tab.ModId && (includeHidden || !s.Hidden))
+                        if (p.TabId == tab.ModId && (includeHidden || s.ShownInMenu))
                             list.Add(new Entry { Setting = s, Category = p.Category, Section = p.Section });
             }
             return list;

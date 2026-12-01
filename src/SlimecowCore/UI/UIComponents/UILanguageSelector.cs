@@ -1,4 +1,3 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -19,8 +18,9 @@ namespace SlimecowCore
     // [SOURCE] UI dump: standardModePanel/LanguageRow holds a TMP_Dropdown with children "Image" (globe), "Arrow".
     //          MainMenuUI.SetupLanguages (options "l.lang_<code>", SetCulture + SaveProfile); PauseMenu decompile
     //          (PauseGame / UnPauseGame toggle pauseUI; sub-windows hide the PauseMenu object, not pauseUI).
-    // [PERFORMANCE] Built once per session. Shown / hidden on scene loads and when the pause UI turns on / off (a
-    //               watcher component on it). Nothing per frame; the bounce only runs while it moves. The scene-load
+    // [CHANGED] 2026-11-30: the pause watcher moved to PauseScreen (shared); this listens to PausedChanged.
+    // [PERFORMANCE] Built once per session. Shown / hidden on scene loads and when the game pauses / unpauses
+    //               (PauseScreen.PausedChanged). Nothing per frame; the bounce only runs while it moves. The scene-load
     //               subscription lives for the whole session (the selector does too).
 
     /// <summary>The language selector (shared across menus, on its own pinned canvas).</summary>
@@ -36,12 +36,11 @@ namespace SlimecowCore
         private static float BottomMargin => TitleVersion.Top + VersionGap;
 
         private static GameObject _content; // the cloned row; shown / hidden
-        private static Host _host;          // on the canvas root (always active): runs coroutines
         private static TMP_Dropdown _dropdown;
         private static UIBounce _bounce;
         private static MessageDirector.Lang[] _langs;
         private static string[] _codes;     // _langs as two-letter codes, lower case
-        private static bool _inMainMenu, _paused, _waitingForEntrance;
+        private static bool _inMainMenu, _waitingForEntrance;
 
         /// <summary>
         /// Main menu, once it's laid out: builds the selector the first time (from the game's LanguageRow) and hides
@@ -59,7 +58,6 @@ namespace SlimecowCore
             if (_content != null) { row.gameObject.SetActive(false); return; }
 
             var canvas = UILayerCanvas.Create(RootName, UIBand.Pinned, row.GetComponentInParent<Canvas>());
-            _host = canvas.gameObject.AddComponent<Host>();
             _content = Object.Instantiate(row.gameObject, canvas.transform, false);
             _content.name = row.name;
             PlaceBottomRight((RectTransform)_content.transform, new Vector2(row.rect.width, UIBubbleButton.Height));
@@ -73,6 +71,7 @@ namespace SlimecowCore
             _bounce = UIBounce.AddTo(_dropdown.gameObject);
 
             SceneManager.sceneLoaded += OnSceneLoaded; // whole session, like the selector
+            PauseScreen.PausedChanged += OnPausedChanged; // [CHANGED] 2026-11-30: whole session too
             _inMainMenu = true; // the main menu is already loaded (its sceneLoaded never reaches us)
             _waitingForEntrance = TitleTransition.Showing;
             UpdateVisible();
@@ -191,60 +190,20 @@ namespace SlimecowCore
                     // which pops the selector in last, instead of showing over the transition.
                     if (TitleTransition.Showing) _waitingForEntrance = true;
                 }
-                else
-                {
-                    _paused = false;
-                    if (_host != null) _host.StartCoroutine(WatchPauseNextFrame());
-                }
                 UpdateVisible();
             }
             catch (System.Exception e) { Main.Log.Error("UILanguageSelector: scene load handling failed: " + e); }
         }
 
-        // The pause menu exists once the game scene's objects have woken up.
-        private static IEnumerator WatchPauseNextFrame()
-        {
-            yield return null;
-            var pause = SRSingleton<PauseMenu>.Instance;
-            var ui = pause != null ? pause.pauseUI : null;
-            if (ui != null && ui.GetComponent<PauseWatcher>() == null) ui.AddComponent<PauseWatcher>();
-        }
-
-        // Called by the watcher. Re-checked a frame later: the pause UI's own on / off state is what counts (it stays
-        // on while a pause window hides the pause menu).
-        private static void PauseUiChanged(GameObject pauseUi)
-        {
-            if (_host != null) _host.StartCoroutine(RecheckPause(pauseUi));
-        }
-
-        private static IEnumerator RecheckPause(GameObject pauseUi)
-        {
-            yield return null;
-            _paused = pauseUi != null && pauseUi.activeSelf;
-            UpdateVisible();
-        }
+        // [CHANGED] 2026-11-30: the pause state comes from PauseScreen (its watcher moved there).
+        private static void OnPausedChanged(bool paused) => UpdateVisible();
 
         private static void UpdateVisible()
         {
             if (_content == null) return;
-            bool show = !_waitingForEntrance && (_inMainMenu || _paused);
+            bool show = !_waitingForEntrance && (_inMainMenu || PauseScreen.Paused);
             if (show && !_content.activeSelf) ShowCurrentLanguage();
             _content.SetActive(show);
-        }
-
-        /// <summary>Runs coroutines (on the canvas root, always active).</summary>
-        private sealed class Host : MonoBehaviour { }
-
-        /// <summary>On the game's pause UI: reports it turning on / off.</summary>
-        private sealed class PauseWatcher : MonoBehaviour
-        {
-            private void OnEnable() => PauseUiChanged(gameObject);
-            private void OnDisable() => PauseUiChanged(gameObject);
-            private void OnDestroy()
-            {
-                _paused = false; // game scene unloaded (e.g. quit to the menu)
-                UpdateVisible();
-            }
         }
     }
 }

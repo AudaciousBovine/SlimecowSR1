@@ -45,7 +45,8 @@ namespace SlimecowCore
             UISettingsMenu.OpenManageDlc, "Manage DLC", "Your DLC packs: what's installed, and their store pages.", General).WithLabelKey("b.dlc");
 
         internal static readonly ActionSetting About = Group.Action("about",
-            UISettingsMenu.OpenAbout, "About", "Who made Slime Rancher, its links and version.", General).WithLabelKey("b.about");
+            UISettingsMenu.OpenAbout, "About", "Who made Slime Rancher, its links and version.", General).WithLabelKey("b.about")
+            .ShowWhen(() => VanillaPauseMenu.Menu() == null); // [CHANGED] 2026-11-30 (Mistress): main menu only (its game prefab lives there)
 
         // Own shorter label (Mistress), so not the game's translation.
         internal static readonly BoolSetting BufferForGif = Group.Bool("bufferForGif", true, "Buffer Video",

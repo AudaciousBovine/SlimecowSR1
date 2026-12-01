@@ -40,7 +40,14 @@ namespace SlimecowCore
             if (bundle == null || string.IsNullOrEmpty(key)) return fallback;
 
             string text;
-            try { text = bundle.Xlate(key); }
+            // [CHANGED] 2026-11-30: missing keys are checked first, as the game's LoadingUI does: translating one made
+            // the game log "Missing translation message" (e.g. counting loading tips).
+            // [SOURCE] LoadingUI decompile (Awake: bundle.Exists before Get).
+            try
+            {
+                if (!bundle.Exists(key)) return fallback;
+                text = bundle.Xlate(key);
+            }
             catch (Exception) { return fallback; }
             // Unknown keys come back as text containing the key itself, so treat those as missing.
             return string.IsNullOrEmpty(text) || text.Contains(key) ? fallback : text;

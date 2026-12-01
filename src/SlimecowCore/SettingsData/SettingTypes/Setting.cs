@@ -98,6 +98,27 @@ namespace SlimecowCore
         /// </summary>
         public bool Hidden { get; internal set; }
 
+        /// <summary>
+        /// [CHANGED] 2026-11-30 (Mistress: About only on the main menu): when set, the setting is only shown while this
+        /// returns true (checked when the Settings window builds a page). Set with <see cref="SettingExtensions.ShowWhen"/>.
+        /// </summary>
+        internal Func<bool> ShowCondition { get; set; }
+
+        /// <summary>
+        /// [CHANGED] 2026-11-30: true if the Settings window shows it now: not <see cref="Hidden"/> and its
+        /// <see cref="ShowCondition"/> (if any) holds. A throwing condition is logged and counts as shown.
+        /// </summary>
+        public bool ShownInMenu
+        {
+            get
+            {
+                if (Hidden) return false;
+                if (ShowCondition == null) return true;
+                try { return ShowCondition(); }
+                catch (Exception e) { Main.Log.Error($"Setting '{Key}': its show condition failed: " + e); return true; }
+            }
+        }
+
         /// <summary>[CHANGED] 2026-11-29: true if a Slimecow default is set (it overrides the game's while it's on).</summary>
         public virtual bool HasSlimecowDefault => false;
 

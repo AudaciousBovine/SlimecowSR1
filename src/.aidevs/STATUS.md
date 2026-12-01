@@ -5,7 +5,7 @@ live in each area's own status file (below); read the one for the area being wor
 session): update that area's file, then the one-liners here. Facts live in one place only: here is a summary and a
 pointer, never the details.
 
-_Last updated: 2026-11-29 (Question numbers restart at 1 each session; Q-numbers in the status files are
+_Last updated: 2026-11-30 (Question numbers restart at 1 each session; Q-numbers in the status files are
 history)_
 
 ---
@@ -170,11 +170,20 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   reflection, it's internal); "Use Slimecow defaults" (Core → General; `WithSlimecowDefault` / `WithSlimecowKeys` /
   `WithSlimecowPrimary`, Mistress's overrides in Gameplay / Control settings; `HideFromMenu` for Radar / Report Issue);
   Reset per tab ("Reset Control Settings" …).
+- **Pause menu, slice 1 (2026-11-30, tested):** Mistress's split: **PauseScreen** (`Foundation/PauseScreen/
+  PauseScreen`: the freeze + input lock, later switched by the "Pause When Menu Open" modifier; for now wraps the game's
+  pause: `Paused` / `PausedChanged`, `Ready` per game scene, the game's Esc off while our layers are open, unpausing
+  closes all layers) and **PauseMenu** (`UI/UIMenus/UIPauseMenu`: Options opens our Settings window; Slimepedia,
+  Achievements, Report an Issue, Screenshot hidden). `VanillaPauseMenu` lookups; `UILayerStack.Changed` / `CloseAll`;
+  the language selector uses `PauseScreen` (its watcher moved there). `ShowWhen(condition)` on settings (About: main
+  menu only). Fixes (Mistress: our code causes no errors anywhere): SRML's NRE on every main menu load (we hid its
+  `TitleUI/Watermark` with SetActive; now only its text is off), "Missing translation" warnings (`VanillaText.Get`
+  checks `Exists` first). Next pause slices: bubble buttons, Quit To Menu / Quit To Desktop.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
-0. **Start here next session (2026-11-29):** the Settings window, About, Manage DLC, tooltips and Slimecow defaults
-   are done and committed. Ask Mistress what's next: open Options from the **pause menu** in game; **enable / disable
+0. **Start here next session (2026-11-30):** Options from the pause menu is done (PauseScreen / UIPauseMenu). Ask
+   Mistress what's next: the pause menu's next slices (bubble buttons, Quit To Menu / Quit To Desktop); **enable / disable
    mods** in the Mods menu (rename the file, on restart; dependants warned, Core can't be disabled); her own
    **loading screens** (e.g. the New Game ship, `docs/design.md`); the **Slimecow side of About** (her title art, our
    credits); or the items below. Slimecow default overrides are added per option as she lists them

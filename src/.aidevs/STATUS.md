@@ -192,9 +192,10 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   row describes its action. Core → Debug → Export Language Template (`Lang/template/core/ui.json`, 110 texts). Next:
   slice 3 (remaining texts + the Controls footer legend for rebinding), 4 (drop-ins + add-on API), 5 (game text
   overrides `game.<bundle>.…`).
-- **Found 2026-12-01:** a Boom slime exploded on the main menu: slimes still simulate behind the title picture
-  (`TitleBackground` only switches off Art / Slimes / Fallthrough Net / Range Lights). Next: a temporary log of the menu
-  scene's objects, then switch off what spawns them.
+- **Fixed 2026-12-01 (tested, quiet):** a Boom slime exploded on the main menu. The game moves the menu's 37 slimes
+  out of their (switched-off) group to the scene's top level a frame after we run, so they came back to life.
+  `TitleBackground` now also switches off every actor on its own object ("… 37 actors off"). Found with temporary
+  probes (scene listing, actor creation, `Identifiable.Awake`), all removed.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

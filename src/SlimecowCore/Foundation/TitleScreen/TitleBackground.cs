@@ -8,7 +8,8 @@ namespace Slimecow.Core.Foundation
     // game's logo and buttons, with the menu's 3D scene switched off behind it. Random only until the Options menu
     // brings a setting (vanilla 3D / random / time of day).
     // - Cameras: only their Camera components are disabled (FPSCamera also holds the AudioListener: music keeps playing).
-    // - 3D roots deactivated (names from the scene dump); directors and UI untouched. The game itself deactivates
+    // - 3D roots deactivated (names from the scene dump), and [CHANGED] 2026-12-01 every top-level actor (the menu's
+    //   slimes sit at the scene's top level; found with a temporary probe); directors and UI untouched. The game itself deactivates
     //   "Slimes" while loading (DisableDuringLoading), so that one is known safe. Beatrix (in "Art") goes too.
     // - The canvas lives in the MainMenu scene, so it, the switched-off objects and the picture all go with the scene.
     // [CHANGED] 2026-11-27: new; the static mode comes back from the old MenuScene (Legacy/UI/MenuScene.cs), without the
@@ -53,7 +54,7 @@ namespace Slimecow.Core.Foundation
             canvas.sortingOrder = SortingOrder;
             UILoadingScreen.AddPicture(root.transform, sprite);
 
-            int cameras = 0, roots = 0;
+            int cameras = 0, roots = 0, actors = 0;
             Camera main = null;
             foreach (var go in scene.GetRootGameObjects())
             {
@@ -65,11 +66,31 @@ namespace Slimecow.Core.Foundation
                         cam.enabled = false;
                         cameras++;
                     }
-                if (go.activeSelf && System.Array.IndexOf(OffRoots, go.name) >= 0) { go.SetActive(false); roots++; }
+                if (!go.activeSelf) continue;
+                // [CHANGED] 2026-12-01 (Mistress: a Boom slime exploded on the menu): each actor (slime, food, ...) is
+                // switched off on its own object as well. The game moves the menu's slimes (37) out of their group to the
+                // scene's top level one frame later (found with temporary probes), so the group's off-switch alone
+                // didn't hold; their own does, wherever they're moved.
+                actors += SwitchOffActors(go);
+                if (System.Array.IndexOf(OffRoots, go.name) >= 0) { go.SetActive(false); roots++; }
             }
             if (main != null) AddStandInCamera(root.transform, main.transform);
             if (Main.Log.DebugEnabled)
-                Main.Log.Debug($"TitleBackground: '{name}' ({cameras} cameras, {roots} 3D roots off, stand-in camera {(main != null ? "added" : "not needed")}).");
+                Main.Log.Debug($"TitleBackground: '{name}' ({cameras} cameras, {roots} 3D roots and {actors} actors off, stand-in camera {(main != null ? "added" : "not needed")}).");
+        }
+
+
+        // Switches off every active actor at or under a top-level object (on its own object). Returns how many.
+        // [PERFORMANCE] One GetComponentsInChildren per top-level object, once per menu visit.
+        private static int SwitchOffActors(GameObject root)
+        {
+            int count = 0;
+            foreach (var actor in root.GetComponentsInChildren<Identifiable>(false))
+            {
+                actor.gameObject.SetActive(false);
+                count++;
+            }
+            return count;
         }
 
         // [CHANGED] 2026-11-27 (Mistress, option A): an empty camera where the menu camera was, tagged as the main

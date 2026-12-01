@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // The Manage DLC window (Mistress, 2026-11-29; replaces the game's, in its layout and size, our look):
     //   left: a card per DLC item (icon + name; greyed when its pack isn't owned; selected = Phosphor Core yellow)

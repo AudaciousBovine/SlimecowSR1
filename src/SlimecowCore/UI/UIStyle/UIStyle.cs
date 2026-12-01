@@ -1,4 +1,4 @@
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Look values many UI elements share: text sizes, layout spacing and corner sizes.
     // [CHANGED] Restructure (2026-11-25): moved to UI/UIStyle and renamed UIStyle (was UI/Kit/UiStyle); namespace

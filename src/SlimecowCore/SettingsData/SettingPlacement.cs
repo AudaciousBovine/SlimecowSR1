@@ -1,4 +1,4 @@
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // [CHANGED] Restructure (2026-11-25): split out of Setting.cs into its own file.
 

@@ -1,7 +1,8 @@
 using TMPro;
 using UnityEngine;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A text element in the game's UI font. Text colour rule (Mistress, 2026-11-26): white, black on light backgrounds.
     // [CHANGED] Restructure (2026-11-26): was Kit.Label; namespace SlimecowCore; the font from VanillaFonts (cached).

@@ -1,6 +1,6 @@
 using SRML.Console;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Per-module logger instance. Each module creates its own, so lines keep the module's SRML tag and each module has
     // its own debug toggle.

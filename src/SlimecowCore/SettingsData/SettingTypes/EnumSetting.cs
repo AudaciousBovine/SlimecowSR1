@@ -1,7 +1,8 @@
 using System;
 using Newtonsoft.Json.Linq;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // [CHANGED] Restructure (2026-11-25): split out of SettingTypes.cs (one type per file); dead legacy import and
     // unused Options removed; follows IChoiceSetting (was IEnumSetting).

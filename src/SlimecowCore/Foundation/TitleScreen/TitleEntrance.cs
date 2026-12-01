@@ -1,6 +1,6 @@
 using System;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // The title screen's entrance, in one place (Mistress, 2026-11-26). When the title transition has faded:
     //   0.2 s → Slimecow spawns with a jiggle, +0.4 s → the Slime Rancher logo jiggles,

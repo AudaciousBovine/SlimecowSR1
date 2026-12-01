@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Finds the game's main menu (MainMenuUI) through the MainMenu scene's top-level objects, and its button column
     // through the game's own public field.

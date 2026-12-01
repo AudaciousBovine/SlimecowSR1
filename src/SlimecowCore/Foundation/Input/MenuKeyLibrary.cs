@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Rebindable menu keys shared by every Slimecow menu (Mistress): Menu Back (Q) steps out of menus, Menu Proceed
     // (E) confirms / continues, Menu Delete (X) holds hold-to-delete buttons. All are ignored while the player types in

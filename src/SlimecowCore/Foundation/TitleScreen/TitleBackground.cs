@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Slimecow.Core.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // The title screen's background (Mistress, 2026-11-27): a random picture per visit (UIBackgrounds.Random) behind the
     // game's logo and buttons, with the menu's 3D scene switched off behind it. Random only until the Options menu

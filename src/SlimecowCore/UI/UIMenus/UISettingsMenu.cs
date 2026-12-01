@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // The Settings window (Mistress, 2026-11-27; opened by the main menu's Options button): a 1200×720 layer with the
     // main tabs on the left (one per settings group: the game's own pages first, a small gap, then the mod tabs, "as

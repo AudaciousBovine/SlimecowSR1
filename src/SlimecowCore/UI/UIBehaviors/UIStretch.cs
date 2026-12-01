@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Pins a UI piece's edges to its parent's edges, so it covers the parent and follows its size.
     // [CHANGED] Restructure (2026-11-25): new shared helper (Mistress), was Kit.Fill in the old kit.

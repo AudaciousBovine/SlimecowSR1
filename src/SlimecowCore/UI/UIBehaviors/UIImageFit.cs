@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Sizes an image to its parent while keeping the picture's aspect: Fill covers the parent and trims the edges,
     // Fit shows the whole picture and leaves gaps. A setup step: Unity's AspectRatioFitter does the work.

@@ -1,6 +1,6 @@
 using System;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // Small add-ons chained when declaring a setting, e.g.
     //   new BoolSetting(...).InSection("Display").WithLabelKey("l.fps")

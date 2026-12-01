@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // Every named colour: offered by colour settings (grouped, unless hidden) and looked up by name from code, once
     // when something is built. Built-ins live here in code for now (later Profiles data).

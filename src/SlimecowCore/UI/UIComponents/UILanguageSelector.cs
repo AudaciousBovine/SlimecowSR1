@@ -2,8 +2,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // The language selector, a shared piece (Mistress: it shows up in most menus): the bubble look, bounce and
     // Mistress's white globe and arrow instead of the game's dark ones (a dark sprite can't be tinted white).

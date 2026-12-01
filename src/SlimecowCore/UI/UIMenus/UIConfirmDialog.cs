@@ -2,8 +2,9 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A yes / no question as a small layer window (Mistress: our own instead of the game's ConfirmResolutionUI):
     //   title (the window's) / message (with an optional live countdown) / [Confirm (Pink)] [Cancel (Boom)]

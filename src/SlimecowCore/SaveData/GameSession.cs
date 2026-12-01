@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SaveData
 {
     // [CHANGED] 2026-11-30: new (Mistress: logic outside UI/). Ending the current game session, the way the game's own
     // Save & Quit does it, for actions the game doesn't have (Quit To Desktop).

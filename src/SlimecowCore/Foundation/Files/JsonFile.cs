@@ -3,7 +3,7 @@ using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Shared safe JSON file access for settings, colour presets, save info and profiles.
     // Rules agreed for these files: atomic writes; an unreadable file is backed up to <file>.bak and left untouched

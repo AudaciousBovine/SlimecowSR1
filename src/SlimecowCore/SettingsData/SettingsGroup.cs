@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // One module's settings and where they're stored: SRML/Config/<mod id>/settings.json, or the game's own options
     // for game-backed groups.

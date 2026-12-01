@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Finds sprites the game already has. Each lookup uses a game list or template where one exists; otherwise
     // ByName scans the loaded sprites once ([CHANGED] 2026-11-26, Mistress: window / panel / slot / scroll / capsule

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Staggered entrance (Mistress): plays the intro of every UIBounce below this object, in hierarchy order (top to
     // bottom in a column), each StepSeconds after the previous. For elements that already exist (menu columns, the

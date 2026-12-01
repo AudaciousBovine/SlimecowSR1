@@ -2,8 +2,9 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // The first thing Core does (Mistress): the moment we're initialized, an identical copy of the game's loading
     // picture covers the menu and the 3D scene, with the game's title canvas (logo) lifted above it, so the logo never

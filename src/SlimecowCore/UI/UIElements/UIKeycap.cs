@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A keyboard key: the keycap sprite (9-sliced) in fixed widths 1× / 2× / 3× with a bold label (Mistress: fixed
     // sizes, no odd key widths). Optionally clickable, e.g. the windows' Esc close key (Mistress's design: shows the

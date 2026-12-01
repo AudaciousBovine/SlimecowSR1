@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A slot (Mistress's surface roles, docs/plan.md): one piece of content inside a panel (a card, a row, a
     // description). No fixed height: it grows to fit its content plus its padding; its width follows the column it's in.

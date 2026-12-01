@@ -1,8 +1,10 @@
 using System;
 using UnityEngine;
 using Level = SRQualitySettings.Level;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // The game's own options as Slimecow settings: the "Main Settings" main tab (General, Video, Audio). Each is bound
     // to the game system vanilla's Options window uses, with vanilla's translated label and default. Subtab order =

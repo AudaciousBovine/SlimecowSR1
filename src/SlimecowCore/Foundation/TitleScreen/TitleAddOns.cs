@@ -1,6 +1,8 @@
 using UnityEngine;
+using Slimecow.Core.SettingsData;
+using Slimecow.Core.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Mistress's title add-ons over the game's logo: the "Slimecow" signature at its top-left corner and the
     // "Reslimed" header at its bottom-right. Siblings of the logo on the title canvas, so each jiggles on its own

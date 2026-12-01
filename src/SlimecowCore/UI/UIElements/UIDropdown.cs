@@ -3,8 +3,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A dropdown (Mistress's slime roles: Phosphor for a control you press): the game's capsule shape with its hover /
     // pressed shades and a lift bounce, white text above the capsule's lip, Mistress's white arrow. Its popup list:

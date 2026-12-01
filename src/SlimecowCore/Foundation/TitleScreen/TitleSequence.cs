@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Runs the title screen in order (Mistress, 2026-11-26): the transition, the logo, the add-ons, the buttons (styled
     // a frame later; they also hook the Mods button and the language selector), then the entrance. At startup from

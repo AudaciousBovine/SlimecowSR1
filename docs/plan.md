@@ -116,7 +116,11 @@ Rules:
   into `TitleButtons`.
 - TitleScreen is the intended exception: it only exists at startup and the title display, so it stays isolated in
   `Foundation/TitleScreen/` (logic and screen together) rather than built up from shared parts.
-- One namespace, `SlimecowCore`, for everything; the folders (with unique names) do the organising.
+- **Namespaces (Mistress, 2026-11-30): two layers, `Slimecow.<Module>.<TopFolder>`**: `Slimecow.Core` (root: `Main`),
+  `Slimecow.Core.UI`, `.Foundation`, `.SettingsData`, `.SaveData`, `.Features`; deeper folders add none. Modules the
+  same (`Slimecow.Survival.Features`). Each file has `using` lines for only the sibling namespaces it needs (the
+  parent's types, e.g. `Main`, are visible without one). The DLL, mod id and `RootNamespace` stay `SlimecowCore`
+  (embedded resource names depend on it). Was: one namespace `SlimecowCore` for everything.
 - Features with screens split: logic in `Features/<Name>/`, screens in `UI/UIMenus/` (e.g. Slimepedia →
   PediaStartup, PediaCodex, PediaMap, ...). The pause layer is a menu in `UIMenus/`.
 - Settings logic and the setting pages (MainSettings, GameplaySettings, ControlSettings, ModSettings) live in

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // The game's TextMeshPro fonts by asset name (names from the UI dump).
     // [CHANGED] Restructure (2026-11-26): was GameFonts. Each font is found once and cached (the old Get scanned every

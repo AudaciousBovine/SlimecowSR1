@@ -1,7 +1,7 @@
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // [CHANGED] Restructure (2026-11-25): split out of SettingTypes.cs; dead legacy import removed.
     // [SOURCE] Stored as HTML hex via Unity ColorUtility.

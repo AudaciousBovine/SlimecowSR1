@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A vertical scrolling list (Mistress's slime roles): an optional panel-shade background that clips the rows, a
     // column of rows that grows with them, and a scrollbar: track in the row shade, handle in Phosphor (what you grab)

@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using InControl;
 using SRML.SR;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // [CHANGED] The "Controls" main tab (Mistress), in subtabs:
     //   General (Behavior: Toggle Grip; Gamepad) / Gameplay (Interaction; Tools) / Menu (Navigation) /

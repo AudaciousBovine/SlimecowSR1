@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using SRML;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // What SRML knows about the loaded mods, and its folders, for the Mods menu. Public SRML API only.
     // [CHANGED] 2026-11-26: new (Mistress: the Mods menu replaces SRML's own). Lives with the game lookups although

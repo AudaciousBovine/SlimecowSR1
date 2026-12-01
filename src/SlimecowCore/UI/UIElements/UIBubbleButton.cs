@@ -1,8 +1,9 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Restyles an existing game button in place as a Slimecow bubble (Mistress), in three layers from her art:
     //   the button's own image = white bubble fill tinted Bubble Pink → "Shade" child (lighting; swapped for hover /

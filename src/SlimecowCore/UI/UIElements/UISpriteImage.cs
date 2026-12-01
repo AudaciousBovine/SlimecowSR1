@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Puts a library sprite on an image: sliced when the sprite has 9-slice borders (corners keep their size), whole
     // and aspect-kept otherwise; tinted; corner size set through pixelsPerUnitMultiplier.

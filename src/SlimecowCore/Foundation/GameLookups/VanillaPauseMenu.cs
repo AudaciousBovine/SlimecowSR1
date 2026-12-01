@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // [CHANGED] 2026-11-30: new (Mistress: Options from the pause menu). The game's pause menu, through its own
     // singleton and public fields; plain lookups only (the pause state lives in PauseScreen).

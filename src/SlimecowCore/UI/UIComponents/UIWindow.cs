@@ -2,8 +2,9 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A system window (Mistress's slime roles, docs/plan.md): Pink Slime body (the game's window sprite) with a 6 px
     // white outline, a white title (40), the Esc keycap in Boom to close it, a content area and an optional footer row

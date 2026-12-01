@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // Registry of every module's settings group; saves them all when the game quits.
     // [CHANGED] Restructure (2026-11-25): renamed from CoreSettings (too close to ModSettings), moved to SettingsData,

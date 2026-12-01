@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // [CHANGED] 2026-11-26: new (Mistress's UI layers, docs/plan.md → "UI layers"). Menus are layers stacked on top of
     // what's open; nothing below is hidden or blocked. Opening puts a layer on top (or brings it to the front if it's

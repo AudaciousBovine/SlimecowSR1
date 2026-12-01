@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using InControl;
 using Newtonsoft.Json.Linq;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // A key binding as a setting (Mistress: key bindings in Controls; modules show theirs in their own tab too).
     // Wraps one of the game's rebindable actions (vanilla, SRML-registered, ours) with two keyboard / mouse slots

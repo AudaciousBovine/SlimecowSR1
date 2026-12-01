@@ -1,7 +1,7 @@
 using System;
 using Newtonsoft.Json.Linq;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // [CHANGED] Restructure (2026-11-25): split out of SettingTypes.cs; dead legacy import removed; follows
     // IChoiceSetting (was IEnumSetting); no new empty array per call.

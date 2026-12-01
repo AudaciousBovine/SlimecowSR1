@@ -1,7 +1,8 @@
 using TMPro;
 using UnityEngine;
+using Slimecow.Core.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // The title screen's version line (Mistress, 2026-11-29): one line in the bottom-right corner, "Slime Rancher v 1.4.4
     // SRML v 0.2.1b" (two spaces between), white, 24. The game's own two-line text is hidden: SRML rewrites it after

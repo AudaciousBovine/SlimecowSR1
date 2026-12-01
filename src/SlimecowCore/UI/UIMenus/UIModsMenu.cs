@@ -6,8 +6,10 @@ using SRML;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // The Mods menu (Mistress, 2026-11-26; replaces SRML's own): a layer window listing the loaded mods on the left
     // (slot cards: name + version; the selected one in Phosphor Core yellow) and the selected mod's info on the right

@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Every sprite Slimecow uses, by name: its category, where it comes from (our PNG packaged in the DLL, or a vanilla
     // sprite that VanillaSprites finds) and how it is cut. Screens ask for images by name; each loads once.

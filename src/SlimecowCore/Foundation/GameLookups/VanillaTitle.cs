@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Finds the game's title-screen objects in the MainMenu scene by name, through the scene's top-level objects
     // (a handful; no scan of everything).

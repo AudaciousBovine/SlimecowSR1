@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Shared on / off switch and spring maths for UI motion (UIBounce now; intros and cascades later).
     // [CHANGED] Restructure (2026-11-26): was KitMotion inside KitBounce.cs; namespace SlimecowCore. The step no

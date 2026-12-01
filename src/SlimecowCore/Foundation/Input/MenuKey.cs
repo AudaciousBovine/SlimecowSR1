@@ -1,6 +1,6 @@
 using InControl;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Key presses that also work in menus. SRML-registered bindings live in the game's gameplay input set
     // (SRInput.Actions; menus use SRInput.PauseActions), which doesn't report presses on the main menu, so this reads

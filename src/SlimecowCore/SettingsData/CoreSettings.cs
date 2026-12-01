@@ -1,4 +1,4 @@
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // Core's settings group (SRML/Config/slimecow_core/settings.json) and Core-wide settings. Each feature / screen
     // declares its own settings next to its code, in this group (e.g. the FPS counter's), so removing it removes them.

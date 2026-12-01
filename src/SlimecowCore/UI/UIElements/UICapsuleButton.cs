@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // An action button (Mistress's slime roles: Pink for actions, Boom for danger): the game's capsule shape in one
     // colour with its derived hover / pressed / disabled shades, white text above the capsule's lip, and the hover /

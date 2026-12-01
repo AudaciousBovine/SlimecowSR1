@@ -1,4 +1,4 @@
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Finds the game's Options window prefab, to read its numbers (e.g. slider ranges). Nothing is cloned or shown.
     // Named VanillaOptionsMenu, not VanillaOptions: that one saves / resets the game's options (SettingsData).

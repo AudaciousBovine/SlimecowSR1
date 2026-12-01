@@ -1,7 +1,7 @@
 using System;
 using Newtonsoft.Json.Linq;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // [CHANGED] Restructure (2026-11-25): split out of SettingTypes.cs; dead IsBound / LoadInitial removed; the doc
     // no longer describes its look (the settings menu decides that).

@@ -3,8 +3,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A text box: a white rounded box, black text, lifting on hover. The box is the game's SRInputField (legacy Text)
     // because the game's input module deselects any mouse-selected object without a legacy InputField, so a

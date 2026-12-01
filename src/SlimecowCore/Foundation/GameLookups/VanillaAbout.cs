@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Reads the game's About window prefab (MainMenuUI.creditsUI): its title, the Monomi Park logo, the credits (one
     // section per child of CreditsPanel: a title, then names) and the copyright line. Text with a translation key is

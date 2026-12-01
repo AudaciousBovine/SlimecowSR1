@@ -1,6 +1,9 @@
 using SRML;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.SettingsData;
+using Slimecow.Core.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core
 {
     // SlimecowCore entry point. Core loads before every module (they declare it as a dependency) and owns the
     // shared API and its own QoL features.

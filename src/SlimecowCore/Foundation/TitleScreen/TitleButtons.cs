@@ -1,8 +1,10 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
+using Slimecow.Core.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // The title screen's buttons: the game's own main menu buttons, restyled in place as bubbles with a bounce
     // (Mistress). Clicks and keyboard selection stay vanilla.

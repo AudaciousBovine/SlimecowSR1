@@ -1,7 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.SaveData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // [CHANGED] 2026-11-30: new (Mistress). The PauseMenu: the button column drawn on the PauseScreen when the player
     // presses Esc (the PauseScreen itself is Foundation/PauseScreen). Slice 1: the game's Options button opens our

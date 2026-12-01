@@ -1,6 +1,6 @@
 using System;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // Actions on the game's own options (its "profile": quality, options, key bindings, language). We store nothing:
     // these tell the game to save or reset its own profile, so the defaults always come from the game.

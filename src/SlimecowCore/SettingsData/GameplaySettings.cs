@@ -1,6 +1,7 @@
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // The "Game Settings" main tab (Mistress): Interface (Minimal HUD, Tutorials) and Camera (view, mouse, gamepad
     // look). Bound to the game like MainSettings; vanilla labels, defaults and slider ranges.

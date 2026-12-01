@@ -73,7 +73,9 @@ Mark recent work in code so it can be reviewed:
 - C# `LangVersion latest` on net472. No nullable annotations, and avoid newer runtime APIs.
 - Logging through the module's own `ModLog` (`Main.Log`, or the `Log` property inside a feature), never SRML's
   console directly. Each module has its own logger, tag and debug toggle.
-- Shared API types are `public` in namespace `SlimecowCore`. Module-only types stay `internal`.
+- Namespaces: `Slimecow.<Module>.<TopFolder>` (e.g. `Slimecow.Core.UI`; root files `Slimecow.Core`; deeper folders add
+  no layer). Per-file `using` lines for the sibling namespaces a file needs. Shared API types are `public`;
+  module-only types stay `internal`.
 - Features: one class per tweak, deriving from `FeatureBase`, with patches as nested `[HarmonyPatch]` classes.
   Harmony id is `slimecow.<module>.<feature>`. Each module's `Main` creates
   `new FeatureRegistry(prefix, typeof(Main).Assembly, Log)`.

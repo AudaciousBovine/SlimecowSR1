@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // The colour picker (Mistress's layout, step 2b): a layer window over the menu that opened it.
     //   [Original | Current] [preset dropdown] [hex]      (click Original to revert)

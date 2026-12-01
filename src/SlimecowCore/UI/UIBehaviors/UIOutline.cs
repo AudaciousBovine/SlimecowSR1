@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Outlines as an add-on (docs/plan.md → "Colours and state colouring"): one extra image just behind the part,
     // the same shape, a little bigger. The part itself isn't rebuilt. Windows use 6, selected tabs 4 (Mistress; UITabButton).

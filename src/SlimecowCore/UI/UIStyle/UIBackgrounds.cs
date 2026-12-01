@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Which background picture to show (Mistress, 2026-11-27): every loading screen and every title visit shows a
     // random one. Picks a library name only; the caller loads it (UISpriteLibrary.LoadUncached) and frees it

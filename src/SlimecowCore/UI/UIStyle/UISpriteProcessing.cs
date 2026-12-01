@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Turns greyscale art into tintable sprites when it loads. Unity's UI colouring only multiplies (tint × texture),
     // so grey art can't reach bright colours. Instead:

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Boom's cracks over any image (Mistress's slime roles: Boom = danger): her UI_Overlay_BoomCracks, tinted yellow with
     // a soft dark shadow, tiled at its own scale (not stretched), clipped to the image's own shape (a stencil mask with

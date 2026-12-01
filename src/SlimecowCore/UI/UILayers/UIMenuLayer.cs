@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // [CHANGED] 2026-11-26: new (Mistress's UI layers, docs/plan.md → "UI layers"). One open menu: sits on the root of
     // its own canvas (made by UILayerStack.Open) and is closed through the stack, never destroyed directly.

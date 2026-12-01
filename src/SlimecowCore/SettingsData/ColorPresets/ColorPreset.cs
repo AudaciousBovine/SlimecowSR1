@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // A named colour. In code a colour is just a colour; "Pink Slime" is only its name in the picker (Mistress).
     // [CHANGED] Restructure (2026-11-26): split out of ColorPresets.cs; namespace SlimecowCore; Group and Hidden added

@@ -5,8 +5,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // One binding slot of a key setting (Mistress): a box in the slider track's shade (the panel shade) showing the key as Pink keycaps ("+" between the
     // keys of a combination), or Mistress's two-layer mouse icon for mouse buttons, or the game's key name as text.

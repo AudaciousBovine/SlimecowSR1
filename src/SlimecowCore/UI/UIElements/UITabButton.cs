@@ -2,8 +2,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A tab (Mistress's slime roles, docs/plan.md → "UI design"): a capsule button in Phosphor (a control you press) with
     // its hover / pressed shades and a lift bounce; selected = Phosphor Core yellow, black text and a 4 px white outline

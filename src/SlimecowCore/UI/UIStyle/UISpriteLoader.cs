@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Turns a bundled library entry into a sprite: decodes our PNG (embedded in SlimecowCore.dll), processes and cuts
     // it. Keeps nothing except the shade reference greys; caching is the library's job. Vanilla sprites come from

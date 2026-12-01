@@ -3,8 +3,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Tooltips (Mistress): one shared tooltip on its own canvas in the Popups band (above every window), shown after a
     // short hover next to the mouse, or at once beside a control selected with keyboard / gamepad. Kept on screen.

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // The one fixed set of derived colours (Mistress, 2026-11-26; docs/plan.md → "Slime roles"): every colour's hover,
     // pressed, disabled, panel and row shades come from its base the same way.

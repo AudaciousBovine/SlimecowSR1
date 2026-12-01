@@ -1,8 +1,9 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A loading screen (Mistress, 2026-11-27): the picture, a bouncing slime, "Loading..." with its animated dots and a
     // random tip. Matches the game's own loading screen first (positions / sizes from the loading screen dump); restyled

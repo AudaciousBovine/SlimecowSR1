@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Drag a part (a menu layer's window) by its top strip, kept fully on screen (Mistress: most menus are draggable).
     // Added only by parts that move (behaviors are mixed and matched per part, docs/plan.md).

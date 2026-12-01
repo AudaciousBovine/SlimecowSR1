@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Springy "button feel" for anything that gets pointer events (Mistress): grows a little on hover / keyboard
     // select, shrinks while pressed, with a damped spring (a slight overshoot, then it settles). Can also play an

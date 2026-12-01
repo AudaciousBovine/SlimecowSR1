@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // Builds the Settings window's rows (Mistress, 2026-11-27): a section header, and one slot card per setting with
     // its label on the left and its control in a fixed column on the right (every control lines up). Each control and

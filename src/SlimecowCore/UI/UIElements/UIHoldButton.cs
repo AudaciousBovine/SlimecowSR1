@@ -4,8 +4,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A hold-to-confirm button for destructive actions (Mistress's slime roles: Boom for danger): a Boom capsule (the
     // capsule button's size and text) that confirms only after being held for HoldSeconds. While held, Boom's cracks

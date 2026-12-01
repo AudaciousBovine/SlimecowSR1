@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
+using Slimecow.Core.Foundation;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // The base every setting builds on: typed settings with metadata (label, description, where they show) and
     // change events. Two halves: Setting (untyped, for groups and the settings UI) and Setting<T> (the value).

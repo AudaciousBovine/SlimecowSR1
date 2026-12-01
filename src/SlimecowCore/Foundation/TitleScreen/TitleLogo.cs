@@ -1,6 +1,7 @@
 using UnityEngine.UI;
+using Slimecow.Core.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // The game's own logo stays (Mistress); we only make it react: a bounce on hover and press, and one wobble in the
     // title entrance (TitleEntrance plays it). Its feel is shared with the title add-ons (ApplyFeel).

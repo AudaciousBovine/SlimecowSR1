@@ -1,8 +1,10 @@
 using System;
 using TMPro;
 using UnityEngine;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // The About page (Mistress, 2026-11-29; replaces the game's About window, in its layout and size, our look):
     //   [Monomi Park logo]  [credits: one slot card per section, title + names]

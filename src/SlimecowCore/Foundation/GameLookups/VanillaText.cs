@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // Looks up the game's own translations (its message bundles), so text that mirrors vanilla shows vanilla's
     // wording in every language. Only for text the game already has; our own strings belong to Features/Localization.

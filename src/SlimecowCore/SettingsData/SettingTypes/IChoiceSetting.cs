@@ -1,4 +1,4 @@
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // [CHANGED] Restructure (2026-11-25): split out of SettingTypes.cs; renamed from IEnumSetting, since
     // StringSetting (with choices) follows it too, not only enums.

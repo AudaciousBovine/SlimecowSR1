@@ -2,8 +2,9 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Slimecow.Core.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // [CHANGED] 2026-11-30: new (Mistress: the PauseScreen freezes the game and locks gameplay input; what's drawn on it
     // depends on the context, e.g. the PauseMenu on Esc; later the "Pause When Menu Open" modifier switches it; plan →

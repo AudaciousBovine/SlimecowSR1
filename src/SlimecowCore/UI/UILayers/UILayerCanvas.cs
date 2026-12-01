@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // [CHANGED] 2026-11-26: new (Mistress's UI layers, docs/plan.md → "UI layers"). Every menu layer and pinned piece
     // gets its own canvas from here, so the draw order lives in one place: the bands below. The layer stack

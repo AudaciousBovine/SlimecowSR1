@@ -2,8 +2,9 @@ using System;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.SettingsData;
 
-namespace SlimecowCore
+namespace Slimecow.Core.UI
 {
     // A slider with its value box (Mistress's design): a track, a fill (Pink Slime in Settings; the channel's colour in
     // the colour picker), a Phosphor knob with a lift bounce, and the value in a text box you can type in (Enter /

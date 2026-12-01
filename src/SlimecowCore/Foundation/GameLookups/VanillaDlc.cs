@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using DLCPackage;
 using UnityEngine;
 
-namespace SlimecowCore
+namespace Slimecow.Core.Foundation
 {
     // The game's DLC, for our Manage DLC window: one item per content of each pack (as the game lists them), with its
     // translated name / description, icon and picture, whether its pack is owned and installed, and the pack's store

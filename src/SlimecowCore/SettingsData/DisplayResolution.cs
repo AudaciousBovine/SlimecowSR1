@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.UI;
 
-namespace SlimecowCore
+namespace Slimecow.Core.SettingsData
 {
     // Resolution + Fullscreen for Main Settings → Video → Display (Mistress). Both are pending choices until Apply: then
     // the game switches, and our dialog asks to keep it; no answer within 15 s (or Revert / Esc) restores the previous

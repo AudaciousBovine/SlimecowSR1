@@ -43,8 +43,6 @@ namespace Slimecow.Core.SettingsData
         internal const string Slots = "Slots";
         internal const string Shortcuts = "Shortcuts";
         internal const string OtherMods = "Other Mods";
-        // [CHANGED] 2026-11-29: the tooltip of every key row (Mistress: descriptions for the game's options).
-        private const string KeysDescription = "Click a slot, then press a key or mouse button. Right-click clears it; Esc cancels.";
         private const string ModdedKeyPrefix = "key."; // SRML's label key for a modded action: "key." + lower-case name
 
         static ControlSettings() { } // see CLAUDE.md lessons (field initialisers use Main.Log)
@@ -68,21 +66,30 @@ namespace Slimecow.Core.SettingsData
 
         // ---- Gameplay (was Tools; declared here so it's the subtab after General) ----------------------------------
 
-        internal static readonly KeyBindSetting Interact = GameKey("interact", "Interact", Gameplay, Interaction, () => Actions.interact);
-        internal static readonly KeyBindSetting GadgetMode = GameKey("gadgetMode", "Gadget Mode", Gameplay, ToolKeys, () => Actions.toggleGadgetMode)
+        internal static readonly KeyBindSetting Interact = GameKey("interact", "Interact",
+            "Uses what you're looking at: doors, switches, markets and gadgets.", Gameplay, Interaction, () => Actions.interact);
+        internal static readonly KeyBindSetting GadgetMode = GameKey("gadgetMode", "Gadget Mode",
+            "Switches the vacpack to placing gadgets, and back.", Gameplay, ToolKeys, () => Actions.toggleGadgetMode)
             .WithSlimecowPrimary(new KeyBindingSource(Key.G));
-        internal static readonly KeyBindSetting Flashlight = GameKey("flashlight", "Flashlight", Gameplay, ToolKeys, () => Actions.light);
-        internal static readonly KeyBindSetting Radar = GameKey("radar", "Radar", Gameplay, ToolKeys, () => Actions.radarToggle)
+        internal static readonly KeyBindSetting Flashlight = GameKey("flashlight", "Flashlight",
+            "Turns your flashlight on or off.", Gameplay, ToolKeys, () => Actions.light);
+        internal static readonly KeyBindSetting Radar = GameKey("radar", "Radar",
+            "Turns the radar on or off.", Gameplay, ToolKeys, () => Actions.radarToggle)
             .WithSlimecowKeys(null).HideFromMenu(); // unused (Mistress)
-        internal static readonly KeyBindSetting Map = GameKey("map", "Map", Gameplay, ToolKeys, () => Actions.openMap);
-        internal static readonly KeyBindSetting Pedia = GameKey("pedia", "Slimepedia", Gameplay, ToolKeys, () => Actions.pedia)
+        internal static readonly KeyBindSetting Map = GameKey("map", "Map",
+            "Opens the map.", Gameplay, ToolKeys, () => Actions.openMap);
+        internal static readonly KeyBindSetting Pedia = GameKey("pedia", "Slimepedia",
+            "Opens the Slimepedia.", Gameplay, ToolKeys, () => Actions.pedia)
             .WithSlimecowKeys(new KeyBindingSource(Key.Tab));
 
         // ---- Menu (Slimecow's menu keys) --------------------------------------------------------------------------
 
-        internal static readonly KeyBindSetting MenuBack = ModdedKey(MenuKeyLibrary.BackId, "Menu Back", Menu, () => MenuKeyLibrary.Back);
-        internal static readonly KeyBindSetting MenuProceed = ModdedKey(MenuKeyLibrary.ProceedId, "Menu Proceed", Menu, () => MenuKeyLibrary.Proceed);
-        internal static readonly KeyBindSetting MenuDelete = ModdedKey(MenuKeyLibrary.DeleteId, "Menu Delete", Menu, () => MenuKeyLibrary.Delete);
+        internal static readonly KeyBindSetting MenuBack = ModdedKey(MenuKeyLibrary.BackId, "Menu Back",
+            "Closes the top menu or goes back.", Menu, () => MenuKeyLibrary.Back);
+        internal static readonly KeyBindSetting MenuProceed = ModdedKey(MenuKeyLibrary.ProceedId, "Menu Proceed",
+            "Confirms in menus, like pressing the main button.", Menu, () => MenuKeyLibrary.Proceed);
+        internal static readonly KeyBindSetting MenuDelete = ModdedKey(MenuKeyLibrary.DeleteId, "Menu Delete",
+            "Deletes in menus, e.g. a colour preset (hold it).", Menu, () => MenuKeyLibrary.Delete);
 
         // ---- Movement ---------------------------------------------------------------------------------------------
 
@@ -91,37 +98,56 @@ namespace Slimecow.Core.SettingsData
             .WithLabelKey("l.sprint_hold")
             .Bind(() => Options.sprintHold, v => Options.sprintHold = v);
 
-        internal static readonly KeyBindSetting Forward = GameKey("forward", "Forward", Movement, Keys, () => Actions.verticalPos)
+        internal static readonly KeyBindSetting Forward = GameKey("forward", "Forward",
+            "Walks forward.", Movement, Keys, () => Actions.verticalPos)
             .WithSlimecowKeys(new KeyBindingSource(Key.W)); // WASD only, no arrow keys (Mistress)
-        internal static readonly KeyBindSetting Left = GameKey("left", "Left", Movement, Keys, () => Actions.horizontalNeg)
+        internal static readonly KeyBindSetting Left = GameKey("left", "Left",
+            "Walks left.", Movement, Keys, () => Actions.horizontalNeg)
             .WithSlimecowKeys(new KeyBindingSource(Key.A));
-        internal static readonly KeyBindSetting Back = GameKey("back", "Back", Movement, Keys, () => Actions.verticalNeg)
+        internal static readonly KeyBindSetting Back = GameKey("back", "Back",
+            "Walks backward.", Movement, Keys, () => Actions.verticalNeg)
             .WithSlimecowKeys(new KeyBindingSource(Key.S));
-        internal static readonly KeyBindSetting Right = GameKey("right", "Right", Movement, Keys, () => Actions.horizontalPos)
+        internal static readonly KeyBindSetting Right = GameKey("right", "Right",
+            "Walks right.", Movement, Keys, () => Actions.horizontalPos)
             .WithSlimecowKeys(new KeyBindingSource(Key.D));
-        internal static readonly KeyBindSetting Jump = GameKey("jump", "Jump", Movement, Keys, () => Actions.jump);
-        internal static readonly KeyBindSetting Run = GameKey("run", "Run", Movement, Keys, () => Actions.run);
+        internal static readonly KeyBindSetting Jump = GameKey("jump", "Jump",
+            "Jumps. Hold it to fly with the jetpack.", Movement, Keys, () => Actions.jump);
+        internal static readonly KeyBindSetting Run = GameKey("run", "Run",
+            "Runs faster, using energy.", Movement, Keys, () => Actions.run);
 
         // ---- Vacpack ----------------------------------------------------------------------------------------------
 
-        internal static readonly KeyBindSetting Shoot = GameKey("shoot", "Shoot", Vacpack, Vacgun, () => Actions.attack);
-        internal static readonly KeyBindSetting Vac = GameKey("vac", "Vac", Vacpack, Vacgun, () => Actions.vac);
-        internal static readonly KeyBindSetting Burst = GameKey("burst", "Pulse Wave", Vacpack, Vacgun, () => Actions.burst);
-        internal static readonly KeyBindSetting Slot1 = GameKey("slot_1", "Slot 1", Vacpack, Slots, () => Actions.slot1);
-        internal static readonly KeyBindSetting Slot2 = GameKey("slot_2", "Slot 2", Vacpack, Slots, () => Actions.slot2);
-        internal static readonly KeyBindSetting Slot3 = GameKey("slot_3", "Slot 3", Vacpack, Slots, () => Actions.slot3);
-        internal static readonly KeyBindSetting Slot4 = GameKey("slot_4", "Slot 4", Vacpack, Slots, () => Actions.slot4);
-        internal static readonly KeyBindSetting Slot5 = GameKey("slot_5", "Slot 5", Vacpack, Slots, () => Actions.slot5);
-        internal static readonly KeyBindSetting PrevSlot = GameKey("prev_slot", "Previous Slot", Vacpack, Slots, () => Actions.prevSlot);
-        internal static readonly KeyBindSetting NextSlot = GameKey("next_slot", "Next Slot", Vacpack, Slots, () => Actions.nextSlot);
+        internal static readonly KeyBindSetting Shoot = GameKey("shoot", "Shoot",
+            "Shoots the selected slot's item out of the vacpack.", Vacpack, Vacgun, () => Actions.attack);
+        internal static readonly KeyBindSetting Vac = GameKey("vac", "Vac",
+            "Sucks up slimes, plorts, food and more.", Vacpack, Vacgun, () => Actions.vac);
+        internal static readonly KeyBindSetting Burst = GameKey("burst", "Pulse Wave",
+            "Pushes everything in front of you away (with the Pulse Wave upgrade).", Vacpack, Vacgun, () => Actions.burst);
+        internal static readonly KeyBindSetting Slot1 = GameKey("slot_1", "Slot 1",
+            "Selects vacpack slot 1.", Vacpack, Slots, () => Actions.slot1);
+        internal static readonly KeyBindSetting Slot2 = GameKey("slot_2", "Slot 2",
+            "Selects vacpack slot 2.", Vacpack, Slots, () => Actions.slot2);
+        internal static readonly KeyBindSetting Slot3 = GameKey("slot_3", "Slot 3",
+            "Selects vacpack slot 3.", Vacpack, Slots, () => Actions.slot3);
+        internal static readonly KeyBindSetting Slot4 = GameKey("slot_4", "Slot 4",
+            "Selects vacpack slot 4.", Vacpack, Slots, () => Actions.slot4);
+        internal static readonly KeyBindSetting Slot5 = GameKey("slot_5", "Slot 5",
+            "Selects vacpack slot 5.", Vacpack, Slots, () => Actions.slot5);
+        internal static readonly KeyBindSetting PrevSlot = GameKey("prev_slot", "Previous Slot",
+            "Selects the previous vacpack slot.", Vacpack, Slots, () => Actions.prevSlot);
+        internal static readonly KeyBindSetting NextSlot = GameKey("next_slot", "Next Slot",
+            "Selects the next vacpack slot.", Vacpack, Slots, () => Actions.nextSlot);
 
         // ---- Other ------------------------------------------------------------------------------------------------
 
-        internal static readonly KeyBindSetting Screenshot = GameKey("screenshot", "Screenshot", Other, Shortcuts, () => Actions.screenshot)
+        internal static readonly KeyBindSetting Screenshot = GameKey("screenshot", "Screenshot",
+            "Saves a screenshot.", Other, Shortcuts, () => Actions.screenshot)
             .WithSlimecowPrimary(new KeyBindingSource(Key.F10));
-        internal static readonly KeyBindSetting RecordGif = GameKey("recordgif", "Record GIF", Other, Shortcuts, () => Actions.recordGif)
+        internal static readonly KeyBindSetting RecordGif = GameKey("recordgif", "Record GIF",
+            "Saves the last few seconds as a GIF (needs Buffer Video).", Other, Shortcuts, () => Actions.recordGif)
             .WithSlimecowPrimary(new KeyBindingSource(Key.F8));
-        internal static readonly KeyBindSetting ReportIssue = GameKey("reportissue", "Report Issue", Other, Shortcuts, () => Actions.reportIssue)
+        internal static readonly KeyBindSetting ReportIssue = GameKey("reportissue", "Report Issue",
+            "Opens the game's issue report.", Other, Shortcuts, () => Actions.reportIssue)
             .WithSlimecowKeys(null).HideFromMenu(); // not usable with mods (Mistress)
 
         // ---- Gamepad ----------------------------------------------------------------------------------------------
@@ -146,12 +172,15 @@ namespace Slimecow.Core.SettingsData
         // ---- Helpers ----------------------------------------------------------------------------------------------
 
         // A vanilla action, labelled like the game's controls menu ("key.<id>").
-        private static KeyBindSetting GameKey(string id, string fallback, string subtab, string section, Func<PlayerAction> action) =>
-            Group.KeyBind("key_" + id, action, fallback, KeysDescription, subtab).WithLabelKey("key." + id).InSection(section);
+        // [CHANGED] 2026-12-01 (Mistress): each key's tooltip says what its action does (how to rebind goes in a legend).
+        private static KeyBindSetting GameKey(string id, string fallback, string description, string subtab, string section,
+                                              Func<PlayerAction> action) =>
+            Group.KeyBind("key_" + id, action, fallback, description, subtab).WithLabelKey("key." + id).InSection(section);
 
         // An SRML-registered action, labelled the way SRML labels it ("key." + its lower-case name). Menu → Navigation.
-        private static KeyBindSetting ModdedKey(string actionName, string fallback, string subtab, Func<PlayerAction> action) =>
-            Group.KeyBind("key_" + actionName, action, fallback, KeysDescription, subtab)
+        private static KeyBindSetting ModdedKey(string actionName, string fallback, string description, string subtab,
+                                                Func<PlayerAction> action) =>
+            Group.KeyBind("key_" + actionName, action, fallback, description, subtab)
                  .WithLabelKey(ModdedKeyPrefix + actionName.ToLowerInvariant()).InSection(Navigation);
 
         private static readonly HashSet<string> _otherModKeys = new HashSet<string>();
@@ -171,7 +200,7 @@ namespace Slimecow.Core.SettingsData
                 if (!BindingRegistry.IsModdedAction(action) || shown.Contains(action.Name)) continue;
                 if (!_otherModKeys.Add(action.Name)) continue;
                 var captured = action;
-                var row = new KeyBindSetting("mod_" + action.Name, () => captured, action.Name, KeysDescription, Other)
+                var row = new KeyBindSetting("mod_" + action.Name, () => captured, action.Name, null, Other) // [CHANGED] 2026-12-01: no tooltip (we don't know what it does)
                     .WithLabelKey(ModdedKeyPrefix + action.Name.ToLowerInvariant()).InSection(OtherMods);
                 Group.AddBefore(row, DisableGamepad);
                 added++;

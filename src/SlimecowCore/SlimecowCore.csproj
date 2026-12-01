@@ -21,10 +21,4 @@
     <EmbeddedResource Include="Assets\Backgrounds\*.png;Assets\Backgrounds\*.jpg" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
     <!-- [CHANGED] Title add-ons (Mistress's art, 2026-11-26), same prefix. -->
     <EmbeddedResource Include="Assets\Title\*.png" LogicalName="SlimecowCore.UI.%(Filename)%(Extension)" />
-  </ItemGroup>
-
-  <!-- [CHANGED] 2026-11-30: built-in language files (English), read by LanguageLibrary as "SlimecowCore.Lang.<file>". -->
-  <ItemGroup>
-    <EmbeddedResource Include="Lang\*.json" LogicalName="SlimecowCore.Lang.%(Filename)%(Extension)" />
-  </ItemGroup>
-</Project>
+  </ItemGroup></Project>

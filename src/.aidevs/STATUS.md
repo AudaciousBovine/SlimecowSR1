@@ -184,6 +184,17 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   (`SaveData/GameSession`: `SaveAndEnd` like the game's Save & Quit, `QuitToDesktop`; no confirmation, Mistress).
   Menu bubbles share `UIBubbleButton.MenuWidth` 360 (Mistress's 4-px rule; game: main 350, pause min 480) and
   `MenuSpacing` 8 (pause was 16), main + pause menus + language selector.
+- **Namespaces (2026-11-30):** `Slimecow.Core.<TopFolder>`, per-file usings (plan → "Core folder structure").
+- **Localization (2026-11-30 / 12-01, slices 1–2 tested; plan → "Localization"):** `Foundation/Localization/`
+  `LanguageLibrary` (`Text(key, english)` → `LanguageEntry`, follows the game's language live, `ExportTemplate`),
+  `LanguageFiles`, `UI/UIBehaviors/UILanguageText`, `Lang/CoreUITexts` (Core's `core.ui.*`; one class per module and
+  area, Mistress). English lives in code (option B). Settings build their keys (`core.ui.settings.<tab>.…`); each key
+  row describes its action. Core → Debug → Export Language Template (`Lang/template/core/ui.json`, 110 texts). Next:
+  slice 3 (remaining texts + the Controls footer legend for rebinding), 4 (drop-ins + add-on API), 5 (game text
+  overrides `game.<bundle>.…`).
+- **Found 2026-12-01:** a Boom slime exploded on the main menu: slimes still simulate behind the title picture
+  (`TitleBackground` only switches off Art / Slimes / Fallthrough Net / Range Lights). Next: a temporary log of the menu
+  scene's objects, then switch off what spawns them.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

@@ -1,3 +1,6 @@
+using System.IO;
+using Slimecow.Core.Foundation;
+
 namespace Slimecow.Core.SettingsData
 {
     // Core's settings group (SRML/Config/slimecow_core/settings.json) and Core-wide settings. Each feature / screen
@@ -35,5 +38,21 @@ namespace Slimecow.Core.SettingsData
 
         internal static readonly BoolSetting DebugLogging = Group.Bool("debugLogging", false,
             "Debug logging", "Extra log lines for troubleshooting.", DebugTab);
+
+        /// <summary>
+        /// [CHANGED] 2026-12-01 (Mistress, Localization): writes every Slimecow text's English, one file per module and
+        /// area, to SRML/Config/slimecow_core/Lang/template/ (the template for translators).
+        /// </summary>
+        internal static readonly ActionSetting ExportLanguageTemplate = Group.Action("exportLanguageTemplate", ExportTemplate,
+            "Export Language Template", "Writes every Slimecow text in English to SRML/Config/slimecow_core/Lang/template/, one file per module and area, for translators.",
+            DebugTab);
+
+        private const string LangFolder = "Lang", TemplateFolder = "template";
+
+        private static void ExportTemplate()
+        {
+            SettingsRegistry.DeclareAllTexts(); // pages never opened too
+            LanguageLibrary.ExportTemplate(Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, ModId, LangFolder, TemplateFolder)));
+        }
     }
 }

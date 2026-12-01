@@ -16,21 +16,22 @@ namespace Slimecow.Core.UI
     public sealed class UILanguageText : MonoBehaviour
     {
         private TMP_Text _text;
-        private string _key;
+        private LanguageEntry _entry;
         private object[] _args;
 
         /// <summary>
-        /// Shows <paramref name="key"/> (with <c>{0}</c>-style <paramref name="args"/>, if any) on
+        /// Shows <paramref name="entry"/> (with <c>{0}</c>-style <paramref name="args"/>, if any) on
         /// <paramref name="text"/> now and after every language switch. Reuses the component if the object has one.
-        /// Returns null (nothing changed) if <paramref name="text"/> is null.
+        /// Returns null (nothing changed) if <paramref name="text"/> or <paramref name="entry"/> is null.
         /// </summary>
-        public static UILanguageText Set(TMP_Text text, string key, params object[] args)
+        // [CHANGED] 2026-12-01: takes a LanguageEntry (key + English) instead of a bare key.
+        public static UILanguageText Set(TMP_Text text, LanguageEntry entry, params object[] args)
         {
-            if (text == null) return null;
+            if (text == null || entry == null) return null;
             var component = text.GetComponent<UILanguageText>();
             if (component == null) component = text.gameObject.AddComponent<UILanguageText>();
             component._text = text;
-            component._key = key;
+            component._entry = entry;
             component._args = args != null && args.Length > 0 ? args : null;
             component.Refresh();
             return component;
@@ -46,8 +47,8 @@ namespace Slimecow.Core.UI
 
         private void Refresh()
         {
-            if (_text == null || _key == null) return;
-            _text.text = _args == null ? LanguageLibrary.Get(_key) : LanguageLibrary.Format(_key, _args);
+            if (_text == null || _entry == null) return;
+            _text.text = _args == null ? _entry.Value : _entry.Format(_args);
         }
     }
 }

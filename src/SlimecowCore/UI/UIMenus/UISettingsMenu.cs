@@ -31,14 +31,11 @@ namespace Slimecow.Core.UI
         private static readonly Vector2 SubtabSize = new Vector2(180f, UICapsuleButton.Height); // [CHANGED] tab buttons
         private const float SubtabSpacing = 6f;
         private const int PanelPadding = 8;
-        private const string ModIdPrefix = "slimecow_";
 
         // Text (English for now; Features/Localization later).
         private const string Title = "Options"; // matches the button that opens it
-        private const string GeneralCategory = "General"; // subtab name for settings without a category
         private const string ResetText = "Reset {0}"; // [CHANGED] 2026-11-29 (Mistress): names the tab, e.g. "Reset Core Settings"
         private const string ResetTooltip = "Hold to reset every option on {0} to its default.";
-        private const string SettingsSuffix = " Settings";
         private const float ResetWidth = 300f;
 
         private readonly List<SettingsGroup> _groups = new List<SettingsGroup>();
@@ -172,7 +169,7 @@ namespace Slimecow.Core.UI
                     int index = _groups.Count;
                     _groups.Add(group);
                     // [CHANGED] Mistress, 2026-11-27: tabs are tab buttons (Phosphor capsules), not cards.
-                    _tabs.Add(UITabButton.Add(list.Content, group.DisplayName ?? DisplayName(group.ModId),
+                    _tabs.Add(UITabButton.Add(list.Content, group.TabLabel, // [CHANGED] 2026-12-01: current language
                                               () => SelectTab(index, playPage: true)));
                 }
             }
@@ -183,9 +180,9 @@ namespace Slimecow.Core.UI
             if (index == _tab) return;
             Highlight(_tabs, _tab, index);
             _tab = index;
-            string tabName = _groups[index].DisplayName ?? DisplayName(_groups[index].ModId);
-            if (_reset != null) _reset.Text = string.Format(ResetText, SettingsName(tabName));
-            UITooltip.SetText(_reset != null ? _reset.gameObject : null, string.Format(ResetTooltip, tabName));
+            var tab = _groups[index]; // [CHANGED] 2026-12-01: names in the current language (SettingsGroup)
+            if (_reset != null) _reset.Text = string.Format(ResetText, tab.TabSettingsLabel);
+            UITooltip.SetText(_reset != null ? _reset.gameObject : null, string.Format(ResetTooltip, tab.TabLabel));
 
             _categories.Clear();
             foreach (var e in Entries(_groups[index]))
@@ -239,7 +236,7 @@ namespace Slimecow.Core.UI
             for (int i = 0; i < _categories.Count; i++)
             {
                 int index = i;
-                string name = string.IsNullOrEmpty(_categories[i]) ? GeneralCategory : _categories[i];
+                string name = _groups[_tab].CategoryLabel(_categories[i]); // [CHANGED] 2026-12-01: current language
                 _subtabButtons.Add(UITabButton.Add(_subtabs, name, () => SelectSubtab(index, playPage: true)));
             }
         }
@@ -285,7 +282,7 @@ namespace Slimecow.Core.UI
             int rows = 0;
             foreach (var section in sections)
             {
-                if (!string.IsNullOrEmpty(section)) UIBounce.AddIntroOnly(_rows.Header(page, section));
+                if (!string.IsNullOrEmpty(section)) UIBounce.AddIntroOnly(_rows.Header(page, group.SectionLabel(section))); // [CHANGED] 2026-12-01
                 for (int pass = 0; pass < 2; pass++)
                     foreach (var e in entries)
                         if (e.Category == category && e.Section == section && (e.Setting is KeyBindSetting) == (pass == 1))
@@ -351,24 +348,7 @@ namespace Slimecow.Core.UI
             if (to >= 0 && to < tabs.Count) tabs[to].SetSelected(true);
         }
 
-        /// <summary>
-        /// [CHANGED] 2026-11-29: a tab's name as "… Settings" for the reset button: "Main Settings" stays, "Core" → "Core
-        /// Settings", "Controls" → "Control Settings" (a trailing plural "s" dropped first).
-        /// </summary>
-        private static string SettingsName(string tabName)
-        {
-            if (tabName.EndsWith(SettingsSuffix, StringComparison.Ordinal)) return tabName;
-            string single = tabName.Length > 3 && tabName.EndsWith("s", StringComparison.Ordinal) && !tabName.EndsWith("ss", StringComparison.Ordinal)
-                ? tabName.Substring(0, tabName.Length - 1) : tabName;
-            return single + SettingsSuffix;
-        }
 
-        /// <summary>"slimecow_core" → "Core".</summary>
-        private static string DisplayName(string modId)
-        {
-            string name = modId.StartsWith(ModIdPrefix) ? modId.Substring(ModIdPrefix.Length) : modId;
-            return name.Length == 0 ? modId : char.ToUpperInvariant(name[0]) + name.Substring(1);
-        }
 
         private static void AddGap(Transform parent, float height)
         {

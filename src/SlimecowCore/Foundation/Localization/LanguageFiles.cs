@@ -1,61 +1,55 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using Newtonsoft.Json.Linq;
 
 namespace Slimecow.Core.Foundation
 {
-    // [CHANGED] 2026-11-30: new (Mistress: Localization, docs/plan.md → "Localization"). Reads language files: flat JSON
-    // objects of "key": "text". Embedded files now (each module's Lang/en.json); players' drop-in files come in slice 4.
-    // [SOURCE] General i18n practice (flat key → text tables); Newtonsoft JObject as in JsonFile.
-    // [PERFORMANCE] One parse per file, once per language (startup / a language switch). Never per frame.
+    // [CHANGED] 2026-11-30: new (Mistress: Localization, docs/plan.md → "Localization"). Language files: flat JSON objects
+    // of "key": "text", one per module and area (<module>/<area>.json).
+    // [CHANGED] 2026-12-01 (Mistress, option B): writes the English template from the declared texts (the English lives
+    // in code now; the embedded en.json is gone). Reading players' drop-in files comes in slice 4.
+    // [SOURCE] General i18n practice (flat key → text tables); JsonFile (safe write).
+    // [PERFORMANCE] Only on request (the export button). Never per frame.
 
-    /// <summary>Reads language files (key → text) for <see cref="LanguageLibrary"/>.</summary>
+    /// <summary>Reads and writes language files for <see cref="LanguageLibrary"/>.</summary>
     internal static class LanguageFiles
     {
+        private const string Extension = ".json";
+        private const string NoArea = "other"; // a key with fewer than two parts
+
         /// <summary>
-        /// Reads the embedded language file <paramref name="resource"/> of <paramref name="assembly"/> into
-        /// <paramref name="into"/> (keys already there are kept: first one wins). Returns how many entries were added.
-        /// Fails soft: a missing or broken file is logged and adds nothing; entries that aren't text are skipped (logged).
+        /// Writes <paramref name="entries"/>' English into <paramref name="directory"/>, one file per module and area
+        /// (the key's first two parts: "core.ui.pause.x" → core/ui.json), sorted by key (so a screen's texts sit
+        /// together). Returns how many texts were written; failures are logged per file.
         /// </summary>
-        internal static int ReadEmbedded(Assembly assembly, string resource, Dictionary<string, string> into)
+        internal static int WriteTemplate(string directory, IReadOnlyList<LanguageEntry> entries)
         {
-            try
+            var sorted = new List<LanguageEntry>(entries);
+            sorted.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+            var files = new Dictionary<string, JObject>(); // relative path → its texts
+            foreach (var entry in sorted)
             {
-                using (var stream = assembly.GetManifestResourceStream(resource))
-                {
-                    if (stream == null) { Main.Log.Warn($"LanguageFiles: '{resource}' isn't embedded in {assembly.GetName().Name}."); return 0; }
-                    using (var reader = new StreamReader(stream))
-                        return AddEntries(JObject.Parse(reader.ReadToEnd()), resource, into);
-                }
+                string path = RelativePath(entry.Key);
+                JObject json;
+                if (!files.TryGetValue(path, out json)) files[path] = json = new JObject();
+                json[entry.Key] = entry.English;
             }
-            catch (Exception e)
+
+            int written = 0;
+            foreach (var pair in files)
             {
-                Main.Log.Error($"LanguageFiles: reading '{resource}' failed: {e.Message}");
-                return 0;
+                string path = Path.GetFullPath(Path.Combine(directory, pair.Key));
+                if (JsonFile.WriteAtomic(path, pair.Value, Main.Log)) written += pair.Value.Count;
             }
+            Main.Log.Info($"Language template: {written} texts in {files.Count} files written to {Path.GetFullPath(directory)}.");
+            return written;
         }
 
-        private static int AddEntries(JObject json, string source, Dictionary<string, string> into)
+        // "core.ui.pause.x" → core\ui.json; "x" → other.json.
+        private static string RelativePath(string key)
         {
-            int added = 0;
-            foreach (var pair in json)
-            {
-                if (pair.Value == null || pair.Value.Type != JTokenType.String)
-                {
-                    Main.Log.Warn($"LanguageFiles: '{pair.Key}' in '{source}' isn't text; skipped.");
-                    continue;
-                }
-                if (into.ContainsKey(pair.Key))
-                {
-                    Main.Log.Warn($"LanguageFiles: '{pair.Key}' in '{source}' is already defined; the first one is kept.");
-                    continue;
-                }
-                into[pair.Key] = (string)pair.Value;
-                added++;
-            }
-            return added;
+            var parts = key.Split('.');
+            return parts.Length < 3 ? NoArea + Extension : Path.Combine(parts[0], parts[1] + Extension);
         }
     }
 }

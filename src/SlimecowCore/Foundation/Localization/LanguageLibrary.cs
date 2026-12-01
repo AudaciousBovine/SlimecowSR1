@@ -1,31 +1,36 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 
 namespace Slimecow.Core.Foundation
 {
     // [CHANGED] 2026-11-30: new (Mistress: Localization, docs/plan.md → "Localization"). Our own text by key, in the
-    // game's current language: current language → English → the key itself. Each module registers its embedded English
-    // file in PreLoad; the language follows the game's MessageDirector and switches live with it (LanguageChanged).
-    // Slice 1: English only (translations from drop-in files and add-on mods come in slice 4).
+    // game's current language. The language follows the game's MessageDirector and switches live (LanguageChanged).
+    // [CHANGED] 2026-12-01 (Mistress, option B): the English lives in code next to its key (LanguageEntry, declared in
+    // one class per module and area, e.g. Lang/CoreUITexts; settings build theirs). No embedded English file any more:
+    // the English files are a template exported from code (ExportTemplate). Translations (drop-in files, add-on mods)
+    // come in slice 4.
     // [SOURCE] General i18n practice (key → text tables with an English fallback); BaseUI decompile
     //          (MessageDirector.RegisterBundlesListener: called when the language's bundles are (re)loaded).
-    // [PERFORMANCE] Files read once per language; Get is one or two dictionary lookups. LanguageChanged only fires on a
-    //               language switch. Nothing per frame.
+    // [PERFORMANCE] Declaring a text: one dictionary insert (startup). Value: one dictionary lookup. LanguageChanged only
+    //               fires on a language switch; the export only on request. Nothing per frame.
 
-    /// <summary>Our own text (not the game's) by key, in the current language.</summary>
+    /// <summary>Our own text (not the game's), declared with its English and shown in the current language.</summary>
     public static class LanguageLibrary
     {
         /// <summary>The language code of the built-in (English) texts.</summary>
         public const string English = "en";
 
-        private static readonly Dictionary<string, string> EnglishTexts = new Dictionary<string, string>();
+        private static readonly Dictionary<string, LanguageEntry> Entries = new Dictionary<string, LanguageEntry>();
+        private static readonly List<LanguageEntry> InOrder = new List<LanguageEntry>(); // declaration order (export)
         private static readonly Dictionary<string, string> CurrentTexts = new Dictionary<string, string>(); // the language's translations
-        private static readonly HashSet<string> ReportedMissing = new HashSet<string>();
+        private static readonly HashSet<string> Reported = new HashSet<string>();
         private static bool _following;
 
         /// <summary>The current language's two-letter code (e.g. "en", "de"). English until the game's language is known.</summary>
         public static string Language { get; private set; } = English;
+
+        /// <summary>Every declared text, in declaration order.</summary>
+        public static IReadOnlyList<LanguageEntry> All => InOrder;
 
         /// <summary>
         /// Raised after the language changed (texts on screen refresh, e.g. <c>UILanguageText</c>). Exceptions in
@@ -34,48 +39,86 @@ namespace Slimecow.Core.Foundation
         public static event Action LanguageChanged;
 
         /// <summary>
-        /// Adds a module's built-in English file (embedded <paramref name="resource"/> in <paramref name="assembly"/>).
-        /// Call in PreLoad. Keys already registered keep their first text (logged). Fails soft (logged).
+        /// Declares a text: its <paramref name="key"/> (module.area.…, e.g. "core.ui.pause.quit_to_menu") and its English.
+        /// A key declared twice keeps its first English (logged) and returns that entry.
         /// </summary>
-        public static void Register(Assembly assembly, string resource)
+        public static LanguageEntry Text(string key, string english)
         {
-            if (assembly == null || string.IsNullOrEmpty(resource)) return;
-            int added = LanguageFiles.ReadEmbedded(assembly, resource, EnglishTexts);
-            Main.Log.Debug($"LanguageLibrary: {added} English texts from '{resource}'.");
+            var existing = Find(key);
+            if (existing != null)
+            {
+                Main.Log.Warn($"LanguageLibrary: '{key}' is declared twice; the first English is kept.");
+                return existing;
+            }
+            return Add(key, english);
         }
 
         /// <summary>
-        /// The text for <paramref name="key"/> in the current language, else English, else the key itself (a missing
-        /// key is logged once, in debug). Never null.
+        /// Like <see cref="Text"/>, but a key that already exists is simply returned (no warning): for texts built from
+        /// data, e.g. a setting's label or a subtab name used by several settings.
+        /// </summary>
+        internal static LanguageEntry Ensure(string key, string english) => Find(key) ?? Add(key, english);
+
+        /// <summary>
+        /// The text for an already declared <paramref name="key"/> in the current language. An unknown key returns the
+        /// key itself (logged once). Never null.
         /// </summary>
         public static string Get(string key)
         {
-            if (string.IsNullOrEmpty(key)) return "";
-            string text;
-            if (CurrentTexts.TryGetValue(key, out text)) return text;
-            if (EnglishTexts.TryGetValue(key, out text)) return text;
-            if (ReportedMissing.Add(key)) Main.Log.Debug($"LanguageLibrary: no text for '{key}'.");
-            return key;
+            var entry = Find(key);
+            if (entry != null) return entry.Value;
+            ReportOnce(key, $"LanguageLibrary: no text declared for '{key}'.");
+            return key ?? "";
         }
 
-        /// <summary>
-        /// <see cref="Get"/> with <c>{0}</c>-style placeholders filled in from <paramref name="args"/> (translators
-        /// may move them). If the text can't be formatted (a broken translation), the English text is used; failing
-        /// that, the text as it is. Never throws.
-        /// </summary>
-        public static string Format(string key, params object[] args)
+        private static LanguageEntry Find(string key)
         {
-            string text = Get(key);
-            try { return string.Format(text, args); }
-            catch (FormatException) { }
-            string english;
-            if (EnglishTexts.TryGetValue(key ?? "", out english))
-            {
-                try { return string.Format(english, args); }
-                catch (FormatException) { }
-            }
-            return text;
+            LanguageEntry entry;
+            return key != null && Entries.TryGetValue(key, out entry) ? entry : null;
         }
+
+        private static LanguageEntry Add(string key, string english)
+        {
+            if (string.IsNullOrEmpty(key)) { Main.Log.Warn("LanguageLibrary: a text without a key was ignored."); key = ""; }
+            var entry = new LanguageEntry(key, english);
+            Entries[key] = entry;
+            InOrder.Add(entry);
+            return entry;
+        }
+
+        // LanguageEntry.Value: the translation, else the English.
+        internal static string Translate(LanguageEntry entry)
+        {
+            string text;
+            return CurrentTexts.Count > 0 && CurrentTexts.TryGetValue(entry.Key, out text) ? text : entry.English;
+        }
+
+        // LanguageEntry.Format: a broken translation (bad placeholders) falls back to the English.
+        internal static string Format(LanguageEntry entry, object[] args)
+        {
+            string text = entry.Value;
+            try { return string.Format(text, args); }
+            catch (FormatException) { ReportOnce(entry.Key, $"LanguageLibrary: '{entry.Key}' can't be formatted in '{Language}'; English used."); }
+            try { return string.Format(entry.English, args); }
+            catch (FormatException) { return entry.English; }
+        }
+
+        // Debug only, once per key: a missing or broken text is worth one line, not one per frame or build.
+        private static void ReportOnce(string key, string message)
+        {
+            if (Reported.Add(key ?? "")) Main.Log.Debug(message);
+        }
+
+        // ---- Template ----------------------------------------------------------------------------------------------
+
+        /// <summary>
+        /// Writes every declared text's English into <paramref name="directory"/>, one file per module and area
+        /// (<c>&lt;module&gt;/&lt;area&gt;.json</c>, from the key's first two parts), as the template for translators.
+        /// Returns how many texts were written (0 if it failed; logged).
+        /// </summary>
+        public static int ExportTemplate(string directory) => LanguageFiles.WriteTemplate(directory, InOrder);
+
+        // ---- Following the game's language --------------------------------------------------------------------------
 
         /// <summary>Main.Load: follows the game's language from now on (whole session). Safe to call twice.</summary>
         internal static void FollowGameLanguage()
@@ -104,7 +147,7 @@ namespace Slimecow.Core.Foundation
         private static void SetLanguage(string code)
         {
             Language = code;
-            CurrentTexts.Clear(); // [CHANGED] slice 4 fills it from drop-in files and add-on mods
+            CurrentTexts.Clear(); // slice 4 fills it from drop-in files and add-on mods
             Main.Log.Debug($"LanguageLibrary: language '{code}' ({CurrentTexts.Count} translated texts).");
             var handlers = LanguageChanged;
             if (handlers == null) return;

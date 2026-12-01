@@ -1,5 +1,6 @@
 using SRML;
 using Slimecow.Core.Foundation;
+using Slimecow.Core.Lang;
 using Slimecow.Core.SettingsData;
 using Slimecow.Core.UI;
 
@@ -17,9 +18,6 @@ namespace Slimecow.Core
         /// <summary>Core's own logger (Core helpers log through it).</summary>
         internal static ModLog Log;
 
-        /// <summary>[CHANGED] 2026-11-30: Core's built-in English texts (Lang/en.json; LogicalName in the csproj).</summary>
-        private const string EnglishFile = "SlimecowCore.Lang.en.json";
-
         public override void PreLoad()
         {
             Log = new ModLog(ConsoleInstance, false); // debug flag comes from settings, loaded next
@@ -33,7 +31,7 @@ namespace Slimecow.Core
             SettingsRegistry.UseSlimecowDefaults = CoreSettings.UseSlimecowDefaults.Value;
             CoreSettings.UseSlimecowDefaults.Changed += on => SettingsRegistry.UseSlimecowDefaults = on;
             Log.Debug($"Loaded {CoreSettings.Group.All.Count} settings from {CoreSettings.Group.FilePath}.");
-            LanguageLibrary.Register(typeof(Main).Assembly, EnglishFile); // [CHANGED] 2026-11-30: our own English texts
+            CoreUITexts.Register(); // [CHANGED] 2026-12-01: Core's interface texts (key + English, Lang/)
             MenuKeyLibrary.Register(); // [CHANGED] 2026-11-29: Menu Back / Proceed / Delete (SRML bindings: PreLoad only)
             ColorPresetLibrary.Load(); // [CHANGED] 2026-11-29: the player's colour presets
             MainSettings.Init();       // [CHANGED] 2026-11-29: the game's options page (Settings window)

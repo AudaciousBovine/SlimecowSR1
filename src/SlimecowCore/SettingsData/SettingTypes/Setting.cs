@@ -20,18 +20,55 @@ namespace Slimecow.Core.SettingsData
         public string Key { get; }
 
         private readonly string _label;
+        private readonly string _description;
+        private LanguageEntry _labelEntry, _descriptionEntry; // [CHANGED] 2026-12-01: built on first use
 
         /// <summary>
-        /// Display label: the game's translation of <see cref="LabelKey"/> when set (current language), otherwise the
-        /// label given at declaration.
+        /// Display label: the game's translation of <see cref="LabelKey"/> when set (current language), otherwise our
+        /// own text ("&lt;tab prefix&gt;setting.&lt;key&gt;.label", English = the label given at declaration).
         /// </summary>
-        public string Label => LabelKey != null ? VanillaText.Label(LabelKey, _label) : _label;
+        // [CHANGED] 2026-12-01 (Localization slice 2): our labels go through LanguageLibrary.
+        public string Label
+        {
+            get
+            {
+                if (LabelKey != null) return VanillaText.Label(LabelKey, _label); // the game's own text (its language)
+                var entry = Entry(ref _labelEntry, LabelSuffix, _label);
+                return entry != null ? entry.Value : _label;
+            }
+        }
 
         /// <summary>Optional key in the game's UI bundle for the label (e.g. "l.fov"). Null = none.</summary>
         public string LabelKey { get; internal set; }
 
-        /// <summary>Tooltip text for the settings UI. Never null (empty when none was given).</summary>
-        public string Description { get; }
+        /// <summary>
+        /// Tooltip text for the settings UI, in the current language ("&lt;tab prefix&gt;setting.&lt;key&gt;.desc").
+        /// Never null (empty when none was given).
+        /// </summary>
+        public string Description
+        {
+            get
+            {
+                if (_description.Length == 0) return _description;
+                var entry = Entry(ref _descriptionEntry, DescriptionSuffix, _description);
+                return entry != null ? entry.Value : _description;
+            }
+        }
+
+        private const string LabelSuffix = "label", DescriptionSuffix = "desc";
+
+        /// <summary>
+        /// [CHANGED] 2026-12-01: "&lt;module&gt;.ui.settings.&lt;tab&gt;.setting.&lt;key&gt;." (set when added to a
+        /// group); the start of this setting's text keys. Null before that.
+        /// </summary>
+        internal string TextPrefix { get; set; }
+
+        /// <summary>[CHANGED] 2026-12-01: this setting's text "&lt;TextPrefix&gt;&lt;suffix&gt;", declared on first use. Null outside a group.</summary>
+        internal LanguageEntry Entry(ref LanguageEntry cache, string suffix, string english)
+        {
+            if (cache != null || TextPrefix == null) return cache;
+            return cache = LanguageLibrary.Ensure(TextPrefix + suffix, english);
+        }
 
         /// <summary>The settings UI subtab this setting appears on. Never null.</summary>
         public string Category { get; }
@@ -69,7 +106,7 @@ namespace Slimecow.Core.SettingsData
         {
             Key = key;
             _label = string.IsNullOrEmpty(label) ? key : label;
-            Description = description ?? "";
+            _description = description ?? "";
             Category = category ?? "";
         }
 

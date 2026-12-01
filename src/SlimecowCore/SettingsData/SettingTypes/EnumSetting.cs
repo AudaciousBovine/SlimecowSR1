@@ -16,6 +16,8 @@ namespace Slimecow.Core.SettingsData
         private static readonly string[] _names = Enum.GetNames(typeof(TEnum));
 
         private string _optionKeyPrefix;
+        private LanguageEntry[] _optionEntries; // [CHANGED] 2026-12-01: our own option names, built on first use
+        private const string OptionPart = "option.";
 
         /// <param name="key">JSON key.</param>
         /// <param name="def">Default value.</param>
@@ -33,8 +35,17 @@ namespace Slimecow.Core.SettingsData
         {
             get
             {
-                if (_optionKeyPrefix == null) return _names;
                 var labels = new string[_names.Length];
+                if (_optionKeyPrefix == null) // [CHANGED] 2026-12-01: our own options: "<setting>.option.<name>"
+                {
+                    if (_optionEntries == null) _optionEntries = new LanguageEntry[_names.Length];
+                    for (int i = 0; i < _names.Length; i++)
+                    {
+                        var entry = Entry(ref _optionEntries[i], OptionPart + _names[i].ToLowerInvariant(), _names[i]);
+                        labels[i] = entry != null ? entry.Value : _names[i];
+                    }
+                    return labels;
+                }
                 for (int i = 0; i < _names.Length; i++)
                     labels[i] = VanillaText.Get(_optionKeyPrefix + _names[i].ToLowerInvariant(), _names[i]);
                 return labels;

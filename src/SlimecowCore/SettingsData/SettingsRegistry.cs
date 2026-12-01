@@ -73,6 +73,36 @@ namespace Slimecow.Core.SettingsData
         public static string ConfigDirectory =>
             Path.GetFullPath(Path.Combine(Path.Combine(Application.persistentDataPath, SrmlFolder), ConfigFolder));
 
+        /// <summary>
+        /// [CHANGED] 2026-12-01 (Localization slice 2): declares every settings text now (tab names, subtabs, sections,
+        /// labels, descriptions, option names; also hidden settings and ShowIn placements), so a language template is
+        /// complete even for pages never opened. Normally they're declared on first use.
+        /// </summary>
+        // [PERFORMANCE] One walk over all settings; only before an export.
+        internal static void DeclareAllTexts()
+        {
+            foreach (var group in _groups)
+            {
+                _ = group.TabLabel;
+                _ = group.TabSettingsLabel;
+                foreach (var s in group.All)
+                {
+                    _ = s.Label;
+                    _ = s.Description;
+                    if (s is IChoiceSetting choice) _ = choice.OptionNames;
+                    group.CategoryLabel(s.Category);
+                    group.SectionLabel(s.Section);
+                    foreach (var p in s.AlsoShownIn)
+                    {
+                        var target = Find(p.TabId);
+                        if (target == null) continue;
+                        target.CategoryLabel(p.Category);
+                        target.SectionLabel(p.Section);
+                    }
+                }
+            }
+        }
+
         /// <summary>All registered groups (one per module, plus the game-option pages), in registration order.</summary>
         public static IReadOnlyList<SettingsGroup> Groups => _groups;
 

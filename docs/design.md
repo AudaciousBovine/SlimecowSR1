@@ -4,7 +4,7 @@ Theorising sessions write here; `docs/plan.md` holds the architecture and older 
 file). Moved out of the plan on 2026-11-25 so two sessions don't write to the same file.
 
 ## Theorising status (start here)
-_Last updated: 2026-11-27. Theorising sessions read this instead of `STATUS.md` (which is for building) and
+_Last updated: 2026-11-30. Theorising sessions read this instead of `STATUS.md` (which is for building) and
 update it at the end of each session._
 
 **How we work:** Mistress designs, I listen: short notes ("Noted"), small numbered suggestions and questions,
@@ -23,9 +23,19 @@ targeted removal + vault unlock); Hardcore (`docs/plan.md` → "Game modes", now
 Gameplay Survival + Hardcore); Tarrmageddon (idea); Career (variety, not power); multiplayer (co-op + visiting);
 lore start (7Zee, arrivals). All under "New Game and Load Game".
 
+**Designed (2026-11-30):** Core v1 scope updated (three selections; Hardcore; Casual / Adventure stay vanilla;
+Expedition / Nightmare later; Story + Rush + Sandbox; Career profiles). Column picking + Edit Save rules; Hardcore
+death (knockout screen, lock at knockout); save slot contents (icons + values, level slot reserved for Leveling);
+save slot icon pop-up; "Back on Earth" name field; Career profiles (Career button at the top of the main menu,
+Beatrix = the vanilla profile, profile menu + cards, per-profile achievements and icons, deleting / moving saves,
+profile selector on New Game / Load Game); the later Career story (7Zee debt, transfer share, Pack up and leave,
+Retired saves, starting perks, Career journal; tone: never punishing, almost absurd). All under "Core v1 scope"
+and "New Game and Load Game" → Career.
+
 **Open (pick up here):**
-1. New Game: the console / flight-plan layout (ideas only), the special loading screen, the Save Manager's
-   device look.
+1. New Game: the console / flight-plan layout (ideas only), where the columns and pop-ups (modifiers, save slot
+   icon) sit, the special loading screen, the Save Manager's device look. Career: the profile menu's layout, the
+   starter icon set, what the Hobson teleporter option does to a Career, the final name for "Back on Earth".
 2. Translation feature (English only; add-ons translate): its own design.
 3. Mini-map: ranch area images on the ranch (maybe).
 4. Map: which new icons and their art (Mistress decides).
@@ -40,7 +50,8 @@ Beatrix, it's her journey. **Not more story**, but polish what exists and make *
 Survival (richer interactions with the world) and Hardcore are gameplay, so they fit Story too. Other game modes
 (Sandbox, Rush, Tarrmageddon, Crash Landing) come after Story is properly fleshed out.
 
-**Next session starts here:** lore (open item 8) with the wiki pages Mistress brings, then Story progression:
+**Next session starts here:** the New Game menu layout (open item 1), or lore (open item 8; Mistress runs lore in
+another session) and then Story progression:
 where vanilla progression feels flat, whether "more interesting" means pacing, goals or rewards, and which moments
 feel most "Slime Rancher". Module ideas from 2026-11-27 (World scale, World generation): `docs/modules.md`.
 
@@ -57,7 +68,105 @@ Scope set by Mistress, 2026-11-25. Comes **after the Core restructure** (`STATUS
 - **World hologram spots:** map nodes → Pedia Map; journals → information tab, hologram off once collected
   ("World hologram spots").
 - **Map:** more icons, filters, custom icons ("Slimepedia additions").
-- **Hardcore:** Hardcore Adventure + Hardcore Rush (`docs/plan.md` → "Game modes").
+- **Difficulty + New Game (Mistress, 2026-11-30):** a save has **three selections**, on New Game and in Edit
+  Save: **Game mode**, **Difficulty**, **Gameplay**. Core v1 adds **Hardcore** (a Gameplay selection, any tier),
+  keeps **Casual and Adventure exactly vanilla** (only our own tiers change things), and gets a **new save slot design** and a **new New Game menu** ("New Game and
+  Load Game"). **Core holds all four tiers**, but **Expedition and Nightmare come in a later update** (not in Core
+  v1). **Game modes in v1:** Story and Rush (vanilla) + **Sandbox** (ours).
+- **Career profiles** are in **Core v1** (Mistress, 2026-11-30): persistent data that saves are **stored under**
+  and **contribute to** ("New Game and Load Game" → Career). **v1 is only the profile itself**: it holds the
+  profile data (saves stored under it), **no features yet**; features are added as we go. **Later:** Pack up and
+  leave (confirm → transfer share → a **summary screen** breaking it all down), newbucks score, the debt,
+  spending (perks, supplies), the Career journal.
+  - **v1 profile card:** icon, name, **achievement completion**. Not Slimepedia completion: the Pedia is **per
+    save** (a lifetime Pedia comes later).
+  - **Achievements per Career (Mistress, 2026-11-30):** vanilla's are lifetime (game profile-wide) with a reset
+    button; ours are **held separately in each Career profile** instead. (The deferred "achievement reset"
+    feature in `Legacy/Deferred/` meets this.)
+  - **First install:** the default **Beatrix** profile **is the vanilla profile**: it takes over the current
+    progress (vanilla achievements, existing saves). It's **always there and can't be edited** (no rename, no
+    delete).
+  - **Saves per profile:** **Continue** loads the current profile's latest save; **Load Game** lists only the
+    current profile's saves. **Load Game and New Game also have a profile selector**, so you can switch without
+    going back through the menus.
+  - **Profile icons** unlock **like save slot icons**, probably **the same set**. A **small starter set** is
+    always unlocked; other unlocks are **per profile**.
+  - **Moving saves:** a save can only be moved **into the Beatrix profile** (never between your own profiles).
+  - **Deleting a profile:** the delete dialog offers both: **"Move saves to Beatrix"** (the normal button) and
+    **"Delete saves too"** (a hold-to-confirm Boom button with a **big warning**). Losing saves always takes a
+    deliberate extra step. A fresh start = **create a new profile**.
+  - **Where you pick it (open, Mistress thinking):** (a) a new main menu button **Career profile** showing the
+    current profile's name (a big button, two buttons, or a button with a label); or (b) a **Play** button in
+    place of Continue / New Game / Load Game that opens a **card with your current profile**.
+  - **Leaning (a)** (Mistress: it must be **self-explanatory**): a **Career button** with the profile's **icon +
+    name**, a bit like a title; **different from the other menu buttons** (bigger or longer). Clicking it opens
+    the **Career profile menu**.
+  - **Placement:** the Career button is at the **top of the button column**, with **Continue / New Game / Load
+    Game** underneath.
+  - A Career profile has an **icon** and a **name**. The **default profile is "Beatrix"** (with a Beatrix icon).
+  - **Career profile menu:** **Create new profile**, **Delete profile**, **Select profile**. Profiles are
+    **cards** showing **Slimepedia completion**, **achievement completion**, **current newbucks** and **current
+    debt**.
+  - **The 7Zee debt (lore idea, Mistress, 2026-11-30), for a grander story:** becoming a slime rancher cost
+    **about a billion newbucks or more**. **7Zee Corporation sponsored it**, so they more or less **own you until
+    you pay off** the exorbitant debt. The Career carries the debt.
+    - **The Career's main goal:** every adventure (save) contributes to paying it off; an overarching story that
+      makes sense of the career.
+    - **Pay it twice:** you can't go back until the debt is paid, and **going home costs the same again**. So:
+      pay off the debt, then you finally **make money of your own**, ideally enough to go home **with a profit**
+      (it's a job, after all).
+    - **Tone: no real gravity.** A silly reminder of how expensive the career change was, **just for fun, just
+      for narrative**.
+    - **Freedom from 7Zee:** a little story step of **buying your own vessel**, and maybe **other equipment
+      models** (ties to Miles Tech as the rival brand, "Lore" below).
+    - **Told through menus and values** tied to the Career, not through cutscenes.
+    - **How money reaches the Career (Mistress, 2026-11-30):** 7Zee takes a cut **more than once** ("true
+      capitalism"): a cut **from every sale** (flavour only: **vanilla prices are already after the cut**), and
+      again when you **end the save by leaving** the ranch. You leave
+      with your current newbucks and transfer **only a share** to the Career.
+    - **Transfer share** (working values): **base 25%**; each **difficulty** tier above adds about **+10%**; each
+      **harder modifier / gameplay option** about **+5%**. **Crashland** and **Tarrmageddon** add a lot, so with
+      other options the share can **pass 100%** (e.g. 120%): that's fine, 7Zee **compensates you for the
+      ordeal**. **Why:** an incentive to play with harder options.
+    - **Leaving (Mistress, 2026-11-30):** possible **any time**, through a new **"Pack up and leave"** button,
+      maybe at the **ranch house** (Home station). **Leaving costs money** (7Zee has to send a ship to pick you
+      up), the amount depending on difficulty and the rest. So you must earn enough to even **qualify** for a
+      transfer. **Doesn't affect gameplay**: a second, tongue-in-cheek layer about capitalism.
+    - **After leaving:** the save gets a **Retired** tag and is **paused**. You can **always go back**, any time,
+      but **returning costs money** too, and you arrive with **0 newbucks** (what you earned left with you).
+      Maybe **some time passes** while you're away. The return trip is paid from the **Career's newbucks**, or,
+      as an option, **added to the debt**.
+    - **Debt payments:** **half of every transfer always goes to the debt** automatically; the other half is the
+      Career's newbucks. A **very slow build-up** on purpose: casual players may **never pay it off**, and that's
+      fine (it's an extra).
+    - **Debt paid off:** a special **notification** ("Congratulations, you've paid off all your debt; you're free
+      from 7Zee's grip"), then the option showing **what it costs to go back to Earth**. Later a **hidden option**
+      appears: **buy your own vessel** (maybe also **build** one).
+    - **Going back to Earth** doesn't end the Career. Start another save afterwards and you're **in debt again**
+      (you had to be flown out once more): it can **repeat forever**, which is the joke. (The new save is still
+      free to start; the debt is Career flavour.)
+    - **Secret option:** use **Hobson's space-and-time teleporter** (unlocked at the very end of the Glass
+      Desert) instead. Just for fun: what state the Career goes into is open.
+    - **What the Career is:** it **tracks your progression, journey, gaming habits and decisions**, in a silly
+      capitalist way.
+    - **Career journal (idea, Mistress liked it):** a journal section that retells your Career as a story, e.g.
+      "You left Earth to become a slime rancher on a 1 billion newbuck loan … went home … came back and were in
+      debt again … went to the Glass Desert and rewound time to before you went home, debt free". The teleporter
+      can do exactly that: **rewind the Career** to a debt-free point.
+    - **Tone rule (Mistress): never punishing, almost absurd.**
+    - **Why the Career matters (Mistress):** it's **permanent outside the save slots**, so there's a lot to do
+      with it, narratively and just for fun.
+    - **Save slot icons** unlock through **achievements** and the like (not bought).
+    - **Spending Career newbucks (Mistress, 2026-11-30): starting perks**, bought per new save to **expedite the
+      start**: **more starting money**, **starting upgrades** (e.g. upgraded health, the jetpack already), and
+      **starting supplies** on a **supply screen** (e.g. a stack of food). Supplies are limited to the **default
+      four inventory slots** until another module adds more. **Permanent buffs** come later, from other modules.
+      (Loosens the earlier "variety, not power" rule: perks are bought with Career money, per save.)
+      **Perks never change the transfer share**: only game mode, difficulty, gameplay options and modifiers do.
+    - **New saves are free.** Rule (Mistress): **no penalty for playing the game**; costs belong only to the new
+      Career features (leaving, returning).
+    - **Later versions (advanced):** the ranch changes while you're away: **decay**, **slimes escaping**, and so
+      on.
 
 ## Upgrades
 ### Core's part vs the gear module (theorising, 2026-11-25; method 2 picked)
@@ -231,6 +340,17 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
 - **Load Game** stays the **Save Manager** (saves are saves, no themed name; "Career" keeps its plan meaning:
   the profile-wide side). Only the **menu style** is themed: more of a **device look**, possibly in the ship's
   colours.
+- **Save slot (Mistress, 2026-11-30):** **icons and values only, no text**; every icon is hoverable (a backdrop /
+  highlight on hover) with a tooltip explaining it. Shows:
+  - the **save slot icon**; **game mode**, **difficulty**, **gameplay** selections and **modifiers**;
+  - **date created**, **last played**, **playtime**, **in-game day**;
+  - **money**, **7Zee rank**, **discoveries**, **zones unlocked**, **ranch upgrades unlocked**, **slimes on the
+    ranch**;
+  - **level**: a slot kept **empty** until the Leveling module adds it. **Reserved for Leveling only**; other
+    modules don't add values to the card.
+  (The pre-restructure Save Manager already had three-row cards with per-icon tooltips; `status/Core.md`.)
+- **Save slot icon (Mistress, 2026-11-30):** picked in a **pop-up** from the New Game menu. The icons on offer
+  maybe come from **Career unlocks** (Career is its own design, below).
 - Our own text (playful labels) goes through **our own translation feature** (its own design later).
 - **Special loading screen:** e.g. the ship flying toward the planet (Mistress's ship images), building on the
   existing loading cover.
@@ -264,12 +384,49 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
   - **What each category does** (Mistress): **Difficulty** scales numbers *and* adds or removes features (each
     module decides what its tiers change; Core holds the tier). **Gameplay** adds new mechanics (Survival,
     Hardcore). Save modifiers stay their own thing (plan → "Save modifiers").
+  - **How each column picks (Mistress, 2026-11-30):** Game mode and Difficulty: **pick one**. Gameplay: **pick
+    any** (a collection of big, modifier-like options). **Save modifiers** are separate and open in a **pop-up
+    menu** from the New Game menu.
+  - **Edit Save rules (Mistress, 2026-11-30):** **Game mode** can't change. **Difficulty** can only go **easier**.
+    **Gameplay** options can only be **removed**, never added (e.g. unticking Hardcore, below).
   - **Game mode idea: Tarrmageddon** (Mistress, 2026-11-27; Tarr + Armageddon). Feels like a game mode, not a
     difficulty. Ideas (Mistress likes all three, to combine): **Tarr spreads** over time and the range slowly
     corrupts while you hold the ranch; **waves**, Tarr outbreaks every few days that grow each time; **last ranch
     standing**, reach a goal before the Tarr takes everything. Details later.
+  - **Mistress's mock-up (2026-11-28):** New Game columns **Game modes** (Story, Sandbox, Crashland, Rush,
+    Tarrmageddon), **Difficulty** (Casual, Adventure, Expedition, Nightmare), **Gameplay** (Hardcore, Survival,
+    Messy = coatings, `docs/modules.md`). Per entry:
+
+    | Game mode | Rules |
+    |---|---|
+    | **Story** | follows Beatrix's story; Hobson's journals; Casey's mail |
+    | **Sandbox** | open world; Hobson's journals removed; Casey's mail off; Vaults unlock with an upgrade |
+    | **Crashland** | crash-land on the planet; no equipment and no ranch buildings at start; needs crafting / exploration |
+    | **Rush** | a 7Zee contract: make as many newbucks as you can in 5 days; no story; gold Gordos around; the ranch ends after 5 days |
+    | **Tarrmageddon** | Tarr-infested world, defend the ranch as long as you can; can't leave the ranch; slimes flee to the ranch every day; Tarr attack at night; play until no slimes are left |
+
+    | Difficulty | Damage | Passive regen | Other |
+    |---|---|---|---|
+    | **Casual** | ×1 | +10 / 5 s (vanilla) | Tarr can't spawn; no health damage from needs, exposure, coatings, injuries |
+    | **Adventure** | ×1 | +1 / 5 s | Tarr die after a time; no health damage from needs, temperature |
+    | **Expedition** | ×1.5 | +0.2 / 5 s | ×0.5 starting stats; Tarr don't die after a time; wild carnivores feral when hungry; darker nights |
+    | **Nightmare** | ×2 | none | ×0.5 starting stats and gain; Tarr spawn at night; wild carnivores feral when hungry; even darker nights |
+
+    - **Update (Mistress, 2026-11-30): Casual and Adventure stay exactly vanilla**; only Expedition and Nightmare
+      change things. The Casual / Adventure rows above (Adventure's regen, Tarr dying) are dropped; the cells
+      about needs / exposure damage are module rules (Survival), not the tier's.
+    - **Starting stats** = max health / energy at the start; **gain** = how much each upgrade adds.
+    - **Regen:** rates are placeholders (Mistress tunes them): Casual and Adventure have passive regen,
+      Expedition and Nightmare only active healing (Ancient Water, sleep). The difficulty sets the base rate; with Survival on, the **hunger state scales it** (Stuffed up,
+      Starving off). Open (Mistress deciding): what Hardcore does to regen now that Nightmare has none.
+    - **"Only hazards knock you out"** holds on **Casual and Adventure**; **Expedition and Nightmare are less
+      forgiving** (needs and the rest can damage you).
   - **Sandbox** turns off **Casey's mail** and the **story ending**; the story triggers get a deeper look when
     built, to see what else to alter or skip so it feels polished.
+  - **Hardcore death (Mistress, 2026-11-30):** the **knockout screen** says your Hardcore run is over, maybe with a
+    **summary** (profit made, slimes wrangled, discoveries), and a **Return to main menu** button. The save is
+    marked **Hardcore - Locked**: it stays in the list but can't be loaded. The lock is set **the moment you're
+    knocked out**, before the screen shows (quitting from the screen can't dodge it).
   - A locked Hardcore save is unlocked by **unticking Hardcore** in Edit Save (hold to confirm); lowering the
     difficulty is separate.
 - **Career (meta-progression idea, Mistress, 2026-11-27):** a Career is a profile; **every save always belongs to
@@ -325,6 +482,103 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
     ship could be a Career cosmetic unlock.
   - **Next:** the game's lore is deliberately vague, so Mistress decides what Slime Rancher is, lore-wise. She'll
     share wiki pages to build from.
+  - **Sources (2026-11-27):** **SR1 and SR2 lore both count** (Mistress). Pages read so far: 7Zee Rewards Club
+    (mails + rank table), Plort Market, Plortonomics (SR1 + SR2), ProntoMart (SR2).
+  - **7Zee as vanilla shows it:** a comedy luxury brand, vain and self-aware; sells status, never buys plorts; its
+    drones install machines at your ranch uninvited; out of ranks it donates your money to otter awareness.
+    Rewards go cosmetic first, real gear (Ultra modules, Titan Drill, Gold Teleporter) in the top ranks. Ranks are
+    nature titles (Pioneer … Golden Owl). Other ranchers exist but rarely meet ("geographic separation").
+    Open: tone (comic only, or a darker "siphon" side); top ranks sell power vs Career's "variety, not power".
+  - **7Zee Corporation (wiki, corrects the line above):** a giant company **on Earth** that **sends people to the
+    Range to become ranchers** and **distributes and processes the plorts** bought from them. Its logo is all over
+    the ranch (buildings, storage, the welcome mat); behind most ranch upgrades and plot tech; installs by drones.
+    Nick imagined its Starmails voiced by Peter Serafinowicz. **Miles Tech** is Tatsuya Miles's brand, better
+    than 7Zee tech; Mochi's Nimble Valley still runs on 7Zee tech because her father won't equip her (Nick
+    Popovich).
+  - **Decided (market structure):** **rancher → 7Zee (middleman) → named companies on Earth**; **Miles Tech is
+    the rival** trying to get in. **Mochi's off-market buyers = Miles Tech**, buying around 7Zee: she still works
+    for her father in secret, hoping he'll notice her. Maybe later: Miles Tech gear as a progression path for
+    Beatrix (through Mochi; better than 7Zee, pulls you to the Miles side).
+  - **Plort Market as vanilla shows it:** a galaxy-wide network of buyers and sellers; the ranch machine only
+    sends plorts in, paid at once; prices change at midnight, hoarding is in the lore. Buyers are mostly on Earth:
+    food (pink, honey), energy (rad → plortonium, dervish), military (boom), the elite (puddle water, gold),
+    farms (tangle), the developing world (fire), athletes (tabby), science (mosaic, saber, quantum).
+    **Mochi sells quicksilver off-market** to unknown buyers (a shadow market).
+  - **Decided:** the market stays **faceless, but with named companies** behind the demand. The darker hints
+    (military "research", mosaic glass and solar anomalies, the theme-park billionaire, quantum cloning) **can
+    become story paths**. Tone: jokes on top, sincere moments underneath (fire, hunter; SR2 leans further).
+  - **Shops (SR2, ProntoMart):** Coo-Coo Corner (6 random items a day, changes at 12:00, pool grows with places
+    visited), Polestar Provisions (the full catalogue + blueprints, grows with places visited), the Night Market
+    (secret, unlocked by Gigi, 20:00–4:00, own currency: Rainbow Coins).
+  - **Decided (shops):** shops like these **come to SR1 Story** (vanilla SR1 buys only at the Lab fabricator,
+    7Zee and the Ogden / Mochi / Viktor rewards). **Polestar and Coo-Coo are named companies** of the market (the
+    sellers next to the buyers). **The Night Market and Mochi's off-market buyers are one shadow network** (a
+    story path). Stock growing with places visited = an exploration progression hook.
+  - **Viktor and Mochi (vanilla, manifold cube entry):** Viktor invented manifold cubes (traces of thousands of
+    materials; a fabricator turns the cube into one). Mochi offered him a fortune for the formula, he declined,
+    then someone tried to hack his data server; asked about it, Mochi "politely declines" to comment. A ready
+    rivalry: Mochi ↔ the shadow network, Viktor ↔ science.
+  - **The Range's resources (vanilla entries):** slime is in everything, shaped over ages. Jellystone = plorts
+    sunk back into the earth; slime fossils; lava dust (maybe magma + slime); deep brine (slime sea filtered by
+    the Dry Reef's coral, not drinkable); royal jelly (bees work honey-slime residue in); primordy oil (ancient,
+    base of Slime Science); strange diamonds (bend time, used in warp tech); glass shards (from the desert's
+    monoliths, believed to cause the solar anomalies); spiral steam, silky sand, indigonium, buzz wax, hexacomb,
+    wild honey (energy boost), pepper jam. Survival hooks: deep brine undrinkable, wild honey's energy.
+  - **The people (vanilla wiki biographies):**
+    - **Mochi Miles:** daughter of billionaire **Tatsuya Miles**; sent to the Range on a "special assignment",
+      believes he wanted her out of his way; gets the market's "inside track" (maybe a front: she hasn't spoken
+      to him in years); lonely; claims she once caught a Gold Slime.
+    - **Ogden:** ex-CEO of an **insta-food conglomerate** whose chemical food made people ill; tried to sabotage it,
+      was ousted; came to grow food naturally (fruit / veggie slimes, Kookadoba, cooks: Spicy Tofu).
+    - **Viktor Humphries:** rancher, scientist, amateur musician; efficiency above all (manifold cubes,
+      simulations), which cut him off from people; **lost his fiddle** (can't be found in vanilla); suggested cube
+      slimes; built **plort cloning and destroyed it** (BOb maybe reused it: the Chicken Cloner).
+    - **Thora West:** veteran rancher, trades anything, "head of the welcome wagon" of the Range Exchange.
+    - **Hobson:** adventurer; built the Lab (after meeting Viktor) and the Vaults (gold plorts for "the great
+      beyond"); met Thora in the Indigo Quarry; at the Glass Desert's warp terminal chose love over being the first
+      human through space and time. SR2 ending: he and Thora meet their granddaughter (the wiki ties the family to
+      Gigi).
+    - **BOb:** pink slimes stacked in a coat, "a normal human"; wants chickens; Viktor's colleague.
+    - **Gigi Twillgers-West (SR2):** Hobson and Thora's granddaughter, **from the future**. On Rainbow Island she
+      found the Prismacore; it destabilised, she **asked the wrong person for help, who wanted to exploit its
+      power**; it exploded (her right arm infected). In her timeline the Range is dying (trees to metal, water to
+      glass, nature phasing out). She came back through **Hobson's portal in the Glass Desert** (ruined after
+      use, so she's stuck), tested Beatrix (anonymous letter + boat) and Viktor (posing as an AI), and with them
+      stabilised the Prismacore; then met Thora and Hobson. She runs the Night Market's Rainbow Coin kiosk.
+      Timeline: SR1 comes before SR2, so our Story sits before all this.
+  - **Decided (Mistress, after Gigi):**
+    - **The Night Market is Gigi's** (as in SR2). Mochi's off-market buyers need **something else** (name /
+      form open). Replaces the earlier "one shadow network" decision.
+    - **"The wrong person"** Gigi asked can stay **a vague company**.
+    - **Corruption is a theme:** the Prismacore infects (Gigi's arm, now robotic), so the Range has corruptive
+      forces. Fits the rancher's **tar coating** (Survival, `docs/modules.md`); the Prismacore is the more
+      dangerous kind.
+    - **Time and space travel exist** (Hobson's portal): Career can be **another run on the same world / ranch**,
+      and **parallel worlds / timelines** give a lot of freedom with the world.
+    - **Other timelines behave differently** (Gigi's is dying): usable for story, game modes or locations, e.g. a
+      **Tarr-corrupted world**.
+    - **Beatrix LeBeau (wiki trivia):** **slept a year in a pod sent by 7Zee** before arriving (Casey's letters);
+      with the credits song this means FTL at about 1000× light speed, so the Range is roughly 1000 light years
+      from Earth. Bee motif (name, honeycomb mug, vacpack "abdomen" and colours, worker-bee career, drones as a
+      hive). Casey stayed on Earth and writes to her.
+  - **Unused vanilla content (wiki, 2026-11-27)**, grouped by where it could fit (ideas, nothing decided):
+    - **Game modes / modifiers:** Iron Rancher Mode (shelved 1.4.0: multi-day plort quotas, mixed rules) and its
+      6 modifiers still in code (Cluckula, Bad Moon Rising, The Gambler, Gobs of Globs, The Hunger, Unstable
+      Plorts). Fits Save modifiers, Rush, Hardcore.
+    - **Survival:** rain (cosmetic, every 3–12 h, re-enableable; ponds were to refill in rain), crouching
+      (0.2–0.3.1: smaller hitbox, slower), Hydro Shower (fully working gadget), Tier 2 utilities by name only
+      (Rapid Med Station, Super Hydro Shower, Elite Taming Bell).
+    - **Slimes / food (Ecology):** Meteor Slime (magnetism code left), Sluggo (fungi), Grave (rotten food, bones),
+      Puddle Gordo (id only), Pure Saber (model works, never spawns; SR2 puts it in Powderfall Bluffs), Mellow
+      Tarr face, cube model (Viktor's cube slimes).
+    - **Lore ties:** Pure Saber ↔ "recreate the saber" + the theme-park billionaire; cube model ↔ Viktor;
+      Anti-Grav Zone (Lab prototype, code left) ↔ Viktor's science.
+    - **Cosmetic / 7Zee:** unused chroma (Ruby copy + Amethyst at rank 9999, Onyx), the fashion pod Top slot,
+      corral wallpapers, the Party Fashion Pod item, an asteroid prop.
+    - **QoL / exploration:** Slime Filter (vac everything but slimes, works), Tier 4 Treasure Cracker (no pods need
+      it).
+  - **Pattern:** everyone came to the Range **to leave something behind** (a father, a company, work, a life on
+    Earth). Suggestion: make it a lore pillar, Beatrix included.
 - **Sandbox research** (2026-11-25, game code read by reflection: calls / constants only, so the tables below
   are a careful reading, to confirm in game):
   - **Story = Casey's letters + the ending.** `ProgressDirector.InitDelayedProgressTrackers` sets up timed
@@ -370,6 +624,9 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
     (`TeleportSource.setProgressTypesOnActivate`).
 - **Names:** fields for the character's **first and last name**, and the **partner's name** in Story. They
   change in-game text (names substituted into the game's text).
+  - **Casey's field isn't "partner" (Mistress, 2026-11-30):** the game never states a relationship (that's
+    head canon), so the label is neutral. **For now: "Back on Earth"** (Pen pal felt too casual; final name
+    open). The person on Earth who writes to you.
 - **Language:** the mod is **English only**; other people make translation add-ons (through our translation
   feature).
 

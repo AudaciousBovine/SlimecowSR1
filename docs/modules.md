@@ -60,6 +60,13 @@ _Theorising, Mistress, 2026-11-26._
   - **Coatings:** what's on you: **wet**, **tar**, **slime**, **honey**, **Ancient Water wet** (its own coating,
     apart from plain wet).
   - **Status effects:** **injuries** and **buffs** (buff sources / duration / stacking not decided).
+- **Coatings split out (Mistress, 2026-11-28):** coatings become **their own New Game "Gameplay" option**, next to
+  Hardcore and Survival. Working name **Messy** (things cling to you; Mistress: "may be good"); her mock-up's
+  "Exposure" label + water-splash icon is this option. Exposure (temperature, radiation) stays in Survival.
+  **Each works alone** (decided): Messy on its own keeps the slime-facing effects (fear, attraction, calming,
+  Rancher Slime, Rancher Tarr pulling slimes in) and the **Ancient Water regen boost** (on any regen rule).
+  **Survival links** apply only when both are on: tolerance shifts,
+  injury prevention, and **Rancher Tarr's damage tick**.
 - **Coatings replace each other:** a new coating clears an existing one at a **ratio** (a multiplier); mostly 1:1
   (40 units of wet clear 40 units of tar), with differences per pair. Known pairs (new → existing):
 
@@ -201,7 +208,18 @@ Each need counts down in hours from its base (32 in the examples) through 0 into
 **Vanilla** (read from `PlayerModel` IL, 2026-11-27): health comes back in **bursts of 10 HP** (applied at 50 HP/s,
 so ~0.2 s), **one burst every 300 game seconds** (≈ 5 real seconds, at 1 game hour ≈ 1 real minute), starting
 300 game seconds after the **last damage** (`LoseHealth` resets the timer). Net ≈ 2 HP per real second: empty to
-full (100) in about 50 s. `HEALTH_RECOVERED_PER_SECOND = 2` matches that average.
+full (100) in about 50 s. `HEALTH_RECOVERED_PER_SECOND = 2` matches that average. **Tested in game by Mistress
+(2026-11-28): 10 HP every 5 real seconds**, confirmed.
+- **Update (Mistress, 2026-11-28; replaces the per-difficulty lines below):** each difficulty sets a base rate
+  (**Casual and Adventure: vanilla, +10 / 5 s** (Mistress, 2026-11-30: both stay exactly vanilla; was Adventure
+  +1 / 5 s), Expedition +0.2 / 5 s, Nightmare none; `design.md` → the mock-up); with
+  Survival on, the **hunger state scales it**. **Tick (Mistress):** without Survival it ticks **every 5 real
+  seconds**; with Survival it ticks **every in-game hour** at the **same rates** (replaces the 1 HP hunger-tick
+  regen; sleep healing unchanged). **Hunger multipliers:** Stuffed ×2, Ravenous ×0.5, Starving ×0 (normal ×1).
+  **Intent (Mistress):** Casual and Adventure **have passive regen** (vanilla's); **Expedition and
+  Nightmare limit you to active healing** (Ancient Water, sleep). The numbers in the mock-up are placeholders.
+  Hardcore's part is open. The "only hazards knock you out" rule now
+  holds on Casual and Adventure only.
 - **By difficulty** (Mistress; difficulty split: `design.md` → "New Game and Load Game"):
   - **Casual and Adventure:** vanilla regen.
   - **Survival:** regen **depends on your needs and Ancient Water**.
@@ -218,7 +236,8 @@ full (100) in about 50 s. `HEALTH_RECOVERED_PER_SECOND = 2` matches that average
   - **Hunger only drains during sleep while healing** (the 1 or 2 per hour above); otherwise sleep costs no hunger.
   - Radiated cuts sleep healing (amount to set); Nuclear stops it. **When several cuts apply, the worst one wins**
     (no stacking).
-- **Ancient Water:** being **coated** gives the tiered regen boost (×4 at Soaked); **standing in Ancient Water**
+- **Ancient Water:** being **coated** gives the tiered regen boost (×4 at Soaked), **multiplying whichever regen
+  rule is active** (vanilla or Survival's), so it **works with Messy alone** (Mistress, 2026-11-28); **standing in Ancient Water**
   heals **1 HP per second** (a real healing spring), **free** (no hunger cost), **on Hardcore too**.
 - **Ownership:** **Core** owns one **health regen rule with a hook**: vanilla by default, Hardcore turns passive
   regen off. **Survival** plugs in its own rule on the Survival difficulty. Without Survival, Core's rule stays.

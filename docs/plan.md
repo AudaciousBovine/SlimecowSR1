@@ -187,6 +187,42 @@ Rules:
   - The old `SlimeColors` struct is **dropped** (duplicated `ColorBlock`, misnamed); `ColorStates` and the
     `Apply…Transition` methods fold into the behavior.
 
+### Localization (decided 2026-11-30; answers `docs/design.md` → open point "Translation feature")
+Our own text (not the game's) goes through keys, so it can be translated without touching code. The mod ships
+**English only**; others translate (design.md → "Language").
+- **English lives in an embedded `Lang/en.json`** per module (flat `"key": "text"`); code only uses keys. Translators
+  copy that one file.
+- **Keys:** `<module>.<area>.<name>`, e.g. `core.pause.quit_to_menu`. **Settings get theirs automatically** from the
+  setting's key: `<module>.setting.<key>.label` / `.desc` (declarations don't repeat them).
+- **Translations come in two ways:** drop-in files from players (`SRML/Config/slimecow_core/Lang/`), and a small
+  public API for translation add-on mods (`Add(language, entries)`).
+- **Language = the game's own** (`MessageDirector`), switching live with it. Menus built per open pick it up by
+  themselves; pieces that stay on screen use a small text component listening to **our own** language event (never
+  the game's `XlateText`, CLAUDE.md).
+- **Missing text:** current language → English → the key itself (rule above, "Core folder structure").
+- **The game's own text** stays with `VanillaText` / `WithLabelKey` (its translations, by its keys).
+- [PERFORMANCE] Files read once per language (startup + on a switch) into a dictionary; one lookup per text when
+  it's built; refreshes only on a language change. Nothing per frame.
+- [SOURCE] General i18n practice (key → string tables with an English fallback); the game's own bundles
+  (`MessageDirector`, `bundle.Exists` / `Get`).
+- **Names and places (Mistress, 2026-11-30):** `Foundation/Localization/`: `LanguageLibrary` (`Register` per
+  module in PreLoad, `Get`, `Format`, `LanguageChanged`; follows the game from Load) + `LanguageFiles` (reading);
+  `UI/UIBehaviors/UILanguageText` (keeps an on-screen text in the current language). Replaces the plan's
+  `Features/Localization/` (it's used everywhere, can't be switched off).
+- **Drop-in layout:** a folder per language, any number of files: `Lang/<code>/*.json` (codes as the game's,
+  e.g. `de`). Same key in several files: files are read **alphabetically, the first one wins**. A player's file
+  beats an add-on mod's entry.
+- **All our text gets keys**, including tab, category and section names (automatic from their English name, e.g.
+  `core.category.general`).
+- **Placeholders** `{0}` (as the game's): wherever a sentence holds something that changes ("Mods ({0})",
+  "Reset {0}"), so translators can move it. A broken translation falls back to English.
+- **Missing keys** are logged once each, in debug.
+- **Override the game's own text too** (Mistress, 2026-11-30): dialogue, mail, ... e.g. entries
+  `vanilla.<bundle>.<key>` passed into the game's bundles (SRML's `TranslationPatcher`, "SRML patterns"). Details
+  researched in its slice.
+- **Slices:** 1. library + `en.json` + the pause menu's quit labels, live switch; 2. automatic keys for settings;
+  3. the remaining texts; 4. drop-in files + add-on API; 5. overriding the game's text.
+
 ## SRML patterns (from decompiling VacBack/BackpackMod)
 - **Entry point:** `ModEntryPoint` with `PreLoad()`, `Load()`, `PostLoad()` and `Update()`.
   - `PreLoad`: registration. This is the only place you can add new enum values, and `GameContext.Instance` isn't set yet.

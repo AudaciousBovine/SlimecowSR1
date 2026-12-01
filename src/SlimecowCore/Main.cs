@@ -17,6 +17,9 @@ namespace Slimecow.Core
         /// <summary>Core's own logger (Core helpers log through it).</summary>
         internal static ModLog Log;
 
+        /// <summary>[CHANGED] 2026-11-30: Core's built-in English texts (Lang/en.json; LogicalName in the csproj).</summary>
+        private const string EnglishFile = "SlimecowCore.Lang.en.json";
+
         public override void PreLoad()
         {
             Log = new ModLog(ConsoleInstance, false); // debug flag comes from settings, loaded next
@@ -30,6 +33,7 @@ namespace Slimecow.Core
             SettingsRegistry.UseSlimecowDefaults = CoreSettings.UseSlimecowDefaults.Value;
             CoreSettings.UseSlimecowDefaults.Changed += on => SettingsRegistry.UseSlimecowDefaults = on;
             Log.Debug($"Loaded {CoreSettings.Group.All.Count} settings from {CoreSettings.Group.FilePath}.");
+            LanguageLibrary.Register(typeof(Main).Assembly, EnglishFile); // [CHANGED] 2026-11-30: our own English texts
             MenuKeyLibrary.Register(); // [CHANGED] 2026-11-29: Menu Back / Proceed / Delete (SRML bindings: PreLoad only)
             ColorPresetLibrary.Load(); // [CHANGED] 2026-11-29: the player's colour presets
             MainSettings.Init();       // [CHANGED] 2026-11-29: the game's options page (Settings window)
@@ -43,6 +47,7 @@ namespace Slimecow.Core
             // [CHANGED] First visible piece: the title screen (transition, logo, add-ons, buttons, entrance). Load is the
             // earliest point with GameContext (it holds the loading picture's template). TitleSequence also replays it
             // on every return to the main menu (Mistress, 2026-11-26).
+            LanguageLibrary.FollowGameLanguage(); // [CHANGED] 2026-11-30: our texts follow the game's language (live)
             TitleSequence.Start();
             GameplaySettings.ReadRanges();     // [CHANGED] 2026-11-29: slider ranges from the game's Options window
             UILoadingScreen.HookGameScreens(); // [CHANGED] 2026-11-27: the game's own loading screens (Continue, Load) show ours

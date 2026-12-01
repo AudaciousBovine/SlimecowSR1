@@ -29,12 +29,12 @@ namespace Slimecow.Core.UI
 
         // ---- Quit buttons ([CHANGED] 2026-11-30, Mistress) -------------------------------------------------------------
         // The game's Save & Quit becomes "Quit To Menu" (its own click kept); a copy below it, "Quit To Desktop", saves
-        // the same way and closes the game. No confirmation (the game's has none; both save first). Labels English
-        // until Localization.
+        // the same way and closes the game. No confirmation (the game's has none; both save first).
+        // [CHANGED] 2026-11-30: labels are LanguageLibrary keys (Lang/en.json), following the language live.
         // [SOURCE] The old MenuButtons (Legacy): clone + fixed label; PauseMenu.Awake sets the quit label's key.
         // [PERFORMANCE] Once per game scene: one copy, two label changes.
-        private const string QuitMenuLabel = "Quit To Menu";
-        private const string QuitDesktopLabel = "Quit To Desktop";
+        private const string QuitMenuKey = "core.pause.quit_to_menu";
+        private const string QuitDesktopKey = "core.pause.quit_to_desktop";
         private const string QuitDesktopName = "Slimecow Quit To Desktop";
 
         private static void AddQuitButtons()
@@ -50,18 +50,19 @@ namespace Slimecow.Core.UI
             var desktop = copy.GetComponent<Button>();
             desktop.onClick = new Button.ButtonClickedEvent(); // drops the game's Save & Quit listener
             desktop.onClick.AddListener(GameSession.QuitToDesktop);
-            SetFixedLabel(copy, QuitDesktopLabel);
-            SetFixedLabel(quit.gameObject, QuitMenuLabel);
+            SetLabel(copy, QuitDesktopKey);
+            SetLabel(quit.gameObject, QuitMenuKey);
         }
 
         // Our own text on a game button: its XlateText (which would rewrite the text on a language change) is removed
         // first. Only removes the game's component from the game's button (we never add Xlate components, CLAUDE.md).
-        private static void SetFixedLabel(GameObject button, string label)
+        // [CHANGED] 2026-11-30: the label is a LanguageLibrary key, kept in the current language (UILanguageText).
+        private static void SetLabel(GameObject button, string key)
         {
             foreach (var xlate in button.GetComponentsInChildren<XlateText>(true)) Object.DestroyImmediate(xlate);
             var text = button.GetComponentInChildren<TMPro.TMP_Text>(true);
-            if (text != null) text.text = label;
-            else Main.Log.Warn($"UIPauseMenu: '{button.name}' has no text; label '{label}' not set.");
+            if (text != null) UILanguageText.Set(text, key);
+            else Main.Log.Warn($"UIPauseMenu: '{button.name}' has no text; label '{key}' not set.");
         }
 
         // [CHANGED] 2026-11-30 (Mistress): bubble buttons with bounce, popping in one after another every time the game

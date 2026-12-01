@@ -39,7 +39,9 @@ summary with the profit margin, hidden in v1); modifiers (overrides of difficult
 the chosen difficulty); Edit Save = the Summary window (only easier); profile creation = the trip from Earth (names,
 Earth contact Casey renameable, used in Story too; 7Zee's orbital station); first install (Play → new profile or
 Beatrix); the emergency contact (per save, default 7Zee Emergency Contact Services, knockout perks + itemised
-bill later); rule: build page slots now, fill them later; unbuilt tiers / modes hidden. All under "New Game and
+bill later); rule: build page slots now, fill them later; unbuilt tiers / modes hidden. Career options (later):
+Hardcore profile tick box, Iron Rancher (+ Survival and Messy, needs those modules). v1 principle: the working
+foundation first. All under "New Game and
 Load Game" → "Layout".
 
 **Open (pick up here):**
@@ -68,7 +70,8 @@ where vanilla progression feels flat, whether "more interesting" means pacing, g
 feel most "Slime Rancher". Module ideas from 2026-11-27 (World scale, World generation): `docs/modules.md`.
 
 ## Core v1 scope
-Scope set by Mistress, 2026-11-25. Comes **after the Core restructure** (`STATUS.md` → "start here"). Designs in the sections named (all in this file unless noted):
+Scope set by Mistress, 2026-11-25. **Principle (Mistress, 2026-12-01): v1 is about building the working
+foundation**; extras (Career options, debt, perks) come after. Comes **after the Core restructure** (`STATUS.md` → "start here"). Designs in the sections named (all in this file unless noted):
 - **Upgrades:** bought upgrades listed on the Rancher tab (vanilla + other mods) and a freshened purchase menu
   ("Upgrades: Core's part vs the gear module").
 - **Slimepedia keys + tabs:** Tab opens the last page, per-tab shortcuts, rebindable; player tab layout;
@@ -101,6 +104,17 @@ Scope set by Mistress, 2026-11-25. Comes **after the Core restructure** (`STATUS
   - **Saves per profile:** **Continue** loads the current profile's latest save; **Load Game** lists only the
     current profile's saves. **Load Game and New Game also have a profile selector**, so you can switch without
     going back through the menus.
+  - **Hardcore profile (Career tick box, Mistress, 2026-12-01; later, not v1):** a **death disables the whole
+    Career** (Hardcore at the Career level). Ticked **only at profile creation**, fixed for good; **every save in
+    that Career is Hardcore**, and **Casual is greyed out**.
+    - **A fallen Career** stays in the profile list as a record, marked e.g. **"Hardcore - Fallen"**.
+    - **Unlocking:** **untick Hardcore profile**; it becomes a **regular Career**. Its saves **stay Hardcore**:
+      untick Hardcore **on each save** in Edit Save. While the profile is Hardcore, a save's Hardcore can't be
+      unticked.
+  - **Iron Rancher (Career option, Mistress, 2026-12-01; later):** the Hardcore profile's rules **plus Survival and
+    Messy (coatings) always on** and **Adventure or harder**. **Only exists when those modules are installed.**
+    The name comes from vanilla's shelved Iron Rancher Mode ("Lore" → unused content); **"Steel Rancher"** was
+    considered. As modules are added, more Career options like this can follow.
   - **Profile icons** unlock **like save slot icons**, probably **the same set**. A **small starter set** is
     always unlocked; other unlocks are **per profile**.
   - **Moving saves:** a save can only be moved **into the Beatrix profile** (never between your own profiles).

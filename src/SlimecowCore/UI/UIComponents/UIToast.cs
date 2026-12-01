@@ -29,7 +29,10 @@ namespace Slimecow.Core.UI
         public Color TitleColor;
         /// <summary>Description text colour.</summary>
         public Color TextColor;
-        /// <summary>The icon's tint.</summary>
+        /// <summary>
+        /// The icon's tint, multiplied into every pixel. White = the art as drawn (the built-in styles: icons are drawn in
+        /// their own colours, Mistress); a colour only suits plain white icons.
+        /// </summary>
         public Color IconTint;
         /// <summary>How long it stays before fading (seconds, real time).</summary>
         public float Seconds;
@@ -56,29 +59,31 @@ namespace Slimecow.Core.UI
 
         private const float DefaultSeconds = 3f;
 
-        /// <summary>Neutral information: Pink's panel shade, white outline, black text, a Pink icon.</summary>
-        public static UIToastStyle Info => Make(ColorPresetLibrary.PinkSlime);
+        // [CHANGED] 2026-12-01 (Mistress): icons untinted (white) in every built-in style; the icon itself says the context
+        // (e.g. her green checkmark with its white outline).
+        /// <summary>Neutral information: Pink's panel shade, white outline, black text.</summary>
+        public static UIToastStyle Info => Make();
 
-        /// <summary>Something worked (e.g. saved, exported): like <see cref="Info"/> with a green icon.</summary>
-        public static UIToastStyle Success => Make(ColorPresetLibrary.TabGreen);
+        /// <summary>Something worked (e.g. saved, exported). Same look as <see cref="Info"/>; pair it with a fitting icon.</summary>
+        public static UIToastStyle Success => Make();
 
-        /// <summary>Something went wrong: like <see cref="Info"/> with a Boom red icon, and it stays longer.</summary>
+        /// <summary>Something went wrong: like <see cref="Info"/>, staying twice as long.</summary>
         public static UIToastStyle Warning
         {
             get
             {
-                var style = Make(ColorPresetLibrary.BoomSlime);
+                var style = Make();
                 style.Seconds = DefaultSeconds * 2f;
                 return style;
             }
         }
 
         // Built on use (the preset library is ready by then), so a caller may change its copy freely.
-        private static UIToastStyle Make(string iconPreset)
+        private static UIToastStyle Make()
         {
             var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
-            return new UIToastStyle(UIColorShades.Panel(pink), ColorPresetLibrary.Get(ColorPresetLibrary.White),
-                                    UILabel.TextOnLight, UILabel.TextOnLight, ColorPresetLibrary.Get(iconPreset), DefaultSeconds);
+            var white = ColorPresetLibrary.Get(ColorPresetLibrary.White);
+            return new UIToastStyle(UIColorShades.Panel(pink), white, UILabel.TextOnLight, UILabel.TextOnLight, white, DefaultSeconds);
         }
     }
 

@@ -258,12 +258,17 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   `StoreDataStream`; the .cfg stays shared). Switch: old saved the game's way, new loaded + pushed like at startup; a
   new profile starts empty with the DLC list and gets its file at once; unreadable = `.bak` + empty; deleted profile's
   file goes too (achievements lost, Mistress). Cards / button show every profile's count. Continue per profile follows.
-  **Next: slice 6, Ranch achievements** (Mistress, 2026-12-02): achievements per save too, counted from the ranch's
-  own progress (per-save copies of the career stat counters), stored in the save (SRML world data), a "Ranch
-  achievement" popup when the career already has it; per career, how many times each was earned (+1 per ranch that
-  earns it). Shown later in two Achievements pages (Career menu, expanded later; Slimepedia with Career / Ranch tabs).
-  Future: each ranch achievement earns "7Zee Tax Free" profits before cashing out. Starts with a research pass (how the
-  trackers read stats). Also open: slice 4 (first install, Play); Career button texture (Mistress).
+  **Slice 6 (2026-12-02, tested): Ranch achievements.** `SaveData/Achievements/`: `RanchAchievements` (the save's
+  earned list + its own copy of the career's counters, JSON in SRML world data; new games / older saves start empty;
+  SRML hands a new game the last save's data, so it's reset on IsNewGame), `RanchAchievementTracker` (patches: each
+  career counter change runs the game's method again with the ranch's dictionaries swapped in; after the game's
+  LateUpdate check, queued achievements the ranch lacks are checked with the game's own trackers; game-mode list =
+  exclusions; when the career already had it, the game's popup with a "Ranch Achievement" header),
+  `AchievementCounts` (times earned per career, +1 per ranch; `achievement_counts.json` in
+  `CareerSaveFolder.DataFolderOf`, Beatrix's in `Careers/beatrix`). An achievement is checked when its counters change.
+  Shown later on two Achievements pages (Career menu, expanded later; Slimepedia with Career / Ranch tabs). Future:
+  each ranch achievement earns "7Zee Tax Free" profits before cashing out; the popups get restyled.
+  **Next:** ask Mistress: slice 4 (first install, Play), Career button texture, the Achievements pages.
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at
   game start Play (the menu bubble at double scale, 25% down from the logo) + Quit bottom left; Play pops away
   (`UIBounce.PlayOutro`), the column pops in. Top group (Continue, Load, New Game; Career button next) 24 below the logo

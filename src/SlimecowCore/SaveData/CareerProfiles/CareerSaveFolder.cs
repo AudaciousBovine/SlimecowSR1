@@ -44,6 +44,13 @@ namespace Slimecow.Core.SaveData
             return Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, CoreSettings.ModId, FolderName, profile.Id));
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (slice 6): where Slimecow keeps a profile's own files (e.g. achievement counts): its save
+        /// folder, or for Beatrix "Careers/beatrix" in Core's config (never the game's save folder). Never null.
+        /// </summary>
+        internal static string DataFolderOf(CareerProfile profile) =>
+            FolderOf(profile) ?? Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, CoreSettings.ModId, FolderName, CareerLibrary.BeatrixId));
+
         /// <summary>Installs the patches and follows the current profile (whole session). Call once from Main.PreLoad, after CareerLibrary.Load.</summary>
         internal static void Init()
         {
@@ -172,6 +179,7 @@ namespace Slimecow.Core.SaveData
                 games = targets.Count;
                 Main.Log.Debug($"CareerSaveFolder: moved {games} games ({moves.Count} files) of '{profile.Name}' to the game's folder.");
                 CareerGameProfile.DeleteFiles(from); // its achievements go with it (Mistress, slice 5)
+                AchievementCounts.DeleteFile(from);  // and its counts (slice 6)
                 RemoveIfEmpty(from);
                 return true;
             }

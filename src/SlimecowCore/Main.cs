@@ -40,6 +40,8 @@ namespace Slimecow.Core
             CareerLibrary.Load();      // [CHANGED] 2026-12-01: Career profiles (careers.json)
             CareerSaveFolder.Init();   // [CHANGED] 2026-12-01: the game's saves in the current profile's folder
             SaveInfoCollector.Init();  // [CHANGED] 2026-12-01: per-save info + Career owner (SRML save callback)
+            RanchAchievements.Init();       // [CHANGED] 2026-12-02: per-save achievements + counters (SRML world data)
+            RanchAchievementTracker.Init(); // [CHANGED] 2026-12-02: earns them by the game's own goals
             MainSettings.Init();       // [CHANGED] 2026-11-29: the game's options page (Settings window)
             GameplaySettings.Init();   // [CHANGED] 2026-11-29: the game's interface / camera page
             DisplayResolution.Init();  // [CHANGED] 2026-11-29: the resolution list, rebuilt per Settings open

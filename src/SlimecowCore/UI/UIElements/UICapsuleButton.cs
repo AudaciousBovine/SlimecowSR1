@@ -95,20 +95,36 @@ namespace Slimecow.Core.UI
 
         /// <summary>
         /// [CHANGED] 2026-12-02: shared with UIHoldButton (moved from its AddKeycap). A small keycap in the darker shade of
-        /// <paramref name="color"/> at the capsule's left, showing <paramref name="keyName"/>; <paramref name="label"/>
-        /// moves after it.
+        /// <paramref name="color"/> showing <paramref name="keyName"/>, centred together with <paramref name="label"/>
+        /// (see <see cref="CentreKeyAndLabel"/>). Returns the keycap.
         /// </summary>
-        internal static void AddKeycap(Image capsule, TextMeshProUGUI label, string keyName, Color color)
+        internal static RectTransform AddKeycap(Image capsule, TextMeshProUGUI label, string keyName, Color color)
         {
             var cap = UIKeycap.Add(capsule.transform, keyName, UIColorShades.Pressed(color), UILabel.TextOnDark, small: true);
             var rect = cap.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
-            // [CHANGED] 2026-12-02 (Mistress): centred on the face above the lip, like the text (was the whole capsule)
-            float lip = LipPixels / Corners(capsule.rectTransform.sizeDelta.y);
-            rect.anchoredPosition = new Vector2(KeycapInset, lip / 2f);
             label.alignment = TextAlignmentOptions.MidlineLeft;
-            label.rectTransform.offsetMin = new Vector2(KeycapInset + rect.sizeDelta.x + UIBubbleButton.IconTextGap,
-                                                        label.rectTransform.offsetMin.y);
+            CentreKeyAndLabel(capsule.rectTransform, rect, label);
+            return rect;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress: keycap and text together, centred on the button; were at the left end): places
+        /// <paramref name="cap"/> and <paramref name="label"/> as one group centred on <paramref name="capsule"/>'s face
+        /// (above the lip). Call again after the label's text changes. When the text is too long, the keycap stays
+        /// <see cref="KeycapInset"/> from the end and the text shrinks to fit.
+        /// </summary>
+        // [PERFORMANCE] One TMP measure per call (build / text change), never per frame.
+        internal static void CentreKeyAndLabel(RectTransform capsule, RectTransform cap, TextMeshProUGUI label)
+        {
+            Vector2 size = capsule.sizeDelta;
+            float lip = LipPixels / Corners(size.y);
+            float capWidth = cap.sizeDelta.x, gap = UIBubbleButton.IconTextGap;
+            float room = size.x - KeycapInset - capWidth - gap - SidePadding; // the most the text can have
+            float text = Mathf.Min(label.GetPreferredValues(label.text, room, size.y).x, room); // measured at its max size
+            float start = Mathf.Max(KeycapInset, (size.x - (capWidth + gap + text)) / 2f);
+            cap.anchoredPosition = new Vector2(start, lip / 2f); // centred on the face, like the text
+            label.rectTransform.offsetMin = new Vector2(start + capWidth + gap, label.rectTransform.offsetMin.y);
         }
 
         // Clicks the button when its key is pressed (see AddKey). The key is re-armed on every show, ignoring one already

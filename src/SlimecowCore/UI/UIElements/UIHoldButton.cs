@@ -40,6 +40,7 @@ namespace Slimecow.Core.UI
         private Action _onConfirm;
         private Ticker _ticker;
         private TextMeshProUGUI _label;
+        private RectTransform _keycap;   // null: no key
         private MenuKey _key;            // null: mouse only
         private bool _pointerHeld;
         private bool _waitForRelease;    // after confirming, until mouse and key are let go
@@ -49,7 +50,13 @@ namespace Slimecow.Core.UI
         public string Text
         {
             get => _label != null ? _label.text : "";
-            set { if (_label != null) _label.text = value ?? ""; }
+            set
+            {
+                if (_label == null) return;
+                _label.text = value ?? "";
+                // [CHANGED] 2026-12-02: keycap and text stay centred together
+                if (_keycap != null) UICapsuleButton.CentreKeyAndLabel((RectTransform)transform, _keycap, _label);
+            }
         }
 
         /// <summary>Whether it can be used (dimmed and ignoring the mouse when not).</summary>
@@ -107,7 +114,7 @@ namespace Slimecow.Core.UI
         private void AddKeycap(Image button, TextMeshProUGUI label, PlayerAction key)
         {
             _key = new MenuKey(key, ignoreHeld: true);
-            UICapsuleButton.AddKeycap(button, label, MenuKeyLibrary.KeyName(key), ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime));
+            _keycap = UICapsuleButton.AddKeycap(button, label, MenuKeyLibrary.KeyName(key), ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime));
         }
 
         // With a key the hold is checked every frame while shown (the key can start it); without, only while pressed.

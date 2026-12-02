@@ -26,8 +26,10 @@ namespace Slimecow.Core.UI
         private const float LogoWidth = 400f;      // the game's
         private const float ColumnGap = 8f;
         private const float InfoLineHeight = 36f;  // copyright / version lines (the game's)
-        private const float ButtonWidth = 340f;
-        private const float ButtonGap = 16f;
+        // [CHANGED] 2026-12-02 (Mistress: they overlapped the Back button): 260 (was 340), like the Mods footer buttons;
+        // gap 8 like the Mods footer (was 16).
+        private const float ButtonWidth = 260f;
+        private const float ButtonGap = 8f;
 
         // Text (English for now; Features/Localization later).
         // [CHANGED] 2026-12-01: texts in CoreUITexts (core.ui.about.…); the game's own text still wins where it has one.
@@ -130,22 +132,22 @@ namespace Slimecow.Core.UI
             text.fontSizeMin = UICapsuleButton.MinTextSize;
         }
 
-        // [Unity privacy info] [Forum] [Support], centred.
+        // [Unity privacy info] [Forum] [Support], right-aligned ([CHANGED] 2026-12-02, Mistress: Back sits on the left).
         private static void BuildFooter(RectTransform footer)
         {
             var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
             float step = ButtonWidth + ButtonGap;
-            var privacy = Button(footer, VanillaText.Get(PrivacyKey, CoreUITexts.AboutPrivacy.Value), pink, -step, null);
+            var privacy = Button(footer, VanillaText.Get(PrivacyKey, CoreUITexts.AboutPrivacy.Value), pink, -2f * step, null);
             AddPrivacyHandler(privacy);
-            Button(footer, CoreUITexts.AboutForum.Value, pink, 0f, () => OpenLink(VanillaMainMenu.ForumUrl()));
-            Button(footer, CoreUITexts.AboutSupport.Value, pink, step, () => OpenLink(VanillaMainMenu.SupportUrl()));
+            Button(footer, CoreUITexts.AboutForum.Value, pink, -step, () => OpenLink(VanillaMainMenu.ForumUrl()));
+            Button(footer, CoreUITexts.AboutSupport.Value, pink, 0f, () => OpenLink(VanillaMainMenu.SupportUrl()));
         }
 
         private static UnityEngine.UI.Button Button(RectTransform footer, string text, Color color, float x, Action onClick)
         {
             var button = UICapsuleButton.Add(footer, text, color, new Vector2(ButtonWidth, 0f), onClick);
             var rect = (RectTransform)button.transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f); // x from the footer's right edge
             rect.anchoredPosition = new Vector2(x, 0f);
             return button;
         }

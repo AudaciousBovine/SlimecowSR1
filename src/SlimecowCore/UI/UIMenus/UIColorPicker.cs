@@ -26,7 +26,8 @@ namespace Slimecow.Core.UI
     {
         /// <summary>The picker's layer id (one at a time).</summary>
         public const string LayerId = "Color Picker";
-        private static readonly Vector2 WindowSize = new Vector2(640f, 540f); // the old size; Mistress tunes it
+        // The old size; Mistress tunes it. [CHANGED] 2026-12-02: +80 for the footer (Back), the content keeps its size.
+        private static readonly Vector2 WindowSize = new Vector2(640f, 540f + UIWindow.FooterHeight + UIWindow.Padding);
         private const float Gap = 8f;
         private const float SwatchSize = 52f;
         private const float ChannelLabelWidth = 30f;
@@ -79,7 +80,7 @@ namespace Slimecow.Core.UI
 
         private bool Build(UIMenuLayer layer, string title)
         {
-            var window = UIWindow.Add(layer.Content, title, WindowSize, layer.Close, footer: false);
+            var window = UIWindow.Add(layer.Content, title, WindowSize, layer.Close, footer: true); // [CHANGED] 2026-12-02: for Back
             _windowColor = window.Color;
             var panel = UISpriteImage.Add(window.Content, "Panel", UISpriteLibrary.Panel, UIColorShades.Panel(_windowColor));
             UIStretch.Fill(panel.rectTransform);

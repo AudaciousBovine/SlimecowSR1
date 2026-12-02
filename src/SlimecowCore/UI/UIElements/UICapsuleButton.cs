@@ -1,7 +1,9 @@
 using System;
+using InControl;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
 
 namespace Slimecow.Core.UI
 {
@@ -26,6 +28,7 @@ namespace Slimecow.Core.UI
         private const float LipPixels = 31f;
         private const float SidePadding = 8f;   // text's distance from the round ends ([CHANGED] Mistress, 2026-11-26; was 20)
         private const float CornerPixels = 115f; // the capsule sprite's side border (UISpriteLibrary.CapsuleBorder)
+        private const float KeycapInset = 18f;   // a key's keycap from the left end ([CHANGED] 2026-12-02: was UIHoldButton's)
 
         /// <summary>
         /// Adds a capsule button labelled <paramref name="text"/> under <paramref name="parent"/>, in
@@ -70,6 +73,74 @@ namespace Slimecow.Core.UI
             float lip = LipPixels / Corners(height); // the lip on screen, scaled like the corners (~7.5 at 56)
             UIStretch.Fill(label.rectTransform, SidePadding, lip + TextPadding, SidePadding, TextPadding);
             return label;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress: Back shows Q, Delete shows X): shows <paramref name="key"/> on a small keycap at
+        /// the left of <paramref name="button"/> (a capsule in <paramref name="color"/>); the text moves after it,
+        /// left-aligned. <paramref name="listen"/>: pressing the key clicks the button while it's usable, its layer is the
+        /// top one and nobody types or rebinds (false when something else already reads the key, e.g. the layer stack's
+        /// Menu Back). The key name is read once, here.
+        /// </summary>
+        // [PERFORMANCE] listen: one key read per frame while the button is shown; otherwise nothing per frame.
+        public static void AddKey(Button button, Color color, PlayerAction key, bool listen)
+        {
+            if (button == null || key == null) return;
+            var image = button.targetGraphic as Image;
+            var label = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (image == null || label == null) return;
+            AddKeycap(image, label, MenuKeyLibrary.KeyName(key), color);
+            if (listen) button.gameObject.AddComponent<KeyTrigger>().Init(button, key);
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: shared with UIHoldButton (moved from its AddKeycap). A small keycap in the darker shade of
+        /// <paramref name="color"/> at the capsule's left, showing <paramref name="keyName"/>; <paramref name="label"/>
+        /// moves after it.
+        /// </summary>
+        internal static void AddKeycap(Image capsule, TextMeshProUGUI label, string keyName, Color color)
+        {
+            var cap = UIKeycap.Add(capsule.transform, keyName, UIColorShades.Pressed(color), UILabel.TextOnDark, small: true);
+            var rect = cap.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+            // [CHANGED] 2026-12-02 (Mistress): centred on the face above the lip, like the text (was the whole capsule)
+            float lip = LipPixels / Corners(capsule.rectTransform.sizeDelta.y);
+            rect.anchoredPosition = new Vector2(KeycapInset, lip / 2f);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            label.rectTransform.offsetMin = new Vector2(KeycapInset + rect.sizeDelta.x + UIBubbleButton.IconTextGap,
+                                                        label.rectTransform.offsetMin.y);
+        }
+
+        // Clicks the button when its key is pressed (see AddKey). The key is re-armed on every show, ignoring one already
+        // held (the key that opened the window mustn't click it).
+        private sealed class KeyTrigger : MonoBehaviour
+        {
+            private Button _button;
+            private PlayerAction _action;
+            private MenuKey _key;
+            private UIMenuLayer _layer;
+
+            internal void Init(Button button, PlayerAction action)
+            {
+                _button = button;
+                _action = action;
+                _key = new MenuKey(action, ignoreHeld: true);
+            }
+
+            private void OnEnable()
+            {
+                if (_action != null) _key = new MenuKey(_action, ignoreHeld: true);
+                _layer = GetComponentInParent<UIMenuLayer>(); // once per show, not per frame
+            }
+
+            private void Update()
+            {
+                if (_key == null || !_key.WasPressed()) return; // read every frame: it tracks the previous one
+                if (!_button.IsInteractable() || MenuKeyLibrary.TypingInTextField() || UIKeySlot.IsListening) return;
+                if (_layer != null && UILayerStack.Top != _layer) return;
+                try { _button.onClick.Invoke(); }
+                catch (Exception e) { Main.Log.Error("UICapsuleButton: the key's action failed: " + e); }
+            }
         }
     }
 }

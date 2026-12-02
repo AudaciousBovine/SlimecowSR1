@@ -157,8 +157,9 @@ namespace Slimecow.Core.UI
 
         private static void BuildFooter(RectTransform footer)
         {
-            AddFolderButton(footer, CoreUITexts.ModsOpenModsFolder.Value, 0f, () => SrmlMods.ModsFolder);
-            AddFolderButton(footer, CoreUITexts.ModsOpenConfigFolder.Value, FolderButtonWidth + FooterGap, () => SrmlMods.ConfigFolder);
+            // [CHANGED] 2026-12-02 (Mistress): right-aligned (Back sits on the left)
+            AddFolderButton(footer, CoreUITexts.ModsOpenModsFolder.Value, -(FolderButtonWidth + FooterGap), () => SrmlMods.ModsFolder);
+            AddFolderButton(footer, CoreUITexts.ModsOpenConfigFolder.Value, 0f, () => SrmlMods.ConfigFolder);
         }
 
         private static void AddFolderButton(RectTransform footer, string text, float x, Func<string> folder)
@@ -166,7 +167,7 @@ namespace Slimecow.Core.UI
             var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
             var button = UICapsuleButton.Add(footer, text, pink, new Vector2(FolderButtonWidth, 0f), () => FolderOpener.Open(folder())); // [CHANGED] 2026-12-01: shared
             var rect = (RectTransform)button.transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
             rect.anchoredPosition = new Vector2(x, 0f);
         }
     }

@@ -172,7 +172,8 @@ namespace Slimecow.Core.UI
             _legend = UILegend.Add(_footer, tab.Legend, _windowColor);
             if (_legend == null) return;
             _legend.anchorMin = _legend.anchorMax = _legend.pivot = new Vector2(0f, 0.5f);
-            _legend.anchoredPosition = new Vector2(LegendInset, 0f); // [CHANGED] 2026-12-01 (Mistress): 8 from the edge
+            // [CHANGED] 2026-12-01 (Mistress): 8 from the edge; [CHANGED] 2026-12-02: after the Back button
+            _legend.anchoredPosition = new Vector2(UIWindow.FooterLeftStart + LegendInset, 0f);
         }
 
         // ---- Our own windows for the game's ([CHANGED] 2026-11-29) ----------------------------------------------------

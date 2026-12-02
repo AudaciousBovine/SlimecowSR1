@@ -269,6 +269,13 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   Shown later on two Achievements pages (Career menu, expanded later; Slimepedia with Career / Ranch tabs). Future:
   each ranch achievement earns "7Zee Tax Free" profits before cashing out; the popups get restyled.
   **Next:** ask Mistress: slice 4 (first install, Play), Career button texture, the Achievements pages.
+- **Window Back button (2026-12-02, tested):** every `UIWindow` with a footer and a close action has a Boom "Back"
+  (200, no cracks) bottom left with the Menu Back keycap (Q; the layer stack reads the key, the button doesn't);
+  `back: false` opts out (Confirm dialog: Cancel does it). Keycaps on buttons are shared
+  (`UICapsuleButton.AddKeycap` / `AddKey`, centred on the face above the lip; `listen` = the key clicks it while its
+  layer is on top): Career menu Delete takes X. Mods folder buttons right-aligned, Create New centred, Settings legend
+  after Back, colour picker got a footer (+80 tall), Career Delete hold buttons 260 centred beside Back. Fix:
+  `UIBounce.AddIntroOnly` keeps an existing bounce (Manage DLC / About had lost their hover).
 - **Intro skip back (2026-12-02, tested):** `Features/IntroSkip/IntroSkip.cs` (hold any key 0.5 s, or the "Skip New
   Game Intro" setting in Core → General + Game Settings → Gameplay). Details: `status/QoL.md`.
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at

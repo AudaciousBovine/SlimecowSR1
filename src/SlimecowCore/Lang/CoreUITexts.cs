@@ -23,6 +23,8 @@ namespace Slimecow.Core.Lang
         // ---- Shared ---------------------------------------------------------------------------------------------------
         /// <summary>The colour dropdowns' last option (a colour matching no preset).</summary>
         internal static readonly LanguageEntry CommonCustom = T("common.custom", "Custom");
+        /// <summary>[CHANGED] 2026-12-02: every window's footer Back button (Mistress).</summary>
+        internal static readonly LanguageEntry CommonBack = T("common.back", "Back");
 
         // ---- Title screen ---------------------------------------------------------------------------------------------
         /// <summary>{0} = the game's version, {1} = SRML's (two spaces between, Mistress).</summary>

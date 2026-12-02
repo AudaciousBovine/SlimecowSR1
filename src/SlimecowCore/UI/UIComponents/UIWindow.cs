@@ -2,6 +2,8 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
+using Slimecow.Core.Lang;
 using Slimecow.Core.SettingsData;
 
 namespace Slimecow.Core.UI
@@ -9,6 +11,7 @@ namespace Slimecow.Core.UI
     // A system window (Mistress's slime roles, docs/plan.md): Pink Slime body (the game's window sprite) with a 6 px
     // white outline, a white title (40), the Esc keycap in Boom to close it, a content area and an optional footer row
     // (Mistress: buttons go in the footer so they don't take space from the content). Dragged by its title strip.
+    // [CHANGED] 2026-12-02 (Mistress): a Back button (Boom, Menu Back keycap) at the footer's left in every window.
     // [CHANGED] Restructure (2026-11-26): was Kit.Window; the outline is the UIOutline add-on, the close key UIKeycap,
     // colours from ColorPresetLibrary + UIColorShades.
     // [SOURCE] Old kit window (sizes tuned with Mistress 2026-11-21 to 24).
@@ -32,6 +35,13 @@ namespace Slimecow.Core.UI
         private const float CloseKeyInset = 16f; // Esc key inside the top-right corner (Mistress)
         private const float TitleTopInset = 8f; // [CHANGED] Mistress, 2026-11-26 (was 12)
         internal const string CloseKeyLabel = "Esc"; // [CHANGED] 2026-12-01: internal, the Controls legend shows the same key
+        /// <summary>[CHANGED] 2026-12-02 (Mistress): width of the footer's Back button.</summary>
+        public const float BackWidth = 200f;
+        /// <summary>
+        /// [CHANGED] 2026-12-02: where left-aligned footer content starts when the window has a Back button (its width
+        /// plus <see cref="Padding"/>), from the footer's left edge.
+        /// </summary>
+        public const float FooterLeftStart = BackWidth + Padding;
 
         /// <summary>The window's root (moved when dragged; size = the window).</summary>
         public RectTransform Root { get; private set; }
@@ -43,15 +53,19 @@ namespace Slimecow.Core.UI
         public RectTransform Content { get; private set; }
         /// <summary>The footer row (bottom, padded), or null when built without one.</summary>
         public RectTransform Footer { get; private set; }
+        /// <summary>[CHANGED] 2026-12-02: the footer's Back button, or null when there is none.</summary>
+        public Button Back { get; private set; }
         /// <summary>The window colour (panels / rows derive from it with UIColorShades).</summary>
         public Color Color { get; private set; }
 
         /// <summary>
         /// Builds a window of <paramref name="size"/> centred in <paramref name="parent"/> (e.g. a layer's Content),
         /// titled <paramref name="title"/>. The Esc key calls <paramref name="onClose"/> (may be null: no key).
-        /// <paramref name="footer"/>: add a footer row. Never null.
+        /// <paramref name="footer"/>: add a footer row. <paramref name="back"/>: with a footer and a close action, a Boom
+        /// Back button at the footer's left shows the Menu Back key and closes too (false: none, e.g. a dialog with its own
+        /// Cancel); left-aligned footer content then starts at <see cref="FooterLeftStart"/>. Never null.
         /// </summary>
-        public static UIWindow Add(Transform parent, string title, Vector2 size, Action onClose, bool footer)
+        public static UIWindow Add(Transform parent, string title, Vector2 size, Action onClose, bool footer, bool back = true)
         {
             var window = new UIWindow { Color = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime) };
             var root = new GameObject("Window " + title, typeof(RectTransform));
@@ -70,6 +84,7 @@ namespace Slimecow.Core.UI
             window.Content = AddArea(window.Root, "Content", bottom, HeaderHeight + Padding);
             if (footer) window.Footer = AddFooter(window.Root);
             if (onClose != null) AddCloseKey(window.Root, onClose);
+            if (footer && back && onClose != null) window.Back = AddBackButton(window.Footer, onClose);
 
             UIDraggable.AddTo(root).StripHeight = HeaderHeight;
             return window;
@@ -126,6 +141,22 @@ namespace Slimecow.Core.UI
             rect.offsetMin = new Vector2(Padding, Padding);
             rect.offsetMax = new Vector2(-Padding, Padding + FooterHeight);
             return rect;
+        }
+
+        // [CHANGED] 2026-12-02 (Mistress): Back, bottom left, Boom without cracks, the Menu Back key (Q) on its keycap.
+        // The key itself is read by UILayerStack (it closes the top layer), so the button doesn't listen: it would close
+        // a second window.
+        // [SOURCE] UICapsuleButton + its shared keycap (was UIHoldButton's).
+        // [PERFORMANCE] Built once per open; nothing per frame.
+        private static Button AddBackButton(RectTransform footer, Action onClose)
+        {
+            var boom = ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime);
+            var button = UICapsuleButton.Add(footer, CoreUITexts.CommonBack.Value, boom, new Vector2(BackWidth, 0f), onClose);
+            UICapsuleButton.AddKey(button, boom, MenuKeyLibrary.Back, listen: false);
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            return button;
         }
 
         private static void AddCloseKey(RectTransform root, Action onClose)

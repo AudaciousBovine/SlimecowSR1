@@ -23,8 +23,12 @@ namespace Slimecow.Core.UI
     {
         /// <summary>The window's layer id (one at a time).</summary>
         public const string LayerId = "CareerDelete";
-        private static readonly Vector2 WindowSize = new Vector2(760f, 380f);
-        private const float ButtonWidth = 300f, ButtonGap = 16f, MessagePadding = 16f;
+        private static readonly Vector2 WindowSize = new Vector2(760f, 380f); // FooterWidth below uses the 760
+        // [CHANGED] 2026-12-02: 260 (was 300) so two fit beside the Back button; long text shrinks to fit.
+        private const float ButtonWidth = 260f, ButtonGap = 16f, MessagePadding = 16f;
+        // [CHANGED] 2026-12-02 (Mistress): the hold buttons are centred in the footer space right of Back.
+        private const float FooterWidth = 760f - 2f * UIWindow.Padding; // WindowSize.x minus the footer's padding
+        private const float ButtonsCentre = (UIWindow.FooterLeftStart + FooterWidth) / 2f; // from the footer's left
 
         private readonly CareerProfile _profile;
         private readonly Action _deleted;
@@ -80,8 +84,9 @@ namespace Slimecow.Core.UI
         private static void Place(Transform button, float x)
         {
             var rect = (RectTransform)button;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = new Vector2(x, 0f);
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f); // shakes and pops around its centre
+            rect.anchoredPosition = new Vector2(ButtonsCentre + x, 0f);
         }
 
         // ---- The answers --------------------------------------------------------------------------------------------

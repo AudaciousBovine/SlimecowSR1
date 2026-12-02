@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
 using Slimecow.Core.SaveData;
 using Slimecow.Core.SettingsData;
@@ -143,18 +144,20 @@ namespace Slimecow.Core.UI
             if (_delete != null) _delete.interactable = !CareerLibrary.Current.BuiltIn;
         }
 
-        // ---- Footer: Create New (left), Delete (right) ([CHANGED] 2026-12-02, Mistress: where Select was) --------------
+        // ---- Footer: Create New (centre), Delete (right) ([CHANGED] 2026-12-02, Mistress: where Select was) ------------
+        // [CHANGED] 2026-12-02 (Mistress): Create New centred (Back sits on the left); Delete shows and takes Menu Delete (X).
 
         private void AddFooter(RectTransform footer)
         {
             var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
             var create = UICapsuleButton.Add(footer, CoreUITexts.CareerCreateNew.Value, pink, new Vector2(FooterButtonWidth, 0f), OpenCreate);
             var createRect = (RectTransform)create.transform;
-            createRect.anchorMin = createRect.anchorMax = createRect.pivot = new Vector2(0f, 0.5f);
+            createRect.anchorMin = createRect.anchorMax = createRect.pivot = new Vector2(0.5f, 0.5f);
             createRect.anchoredPosition = Vector2.zero;
 
             var boom = ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime);
             _delete = UICapsuleButton.Add(footer, CoreUITexts.CareerDelete.Value, boom, new Vector2(FooterButtonWidth, 0f), OpenDelete);
+            UICapsuleButton.AddKey(_delete, boom, MenuKeyLibrary.Delete, listen: true);
             var rect = (RectTransform)_delete.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
             rect.anchoredPosition = Vector2.zero;

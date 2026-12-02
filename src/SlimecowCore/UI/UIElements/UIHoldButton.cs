@@ -33,7 +33,6 @@ namespace Slimecow.Core.UI
         private const float ShakeSpeed = 60f;
         private const float PopStrength = -15f;  // a UIBounce jiggle that grows first (Mistress: big, bombastic; was 5)
         private const float PopWobble = 0.1f;    // squash-and-stretch on the pop (the title logo uses 0.05)
-        private const float KeycapInset = 18f;   // the key's keycap from the left end (old)
 
         private Button _button;
         private UICracks _cracks;
@@ -103,19 +102,12 @@ namespace Slimecow.Core.UI
         }
 
         // [CHANGED] 2026-11-29 (slice 4a): the key is back. A small darker-Boom keycap at the left shows it, the text
-        // moves after it (left-aligned). Its name is read when built.
+        // moves after it (left-aligned). Its name is read when built. [CHANGED] 2026-12-02: the keycap is
+        // UICapsuleButton.AddKeycap (shared with the Back / Delete buttons).
         private void AddKeycap(Image button, TextMeshProUGUI label, PlayerAction key)
         {
             _key = new MenuKey(key, ignoreHeld: true);
-            var boom = ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime);
-            var cap = UIKeycap.Add(button.transform, MenuKeyLibrary.KeyName(key), UIColorShades.Pressed(boom),
-                                   UILabel.TextOnDark, small: true);
-            var rect = cap.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
-            rect.anchoredPosition = new Vector2(KeycapInset, 0f);
-            label.alignment = TextAlignmentOptions.MidlineLeft;
-            label.rectTransform.offsetMin = new Vector2(KeycapInset + rect.sizeDelta.x + UIBubbleButton.IconTextGap,
-                                                        label.rectTransform.offsetMin.y);
+            UICapsuleButton.AddKeycap(button, label, MenuKeyLibrary.KeyName(key), ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime));
         }
 
         // With a key the hold is checked every frame while shown (the key can start it); without, only while pressed.

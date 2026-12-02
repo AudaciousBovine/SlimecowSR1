@@ -66,7 +66,8 @@ namespace Slimecow.Core.UI
         private bool Build(UIMenuLayer layer, string title, string confirmText, string cancelText)
         {
             _layer = layer;
-            var window = UIWindow.Add(layer.Content, title, WindowSize, layer.Close, footer: true);
+            // [CHANGED] 2026-12-02 (Mistress): no Back button, Cancel already does it.
+            var window = UIWindow.Add(layer.Content, title, WindowSize, layer.Close, footer: true, back: false);
             var panel = UISpriteImage.Add(window.Content, "Panel", UISpriteLibrary.Panel, UIColorShades.Panel(window.Color));
             UIStretch.Fill(panel.rectTransform);
             _text = UILabel.Add(panel.transform, "", UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Center);

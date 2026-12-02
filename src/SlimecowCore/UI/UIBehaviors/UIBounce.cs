@@ -78,10 +78,16 @@ namespace Slimecow.Core.UI
         /// [CHANGED] 2026-11-26: a bounce for the entrance only (pops in with a UIStagger) that doesn't react to hover
         /// or press, for parts that aren't buttons (windows, info cards). Null-safe.
         /// </summary>
+        // [CHANGED] 2026-12-02 (Mistress: Manage DLC / About didn't react to hover): an element that already bounces (a
+        // button) keeps its hover / press; it pops in with a UIStagger all the same. The Settings rows call this for
+        // every row, and an action row is the button itself.
         public static UIBounce AddIntroOnly(GameObject go)
         {
-            var bounce = AddTo(go);
-            if (bounce != null) bounce.HoverScale = bounce.PressScale = 1f;
+            if (go == null) return null;
+            var existing = go.GetComponent<UIBounce>();
+            if (existing != null) return existing;
+            var bounce = go.AddComponent<UIBounce>();
+            bounce.HoverScale = bounce.PressScale = 1f;
             return bounce;
         }
 

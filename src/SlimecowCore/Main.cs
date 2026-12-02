@@ -1,4 +1,5 @@
 using SRML;
+using Slimecow.Core.Features;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
 using Slimecow.Core.SaveData;
@@ -27,6 +28,7 @@ namespace Slimecow.Core
             TitleBackground.DeclareSettings(); // [CHANGED] 2026-12-01: Title Screen: Background
             TitleAddOns.DeclareSettings();     // [CHANGED] 2026-12-01: Title Screen: Slimecow Signature
             TitleButtons.DeclareSettings();    // [CHANGED] 2026-11-29: Hide Slime Rancher 2 advert
+            IntroSkip.DeclareSettings();       // [CHANGED] 2026-12-02: Skip New Game Intro
             CoreSettings.Group.Load();
             Log.DebugEnabled = CoreSettings.DebugLogging.Value;
             CoreSettings.DebugLogging.Changed += on => Log.DebugEnabled = on; // lives for the session
@@ -42,6 +44,7 @@ namespace Slimecow.Core
             SaveInfoCollector.Init();  // [CHANGED] 2026-12-01: per-save info + Career owner (SRML save callback)
             RanchAchievements.Init();       // [CHANGED] 2026-12-02: per-save achievements + counters (SRML world data)
             RanchAchievementTracker.Init(); // [CHANGED] 2026-12-02: earns them by the game's own goals
+            IntroSkip.Init();               // [CHANGED] 2026-12-02: the new game intro can be skipped (hold any key)
             MainSettings.Init();       // [CHANGED] 2026-11-29: the game's options page (Settings window)
             GameplaySettings.Init();   // [CHANGED] 2026-11-29: the game's interface / camera page
             DisplayResolution.Init();  // [CHANGED] 2026-11-29: the resolution list, rebuilt per Settings open

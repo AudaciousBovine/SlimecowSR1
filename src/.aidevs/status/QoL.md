@@ -25,6 +25,10 @@ allocation-free `TMP_Text.SetText(format, float)`. The toggle key "Toggle FPS Co
   the text filling darker left to right (masked dark copy; `UiStyle.IntroHint` / `IntroHintFill`); release resets.
 - Setting "Skip New Game Intro" (Core tab → Gameplay, default off) skips it at once.
 - `Directory.Build.props` now references the game's `DOTween.dll`.
+- **Restored 2026-12-02 (tested):** `Features/IntroSkip/IntroSkip.cs`, a plain static class with its own Harmony
+  instance until the feature system returns. Colours are presets (White, new Dark Grey `6E6E6E`), the hint is
+  translatable (`core.ui.intro.skip_hint`). Setting (key `skipNewGameIntro`, default off) in Core → General and
+  Game Settings → Gameplay (a new subtab after Camera).
 
 ## Later (from plan)
 - UI scaling, extra vac slots via upgrades, VacBack remake.

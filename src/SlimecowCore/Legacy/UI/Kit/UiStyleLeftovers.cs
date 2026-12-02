@@ -62,8 +62,6 @@ namespace SlimecowCore.UI.Kit
         // -- Screen-only (hidden from the picker)
         public static readonly Color TrendUp = new Color32(0x2E, 0x9E, 0x4A, 0xFF);      // market: price rose
         public static readonly Color TrendDown = new Color32(0xD9, 0x43, 0x3F, 0xFF);    // market: price fell
-        public static readonly Color IntroHint = Color.white;                             // "Hold Any Key To Skip"
-        public static readonly Color IntroHintFill = new Color32(0x6E, 0x6E, 0x6E, 0xFF); // its hold fill (darker)
         public static readonly Color ChannelRed = new Color32(0xE5, 0x39, 0x35, 0xFF);   // colour picker channel sliders
         public static readonly Color ChannelGreen = new Color32(0x43, 0xA0, 0x47, 0xFF);
         public static readonly Color ChannelBlue = new Color32(0x1E, 0x88, 0xE5, 0xFF);

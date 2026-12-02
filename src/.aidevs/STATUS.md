@@ -269,6 +269,8 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   Shown later on two Achievements pages (Career menu, expanded later; Slimepedia with Career / Ranch tabs). Future:
   each ranch achievement earns "7Zee Tax Free" profits before cashing out; the popups get restyled.
   **Next:** ask Mistress: slice 4 (first install, Play), Career button texture, the Achievements pages.
+- **Intro skip back (2026-12-02, tested):** `Features/IntroSkip/IntroSkip.cs` (hold any key 0.5 s, or the "Skip New
+  Game Intro" setting in Core → General + Game Settings → Gameplay). Details: `status/QoL.md`.
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at
   game start Play (the menu bubble at double scale, 25% down from the logo) + Quit bottom left; Play pops away
   (`UIBounce.PlayOutro`), the column pops in. Top group (Continue, Load, New Game; Career button next) 24 below the logo

@@ -47,6 +47,8 @@ namespace Slimecow.Core.SettingsData
         public const string DropdownBlue = "Dropdown Blue"; // dropdowns
         /// <summary>[CHANGED] Plain white (Mistress, 2026-11-26): text on bubble buttons, menu text.</summary>
         public const string White = "White";
+        /// <summary>[CHANGED] 2026-12-02: a dark grey (6E6E6E): the intro skip hint's hold fill.</summary>
+        public const string DarkGrey = "Dark Grey";
 
         /// <summary>Returned by <see cref="Get"/> for an unknown name: loud on purpose, so it's noticed.</summary>
         public static readonly Color Missing = Color.magenta;
@@ -65,6 +67,7 @@ namespace Slimecow.Core.SettingsData
             BuiltIn(TabYellow, new Color32(0xFF, 0xF1, 0x38, 0xFF), GroupVanilla),
             BuiltIn(DropdownBlue, new Color32(0x61, 0x8B, 0xEA, 0xFF), GroupVanilla),
             BuiltIn(White, Color.white, GroupVanilla),
+            BuiltIn(DarkGrey, new Color32(0x6E, 0x6E, 0x6E, 0xFF), GroupVanilla),
         };
 
         /// <summary>All presets, built-ins first (hidden ones included).</summary>

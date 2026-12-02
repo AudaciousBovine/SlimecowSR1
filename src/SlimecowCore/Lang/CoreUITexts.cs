@@ -47,6 +47,8 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry CareerAchievementsLater = T("career.achievements_later", "Achievements: not tracked for this profile yet");
         /// <summary>{0} = number of saves.</summary>
         internal static readonly LanguageEntry CareerSavesTip = T("career.saves_tip", "Saves: {0}");
+        /// <summary>[CHANGED] 2026-12-02: the new game intro's skip hint.</summary>
+        internal static readonly LanguageEntry IntroSkipHint = T("intro.skip_hint", "Hold Any Key To Skip");
         /// <summary>[CHANGED] 2026-12-02 (slice 6): the achievement popup's header when a ranch earns one its career has.</summary>
         internal static readonly LanguageEntry RanchAchievementHeader = T("career.ranch_achievement", "Ranch Achievement");
         // [CHANGED] 2026-12-02 (slice 3c): deleting a profile.

@@ -1,1 +1,3 @@
 # Rethinking Saves and New Games — Draft
+
+Testing mods requires you to make new saves over and over and over and over, a tedious process, and especially so with the cramped New Game menu, the smallest of its kind. You choose a save slot name (it comes with a default, which I mostly used), a save icon, a game mode, and then hit Start Game. Something about it felt claustrophobic to me, though, and being visually stimulated by cute little pictures, I always wanted to pick a customized save slot icon. However, only three were visible at a time out of the 15 plus that were selectable. I thought this really had to change. Besides, it didn't have the slime theme yet.

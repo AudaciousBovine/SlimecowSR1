@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -8,7 +9,8 @@ namespace Slimecow.Core.UI
     // select, shrinks while pressed, with a damped spring (a slight overshoot, then it settles). Can also play an
     // intro (fade in while growing from IntroScale; UIStagger plays a group's intros one after another).
     // Scale goes on the object's own localScale (relative to its scale when first used); layouts ignore scale, so
-    // neighbours don't move. The fade uses a CanvasGroup's alpha only (never "interactable"). Hover / press need a
+    // neighbours don't move. The fade uses a CanvasGroup's alpha only (only the outro turns clicks off, and switching off
+    // turns them back on). Hover / press need a
     // raycast-target graphic under a canvas with a GraphicRaycaster.
     // [CHANGED] Restructure (2026-11-26): was KitBounce; namespace SlimecowCore. Sizes live here (were UiStyle.Bounce*).
     // The intro is back (Mistress, for the title buttons' stagger). [CHANGED] 2026-11-26: the visibility check and
@@ -133,6 +135,47 @@ namespace Slimecow.Core.UI
             HideForIntro();
             _introWait = Mathf.Max(0f, delay);
             Run();
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-01 (Mistress: the title's Play pops away): the intro backwards: fades out while shrinking to
+        /// <see cref="IntroScale"/> over <see cref="IntroFadeSeconds"/>, no longer clickable, then calls
+        /// <paramref name="done"/> (e.g. to switch it off). At once when motion is off or it isn't switched on.
+        /// Errors in <paramref name="done"/> are logged.
+        /// </summary>
+        public void PlayOutro(Action done)
+        {
+            if (!UIMotion.Enabled || !isActiveAndEnabled) { RunDone(done); return; }
+            if (_running != null) StopCoroutine(_running);
+            _running = StartCoroutine(Outro(done));
+        }
+
+        private IEnumerator Outro(Action done)
+        {
+            var fade = EnsureFade();
+            fade.interactable = false;
+            fade.blocksRaycasts = false;
+            _hover = _pressed = _selected = false;
+            _introWait = _introTime = _jiggleDelay = -1f;
+            float from = _scale, time = 0f;
+            while (time < IntroFadeSeconds)
+            {
+                time += UIMotion.FrameStep;
+                float t = Mathf.Clamp01(time / IntroFadeSeconds);
+                fade.alpha = 1f - t;
+                _scale = Mathf.Lerp(from, IntroScale, t);
+                _velocity = 0f;
+                Apply();
+                yield return null;
+            }
+            _running = null;
+            RunDone(done);
+        }
+
+        private static void RunDone(Action done)
+        {
+            try { done?.Invoke(); }
+            catch (Exception e) { Main.Log.Error("UIBounce: an outro's follow-up failed: " + e); }
         }
 
         private float Target()
@@ -324,7 +367,7 @@ namespace Slimecow.Core.UI
             _running = null;
             _hover = _pressed = _selected = false;
             _jiggleDelay = _introWait = _introTime = -1f;
-            if (_fade != null) _fade.alpha = 1f;
+            if (_fade != null) { _fade.alpha = 1f; _fade.interactable = _fade.blocksRaycasts = true; } // [CHANGED] after an outro
             _scale = 1f;
             _velocity = 0f;
             Apply();

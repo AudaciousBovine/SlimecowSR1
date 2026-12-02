@@ -58,6 +58,7 @@ namespace Slimecow.Core.UI
             window.Root = (RectTransform)root.transform;
             window.Root.SetParent(parent, false);
             window.Root.sizeDelta = size;
+            KeepRightOfLimit(window.Root, size.x);
 
             window.Body = UISpriteImage.Add(window.Root, "Body", UISpriteLibrary.Window, window.Color);
             UIStretch.Fill(window.Body.rectTransform);
@@ -72,6 +73,22 @@ namespace Slimecow.Core.UI
 
             UIDraggable.AddTo(root).StripHeight = HeaderHeight;
             return window;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-01 (Mistress: windows on the main menu open beside the button column, not over it): the
+        /// leftmost x a new window's left edge may have, relative to the screen's centre in canvas units, or
+        /// -infinity for none. Set by whoever reserves the left side (the main menu layout); null = none.
+        /// </summary>
+        public static Func<float> LeftLimit;
+
+        // A centred window that would reach past the limit is moved right until its left edge sits on it. Dragging can
+        // still move it anywhere.
+        private static void KeepRightOfLimit(RectTransform root, float width)
+        {
+            float limit = LeftLimit != null ? LeftLimit() : float.NegativeInfinity;
+            float left = root.anchoredPosition.x - width / 2f;
+            if (left < limit) root.anchoredPosition = new Vector2(limit + width / 2f, root.anchoredPosition.y);
         }
 
         private static TextMeshProUGUI AddTitle(RectTransform root, string title)

@@ -49,7 +49,7 @@ namespace Slimecow.Core.Foundation
             if (advert != null) advert.SetActive(!HideSr2Advert.Value);
         }
 
-        private static UIStagger _stagger;
+        private static bool _styled;
         private static float _pendingDelay = -1f; // >= 0: PlayEntrance came before the buttons were styled
 
         /// <summary>
@@ -58,7 +58,7 @@ namespace Slimecow.Core.Foundation
         /// </summary>
         internal static void Apply()
         {
-            _stagger = null;       // [CHANGED] a fresh menu (startup or back from a save): nothing pending from before
+            _styled = false;       // [CHANGED] a fresh menu (startup or back from a save): nothing pending from before
             _pendingDelay = -1f;
             var menu = VanillaMainMenu.Menu();
             if (menu == null)
@@ -77,13 +77,13 @@ namespace Slimecow.Core.Foundation
             {
                 var column = menu != null && menu.standardModePanel != null ? menu.standardModePanel.transform : null;
                 if (column == null) Main.Log.Warn("TitleButtons: the main menu's button column wasn't found; buttons left as is.");
-                else Style(column);
+                else Style(column, menu);
             }
             catch (System.Exception e) { Main.Log.Error("TitleButtons: styling failed: " + e); }
             TitleTransition.Hide(); // the menu is ready (and hidden): fade the background now
         }
 
-        private static void Style(Transform column)
+        private static void Style(Transform column, MainMenuUI menu)
         {
             HideMovedButtons();
             int styled = 0;
@@ -101,8 +101,10 @@ namespace Slimecow.Core.Foundation
             HookOptionsButton(); // [CHANGED] the Options button opens our Settings window (Mistress, 2026-11-27)
             UILanguageSelector.Build(); // [CHANGED] moves to its own canvas (hides the column's row); popped in last below
 
-            _stagger = UIStagger.AddTo(column.gameObject);
-            _stagger.Hide(); // each button waits in its intro start state
+            // [CHANGED] 2026-12-01 (Mistress's layout): Play at startup, the buttons in two groups on the left.
+            TitleMenuLayout.Build(menu, column);
+            TitleMenuLayout.HideForEntrance(); // each part waits in its intro start state
+            _styled = true;
             if (_pendingDelay >= 0f) PlayEntrance(_pendingDelay); // the entrance was asked for already
         }
 
@@ -130,7 +132,7 @@ namespace Slimecow.Core.Foundation
             if (button == null) { Main.Log.Warn("TitleButtons: the Mods button wasn't found; SRML's menu stays."); return; }
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
-            button.onClick.AddListener(() => UIModsMenu.Open(scaleFrom));
+            button.onClick.AddListener(() => Toggle(UIModsMenu.LayerId, () => UIModsMenu.Open(scaleFrom)));
         }
 
         // [CHANGED] 2026-11-27: the game's Options button opens our Settings window (label kept, Mistress). Replacing the
@@ -141,7 +143,15 @@ namespace Slimecow.Core.Foundation
             if (button == null) { Main.Log.Warn("TitleButtons: the Options button wasn't found; the game's Options stay."); return; }
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
-            button.onClick.AddListener(() => UISettingsMenu.Open(scaleFrom));
+            button.onClick.AddListener(() => Toggle(UISettingsMenu.LayerId, () => UISettingsMenu.Open(scaleFrom)));
+        }
+
+        // [CHANGED] 2026-12-01 (Mistress): a menu button closes its window when it's already open.
+        private static void Toggle(string layerId, System.Action open)
+        {
+            var layer = UILayerStack.Find(layerId);
+            if (layer != null) UILayerStack.Close(layer);
+            else open();
         }
 
         /// <summary>
@@ -150,15 +160,14 @@ namespace Slimecow.Core.Foundation
         /// </summary>
         internal static void PlayEntrance(float delay)
         {
-            if (_stagger == null) // not styled yet, or gone with the menu
+            if (!_styled) // not styled yet
             {
                 _pendingDelay = delay;
                 return;
             }
             _pendingDelay = -1f;
-            _stagger.StartDelay = delay;
-            float next = _stagger.Play();
-            _stagger = null;
+            _styled = false; // once per visit
+            float next = TitleMenuLayout.PlayEntrance(delay); // [CHANGED] 2026-12-01: Play + Quit, or the column
             UILanguageSelector.PlayEntrance(next); // [CHANGED] the last one, one step after the buttons (Mistress)
         }
     }

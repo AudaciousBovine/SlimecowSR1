@@ -86,7 +86,13 @@ namespace Slimecow.Core.UI
         /// Styles <paramref name="control"/> as a bubble. Returns false (nothing changed) if it has no image; true if
         /// styled or already styled.
         /// </summary>
-        public static bool Apply(Selectable control)
+        public static bool Apply(Selectable control) => Apply(control, Height, TextSize);
+
+        /// <summary>
+        /// [CHANGED] 2026-12-01: a bubble of another size (e.g. the title's Play, Mistress: 112 tall, text 48). The round
+        /// ends stay half-circles at any height. Same returns as <see cref="Apply(Selectable)"/>.
+        /// </summary>
+        public static bool Apply(Selectable control, float height, float textSize)
         {
             if (control == null || control.image == null) return false;
             if (control.transform.Find(ShadeName) != null) return true; // already styled
@@ -96,8 +102,7 @@ namespace Slimecow.Core.UI
             var dropdownStyler = control.GetComponent<MeshDropdownStyler>();
             if (dropdownStyler != null) dropdownStyler.enabled = false;
 
-            SetHeight(control); // [CHANGED] every bubble is Height tall (Mistress)
-            float height = Height;
+            SetHeight(control, height); // [CHANGED] every menu bubble is Height tall (Mistress)
             float corners = BubbleArtHeight / Mathf.Max(1f, height); // ends stay a half-circle at any height
             var white = ColorPresetLibrary.Get(ColorPresetLibrary.White);
             UISpriteImage.Set(control.image, UISpriteLibrary.Bubble, ColorPresetLibrary.Get(ColorPresetLibrary.BubblePink), corners);
@@ -122,7 +127,7 @@ namespace Slimecow.Core.UI
                 text.color = white;
                 if (label == null) label = text;
             }
-            Pad(control, label, null, null);
+            Pad(control, label, null, null, textSize);
             if (Main.Log.DebugEnabled) Main.Log.Debug($"UIBubbleButton: '{control.name}' styled (height {height:0}).");
             return true;
         }
@@ -134,7 +139,8 @@ namespace Slimecow.Core.UI
         /// from the icons (or SidePadding from the ends), and shrinks down to <see cref="MinTextSize"/> if needed.
         /// Call again after adding icons (e.g. a dropdown's globe and arrow).
         /// </summary>
-        public static void Pad(Selectable control, TMP_Text label, RectTransform leftIcon, RectTransform rightIcon)
+        public static void Pad(Selectable control, TMP_Text label, RectTransform leftIcon, RectTransform rightIcon,
+                               float textSize = TextSize)
         {
             if (control == null) return;
             float left = SidePadding, right = SidePadding;
@@ -158,8 +164,8 @@ namespace Slimecow.Core.UI
             rect.offsetMax = new Vector2(-right, -TextPaddingVertical);
             label.alignment = VerticallyCentred(label.alignment);
             // [CHANGED] One size for every bubble (was the game's own per control), shrinking to fit.
-            label.fontSize = TextSize;
-            label.fontSizeMax = TextSize;
+            label.fontSize = textSize;
+            label.fontSizeMax = textSize;
             label.fontSizeMin = MinTextSize;
             label.enableAutoSizing = true;
         }
@@ -174,14 +180,14 @@ namespace Slimecow.Core.UI
 
         // [CHANGED] Fixes the control's height: in a layout group through a LayoutElement, otherwise its own size
         // (a vertically stretched control keeps its anchors; its parent sets the height then).
-        private static void SetHeight(Selectable control)
+        private static void SetHeight(Selectable control, float height)
         {
             var rect = (RectTransform)control.transform;
             var layout = control.GetComponent<LayoutElement>() ?? control.gameObject.AddComponent<LayoutElement>();
-            layout.minHeight = Height;
-            layout.preferredHeight = Height;
+            layout.minHeight = height;
+            layout.preferredHeight = height;
             if (Mathf.Approximately(rect.anchorMin.y, rect.anchorMax.y))
-                rect.sizeDelta = new Vector2(rect.sizeDelta.x, Height);
+                rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
         }
 
         // Anchors an icon to the middle of one side (x 0 = left, 1 = right), its outer edge at x from that side.

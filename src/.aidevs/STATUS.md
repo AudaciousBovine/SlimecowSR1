@@ -234,6 +234,11 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   .mod, SaveInfo (path built like SRML's). Profiles switch on the main menu only. `RefreshMainMenu` (per visit + per
   switch): the game's Continue is the last played game from the shared .prf, so if it isn't in the profile's folder it
   becomes the newest save there; Load Game hidden with no saves (Mistress).
+- **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at
+  game start Play (the menu bubble at double scale, 25% down from the logo) + Quit bottom left; Play pops away
+  (`UIBounce.PlayOutro`), the column pops in. Top group (Continue, Load, New Game; Career button next) 24 below the logo
+  art, bottom group (Options, Mods, gap, Quit) on the bottom edge; the game's buttons moved into them. Windows on the
+  main menu start 24 right of the column (`UIWindow.LeftLimit`); Options / Mods close their window when it's open.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

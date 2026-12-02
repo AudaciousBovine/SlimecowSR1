@@ -877,6 +877,19 @@ from vanilla.
   - **Title edge:** the game's logo has transparent margins and its pixels can't be read, so the visible lettering's
     edges are a tuned inset: temporary debug settings plus a `[TEMPORARY]` outline drawn on the computed edge, tuned
     live, then saved as constants.
+- **Main menu layout (Mistress, 2026-12-01; replaces the centred column):**
+  - **At game start:** the logo, a big **Play** (Pink bubble 480 × 112, text 48) centred under the logo, **Quit** bottom
+    left in normal size (in line with the language selector bottom right). Play pops away and the column pops in, top to
+    bottom. Play shows **only when the game starts**; back from a save the column is out at once.
+  - **Column (left side):** **top group** anchored 24 below the logo art, growing down: **Career button** (comes with
+    Career slice 3a), Continue, Load, New Game. **Bottom group** anchored bottom left, growing up: Options, Mods, a
+    one-button gap, Quit. The gap between the groups comes from their separate anchors.
+  - **Career button:** icon on the left spanning both rows; row 1 a small "Career Profile" header above the profile
+    name; row 2 achievements done, save count (more later). Column width, two rows tall. Opens the Career Profile menu.
+  - **Windows** on the main menu open centred in the space **right of the column** (dragging can still move them
+    over it). Main menu only; the pause menu stays centred.
+  - Built in `Foundation/TitleScreen/TitleMenuLayout` (the game's buttons moved into our groups; the game keeps its
+    references).
 - **Language selector:** the **same spot in every menu and mode**: bottom right, just above the version text
   (other menus keep that same spot even without the version text). Replaces its anchor default (Left).
 - **Forum / support links** (the game's `ContactPanel`, bottom right; Mistress, 2026-11-26): hidden on the main

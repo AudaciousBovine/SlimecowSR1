@@ -16,6 +16,7 @@ namespace Slimecow.Core.Foundation
     {
         private const string LanguageRowName = "LanguageRow"; // UI dump: standardModePanel/LanguageRow
         private const string ModsButtonName = "ModsButton";   // [CHANGED] added to the column by SRML (UI dump)
+        private const string NewGameButtonName = "NewGameButton"; // [CHANGED] 2026-12-01 (old MenuButtons)
         private const string OptionsButtonName = "OptionsButton"; // [CHANGED] 2026-11-27 (UI dump; old MenuButtons)
         private const string AboutButtonName = "AboutButton";        // [CHANGED] 2026-11-29 (old MenuButtons)
         private const string DlcButtonName = "Manage DLC Button";    // [CHANGED] 2026-11-29 (old MenuButtons)
@@ -66,6 +67,14 @@ namespace Slimecow.Core.Foundation
             var column = ButtonColumn();
             var options = column != null ? column.Find(OptionsButtonName) : null;
             return options != null ? options.GetComponent<UnityEngine.UI.Button>() : null;
+        }
+
+        /// <summary>[CHANGED] 2026-12-01: the game's New Game button in the column. Null if not found.</summary>
+        public static UnityEngine.UI.Button NewGameButton()
+        {
+            var column = ButtonColumn();
+            var button = column != null ? column.Find(NewGameButtonName) : null;
+            return button != null ? button.GetComponent<UnityEngine.UI.Button>() : null;
         }
 
         /// <summary>[CHANGED] 2026-11-29: the game's About button in the column. Null if not found.</summary>

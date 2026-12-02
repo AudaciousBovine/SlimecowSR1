@@ -27,6 +27,8 @@ namespace Slimecow.Core.Lang
         // ---- Title screen ---------------------------------------------------------------------------------------------
         /// <summary>{0} = the game's version, {1} = SRML's (two spaces between, Mistress).</summary>
         internal static readonly LanguageEntry TitleVersion = T("title.version", "Slime Rancher v {0}  SRML v {1}");
+        /// <summary>[CHANGED] 2026-12-01: the title screen's Play button (Mistress).</summary>
+        internal static readonly LanguageEntry TitlePlay = T("title.play", "Play");
 
         // ---- Loading screen -------------------------------------------------------------------------------------------
         internal static readonly LanguageEntry LoadingText = T("loading.text", "Loading..."); // fallback

@@ -110,8 +110,9 @@ namespace Slimecow.Core.UI
         }
 
         // Track: the slot shape in Phosphor's row shade ([CHANGED] Mistress, 2026-11-26; was the window's), round-ended.
-        // Handle: Phosphor with its states and a bounce.
-        private static Scrollbar AddScrollbar(RectTransform root)
+        // Handle: Phosphor with its states and a bounce. [CHANGED] 2026-12-02: internal, the dropdown list uses it too
+        // (placed along the right edge of root; the caller may move it).
+        internal static Scrollbar AddScrollbar(RectTransform root)
         {
             var phosphor = ColorPresetLibrary.Get(ColorPresetLibrary.PhosphorSlime);
             var track = UISpriteImage.Add(root, "Scrollbar", UISpriteLibrary.Slot, UIColorShades.Row(phosphor),

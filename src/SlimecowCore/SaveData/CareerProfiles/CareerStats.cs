@@ -43,7 +43,7 @@ namespace Slimecow.Core.SaveData
         {
             try
             {
-                string folder = CareerSaveFolder.FolderOf(profile) ?? GameFolder();
+                string folder = CareerSaveFolder.FolderOf(profile) ?? CareerSaveFolder.GameFolder();
                 if (folder == null || !Directory.Exists(folder)) return 0;
                 var games = new HashSet<string>();
                 foreach (var path in Directory.GetFiles(folder, "*" + SaveExtension))
@@ -56,13 +56,6 @@ namespace Slimecow.Core.SaveData
                 return games.Count;
             }
             catch (Exception e) { Main.Log.Warn($"CareerStats: counting the saves of '{profile?.Name}' failed: {e.Message}"); return 0; }
-        }
-
-        // The game's own save folder (SavePath outside a save file call is never redirected).
-        private static string GameFolder()
-        {
-            var storage = SRSingleton<GameContext>.Instance?.AutoSaveDirector?.StorageProvider as FileStorageProvider;
-            return storage != null ? storage.SavePath() : null;
         }
     }
 }

@@ -1,7 +1,6 @@
 using System.IO;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
-using Slimecow.Core.SaveData;
 using Slimecow.Core.UI;
 
 namespace Slimecow.Core.SettingsData
@@ -75,33 +74,6 @@ namespace Slimecow.Core.SettingsData
         internal static readonly ActionSetting ExportGameTexts = Group.Action("exportGameTexts", ExportGame,
             "Export Game Texts", "Writes the game's own texts in the current language to SRML/Config/slimecow_core/Lang/template/game/, one file per kind (menus, Slimepedia, mail, …), ready to copy and change.",
             DebugTab);
-
-        // [TEMPORARY] 2026-12-01: Career profiles slice 1 test buttons (no profile menu yet). Remove with slice 3. ------
-        internal static readonly ActionSetting TestCreateProfile = Group.Action("testCreateProfile", TestCreate,
-            "Test: Create Profile", "Creates a test Career profile (\"Test N\", last name every other time).", DebugTab);
-        internal static readonly ActionSetting TestNextProfile = Group.Action("testNextProfile", TestNext,
-            "Test: Next Profile", "Makes the next Career profile current (Beatrix after the last).", DebugTab);
-
-        private static int _testCount;
-
-        private static void TestCreate()
-        {
-            _testCount++;
-            var p = CareerLibrary.Create("Test" + _testCount, _testCount % 2 == 0 ? "Rancher" : null);
-            Main.Log.Info($"[TEST] Created '{p?.Name}' ({p?.Id}); {CareerLibrary.Profiles.Count} profiles.");
-            UIToast.Show("Profile created", $"{p?.Name} (current: {CareerLibrary.Current.Name})", UISpriteLibrary.IconCheckmark, UIToastStyle.Info);
-        }
-
-        private static void TestNext()
-        {
-            var all = CareerLibrary.Profiles;
-            int i = 0;
-            while (i < all.Count && all[i] != CareerLibrary.Current) i++;
-            CareerLibrary.Select(all[(i + 1) % all.Count]);
-            Main.Log.Info($"[TEST] Current profile: '{CareerLibrary.Current.Name}' ({CareerLibrary.Current.Id}).");
-            UIToast.Show("Current profile", CareerLibrary.Current.Name, UISpriteLibrary.IconCheckmark, UIToastStyle.Info);
-        }
-        // [/TEMPORARY] ----------------------------------------------------------------------------------------------
 
         private const string LangFolder = "Lang", TemplateFolder = "template";
 

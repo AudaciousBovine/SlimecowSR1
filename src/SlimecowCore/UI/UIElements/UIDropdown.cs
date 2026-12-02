@@ -14,6 +14,8 @@ namespace Slimecow.Core.UI
     // and windows don't clip it, and opens upward when there's no room below. The list also goes on the game's own
     // dropdowns (AttachList; the language selector, later).
     // [CHANGED] 2026-11-27: new; back from KitInputs.Dropdown / BuildDropdownTemplate and KitDropdownPlacer.
+    // [CHANGED] 2026-12-02 (Mistress): lists show up to 10 rows, and UIScrollList's scrollbar when there are more
+    // (hidden per open when everything fits).
     // [SOURCE] Our old kit dropdown + placer; TextMeshPro TMP_Dropdown (Show: clones the template as "Dropdown List"
     //          next to it; a short list shrinks as if its viewport filled it).
     // [PERFORMANCE] Built once; the list is cloned from the template on each open (TMP) and placed once per open.
@@ -24,7 +26,8 @@ namespace Slimecow.Core.UI
     {
         /// <summary>Height of a popup row.</summary>
         public const float ItemHeight = 40f;
-        private const int VisibleItems = 5;      // rows shown before the list scrolls
+        // [CHANGED] 2026-12-02 (Mistress): up to 10 rows (was 5), with a scrollbar when there are more.
+        private const int VisibleItems = 10;     // rows shown before the list scrolls
         private const float ListInset = 8f;     // rows' inset inside the popup frame
         private const float ListGap = 4f;       // between the dropdown and its list
         private const float ItemGap = 2f;       // top / bottom gap of each row's background
@@ -39,6 +42,7 @@ namespace Slimecow.Core.UI
         private const float SlotCornerPixels = 28f;     // the panel / slot sprites' corner border
         private const float ListCornerRadius = 12f;
         private const float ScrollSpeed = 30f;
+        private const float BarSpace = UIScrollList.BarWidth + UIScrollList.BarGap; // the scrollbar and its gap to the rows
 
         /// <summary>
         /// Adds a dropdown under <paramref name="parent"/> listing <paramref name="options"/>,
@@ -111,7 +115,7 @@ namespace Slimecow.Core.UI
             scroll.scrollSensitivity = ScrollSpeed;
 
             var viewport = UISpriteImage.Add(template, "Viewport", UISpriteLibrary.Panel, Color.white, corners).rectTransform;
-            UIStretch.Fill(viewport, ListInset, ListInset, ListInset, ListInset);
+            UIStretch.Fill(viewport, ListInset, ListInset, ListInset + BarSpace, ListInset); // the bar's room; freed when it isn't needed (Placer)
             viewport.gameObject.AddComponent<Mask>().showMaskGraphic = false; // rounded clip, not a rectangle
 
             var content = NewRect(viewport, "Content");
@@ -144,8 +148,21 @@ namespace Slimecow.Core.UI
 
             scroll.viewport = viewport;
             scroll.content = content;
+            AddScrollbar(scroll, template);
             template.gameObject.SetActive(false); // TMP_Dropdown shows clones of it
             return template;
+        }
+
+        // [CHANGED] 2026-12-02 (Mistress: show there's more): the scroll list's bar, inside the frame on the right.
+        // Always on in the template; the Placer hides it (and widens the rows) when every row fits.
+        private static void AddScrollbar(ScrollRect scroll, RectTransform template)
+        {
+            var bar = UIScrollList.AddScrollbar(template);
+            var rect = (RectTransform)bar.transform;
+            rect.offsetMin = new Vector2(-(ListInset + UIScrollList.BarWidth), ListInset);
+            rect.offsetMax = new Vector2(-ListInset, -ListInset);
+            scroll.verticalScrollbar = bar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
         }
 
         private static RectTransform NewRect(Transform parent, string name)
@@ -182,6 +199,7 @@ namespace Slimecow.Core.UI
                     var root = (RectTransform)canvas.rootCanvas.transform;
                     MoveToRoot(list, root);
                     FixHeight(list, _dropdown.template, root);
+                    HideBarIfAllFit(list);
                     PlaceVertically(list, root);
                 }
                 catch (System.Exception ex) { Main.Log.Error("UIDropdown: placing the list failed: " + ex); }
@@ -208,6 +226,19 @@ namespace Slimecow.Core.UI
                 float needed = scroll.content.rect.height + insets;
                 float height = Mathf.Min(RectIn(template, root).height, needed);
                 if (height > list.sizeDelta.y) list.sizeDelta = new Vector2(list.sizeDelta.x, height);
+            }
+
+            // [CHANGED] 2026-12-02: every row fits: no bar, the rows take its room.
+            private static void HideBarIfAllFit(RectTransform list)
+            {
+                var scroll = list.GetComponent<ScrollRect>();
+                if (scroll == null || scroll.verticalScrollbar == null || scroll.viewport == null || scroll.content == null) return;
+                float insets = list.rect.height - scroll.viewport.rect.height;
+                if (scroll.content.rect.height > list.sizeDelta.y - insets + 0.5f) return; // scrolls: keep the bar
+                scroll.verticalScrollbar.gameObject.SetActive(false);
+                scroll.verticalScrollbar = null;
+                var view = scroll.viewport;
+                view.offsetMax = new Vector2(view.offsetMax.x + BarSpace, view.offsetMax.y);
             }
 
             private void PlaceVertically(RectTransform list, RectTransform root)

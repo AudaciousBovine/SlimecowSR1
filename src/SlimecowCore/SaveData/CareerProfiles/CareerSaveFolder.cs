@@ -113,6 +113,123 @@ namespace Slimecow.Core.SaveData
             return newest;
         }
 
+        /// <summary>The game's own save folder (Beatrix's), or null without a game context. SavePath outside a save file call is never redirected.</summary>
+        internal static string GameFolder()
+        {
+            var storage = SRSingleton<GameContext>.Instance?.AutoSaveDirector?.StorageProvider as FileStorageProvider;
+            return storage != null ? Path.GetFullPath(storage.SavePath()) : null;
+        }
+
+        // ---- A deleted profile's saves ([CHANGED] 2026-12-02, Mistress, Career slice 3c) ------------------------------
+        // A game is its rotating save files "<game>_<n>.sav", SRML's "<game>_<n>.mod" and our "<game>.slimecow.json"; the
+        // game's name already starts with its creation time ("20261201194317_Game1"), so a clash with Beatrix's games only
+        // happens for games started in the same second. Then the moved game's file name gets "-<profile id>" (Mistress,
+        // option A: rename, never overwrite); the name shown in Load Game lives inside the save and stays.
+        // Everything is checked before the first file moves; a failure leaves the profile in place (the caller keeps it).
+        // [SOURCE] The save file names in the game's folder (2026-12-02); File.Move never overwrites.
+        // [PERFORMANCE] Once per delete: two folder listings and a move per file. Not per frame.
+
+        private const string SaveExtension = ".sav", ModExtension = ".mod";
+
+        /// <summary>
+        /// Moves every game of <paramref name="profile"/> into the game's own folder (Beatrix's), renaming a game whose
+        /// name is taken, and marks them Beatrix's. Then removes the profile's folder (if nothing else is left in it).
+        /// False if anything failed (logged); <paramref name="games"/> = games moved.
+        /// </summary>
+        internal static bool MoveToBeatrix(CareerProfile profile, out int games)
+        {
+            games = 0;
+            string from = FolderOf(profile), to = GameFolder();
+            if (from == null || to == null) return false;
+            if (!Directory.Exists(from)) return true;
+            try
+            {
+                var taken = GameNames(Directory.GetFiles(to));
+                var targets = new Dictionary<string, string>(); // game → its name in Beatrix's folder
+                var moves = new List<KeyValuePair<string, string>>();
+                foreach (var path in Directory.GetFiles(from))
+                {
+                    string file = Path.GetFileName(path), game = GameNameOf(file);
+                    if (game == null) continue; // not a save file: stays (the folder is kept then)
+                    if (!targets.TryGetValue(game, out string target))
+                    {
+                        target = taken.Contains(game) ? FreeName(game, profile, taken) : game;
+                        taken.Add(target);
+                        targets[game] = target;
+                    }
+                    moves.Add(new KeyValuePair<string, string>(path, Path.Combine(to, target + file.Substring(game.Length))));
+                }
+                foreach (var move in moves)
+                    if (File.Exists(move.Value)) { Main.Log.Error($"CareerSaveFolder: {move.Value} exists already; nothing moved."); return false; }
+
+                foreach (var move in moves) File.Move(move.Key, move.Value);
+                foreach (var target in targets.Values) SaveInfo.SetProfileInFile(Path.Combine(to, target + SaveInfo.Extension), null);
+                games = targets.Count;
+                Main.Log.Debug($"CareerSaveFolder: moved {games} games ({moves.Count} files) of '{profile.Name}' to the game's folder.");
+                RemoveIfEmpty(from);
+                return true;
+            }
+            catch (Exception e) { Main.Log.Error($"CareerSaveFolder: moving the saves of '{profile.Name}' failed: {e}"); return false; }
+        }
+
+        /// <summary>Deletes <paramref name="profile"/>'s save folder and everything in it. False if it failed (logged). Never Beatrix's.</summary>
+        internal static bool DeleteSaves(CareerProfile profile)
+        {
+            string folder = FolderOf(profile);
+            if (folder == null) return false;
+            try
+            {
+                if (Directory.Exists(folder)) Directory.Delete(folder, true);
+                Main.Log.Debug($"CareerSaveFolder: deleted the saves of '{profile.Name}' ({folder}).");
+                return true;
+            }
+            catch (Exception e) { Main.Log.Error($"CareerSaveFolder: deleting the saves of '{profile.Name}' failed: {e}"); return false; }
+        }
+
+        // "<game>_<n>.sav" / "<game>_<n>.mod" / "<game>.slimecow.json" → "<game>"; anything else null.
+        private static string GameNameOf(string file)
+        {
+            if (file.EndsWith(SaveInfo.Extension, StringComparison.OrdinalIgnoreCase))
+                return file.Substring(0, file.Length - SaveInfo.Extension.Length);
+            string ext = Path.GetExtension(file);
+            if (!string.Equals(ext, SaveExtension, StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(ext, ModExtension, StringComparison.OrdinalIgnoreCase)) return null;
+            string name = Path.GetFileNameWithoutExtension(file);
+            int cut = name.LastIndexOf('_');
+            return cut > 0 ? name.Substring(0, cut) : null;
+        }
+
+        private static HashSet<string> GameNames(string[] files)
+        {
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var path in files)
+            {
+                string game = GameNameOf(Path.GetFileName(path));
+                if (game != null) names.Add(game);
+            }
+            return names;
+        }
+
+        // "<game>-<profile id's hex>" (then "-2", "-3", … if even that is taken). Only file-name-safe characters.
+        private static string FreeName(string game, CareerProfile profile, HashSet<string> taken)
+        {
+            string tag = profile.Id.Substring(profile.Id.LastIndexOf('-') + 1);
+            string name = game + "-" + tag;
+            for (int n = 2; taken.Contains(name); n++) name = game + "-" + tag + "-" + n;
+            Main.Log.Debug($"CareerSaveFolder: '{game}' exists in the game's folder; moved as '{name}'.");
+            return name;
+        }
+
+        private static void RemoveIfEmpty(string folder)
+        {
+            if (Directory.GetFileSystemEntries(folder).Length > 0)
+            {
+                Main.Log.Warn($"CareerSaveFolder: {folder} still holds other files; kept.");
+                return;
+            }
+            Directory.Delete(folder);
+        }
+
         // SavePath: the current profile's folder, but only while the game works with save files.
         [HarmonyPatch(typeof(FileStorageProvider), nameof(FileStorageProvider.SavePath))]
         private static class SavePathPatch

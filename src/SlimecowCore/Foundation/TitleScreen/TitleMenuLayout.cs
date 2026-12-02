@@ -43,7 +43,7 @@ namespace Slimecow.Core.Foundation
         // [CHANGED] 2026-12-01: the logo picture has empty space under its lettering (the column started too low and ran
         // into Options with the Career button). Art pixels under "Slime"'s bottom, read off a screenshot (tune live).
         private const float LogoArtEmptyBottom = 160f;
-        private const float PlayFromLogo = 0.25f;
+        private const float PlayFromLogo = 0.35f; // [CHANGED] 2026-12-02: Mistress, a little lower (was 0.25)
         /// <summary>A window's left edge stays this far right of the column (Mistress: a small padding).</summary>
         private const float WindowGap = 24f;
 

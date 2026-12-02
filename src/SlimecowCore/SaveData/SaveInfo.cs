@@ -21,7 +21,8 @@ namespace Slimecow.Core.SaveData
     /// <summary>Per-game info: Career owner and the Save Manager's card values. Null values = unknown.</summary>
     internal sealed class SaveInfo
     {
-        private const string Extension = ".slimecow.json";
+        /// <summary>The info file's ending: "&lt;game&gt;.slimecow.json".</summary>
+        internal const string Extension = ".slimecow.json";
         private const string KeyVersion = "version", KeyProfile = "profile", KeyCreated = "created",
             KeyPlaySeconds = "playSeconds", KeyExpansions = "ranchExpansions", KeyZones = "zones",
             KeyCorralSlimes = "corralSlimes", KeyDiscoveries = "discoveries";
@@ -72,6 +73,21 @@ namespace Slimecow.Core.SaveData
             json[KeyDiscoveries] = Discoveries;
             _json = json;
             return JsonFile.WriteAtomic(path, json, Main.Log);
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Career slice 3c): sets the owner in the info file at <paramref name="path"/> (any folder;
+        /// null = Beatrix), keeping its other fields. No file: nothing to do. Never throws (logged).
+        /// </summary>
+        internal static void SetProfileInFile(string path, string profileId)
+        {
+            try
+            {
+                if (!File.Exists(path) || JsonFile.TryRead(path, Main.Log, out JObject json) != JsonReadResult.Ok) return;
+                json[KeyProfile] = profileId;
+                JsonFile.WriteAtomic(path, json, Main.Log);
+            }
+            catch (Exception e) { Main.Log.Warn($"SaveInfo: setting the owner in {path} failed: {e.Message}"); }
         }
 
         /// <summary>Removes a game's info (its save was deleted). Never throws.</summary>

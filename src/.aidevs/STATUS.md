@@ -245,7 +245,14 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   (empty = "First Last" shown as a faded hint), first name (required, Create greyed without it), last name, Earth
   contact (Casey), icon from the game's save-slot set (`NewGameUI.availIconIds`, stored "game:<id>"). Create makes and
   selects the profile (no New Game yet, Mistress); the Career menu rebuilds with it picked (`UILayerStack.Rebuild`
-  public). **Next: slice 3c** (Delete dialog: move saves to Beatrix / hold-delete; remove the test buttons).
+  public).
+  **Slice 3c (2026-12-02, tested):** clicking a card makes it current (no Select); footer Delete (Boom, greyed for
+  Beatrix) opens `UI/UIMenus/UICareerDelete`: hold "Delete and Move Saves" (tooltip: to the Beatrix career) / hold
+  "Delete Saves Too" (no saves: only "Delete Profile"); toast after. `CareerSaveFolder.MoveToBeatrix` (checks
+  everything first, never overwrites; a same-second name clash gets "-<profile id hex>"; SaveInfo owner set to
+  Beatrix) / `DeleteSaves`; `GameFolder()` shared with CareerStats. Test buttons removed. Also: Play at 35% below the
+  logo; dropdown lists up to 10 rows with UIScrollList's bar when they scroll (all dropdowns).
+  **Next:** slice 4 (first install, Play) or 5 (achievements per profile); Career button texture (Mistress).
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at
   game start Play (the menu bubble at double scale, 25% down from the logo) + Quit bottom left; Play pops away
   (`UIBounce.PlayOutro`), the column pops in. Top group (Continue, Load, New Game; Career button next) 24 below the logo

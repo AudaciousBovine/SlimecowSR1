@@ -73,7 +73,7 @@ namespace Slimecow.Core.UI
             _last = Field(window.Content, CoreUITexts.CareerLastName.Value, last);
             _contact = Field(window.Content, CoreUITexts.CareerContact.Value, contact);
             _nameHint = AddHint(_name);
-            AddIcons(window.Content, window.Color);
+            AddIcons(window.Content);
             AddFooter(window.Footer);
 
             _first.onValueChanged.AddListener(_ => Changed());
@@ -131,7 +131,7 @@ namespace Slimecow.Core.UI
 
         // ---- Icons: the game's save-slot set ------------------------------------------------------------------------
 
-        private void AddIcons(RectTransform parent, Color windowColor)
+        private void AddIcons(RectTransform parent)
         {
             UILabel.Add(parent, CoreUITexts.CareerIcon.Value, UIStyle.BodySize, UILabel.TextOnDark)
                 .gameObject.AddComponent<LayoutElement>().minHeight = UITextBox.Height;

@@ -33,7 +33,6 @@ namespace Slimecow.Core.Lang
         // ---- Career profiles ([CHANGED] 2026-12-01) --------------------------------------------------------------------
         internal static readonly LanguageEntry CareerHeader = T("career.header", "Career Profile");
         internal static readonly LanguageEntry CareerMenuTitle = T("career.menu_title", "Career Profiles");
-        internal static readonly LanguageEntry CareerSelect = T("career.select", "Select");
         internal static readonly LanguageEntry CareerCreateNew = T("career.create_new", "Create New");
         internal static readonly LanguageEntry CareerCreateTitle = T("career.create_title", "New Career Profile");
         internal static readonly LanguageEntry CareerFirstName = T("career.first_name", "First name");
@@ -48,6 +47,23 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry CareerAchievementsLater = T("career.achievements_later", "Achievements: not tracked for this profile yet");
         /// <summary>{0} = number of saves.</summary>
         internal static readonly LanguageEntry CareerSavesTip = T("career.saves_tip", "Saves: {0}");
+        // [CHANGED] 2026-12-02 (slice 3c): deleting a profile.
+        internal static readonly LanguageEntry CareerDelete = T("career.delete", "Delete");
+        internal static readonly LanguageEntry CareerDeleteTitle = T("career.delete_title", "Delete Career Profile");
+        /// <summary>{0} = profile name, {1} = number of saves.</summary>
+        internal static readonly LanguageEntry CareerDeleteMessage = T("career.delete_message", "Delete \"{0}\"?\nSaves: {1}");
+        internal static readonly LanguageEntry CareerDeleteWarning = T("career.delete_warning", "Delete Saves Too removes its saves forever.");
+        internal static readonly LanguageEntry CareerDeleteMove = T("career.delete_move", "Delete and Move Saves");
+        internal static readonly LanguageEntry CareerDeleteMoveTip = T("career.delete_move_tip", "Deletes the profile and moves its saves to the Beatrix career.");
+        internal static readonly LanguageEntry CareerDeleteAll = T("career.delete_all", "Delete Saves Too");
+        internal static readonly LanguageEntry CareerDeleteProfile = T("career.delete_profile", "Delete Profile");
+        internal static readonly LanguageEntry CareerDeleted = T("career.deleted", "Profile deleted");
+        /// <summary>{0} = profile name, {1} = number of saves moved.</summary>
+        internal static readonly LanguageEntry CareerDeletedMoved = T("career.deleted_moved", "{0}: {1} saves moved to Beatrix");
+        /// <summary>{0} = profile name.</summary>
+        internal static readonly LanguageEntry CareerDeletedGone = T("career.deleted_gone", "{0} is gone");
+        internal static readonly LanguageEntry CareerDeleteFailed = T("career.delete_failed", "Profile not deleted");
+        internal static readonly LanguageEntry CareerDeleteFailedText = T("career.delete_failed_text", "Its saves couldn't be moved or deleted; the log has the details.");
 
         // ---- Loading screen -------------------------------------------------------------------------------------------
         internal static readonly LanguageEntry LoadingText = T("loading.text", "Loading..."); // fallback

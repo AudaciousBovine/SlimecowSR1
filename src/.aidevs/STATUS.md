@@ -252,7 +252,18 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   everything first, never overwrites; a same-second name clash gets "-<profile id hex>"; SaveInfo owner set to
   Beatrix) / `DeleteSaves`; `GameFolder()` shared with CareerStats. Test buttons removed. Also: Play at 35% below the
   logo; dropdown lists up to 10 rows with UIScrollList's bar when they scroll (all dropdowns).
-  **Next:** slice 4 (first install, Play) or 5 (achievements per profile); Career button texture (Mistress).
+  **Slice 5 (2026-12-02, tested): Career achievements.** `SaveData/CareerProfiles/CareerGameProfile`: each profile
+  has its own game profile (`slimerancher.prf`: achievements + progress, Continue's game, DLC list) in its folder;
+  Beatrix keeps the game's. `CareerSaveFolder` redirects only that file (patches on `LoadDataStream` /
+  `StoreDataStream`; the .cfg stays shared). Switch: old saved the game's way, new loaded + pushed like at startup; a
+  new profile starts empty with the DLC list and gets its file at once; unreadable = `.bak` + empty; deleted profile's
+  file goes too (achievements lost, Mistress). Cards / button show every profile's count. Continue per profile follows.
+  **Next: slice 6, Ranch achievements** (Mistress, 2026-12-02): achievements per save too, counted from the ranch's
+  own progress (per-save copies of the career stat counters), stored in the save (SRML world data), a "Ranch
+  achievement" popup when the career already has it; per career, how many times each was earned (+1 per ranch that
+  earns it). Shown later in two Achievements pages (Career menu, expanded later; Slimepedia with Career / Ranch tabs).
+  Future: each ranch achievement earns "7Zee Tax Free" profits before cashing out. Starts with a research pass (how the
+  trackers read stats). Also open: slice 4 (first install, Play); Career button texture (Mistress).
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at
   game start Play (the menu bubble at double scale, 25% down from the logo) + Quit bottom left; Play pops away
   (`UIBounce.PlayOutro`), the column pops in. Top group (Continue, Load, New Game; Career button next) 24 below the logo

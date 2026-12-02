@@ -47,12 +47,15 @@ namespace Slimecow.Core.SaveData
         /// <summary>Installs the patches and follows the current profile (whole session). Call once from Main.PreLoad, after CareerLibrary.Load.</summary>
         internal static void Init()
         {
+            CareerGameProfile.Init();
             Follow();
             CareerLibrary.Changed += Follow;
             var harmony = new Harmony(HarmonyId);
             harmony.CreateClassProcessor(typeof(SavePathPatch)).Patch();
             harmony.CreateClassProcessor(typeof(FullFilePathPatch)).Patch();
             harmony.CreateClassProcessor(typeof(AvailableGamesPatch)).Patch();
+            harmony.CreateClassProcessor(typeof(ProfileLoadPatch)).Patch();
+            harmony.CreateClassProcessor(typeof(ProfileStorePatch)).Patch();
             Main.Log.Debug($"CareerSaveFolder: saves of '{CareerLibrary.Current.Name}' in {_redirect ?? "the game's folder"}.");
         }
 
@@ -64,8 +67,10 @@ namespace Slimecow.Core.SaveData
                 string folder = FolderOf(CareerLibrary.Current);
                 if (folder != null) Directory.CreateDirectory(folder);
                 if (folder == _redirect) return;
+                CareerGameProfile.SaveLoaded(); // [CHANGED] 2026-12-02 (slice 5): into the old folder, before it changes
                 _redirect = folder;
                 if (Main.Log.DebugEnabled) Main.Log.Debug($"CareerSaveFolder: now {folder ?? "the game's folder"}.");
+                CareerGameProfile.LoadCurrent();
                 RefreshMainMenu();
             }
             catch (Exception e)
@@ -166,6 +171,7 @@ namespace Slimecow.Core.SaveData
                 foreach (var target in targets.Values) SaveInfo.SetProfileInFile(Path.Combine(to, target + SaveInfo.Extension), null);
                 games = targets.Count;
                 Main.Log.Debug($"CareerSaveFolder: moved {games} games ({moves.Count} files) of '{profile.Name}' to the game's folder.");
+                CareerGameProfile.DeleteFiles(from); // its achievements go with it (Mistress, slice 5)
                 RemoveIfEmpty(from);
                 return true;
             }
@@ -254,6 +260,28 @@ namespace Slimecow.Core.SaveData
         {
             private static void Prefix() => _saveFileCalls++;
             private static Exception Finalizer(Exception __exception) { _saveFileCalls--; return __exception; }
+        }
+
+        // [CHANGED] 2026-12-02 (Mistress, Career slice 5): the game profile (slimerancher.prf: achievements, Continue's
+        // game, DLC) is per Career profile too, so it's read / written in the profile's folder. Only that file: the
+        // settings (slimerancher.cfg) go through the same methods and stay shared. HasProfile / GetProfileData /
+        // StoreProfileData / FileExists are 12-13 bytes of IL (may be inlined), so the two stream methods (93 / 121)
+        // are patched instead. [SOURCE] FileStorageProvider (reflection, 2026-12-02).
+        // [PERFORMANCE] Per profile / settings read or write: one string compare.
+        private static bool IsProfileFile(string fileName) => fileName == FileStorageProvider.PROFILE_FILENAME;
+
+        [HarmonyPatch(typeof(FileStorageProvider), nameof(FileStorageProvider.LoadDataStream))]
+        private static class ProfileLoadPatch
+        {
+            private static void Prefix(string fileName, out bool __state) { __state = IsProfileFile(fileName); if (__state) _saveFileCalls++; }
+            private static Exception Finalizer(Exception __exception, bool __state) { if (__state) _saveFileCalls--; return __exception; }
+        }
+
+        [HarmonyPatch(typeof(FileStorageProvider), nameof(FileStorageProvider.StoreDataStream))]
+        private static class ProfileStorePatch
+        {
+            private static void Prefix(string fileName, out bool __state) { __state = IsProfileFile(fileName); if (__state) _saveFileCalls++; }
+            private static Exception Finalizer(Exception __exception, bool __state) { if (__state) _saveFileCalls--; return __exception; }
         }
     }
 }

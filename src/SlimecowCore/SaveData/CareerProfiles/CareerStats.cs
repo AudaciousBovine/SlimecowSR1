@@ -7,8 +7,8 @@ namespace Slimecow.Core.SaveData
     // [CHANGED] 2026-12-01: new (Mistress, Career slice 3a): the numbers a Career profile shows (the Career button, the
     // profile cards), kept out of the UI.
     // - Achievements: the game keeps them in its game profile (slimerancher.prf: ProfileV07.achievements.
-    //   earnedAchievements), shared by every Career profile, so only Beatrix (the vanilla profile) has them until slice 5
-    //   (achievements per profile). Total = every achievement the game has (as AchievementsDirector.GetOverallProgress).
+    //   earnedAchievements); [CHANGED] 2026-12-02 (slice 5) each Career profile has its own (CareerGameProfile).
+    //   Total = every achievement the game has (as AchievementsDirector.GetOverallProgress).
     // - Saves: games in the profile's save folder (each game has several rotating .sav files: "<game>_<n>.sav").
     // [SOURCE] AchievementsDirector.GetOverallProgress, SavedProfile.Profile, FileStorageProvider (reflection).
     // [PERFORMANCE] Per call: a list count, or one folder listing. Called when the button / menu builds or the profile
@@ -26,16 +26,10 @@ namespace Slimecow.Core.SaveData
         internal static bool Achievements(CareerProfile profile, out int earned, out int total)
         {
             earned = total = 0;
-            if (profile == null || !profile.BuiltIn) return false;
-            try
-            {
-                var list = SRSingleton<GameContext>.Instance?.AutoSaveDirector?.ProfileManager?.Profile?.achievements?.earnedAchievements;
-                if (list == null) return false;
-                earned = list.Count;
-                total = Enum.GetValues(typeof(AchievementsDirector.Achievement)).Length;
-                return true;
-            }
-            catch (Exception e) { Main.Log.Warn("CareerStats: reading achievements failed: " + e.Message); return false; }
+            // [CHANGED] 2026-12-02 (slice 5): every profile has its own (CareerGameProfile).
+            if (profile == null || !CareerGameProfile.EarnedAchievements(profile, out earned)) return false;
+            total = Enum.GetValues(typeof(AchievementsDirector.Achievement)).Length;
+            return true;
         }
 
         /// <summary>The number of games in the profile's save folder (0 if none or unreadable; logged).</summary>

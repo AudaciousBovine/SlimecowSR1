@@ -439,13 +439,17 @@ _Theorising, Mistress, 2026-11-25 (in progress). Answers the plan's open "New Ga
   colours.
 - **Save slot (Mistress, 2026-11-30):** **icons and values only, no text**; every icon is hoverable (a backdrop /
   highlight on hover) with a tooltip explaining it. Shows:
-  - the **save slot icon**; **game mode**, **difficulty**, **gameplay** selections and **modifiers**;
+  - the **save slot icon** and the **save slot name** (the one text on the card; **not** the character name,
+    Mistress, 2026-12-01); the **emergency contact as an icon**; **game mode**, **difficulty**, **gameplay** selections and **modifiers**;
   - **date created**, **last played**, **playtime**, **in-game day**;
   - **money**, **7Zee rank**, **discoveries**, **zones unlocked**, **ranch upgrades unlocked**, **slimes on the
     ranch**;
   - **level**: a slot kept **empty** until the Leveling module adds it. **Reserved for Leveling only**; other
     modules don't add values to the card.
   (The pre-restructure Save Manager already had three-row cards with per-icon tooltips; `status/Core.md`.)
+  - **Layout: three rows** (Mistress, 2026-12-01): **1.** name + slot icon + setup (game mode, difficulty,
+    gameplay, modifiers, emergency contact); **2.** time (created, last played, playtime, in-game day);
+    **3.** progress (money, 7Zee rank, discoveries, zones, ranch upgrades, slimes, level).
 - **Save slot icon (Mistress, 2026-11-30):** picked in a **pop-up** from the New Game menu. The icons on offer
   maybe come from **Career unlocks** (Career is its own design, below).
 - Our own text (playful labels) goes through **our own translation feature** (its own design later).

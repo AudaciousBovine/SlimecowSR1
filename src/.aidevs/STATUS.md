@@ -216,6 +216,16 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   the picture (switched off before their Start, revived slimes threw every frame); one stand-in camera per visit, a
   child of the game's camera, never destroyed (the sea / billboards remember Camera.main). `StringSetting` choice labels
   are translatable (`…option.<value>`).
+- **Career profiles (2026-12-01; design: `docs/design.md` → "Core v1 scope" → Career profiles).** Slices (Mistress):
+  1 data + save ownership, 2 Continue / Load Game per profile, 3 Career button + profile menu (cards, select /
+  create / delete with move-to-Beatrix or hold-delete), 4 first install (Play), 5 achievements per profile (research).
+  **Slice 1 (tested):** `SaveData/CareerProfiles/CareerProfile` (fixed id `career-<8 hex>`, profile name free, defaults
+  to "First Last" or the first name; last name optional; contact default Casey; icon empty = placeholder) +
+  `CareerLibrary` (Beatrix built in, never stored / renamed / deleted; current; `careers.json` in Core's config
+  folder). `SaveData/SaveInfo` back from Legacy (only the file; new `profile` field, none = Beatrix; unknown fields kept)
+  + `SaveInfoCollector` (SRML save callback; a new game, `AutoSaveDirector.IsNewGame`, goes to the current profile).
+  `[TEMPORARY]` test buttons in Core → Debug (Create / Next profile), removed with slice 3. Icons: placeholders until
+  Mistress's art.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

@@ -1,6 +1,7 @@
 using SRML;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
+using Slimecow.Core.SaveData;
 using Slimecow.Core.SettingsData;
 using Slimecow.Core.UI;
 
@@ -36,6 +37,8 @@ namespace Slimecow.Core
             CoreUITexts.Register(); // [CHANGED] 2026-12-01: Core's interface texts (key + English, Lang/)
             MenuKeyLibrary.Register(); // [CHANGED] 2026-11-29: Menu Back / Proceed / Delete (SRML bindings: PreLoad only)
             ColorPresetLibrary.Load(); // [CHANGED] 2026-11-29: the player's colour presets
+            CareerLibrary.Load();      // [CHANGED] 2026-12-01: Career profiles (careers.json)
+            SaveInfoCollector.Init();  // [CHANGED] 2026-12-01: per-save info + Career owner (SRML save callback)
             MainSettings.Init();       // [CHANGED] 2026-11-29: the game's options page (Settings window)
             GameplaySettings.Init();   // [CHANGED] 2026-11-29: the game's interface / camera page
             DisplayResolution.Init();  // [CHANGED] 2026-11-29: the resolution list, rebuilt per Settings open

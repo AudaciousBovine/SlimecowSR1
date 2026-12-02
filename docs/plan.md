@@ -96,7 +96,8 @@ SlimecowCore/
     FpsCounter/                      the feature / toggle; its display lives in UI/HUD/
     Localization/                    our own strings + players' drop-in language files
   SettingsData/                      the settings system (types, groups, JSON files, colour presets)
-  SaveData/                          our per-save info file, save editing (modifiers later)
+  SaveData/                          our per-save info file, save editing (modifiers later), game session
+    CareerProfiles/                  CareerProfile, CareerLibrary (Career profiles; Mistress, 2026-12-01)
 ```
 
 Rules:

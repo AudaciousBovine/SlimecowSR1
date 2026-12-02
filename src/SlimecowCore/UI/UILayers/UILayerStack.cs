@@ -101,7 +101,11 @@ namespace Slimecow.Core.UI
             Main.Log.Debug($"UILayerStack: rebuilt {open.Count} open layers.");
         }
 
-        private static void Rebuild(UIMenuLayer old)
+        /// <summary>
+        /// [CHANGED] 2026-12-01: rebuilds one open layer in place (its menu builds again, keeping its own state; dragged
+        /// windows stay). No-op if it isn't open.
+        /// </summary>
+        public static void Rebuild(UIMenuLayer old)
         {
             int index = Layers.IndexOf(old);
             if (index < 0 || old.Build == null) return;

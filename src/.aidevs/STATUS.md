@@ -241,6 +241,11 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   .prf, Beatrix only until slice 5; games per folder). Icons: Beatrix = `Icon_Save_Beatrix`, others the game's Pink
   Slime; stat icons Gold / Pink Plort placeholders. `UILayerStack.Toggle` shared. Fixes: UIBounce's visibility check
   knows stencil Masks (our rounded lists); a restyled bubble copy needs its targetGraphic reset. Play is 1.5× (360 × 84).
+  **Slice 3b (2026-12-02, tested):** `UI/UIMenus/UICareerCreate` (Create New in the Career menu): profile name on top
+  (empty = "First Last" shown as a faded hint), first name (required, Create greyed without it), last name, Earth
+  contact (Casey), icon from the game's save-slot set (`NewGameUI.availIconIds`, stored "game:<id>"). Create makes and
+  selects the profile (no New Game yet, Mistress); the Career menu rebuilds with it picked (`UILayerStack.Rebuild`
+  public). **Next: slice 3c** (Delete dialog: move saves to Beatrix / hold-delete; remove the test buttons).
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at
   game start Play (the menu bubble at double scale, 25% down from the logo) + Quit bottom left; Play pops away
   (`UIBounce.PlayOutro`), the column pops in. Top group (Continue, Load, New Game; Career button next) 24 below the logo

@@ -34,6 +34,14 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry CareerHeader = T("career.header", "Career Profile");
         internal static readonly LanguageEntry CareerMenuTitle = T("career.menu_title", "Career Profiles");
         internal static readonly LanguageEntry CareerSelect = T("career.select", "Select");
+        internal static readonly LanguageEntry CareerCreateNew = T("career.create_new", "Create New");
+        internal static readonly LanguageEntry CareerCreateTitle = T("career.create_title", "New Career Profile");
+        internal static readonly LanguageEntry CareerFirstName = T("career.first_name", "First name");
+        internal static readonly LanguageEntry CareerLastName = T("career.last_name", "Last name");
+        internal static readonly LanguageEntry CareerProfileName = T("career.profile_name", "Profile name");
+        internal static readonly LanguageEntry CareerContact = T("career.contact", "Earth contact");
+        internal static readonly LanguageEntry CareerIcon = T("career.icon", "Icon");
+        internal static readonly LanguageEntry CareerCreate = T("career.create", "Create");
         internal static readonly LanguageEntry CareerCurrent = T("career.current", "Current");
         /// <summary>{0} = earned, {1} = all.</summary>
         internal static readonly LanguageEntry CareerAchievementsTip = T("career.achievements_tip", "Achievements: {0} of {1}");

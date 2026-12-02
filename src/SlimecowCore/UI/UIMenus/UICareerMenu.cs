@@ -11,7 +11,8 @@ namespace Slimecow.Core.UI
     // [CHANGED] 2026-12-01: new (Mistress, Career slice 3a; docs/design.md → Career profiles). The Career Profiles menu: a
     // layer window with a card per profile (icon, name, achievements, saves; "Current" on the current one). Clicking a
     // card picks it (Phosphor Core yellow); Select makes it the current profile (Continue / Load and the Career button
-    // follow). Create New and Delete come with slices 3b / 3c.
+    // follow). [CHANGED] 2026-12-01 (slice 3b): Create New opens the New Career Profile window; the menu rebuilds with
+    // the new profile picked. Delete comes with slice 3c.
     // [SOURCE] Our UIModsMenu (list of slot cards, selection colour, entrance); UICareerButton's stat row.
     // [PERFORMANCE] Built once per open: a card per profile, one folder listing each for its save count. Picking a card
     //               recolours two cards. Nothing per frame.
@@ -31,6 +32,7 @@ namespace Slimecow.Core.UI
         private readonly List<GameObject> _currentTags = new List<GameObject>();
         private Color _cardColor, _selectedColor;
         private int _selected = -1;
+        private UIMenuLayer _layer;
 
         /// <summary>Opens the menu on top (or brings it to the front). <paramref name="scaleFrom"/>: a game canvas.</summary>
         public static void Open(Canvas scaleFrom)
@@ -43,6 +45,7 @@ namespace Slimecow.Core.UI
         {
             var profiles = CareerLibrary.Profiles;
             int keep = _selected >= 0 ? _selected : IndexOf(CareerLibrary.Current); // a rebuild keeps the pick
+            _layer = layer;
             _cards.Clear();
             _currentTags.Clear();
             _selected = -1;
@@ -136,15 +139,33 @@ namespace Slimecow.Core.UI
             for (int i = 0; i < _currentTags.Count; i++) _currentTags[i].SetActive(i == current);
         }
 
-        // ---- Footer: Select (Create New / Delete come with slices 3b / 3c) -----------------------------------------
+        // ---- Footer: Create New (left), Select (right); Delete comes with slice 3c ----------------------------------
 
         private void AddFooter(RectTransform footer)
         {
             var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
+            var create = UICapsuleButton.Add(footer, CoreUITexts.CareerCreateNew.Value, pink, new Vector2(FooterButtonWidth, 0f), OpenCreate);
+            var createRect = (RectTransform)create.transform;
+            createRect.anchorMin = createRect.anchorMax = createRect.pivot = new Vector2(0f, 0.5f);
+            createRect.anchoredPosition = Vector2.zero;
+
             var select = UICapsuleButton.Add(footer, CoreUITexts.CareerSelect.Value, pink, new Vector2(FooterButtonWidth, 0f), SelectPicked);
             var rect = (RectTransform)select.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
             rect.anchoredPosition = Vector2.zero;
+        }
+
+        private void OpenCreate()
+        {
+            var canvas = _layer != null ? _layer.ScaleFrom : null;
+            UICareerCreate.Open(canvas, OnCreated);
+        }
+
+        // The new profile is current already: rebuild with its card picked.
+        private void OnCreated(CareerProfile profile)
+        {
+            _selected = IndexOf(profile);
+            if (_layer != null) UILayerStack.Rebuild(_layer);
         }
 
         private void SelectPicked()

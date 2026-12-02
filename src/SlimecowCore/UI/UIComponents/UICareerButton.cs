@@ -64,10 +64,16 @@ namespace Slimecow.Core.UI
             foreach (var child in old) UnityEngine.Object.DestroyImmediate(child);
         }
 
-        /// <summary>A profile's icon: its own, Beatrix's art, or the placeholder (the game's Pink Slime). May be null.</summary>
+        /// <summary>[CHANGED] 2026-12-01 (slice 3b): a profile icon from the game's set: "game:" + its Identifiable id.</summary>
+        public const string GameIconPrefix = "game:";
+
+        /// <summary>A profile's icon: its own (ours or the game's), Beatrix's art, or the placeholder (the game's Pink Slime). May be null.</summary>
         public static Sprite IconFor(CareerProfile profile)
         {
             if (profile != null && profile.BuiltIn) return UISpriteLibrary.Get(UISpriteLibrary.IconCareerBeatrix);
+            if (profile != null && profile.Icon.StartsWith(GameIconPrefix, StringComparison.Ordinal)
+                && Enum.IsDefined(typeof(Identifiable.Id), profile.Icon.Substring(GameIconPrefix.Length)))
+                return GameIcon((Identifiable.Id)Enum.Parse(typeof(Identifiable.Id), profile.Icon.Substring(GameIconPrefix.Length)));
             if (profile != null && !string.IsNullOrEmpty(profile.Icon) && UISpriteLibrary.HasBundled(profile.Icon))
                 return UISpriteLibrary.Get(profile.Icon);
             return GameIcon(Identifiable.Id.PINK_SLIME);

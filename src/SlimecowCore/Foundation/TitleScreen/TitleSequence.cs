@@ -41,7 +41,7 @@ namespace Slimecow.Core.Foundation
             {
                 TitleVersion.Apply();          // [CHANGED] 2026-11-29: our one-line version text (before the transition fades it in)
                 TitleTransition.Show(picture); // TitleButtons hides it once the menu is ready
-                TitleBackground.Apply();       // [CHANGED] 2026-11-27: random picture, 3D scene off behind it
+                TitleBackground.Apply();       // [CHANGED] 2026-11-27: the Background setting (picture with the 3D off, or the 3D scene)
                 TitleLogo.Apply();             // the game's logo bounces on hover / press
                 TitleAddOns.Apply();           // Slimecow / Reslimed next to the logo, hidden until the entrance
                 TitleButtons.Apply();          // bubbles + bounce, the Mods hook, the language selector (next frame)

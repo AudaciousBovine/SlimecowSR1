@@ -834,7 +834,10 @@ from vanilla.
   laid over it as children. Positions are **tuned live** (temporary debug settings: offset x / y and scale per
   add-on, applied on change), then saved as named constants and the tuning settings removed. The old whole-title
   images (`UI_Title_Slimecow`, `UI_Title_Reslimed`) are deleted then.
-- **Settings:** two toggles, **Slimecow signature** and **ReSlimed header** (on / off), replacing the Title choice.
+- **As built (2026-12-01):** one toggle only, **Slimecow Signature**; Reslimed always shows (Mistress). Plus
+  **Background** (Vanilla 3D / Random / Time of Day / one picture) and the SR2 advert, in a "Title Screen" section.
+  Profiles (TitleScreenProfiles) later, with layout files.
+- **Settings (planned 2026-11-24, superseded above):** two toggles, **Slimecow signature** and **ReSlimed header** (on / off), replacing the Title choice.
   Old `title` values map once (Slimecow → signature on, ReSlimed → header on), so existing settings keep their look.
 - **Motion:** Slime Rancher: **menu bounce on hover** (`KitBounce`), no intro (the game shows it). ReSlimed /
   Slimecow **spawn in jiggly** and **jiggle on hover**: squash and stretch (x / y out of phase, settling), a squash

@@ -15,6 +15,8 @@ namespace Slimecow.Core.Foundation
     // of children so the logo's jiggle doesn't shake them).
     // [SOURCE] Unity UI anchors / pivots (corner pinning).
     // [PERFORMANCE] Built once per startup: two images and a frame. The bounces only run while they move.
+    // [CHANGED] 2026-12-01 (Mistress): the "Slimecow Signature" setting (Reslimed always shows). Off = the part is built
+    // but switched off, so turning it on while on the menu spawns it with its jiggle; the entrance skips it.
 
     /// <summary>Adds the Slimecow and Reslimed title parts next to the game's logo.</summary>
     internal static class TitleAddOns
@@ -36,6 +38,29 @@ namespace Slimecow.Core.Foundation
 
         private static UIBounce _slimecow, _reslimed;
 
+        // Explicit static constructor: the setting below needs Main.Log / the Core group (see CLAUDE.md lessons).
+        static TitleAddOns() { }
+
+        /// <summary>[CHANGED] 2026-12-01 (Mistress): shows the Slimecow signature by the logo. Live on the menu.</summary>
+        internal static readonly BoolSetting ShowSlimecow = CoreSettings.Group.Bool("titleSlimecow", true,
+                "Slimecow Signature", "Shows the Slimecow signature above the Slime Rancher logo.", CoreSettings.GeneralTab)
+            .InSection(CoreSettings.TitleScreenSection)
+            .ShowIn(SettingsRegistry.MainTab, CoreSettings.GeneralTab, CoreSettings.TitleScreenSection);
+
+        /// <summary>Declares the setting (Main.PreLoad, before the Core group loads) and follows it.</summary>
+        internal static void DeclareSettings()
+        {
+            ShowSlimecow.Changed += OnShowSlimecowChanged; // whole session, like the setting
+        }
+
+        // Live: on = switched on and spawned now; off = switched off. No-op without a built part (Unity null off the menu).
+        private static void OnShowSlimecowChanged(bool on)
+        {
+            if (_slimecow == null) return;
+            _slimecow.gameObject.SetActive(on);
+            if (on) Spawn(_slimecow, 0f);
+        }
+
         /// <summary>Builds both add-ons, hidden until spawned. Logs and skips if the logo isn't found.</summary>
         internal static void Apply()
         {
@@ -55,6 +80,7 @@ namespace Slimecow.Core.Foundation
                 var frame = CopyFrame(logoRect, art * artToScreen);
                 _slimecow = AddPart(frame, SlimecowName, UISpriteLibrary.TitleSlimecow, TopLeft,
                                     SlimecowOffset * artToScreen, SlimecowScale * artToScreen);
+                if (_slimecow != null && !ShowSlimecow.Value) _slimecow.gameObject.SetActive(false);
                 _reslimed = AddPart(frame, ReslimedName, UISpriteLibrary.TitleReslimed, BottomRight,
                                     ReslimedOffset * artToScreen, ReslimedScale * artToScreen);
                 if (Main.Log.DebugEnabled)
@@ -63,8 +89,11 @@ namespace Slimecow.Core.Foundation
             catch (System.Exception e) { Main.Log.Error("TitleAddOns: building failed: " + e); }
         }
 
-        /// <summary>Spawns the Slimecow signature (fade in + jiggle) after <paramref name="delay"/> seconds.</summary>
-        internal static void SpawnSlimecow(float delay) => Spawn(_slimecow, delay);
+        /// <summary>Spawns the Slimecow signature (fade in + jiggle) after <paramref name="delay"/> seconds; no-op while it's off.</summary>
+        internal static void SpawnSlimecow(float delay)
+        {
+            if (ShowSlimecow.Value) Spawn(_slimecow, delay);
+        }
 
         /// <summary>Spawns the Reslimed header (fade in + jiggle) after <paramref name="delay"/> seconds.</summary>
         internal static void SpawnReslimed(float delay) => Spawn(_reslimed, delay);

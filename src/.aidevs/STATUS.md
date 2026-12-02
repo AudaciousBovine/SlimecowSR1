@@ -208,6 +208,14 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   out of their (switched-off) group to the scene's top level a frame after we run, so they came back to life.
   `TitleBackground` now also switches off every actor on its own object ("… 37 actors off"). Found with temporary
   probes (scene listing, actor creation, `Identifiable.Awake`), all removed.
+- **Title Screen options (2026-12-01, tested, clean log):** section "Title Screen" in Core → General and Main Settings
+  → General: **Background** (`TitleBackground`, old key `menuBackground`: Vanilla 3D / Random / Time of Day / one of the
+  12 pictures, live on the menu), **Slimecow Signature** (`TitleAddOns`, on / off, live; the entrance closes its gap),
+  Hide SR2 advert. Reslimed always shows; bubble buttons / animations have no toggle (Mistress). Button column stays put
+  in every mode for now (Mistress: other arrangements later). Fixes on the way: the 3D groups / actors go 2 frames after
+  the picture (switched off before their Start, revived slimes threw every frame); one stand-in camera per visit, a
+  child of the game's camera, never destroyed (the sea / billboards remember Camera.main). `StringSetting` choice labels
+  are translatable (`…option.<value>`).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

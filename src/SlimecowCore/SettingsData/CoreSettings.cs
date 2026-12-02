@@ -30,6 +30,9 @@ namespace Slimecow.Core.SettingsData
         /// <summary>Core tab subtab for general settings.</summary>
         internal const string GeneralTab = "General";
 
+        /// <summary>[CHANGED] 2026-12-01: the "Title Screen" header under General (Core and Main Settings), Mistress.</summary>
+        internal const string TitleScreenSection = "Title Screen";
+
         /// <summary>
         /// [CHANGED] 2026-11-29 (Mistress): the reset arrows and Reset Options use Slimecow's defaults (a few overrides of
         /// the game's, set where each option is declared). On by default.

@@ -9,17 +9,19 @@ namespace Slimecow.Core.Foundation
     // failed): plays at once.
     // [CHANGED] Restructure (2026-11-26): new; replaces the separate Faded handlers in TitleLogo / TitleButtons (they
     // couldn't guarantee an order).
+    // [CHANGED] 2026-12-01 (Mistress): with the Slimecow signature off, its wait is skipped (no gap): the logo jiggles at
+    // 0.2 s and the rest move up with it.
     // [PERFORMANCE] One event subscription, then a few calls. The timing runs in each part's own bounce (only while
     //               it moves); counted in capped frame steps.
 
     /// <summary>Plays the title screen's entrance after the title transition.</summary>
     internal static class TitleEntrance
     {
-        // Start times after the fade (Mistress's waits: 0.2, 0.4, 0.6, 0.4 s).
+        // Waits after the fade (Mistress's: 0.2, 0.4, 0.6, 0.4 s).
         private const float SlimecowAt = 0.2f;
-        private const float LogoAt = SlimecowAt + 0.4f;
-        private const float ReslimedAt = LogoAt + 0.6f;
-        private const float ButtonsAt = ReslimedAt + 0.4f;
+        private const float AfterSlimecow = 0.4f;
+        private const float AfterLogo = 0.6f;
+        private const float AfterReslimed = 0.4f;
 
         /// <summary>Plays the entrance once the title transition has faded (at once if none is up). Call after the parts are set up.</summary>
         internal static void Start()
@@ -38,10 +40,12 @@ namespace Slimecow.Core.Foundation
         {
             try
             {
+                float logoAt = SlimecowAt + (TitleAddOns.ShowSlimecow.Value ? AfterSlimecow : 0f);
+                float reslimedAt = logoAt + AfterLogo;
                 TitleAddOns.SpawnSlimecow(SlimecowAt);
-                TitleLogo.Jiggle(LogoAt);
-                TitleAddOns.SpawnReslimed(ReslimedAt);
-                TitleButtons.PlayEntrance(ButtonsAt);
+                TitleLogo.Jiggle(logoAt);
+                TitleAddOns.SpawnReslimed(reslimedAt);
+                TitleButtons.PlayEntrance(reslimedAt + AfterReslimed);
                 Main.Log.Debug("TitleEntrance: playing.");
             }
             catch (Exception e) { Main.Log.Error("TitleEntrance: playing failed: " + e); }

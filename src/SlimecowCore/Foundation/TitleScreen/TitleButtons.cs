@@ -33,7 +33,8 @@ namespace Slimecow.Core.Foundation
         /// </summary>
         internal static readonly BoolSetting HideSr2Advert = CoreSettings.Group.Bool("hideSr2Advert", true,
             "Hide Slime Rancher 2 advert", "Hides the \"Available Now!\" Slime Rancher 2 box on the main menu.", GeneralCategory)
-            .ShowIn(SettingsRegistry.MainTab, GeneralCategory); // also Main Settings → General (Mistress)
+            .InSection(CoreSettings.TitleScreenSection) // [CHANGED] 2026-12-01: in the Title Screen section (Mistress)
+            .ShowIn(SettingsRegistry.MainTab, GeneralCategory, CoreSettings.TitleScreenSection); // also Main Settings → General (Mistress)
 
         /// <summary>Declares this piece's settings (Main.PreLoad, before the Core group loads) and follows them.</summary>
         internal static void DeclareSettings()

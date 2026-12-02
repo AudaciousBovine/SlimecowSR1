@@ -1,5 +1,6 @@
 using System;
 using Newtonsoft.Json.Linq;
+using Slimecow.Core.Foundation;
 
 namespace Slimecow.Core.SettingsData
 {
@@ -7,6 +8,8 @@ namespace Slimecow.Core.SettingsData
     // IChoiceSetting (was IEnumSetting); no new empty array per call.
     // [SOURCE] Choices: same idea as EnumSetting, string-backed (Mistress: font as a dropdown).
     // [PERFORMANCE] Sanitize runs only on set / load (a linear scan of the choices).
+    // [CHANGED] 2026-12-01: choice labels are translatable ("<setting>.option.<value>", like EnumSetting; Mistress's
+    // title Background picks). OptionNames builds one array per call: only when a dropdown is built.
 
     /// <summary>
     /// A text setting. With <see cref="WithChoices"/> it becomes pick-one-of-a-list; the stored value is still the
@@ -48,7 +51,25 @@ namespace Slimecow.Core.SettingsData
             return value;
         }
 
-        string[] IChoiceSetting.OptionNames => ChoiceLabels ?? Array.Empty<string>();
+        private LanguageEntry[] _choiceEntries; // built on first use
+        private const string OptionPart = "option.";
+
+        // The labels in the current language (English when the setting isn't in a group yet).
+        string[] IChoiceSetting.OptionNames
+        {
+            get
+            {
+                if (!HasChoices) return Array.Empty<string>();
+                if (_choiceEntries == null) _choiceEntries = new LanguageEntry[Choices.Length];
+                var labels = new string[Choices.Length];
+                for (int i = 0; i < Choices.Length; i++)
+                {
+                    var entry = Entry(ref _choiceEntries[i], OptionPart + Choices[i].ToLowerInvariant(), ChoiceLabels[i]);
+                    labels[i] = entry != null ? entry.Value : ChoiceLabels[i];
+                }
+                return labels;
+            }
+        }
 
         int IChoiceSetting.SelectedIndex
         {

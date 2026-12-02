@@ -23,7 +23,9 @@ namespace Slimecow.Core
             Log = new ModLog(ConsoleInstance, false); // debug flag comes from settings, loaded next
 
             // Declare every setting before loading (owners' settings are declared here in tab order as they return).
-            TitleButtons.DeclareSettings(); // [CHANGED] 2026-11-29: Hide Slime Rancher 2 advert
+            TitleBackground.DeclareSettings(); // [CHANGED] 2026-12-01: Title Screen: Background
+            TitleAddOns.DeclareSettings();     // [CHANGED] 2026-12-01: Title Screen: Slimecow Signature
+            TitleButtons.DeclareSettings();    // [CHANGED] 2026-11-29: Hide Slime Rancher 2 advert
             CoreSettings.Group.Load();
             Log.DebugEnabled = CoreSettings.DebugLogging.Value;
             CoreSettings.DebugLogging.Changed += on => Log.DebugEnabled = on; // lives for the session

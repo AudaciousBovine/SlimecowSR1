@@ -134,6 +134,17 @@ namespace Slimecow.Core.UI
                 if (content.GetChild(i) is RectTransform rect) rect.anchoredPosition = places[i];
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-12-01 (Mistress: a menu button closes its window when it's already open): closes the layer
+        /// <paramref name="id"/> if it's open, otherwise calls <paramref name="open"/>.
+        /// </summary>
+        public static void Toggle(string id, Action open)
+        {
+            var layer = Find(id);
+            if (layer != null) Close(layer);
+            else open?.Invoke();
+        }
+
         /// <summary>The open layer with <paramref name="id"/>, or null.</summary>
         public static UIMenuLayer Find(string id)
         {

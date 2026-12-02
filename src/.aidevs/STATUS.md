@@ -234,6 +234,13 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   .mod, SaveInfo (path built like SRML's). Profiles switch on the main menu only. `RefreshMainMenu` (per visit + per
   switch): the game's Continue is the last played game from the shared .prf, so if it isn't in the profile's folder it
   becomes the newest save there; Load Game hidden with no saves (Mistress).
+  **Slice 3a (tested):** `UI/UIComponents/UICareerButton` (top of the column: a menu bubble restyled at 360 × 120;
+  icon, "Career Profile" header 18, name 32, stats row icon + number 20 with tooltips; follows CareerLibrary.Changed;
+  **open: Mistress is rethinking its texture, the stretched bubble looks poor**), `UI/UIMenus/UICareerMenu` (cards:
+  icon, name, "Current", stats; pick + Select), `SaveData/CareerProfiles/CareerStats` (achievements from the game's
+  .prf, Beatrix only until slice 5; games per folder). Icons: Beatrix = `Icon_Save_Beatrix`, others the game's Pink
+  Slime; stat icons Gold / Pink Plort placeholders. `UILayerStack.Toggle` shared. Fixes: UIBounce's visibility check
+  knows stencil Masks (our rounded lists); a restyled bubble copy needs its targetGraphic reset. Play is 1.5× (360 × 84).
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at
   game start Play (the menu bubble at double scale, 25% down from the logo) + Quit bottom left; Play pops away
   (`UIBounce.PlayOutro`), the column pops in. Top group (Continue, Load, New Game; Career button next) 24 below the logo

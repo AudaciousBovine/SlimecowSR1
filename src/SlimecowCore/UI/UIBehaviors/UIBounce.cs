@@ -310,7 +310,7 @@ namespace Slimecow.Core.UI
         // [PERFORMANCE] Only on pointer enter / down / select: two GetWorldCorners into reused buffers.
         private const float VisibleSlack = 1f; // world units of tolerance (rounding)
         private static readonly Vector3[] Corners = new Vector3[4], ClipCorners = new Vector3[4];
-        private UnityEngine.UI.RectMask2D _clip;
+        private RectTransform _clip; // [CHANGED] 2026-12-01: a RectMask2D's or a Mask's rect
         private bool _clipSearched;
 
         private bool FullyVisible()
@@ -319,7 +319,7 @@ namespace Slimecow.Core.UI
             {
                 _clipSearched = true;
                 var parent = transform.parent;
-                _clip = parent != null ? parent.GetComponentInParent<UnityEngine.UI.RectMask2D>() : null;
+                _clip = FindClip(parent);
             }
             if (_clip == null) return true;
             var rect = (RectTransform)transform;
@@ -327,10 +327,21 @@ namespace Slimecow.Core.UI
             if (_hasBase) transform.localScale = _baseScale; // measure at the resting size
             rect.GetWorldCorners(Corners);
             transform.localScale = current;
-            _clip.rectTransform.GetWorldCorners(ClipCorners);
+            _clip.GetWorldCorners(ClipCorners);
             float slack = VisibleSlack * rect.lossyScale.x;
             return Corners[0].x >= ClipCorners[0].x - slack && Corners[0].y >= ClipCorners[0].y - slack
                 && Corners[2].x <= ClipCorners[2].x + slack && Corners[2].y <= ClipCorners[2].y + slack;
+        }
+
+        // [CHANGED] 2026-12-01 (Mistress: a profile card half under the list's edge still popped out): the nearest clip
+        // above, a RectMask2D or a (rounded, stencil) Mask: our scroll lists with a background clip with a Mask, which
+        // the check didn't know.
+        private static RectTransform FindClip(Transform from)
+        {
+            for (var t = from; t != null; t = t.parent)
+                if (t.GetComponent<UnityEngine.UI.RectMask2D>() != null || t.GetComponent<UnityEngine.UI.Mask>() != null)
+                    return t as RectTransform;
+            return null;
         }
 
         // ---- Lift ([CHANGED] back 2026-11-26; Mistress: a hovered card grew and got clipped by its scroll list) ---------

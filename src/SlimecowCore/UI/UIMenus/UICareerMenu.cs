@@ -1,0 +1,158 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using Slimecow.Core.Lang;
+using Slimecow.Core.SaveData;
+using Slimecow.Core.SettingsData;
+
+namespace Slimecow.Core.UI
+{
+    // [CHANGED] 2026-12-01: new (Mistress, Career slice 3a; docs/design.md → Career profiles). The Career Profiles menu: a
+    // layer window with a card per profile (icon, name, achievements, saves; "Current" on the current one). Clicking a
+    // card picks it (Phosphor Core yellow); Select makes it the current profile (Continue / Load and the Career button
+    // follow). Create New and Delete come with slices 3b / 3c.
+    // [SOURCE] Our UIModsMenu (list of slot cards, selection colour, entrance); UICareerButton's stat row.
+    // [PERFORMANCE] Built once per open: a card per profile, one folder listing each for its save count. Picking a card
+    //               recolours two cards. Nothing per frame.
+
+    /// <summary>The Career Profiles menu. Open with <see cref="Open"/>.</summary>
+    internal sealed class UICareerMenu
+    {
+        /// <summary>The menu's layer id (one at a time).</summary>
+        public const string LayerId = "Career";
+        private static readonly Vector2 WindowSize = new Vector2(760f, 640f);
+        private const float CardIconSize = 96f;
+        private const float CardGap = 12f;
+        private const float StatIconSize = 24f;
+        private const float FooterButtonWidth = 200f;
+
+        private readonly List<Button> _cards = new List<Button>();
+        private readonly List<GameObject> _currentTags = new List<GameObject>();
+        private Color _cardColor, _selectedColor;
+        private int _selected = -1;
+
+        /// <summary>Opens the menu on top (or brings it to the front). <paramref name="scaleFrom"/>: a game canvas.</summary>
+        public static void Open(Canvas scaleFrom)
+        {
+            var menu = new UICareerMenu();
+            UILayerStack.OpenLayer(LayerId, menu.Build, scaleFrom);
+        }
+
+        private bool Build(UIMenuLayer layer)
+        {
+            var profiles = CareerLibrary.Profiles;
+            int keep = _selected >= 0 ? _selected : IndexOf(CareerLibrary.Current); // a rebuild keeps the pick
+            _cards.Clear();
+            _currentTags.Clear();
+            _selected = -1;
+
+            var window = UIWindow.Add(layer.Content, CoreUITexts.CareerMenuTitle.Value, WindowSize, layer.Close, footer: true);
+            _cardColor = UIColorShades.Row(window.Color);
+            _selectedColor = ColorPresetLibrary.Get(ColorPresetLibrary.PhosphorCore);
+
+            var list = UIScrollList.Add(window.Content, window.Color);
+            UIStretch.Fill(list.Root);
+            for (int i = 0; i < profiles.Count; i++) AddCard(list.Content, window.Color, profiles[i], i);
+            AddFooter(window.Footer);
+            ShowCurrent();
+            Pick(Mathf.Clamp(keep, 0, profiles.Count - 1));
+
+            UIBounce.AddIntroOnly(window.Root.gameObject);
+            UIStagger.AddTo(window.Root.gameObject).Play();
+            Main.Log.Debug($"UICareerMenu: opened with {profiles.Count} profiles.");
+            return true;
+        }
+
+        private static int IndexOf(CareerProfile profile)
+        {
+            var all = CareerLibrary.Profiles;
+            for (int i = 0; i < all.Count; i++) if (all[i] == profile) return i;
+            return 0;
+        }
+
+        // ---- Cards --------------------------------------------------------------------------------------------------
+
+        private void AddCard(Transform parent, Color windowColor, CareerProfile profile, int index)
+        {
+            var button = UISlotCard.AddButton(parent, windowColor, () => Pick(index));
+            _cards.Add(button);
+
+            var row = new GameObject("Row", typeof(RectTransform));
+            row.transform.SetParent(button.transform, false);
+            var rowLayout = row.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.spacing = CardGap;
+            rowLayout.childAlignment = TextAnchor.MiddleLeft;
+            rowLayout.childControlWidth = rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = false;
+            rowLayout.childForceExpandHeight = false;
+
+            var icon = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
+            icon.transform.SetParent(row.transform, false);
+            icon.sprite = UICareerButton.IconFor(profile);
+            icon.enabled = icon.sprite != null;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            var iconSize = icon.gameObject.AddComponent<LayoutElement>();
+            iconSize.minWidth = iconSize.preferredWidth = CardIconSize;
+            iconSize.minHeight = iconSize.preferredHeight = CardIconSize;
+
+            var texts = new GameObject("Texts", typeof(RectTransform));
+            texts.transform.SetParent(row.transform, false);
+            var column = texts.AddComponent<VerticalLayoutGroup>();
+            column.childAlignment = TextAnchor.MiddleLeft;
+            column.childControlWidth = column.childControlHeight = true;
+            column.childForceExpandWidth = column.childForceExpandHeight = false;
+            texts.AddComponent<LayoutElement>().flexibleWidth = 1f;
+
+            var nameLine = new GameObject("Name Line", typeof(RectTransform));
+            nameLine.transform.SetParent(texts.transform, false);
+            var nameLayout = nameLine.AddComponent<HorizontalLayoutGroup>();
+            nameLayout.spacing = CardGap;
+            nameLayout.childControlWidth = nameLayout.childControlHeight = true;
+            nameLayout.childForceExpandWidth = nameLayout.childForceExpandHeight = false;
+            var name = UILabel.Add(nameLine.transform, profile.Name, UIStyle.BodySize, UILabel.TextOnLight);
+            name.fontStyle = FontStyles.Bold;
+            var tag = UILabel.Add(nameLine.transform, CoreUITexts.CareerCurrent.Value, UIStyle.SmallSize, UILabel.TextOnLight);
+            _currentTags.Add(tag.gameObject);
+
+            var stats = new GameObject("Stats", typeof(RectTransform)).GetComponent<RectTransform>();
+            stats.SetParent(texts.transform, false);
+            UICareerButton.StatRow.Add(stats, StatIconSize, UIStyle.SmallSize, UILabel.TextOnLight).Show(profile);
+        }
+
+        private void Pick(int index)
+        {
+            if (index < 0 || index >= _cards.Count) return;
+            if (_selected >= 0 && _selected < _cards.Count) UIColorShades.ApplyStates(_cards[_selected], _cardColor);
+            _selected = index;
+            UIColorShades.ApplyStates(_cards[index], _selectedColor);
+        }
+
+        // "Current" on the current profile's card only.
+        private void ShowCurrent()
+        {
+            int current = IndexOf(CareerLibrary.Current);
+            for (int i = 0; i < _currentTags.Count; i++) _currentTags[i].SetActive(i == current);
+        }
+
+        // ---- Footer: Select (Create New / Delete come with slices 3b / 3c) -----------------------------------------
+
+        private void AddFooter(RectTransform footer)
+        {
+            var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
+            var select = UICapsuleButton.Add(footer, CoreUITexts.CareerSelect.Value, pink, new Vector2(FooterButtonWidth, 0f), SelectPicked);
+            var rect = (RectTransform)select.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+        }
+
+        private void SelectPicked()
+        {
+            var profiles = CareerLibrary.Profiles;
+            if (_selected < 0 || _selected >= profiles.Count) return;
+            if (!CareerLibrary.Select(profiles[_selected])) return; // logged (e.g. not on the main menu)
+            ShowCurrent();
+        }
+    }
+}

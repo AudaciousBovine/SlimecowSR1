@@ -10,7 +10,7 @@ namespace Slimecow.Core.Foundation
     // - When the game starts: the logo, a big Play in the middle and Quit bottom left (in line with the language selector
     //   bottom right). Play pops away and the menu column pops in, top to bottom. Play only shows once per game start:
     //   coming back from a save, the column is out at once.
-    // - The column, left side: the top group (the Career button comes on top later; Continue, Load, New Game) hangs
+    // - The column, left side: the top group (the Career button, Continue, Load, New Game) hangs
     //   below the logo and grows downward; the bottom group (Options, Mods, a one-button gap, Quit) sits on the bottom
     //   edge and grows upward. The gap between the groups comes from their separate anchors. The centre stays free for
     //   windows.
@@ -36,9 +36,13 @@ namespace Slimecow.Core.Foundation
         private const float LogoGap = 24f;                    // between the logo art's bottom and the top group (Mistress)
         private const float TopMarginWithoutLogo = 40f;       // if the logo isn't found
         private static float BottomMargin => TitleVersion.Top + 8f; // the language selector's bottom line
-        // [CHANGED] 2026-12-01 (Mistress: the menu buttons' own look, just bigger): a menu bubble at double scale, so
-        // 480 × 112 with text 48 on screen; 25% of the way down from the logo to the screen's bottom.
-        private const float PlayScale = 2f, PlayWidth = 240f, PlayTextSize = 24f;
+        // [CHANGED] 2026-12-01 (Mistress: the menu buttons' own look, 50% bigger): a menu bubble at 1.5× scale, so
+        // 360 × 84 with text 48 on screen (Mistress: less wide, so the menu column's width); 25% of the way down from the
+        // logo to the screen's bottom.
+        private const float PlayScale = 1.5f, PlayWidth = 240f, PlayTextSize = UIBubbleButton.TextSize;
+        // [CHANGED] 2026-12-01: the logo picture has empty space under its lettering (the column started too low and ran
+        // into Options with the Career button). Art pixels under "Slime"'s bottom, read off a screenshot (tune live).
+        private const float LogoArtEmptyBottom = 160f;
         private const float PlayFromLogo = 0.25f;
         /// <summary>A window's left edge stays this far right of the column (Mistress: a small padding).</summary>
         private const float WindowGap = 24f;
@@ -77,6 +81,7 @@ namespace Slimecow.Core.Foundation
             AddGap(bottom);
             MoveInto(bottom, menu.quitBtn);
             MoveOthers(gameColumn, _top); // [CHANGED] last: only what's left in the game's column
+            AddCareerButton(menu, newGame); // [CHANGED] 2026-12-01: Career slice 3a, on top of the top group
             _quit = menu.quitBtn != null ? menu.quitBtn.GetComponent<UIBounce>() : null;
             CollectColumn(_top.transform);
             CollectColumn(bottom.transform);
@@ -96,12 +101,24 @@ namespace Slimecow.Core.Foundation
             if (logo == null || logo.sprite == null) return TopMarginWithoutLogo;
             var rect = logo.rectTransform;
             var art = logo.sprite.rect.size;
-            float drawnHeight = art.y * Mathf.Min(rect.rect.width / art.x, rect.rect.height / art.y);
-            var bottomWorld = rect.TransformPoint(new Vector3(rect.rect.center.x, rect.rect.center.y - drawnHeight / 2f, 0f));
+            float artToCanvas = Mathf.Min(rect.rect.width / art.x, rect.rect.height / art.y);
+            float drawnHeight = art.y * artToCanvas;
+            float letteringBottom = rect.rect.center.y - drawnHeight / 2f + LogoArtEmptyBottom * artToCanvas;
+            var bottomWorld = rect.TransformPoint(new Vector3(rect.rect.center.x, letteringBottom, 0f));
             var corners = new Vector3[4];
             root.GetWorldCorners(corners); // [1] = top left
             float fromTop = (corners[1].y - bottomWorld.y) / Mathf.Max(0.0001f, root.lossyScale.y);
             return fromTop + LogoGap;
+        }
+
+        // [CHANGED] 2026-12-01 (Mistress, Career slice 3a): the Career button heads the top group; it opens / closes the
+        // Career Profiles menu.
+        private static void AddCareerButton(MainMenuUI menu, Button template)
+        {
+            var canvas = menu.GetComponentInParent<Canvas>();
+            var career = UICareerButton.Add(_top.transform, template,
+                () => UILayerStack.Toggle(UICareerMenu.LayerId, () => UICareerMenu.Open(canvas)));
+            if (career != null) career.transform.SetAsFirstSibling();
         }
 
         private static GameObject NewGroup(RectTransform root, string name, Vector2 corner, Vector2 position, TextAnchor align)

@@ -108,6 +108,8 @@ namespace Slimecow.Core.UI
         public const string IconCheckmark = "UI_Icon_EnableCheckmark";
         /// <summary>[CHANGED] Arrow into a box: a setting row's reset (Mistress's art, 2026-11-27).</summary>
         public const string IconRevert = "UI_Icon_RevertArrow";
+        /// <summary>[CHANGED] 2026-12-01: Beatrix's Career profile icon (Mistress's art, 512²).</summary>
+        public const string IconCareerBeatrix = "Icon_Save_Beatrix";
 
         // ---- Mouse (Mistress's art, 424², 2026-11-29) --------------------------------------------------------------
         // The greyscale base (brightened at load: tinted, its mid greys turned the pink mauve) and one overlay per button,
@@ -268,6 +270,7 @@ namespace Slimecow.Core.UI
             d[IconDropdownArrow] = new UISpriteEntry(UISpriteCategory.Icon);
             d[IconCheckmark] = new UISpriteEntry(UISpriteCategory.Icon);
             d[IconRevert] = new UISpriteEntry(UISpriteCategory.Icon);
+            d[IconCareerBeatrix] = new UISpriteEntry(UISpriteCategory.Icon);
             d[OverlayBoomCracks] = new UISpriteEntry(UISpriteCategory.Overlay);
             d[MouseBase] = new UISpriteEntry(UISpriteCategory.Icon, crop: MouseCrop, process: UISpriteProcess.Brighten);
             foreach (var overlay in new[] { MouseLeft, MouseRight, MouseMiddle, MouseScrollUp, MouseScrollDown,

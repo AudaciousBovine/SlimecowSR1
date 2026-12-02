@@ -132,7 +132,7 @@ namespace Slimecow.Core.Foundation
             if (button == null) { Main.Log.Warn("TitleButtons: the Mods button wasn't found; SRML's menu stays."); return; }
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
-            button.onClick.AddListener(() => Toggle(UIModsMenu.LayerId, () => UIModsMenu.Open(scaleFrom)));
+            button.onClick.AddListener(() => UILayerStack.Toggle(UIModsMenu.LayerId, () => UIModsMenu.Open(scaleFrom)));
         }
 
         // [CHANGED] 2026-11-27: the game's Options button opens our Settings window (label kept, Mistress). Replacing the
@@ -143,15 +143,7 @@ namespace Slimecow.Core.Foundation
             if (button == null) { Main.Log.Warn("TitleButtons: the Options button wasn't found; the game's Options stay."); return; }
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
-            button.onClick.AddListener(() => Toggle(UISettingsMenu.LayerId, () => UISettingsMenu.Open(scaleFrom)));
-        }
-
-        // [CHANGED] 2026-12-01 (Mistress): a menu button closes its window when it's already open.
-        private static void Toggle(string layerId, System.Action open)
-        {
-            var layer = UILayerStack.Find(layerId);
-            if (layer != null) UILayerStack.Close(layer);
-            else open();
+            button.onClick.AddListener(() => UILayerStack.Toggle(UISettingsMenu.LayerId, () => UISettingsMenu.Open(scaleFrom)));
         }
 
         /// <summary>

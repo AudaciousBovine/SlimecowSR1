@@ -30,6 +30,17 @@ namespace Slimecow.Core.Lang
         /// <summary>[CHANGED] 2026-12-01: the title screen's Play button (Mistress).</summary>
         internal static readonly LanguageEntry TitlePlay = T("title.play", "Play");
 
+        // ---- Career profiles ([CHANGED] 2026-12-01) --------------------------------------------------------------------
+        internal static readonly LanguageEntry CareerHeader = T("career.header", "Career Profile");
+        internal static readonly LanguageEntry CareerMenuTitle = T("career.menu_title", "Career Profiles");
+        internal static readonly LanguageEntry CareerSelect = T("career.select", "Select");
+        internal static readonly LanguageEntry CareerCurrent = T("career.current", "Current");
+        /// <summary>{0} = earned, {1} = all.</summary>
+        internal static readonly LanguageEntry CareerAchievementsTip = T("career.achievements_tip", "Achievements: {0} of {1}");
+        internal static readonly LanguageEntry CareerAchievementsLater = T("career.achievements_later", "Achievements: not tracked for this profile yet");
+        /// <summary>{0} = number of saves.</summary>
+        internal static readonly LanguageEntry CareerSavesTip = T("career.saves_tip", "Saves: {0}");
+
         // ---- Loading screen -------------------------------------------------------------------------------------------
         internal static readonly LanguageEntry LoadingText = T("loading.text", "Loading..."); // fallback
 

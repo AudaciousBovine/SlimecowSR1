@@ -4,7 +4,7 @@ Theorising sessions write here; `docs/plan.md` holds the architecture and older 
 file). Moved out of the plan on 2026-11-25 so two sessions don't write to the same file.
 
 ## Theorising status (start here)
-_Last updated: 2026-12-01. Theorising sessions read this instead of `STATUS.md` (which is for building) and
+_Last updated: 2026-12-02. Theorising sessions read this instead of `STATUS.md` (which is for building) and
 update it at the end of each session._
 
 **How we work:** Mistress designs, I listen: short notes ("Noted"), small numbered suggestions and questions,
@@ -41,8 +41,8 @@ Earth contact Casey renameable, used in Story too; 7Zee's orbital station); firs
 Beatrix); the emergency contact (per save, default 7Zee Emergency Contact Services, knockout perks + itemised
 bill later); rule: build page slots now, fill them later; unbuilt tiers / modes hidden. Career options (later):
 Hardcore profile tick box, Iron Rancher (+ Survival and Messy, needs those modules). v1 principle: the working
-foundation first. All under "New Game and
-Load Game" → "Layout".
+foundation first. Save slot: shows the slot name (not the character name) and the emergency contact icon; three
+rows (name + setup, time, progress). All under "New Game and Load Game" → "Layout" / "Save slot" and → Career.
 
 **Open (pick up here):**
 1. New Game: page names (Boarding, Contract, … still working names), the special loading screen, the Save

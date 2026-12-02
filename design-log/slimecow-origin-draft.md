@@ -1,1 +1,5 @@
 # Slimecow Origin — Draft
+
+It all started out picking a game to help me relax, since I always force myself to be a little too productive, which causes me to burn out. After poring through my game library, I finally settled on Slime Rancher. I've played Slime Rancher before and even finished the game back in its early stages. I remember enjoying its theme and general vibe, plus its kind of low-stakes gameplay.
+
+Naturally, as I do with all games I play, I looked up what mods were available, poring through them, checking their dates and compatibilities, and making a list of which ones I was going to try out and which ones I felt were necessary. I always focus on trying to get mods that fit in with the game and feel like an integrated part rather than some kind of tacked-on experience. Generally, I like to improve mechanics, give more purpose to interactions, and create general quality-of-life improvements. One of the biggest things I wanted was more inventory slots because the limited four slots definitely limited my normal gameplay style.

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json.Linq;
+using UnityEngine.SceneManagement;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.SettingsData;
 
@@ -107,11 +108,19 @@ namespace Slimecow.Core.SaveData
             return true;
         }
 
-        /// <summary>Makes <paramref name="profile"/> the current one. False for an unknown profile.</summary>
+        /// <summary>
+        /// Makes <paramref name="profile"/> the current one. False for an unknown profile, or outside the main menu
+        /// ([CHANGED] 2026-12-01: the save folder follows the current profile, so never while a game is running; logged).
+        /// </summary>
         public static bool Select(CareerProfile profile)
         {
             if (profile == null || !All.Contains(profile)) return false;
             if (profile == _current) return true;
+            if (SceneManager.GetActiveScene().name != VanillaTitle.SceneName)
+            {
+                Main.Log.Warn($"Career: '{profile.Name}' can only be picked on the main menu.");
+                return false;
+            }
             _current = profile;
             Saved();
             Main.Log.Debug($"Career: current profile '{profile.Name}'.");

@@ -38,6 +38,7 @@ namespace Slimecow.Core
             MenuKeyLibrary.Register(); // [CHANGED] 2026-11-29: Menu Back / Proceed / Delete (SRML bindings: PreLoad only)
             ColorPresetLibrary.Load(); // [CHANGED] 2026-11-29: the player's colour presets
             CareerLibrary.Load();      // [CHANGED] 2026-12-01: Career profiles (careers.json)
+            CareerSaveFolder.Init();   // [CHANGED] 2026-12-01: the game's saves in the current profile's folder
             SaveInfoCollector.Init();  // [CHANGED] 2026-12-01: per-save info + Career owner (SRML save callback)
             MainSettings.Init();       // [CHANGED] 2026-11-29: the game's options page (Settings window)
             GameplaySettings.Init();   // [CHANGED] 2026-11-29: the game's interface / camera page

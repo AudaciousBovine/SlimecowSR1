@@ -89,6 +89,7 @@ namespace Slimecow.Core.SettingsData
             _testCount++;
             var p = CareerLibrary.Create("Test" + _testCount, _testCount % 2 == 0 ? "Rancher" : null);
             Main.Log.Info($"[TEST] Created '{p?.Name}' ({p?.Id}); {CareerLibrary.Profiles.Count} profiles.");
+            UIToast.Show("Profile created", $"{p?.Name} (current: {CareerLibrary.Current.Name})", UISpriteLibrary.IconCheckmark, UIToastStyle.Info);
         }
 
         private static void TestNext()
@@ -98,6 +99,7 @@ namespace Slimecow.Core.SettingsData
             while (i < all.Count && all[i] != CareerLibrary.Current) i++;
             CareerLibrary.Select(all[(i + 1) % all.Count]);
             Main.Log.Info($"[TEST] Current profile: '{CareerLibrary.Current.Name}' ({CareerLibrary.Current.Id}).");
+            UIToast.Show("Current profile", CareerLibrary.Current.Name, UISpriteLibrary.IconCheckmark, UIToastStyle.Info);
         }
         // [/TEMPORARY] ----------------------------------------------------------------------------------------------
 

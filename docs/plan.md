@@ -97,7 +97,8 @@ SlimecowCore/
     Localization/                    our own strings + players' drop-in language files
   SettingsData/                      the settings system (types, groups, JSON files, colour presets)
   SaveData/                          our per-save info file, save editing (modifiers later), game session
-    CareerProfiles/                  CareerProfile, CareerLibrary (Career profiles; Mistress, 2026-12-01)
+    CareerProfiles/                  CareerProfile, CareerLibrary, CareerSaveFolder (Career profiles; Mistress,
+                                     2026-12-01: each profile its own save folder, Beatrix = the game's own)
 ```
 
 Rules:

@@ -224,8 +224,16 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   `CareerLibrary` (Beatrix built in, never stored / renamed / deleted; current; `careers.json` in Core's config
   folder). `SaveData/SaveInfo` back from Legacy (only the file; new `profile` field, none = Beatrix; unknown fields kept)
   + `SaveInfoCollector` (SRML save callback; a new game, `AutoSaveDirector.IsNewGame`, goes to the current profile).
-  `[TEMPORARY]` test buttons in Core → Debug (Create / Next profile), removed with slice 3. Icons: placeholders until
-  Mistress's art.
+  `[TEMPORARY]` test buttons in Core → Debug (Create / Next profile, toast shows the current one), removed with slice 3.
+  Icons: placeholders until Mistress's art.
+  **Slice 2 (tested):** option C of three (A filter the lists, B move files, C point the folder; pros / cons in the
+  session, Mistress picked C): `SaveData/CareerProfiles/CareerSaveFolder`. Beatrix = the game's own save folder,
+  untouched; other profiles `SRML/Config/slimecow_core/Careers/<id>/`. Patches on FileStorageProvider: SavePath returns
+  the profile's folder only while GetFullFilePath / GetAvailableGames run (ToPath, 13 bytes, may be inlined, so not
+  patched; .prf / .cfg stay in the game's folder). Everything follows: Continue, Load Game, New Game, autosaves, SRML's
+  .mod, SaveInfo (path built like SRML's). Profiles switch on the main menu only. `RefreshMainMenu` (per visit + per
+  switch): the game's Continue is the last played game from the shared .prf, so if it isn't in the profile's folder it
+  becomes the newest save there; Load Game hidden with no saves (Mistress).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

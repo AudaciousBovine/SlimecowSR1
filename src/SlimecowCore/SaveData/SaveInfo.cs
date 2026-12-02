@@ -86,12 +86,14 @@ namespace Slimecow.Core.SaveData
         }
 
         // Next to the game's saves; null if there's no game context yet or saves aren't plain files.
+        // [CHANGED] 2026-12-01: built from the game's own save file path (as SRML builds its .mod path), so it follows the
+        // Career profile's save folder (CareerSaveFolder). Game names have no dots, so only ".sav" is replaced.
         private static string PathFor(string gameName)
         {
             if (string.IsNullOrEmpty(gameName)) return null;
             var game = SRSingleton<GameContext>.Instance;
             var storage = game != null ? game.AutoSaveDirector.StorageProvider as FileStorageProvider : null;
-            return storage != null ? Path.GetFullPath(Path.Combine(storage.SavePath(), gameName + Extension)) : null;
+            return storage != null ? Path.GetFullPath(Path.ChangeExtension(storage.GetFullFilePath(gameName), Extension)) : null;
         }
 
         private static DateTimeOffset? DateValue(JToken token)

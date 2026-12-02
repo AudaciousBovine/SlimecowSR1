@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Slimecow.Core.SaveData;
 
 namespace Slimecow.Core.Foundation
 {
@@ -44,6 +45,7 @@ namespace Slimecow.Core.Foundation
                 TitleBackground.Apply();       // [CHANGED] 2026-11-27: the Background setting (picture with the 3D off, or the 3D scene)
                 TitleLogo.Apply();             // the game's logo bounces on hover / press
                 TitleAddOns.Apply();           // Slimecow / Reslimed next to the logo, hidden until the entrance
+                CareerSaveFolder.RefreshMainMenu(); // [CHANGED] 2026-12-01: Continue / Load Game for the current Career profile
                 TitleButtons.Apply();          // bubbles + bounce, the Mods hook, the language selector (next frame)
                 TitleEntrance.Start();         // plays the parts in order once the transition has faded
             }

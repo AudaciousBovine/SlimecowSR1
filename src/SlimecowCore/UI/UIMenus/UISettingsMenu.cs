@@ -29,9 +29,15 @@ namespace Slimecow.Core.UI
         private const float TabListWidth = 280f;
         private const float ColumnGap = 8f;
         private const float TabGap = 24f;          // between the game's tabs and the mod tabs
-        private static readonly Vector2 SubtabSize = new Vector2(180f, UICapsuleButton.Height); // [CHANGED] tab buttons
         private const float SubtabSpacing = 6f;
         private const int PanelPadding = 8;
+        // [CHANGED] 2026-12-03 (Mistress: four subtabs fill the top row): the width four tabs share, worked out from the
+        // window: content (window − its padding both sides) − tab list − gap − the panel's padding both sides − 3 gaps.
+        private const int SubtabsPerRow = 4;
+        private static readonly float SubtabWidth = Mathf.Floor(
+            (WindowSize.x - 2f * UIWindow.Padding - TabListWidth - ColumnGap - 2f * PanelPadding
+             - (SubtabsPerRow - 1) * SubtabSpacing) / SubtabsPerRow);
+        private static readonly Vector2 SubtabSize = new Vector2(SubtabWidth, UICapsuleButton.Height); // [CHANGED] tab buttons
 
         // Text (English for now; Features/Localization later).
         private const float ResetWidth = 300f;
@@ -264,7 +270,8 @@ namespace Slimecow.Core.UI
             grid.cellSize = SubtabSize;
             grid.spacing = new Vector2(SubtabSpacing, SubtabSpacing);
             grid.startAxis = GridLayoutGroup.Axis.Horizontal;
-            grid.constraint = GridLayoutGroup.Constraint.Flexible; // wraps onto more rows when they don't fit
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; // [CHANGED] 2026-12-03: four per row, then wraps
+            grid.constraintCount = SubtabsPerRow;
 
             _list = UIScrollList.Add(panel.transform, _windowColor, background: false, autoHideBar: true,
                                      padding: new RectOffset(PanelPadding, 0, 0, 0));

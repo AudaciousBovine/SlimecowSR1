@@ -20,6 +20,12 @@ namespace Slimecow.Core.UI
         private object[] _args;
 
         /// <summary>
+        /// [CHANGED] 2026-12-03 (Play's keycap re-centres with its text): called after every refresh, once the new text
+        /// is set. Optional; exceptions are logged, never thrown.
+        /// </summary>
+        public System.Action Refreshed;
+
+        /// <summary>
         /// Shows <paramref name="entry"/> (with <c>{0}</c>-style <paramref name="args"/>, if any) on
         /// <paramref name="text"/> now and after every language switch. Reuses the component if the object has one.
         /// Returns null (nothing changed) if <paramref name="text"/> or <paramref name="entry"/> is null.
@@ -49,6 +55,9 @@ namespace Slimecow.Core.UI
         {
             if (_text == null || _entry == null) return;
             _text.text = _args == null ? _entry.Value : _entry.Format(_args);
+            if (Refreshed == null) return;
+            try { Refreshed(); }
+            catch (System.Exception e) { Main.Log.Error("UILanguageText: a refresh listener failed: " + e); }
         }
     }
 }

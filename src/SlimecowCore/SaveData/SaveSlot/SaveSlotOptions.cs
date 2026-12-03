@@ -89,7 +89,7 @@ namespace Slimecow.Core.SaveData
         /// </summary>
         public static IReadOnlyList<SaveSlotItem> StartingEquipment() => new[]
         {
-            new SaveSlotItem(CoreUITexts.SlotItemVacpack.Value, null), // [TEMPORARY] no icon: its game icon is in game only (bundled later)
+            new SaveSlotItem(CoreUITexts.SlotItemVacpack.Value, UISpriteLibrary.IconEquipmentVacpack), // [CHANGED] 2026-12-03: Mistress's art
             new SaveSlotItem(CoreUITexts.SlotItemSlimepedia.Value, UISpriteLibrary.IconEquipmentSlimepedia),
             new SaveSlotItem(CoreUITexts.SlotItemBoots.Value, UISpriteLibrary.IconEquipmentBoots),
         };

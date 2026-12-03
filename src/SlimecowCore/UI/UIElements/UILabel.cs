@@ -19,10 +19,12 @@ namespace Slimecow.Core.UI
 
         /// <summary>
         /// Adds a one-line label under <paramref name="parent"/> (not positioned: place it, e.g. with UIStretch).
-        /// Doesn't take clicks. Never null.
+        /// Doesn't take clicks. Never null. [CHANGED] 2026-12-03 (Mistress): every Slimecow text centres vertically on the
+        /// font's line (Left / Center / Right = middle); never the Midline options, which centre on the drawn letters
+        /// so descenders (g, y, p, q) lift the text.
         /// </summary>
         public static TextMeshProUGUI Add(Transform parent, string text, float size, Color color,
-                                          TextAlignmentOptions align = TextAlignmentOptions.MidlineLeft)
+                                          TextAlignmentOptions align = TextAlignmentOptions.Left)
         {
             var go = new GameObject("Label", typeof(RectTransform));
             go.transform.SetParent(parent, false);

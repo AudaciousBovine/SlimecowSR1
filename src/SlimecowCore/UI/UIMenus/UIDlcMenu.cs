@@ -116,7 +116,7 @@ namespace Slimecow.Core.UI
             _includedIcon.preserveAspect = true;
             var iconSize = _includedIcon.gameObject.AddComponent<LayoutElement>();
             iconSize.minWidth = iconSize.preferredWidth = iconSize.minHeight = iconSize.preferredHeight = IncludedIconSize;
-            _included = UILabel.Add(line.transform, "", UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
+            _included = UILabel.Add(line.transform, "", UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Left);
             _included.fontStyle = FontStyles.Italic;
             _includedLine = line;
             UIBounce.AddIntroOnly(card.gameObject);
@@ -195,7 +195,7 @@ namespace Slimecow.Core.UI
                 var size = icon.gameObject.AddComponent<LayoutElement>();
                 size.minWidth = size.preferredWidth = size.minHeight = size.preferredHeight = CardIconSize;
                 var name = UILabel.Add(line.transform, item.Name, UIStyle.BodySize,
-                                       item.Owned ? UILabel.TextOnLight : NotOwnedText, TextAlignmentOptions.MidlineLeft);
+                                       item.Owned ? UILabel.TextOnLight : NotOwnedText, TextAlignmentOptions.Left);
                 name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
                 _cards.Add(card);
             }

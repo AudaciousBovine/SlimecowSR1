@@ -94,15 +94,17 @@ namespace Slimecow.Core.UI
         /// top one and nobody types or rebinds (false when something else already reads the key, e.g. the layer stack's
         /// Menu Back). The key name is read once, here. Returns the keycap ([CHANGED] 2026-12-02: for
         /// <see cref="CentreKeyAndLabel"/> after a text change), or null when nothing was added.
+        /// [CHANGED] 2026-12-03 (Mistress: Play shows E): <paramref name="lip"/> false for buttons without a capsule's lip
+        /// (bubbles): the keycap is centred on the whole height.
         /// </summary>
         // [PERFORMANCE] listen: one key read per frame while the button is shown; otherwise nothing per frame.
-        public static RectTransform AddKey(Button button, Color color, PlayerAction key, bool listen)
+        public static RectTransform AddKey(Button button, Color color, PlayerAction key, bool listen, bool lip = true)
         {
             if (button == null || key == null) return null;
             var image = button.targetGraphic as Image;
             var label = button.GetComponentInChildren<TextMeshProUGUI>();
             if (image == null || label == null) return null;
-            var cap = AddKeycap(image, label, MenuKeyLibrary.KeyName(key), color);
+            var cap = AddKeycap(image, label, MenuKeyLibrary.KeyName(key), color, lip);
             if (listen) button.gameObject.AddComponent<KeyTrigger>().Init(button, key);
             return cap;
         }
@@ -112,14 +114,15 @@ namespace Slimecow.Core.UI
         /// <paramref name="color"/> showing <paramref name="keyName"/>, centred together with <paramref name="label"/>
         /// (see <see cref="CentreKeyAndLabel"/>). Returns the keycap.
         /// </summary>
-        internal static RectTransform AddKeycap(Image capsule, TextMeshProUGUI label, string keyName, Color color)
+        internal static RectTransform AddKeycap(Image capsule, TextMeshProUGUI label, string keyName, Color color,
+                                                bool lip = true)
         {
             var cap = UIKeycap.Add(capsule.transform, keyName, UIColorShades.Pressed(color), UILabel.TextOnDark, small: true);
             capsule.gameObject.AddComponent<KeycapLink>().Cap = cap; // SetInteractable darkens it with the button
             var rect = cap.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
-            label.alignment = TextAlignmentOptions.MidlineLeft;
-            CentreKeyAndLabel(capsule.rectTransform, rect, label);
+            label.alignment = TextAlignmentOptions.Left; // [CHANGED] 2026-12-03: font line, not glyphs (see CentreGroup)
+            CentreKeyAndLabel(capsule.rectTransform, rect, label, lip);
             return rect;
         }
 
@@ -130,8 +133,8 @@ namespace Slimecow.Core.UI
         /// <see cref="KeycapInset"/> from the end and the text shrinks to fit.
         /// </summary>
         // [PERFORMANCE] One TMP measure per call (build / text change), never per frame.
-        internal static void CentreKeyAndLabel(RectTransform capsule, RectTransform cap, TextMeshProUGUI label) =>
-            CentreGroup(capsule, cap, label, KeycapInset, SidePadding);
+        internal static void CentreKeyAndLabel(RectTransform capsule, RectTransform cap, TextMeshProUGUI label, bool lip = true) =>
+            CentreGroup(capsule, cap, label, KeycapInset, SidePadding, lip: lip);
 
         // ---- Icon + text as one centred group ([CHANGED] 2026-12-02, Mistress: icons on tabs and dropdowns too) --------
 
@@ -144,9 +147,13 @@ namespace Slimecow.Core.UI
         /// the left end, the text at most to <paramref name="right"/> from the right end (a long text shrinks). A hidden
         /// icon (inactive, disabled or without a sprite) leaves the text centred alone between the two. Shared by
         /// keycaps, tab icons and dropdown captions.
+        /// [CHANGED] 2026-12-03 (Mistress): <paramref name="betweenLimits"/> centres the group between
+        /// <paramref name="left"/> and <paramref name="right"/> instead of on the whole host (dropdowns: between the left
+        /// end and the arrow); <paramref name="lip"/> false centres the icon on the whole height (bubbles have no lip).
         /// </summary>
         // [PERFORMANCE] One TMP measure per call (build, text / size change), never per frame.
-        internal static void CentreGroup(RectTransform host, RectTransform icon, TMP_Text label, float left, float right)
+        internal static void CentreGroup(RectTransform host, RectTransform icon, TMP_Text label, float left, float right,
+                                         bool betweenLimits = false, bool lip = true)
         {
             Vector2 size = host.rect.size;
             if (size.x <= 0f) size = host.sizeDelta; // not laid out yet
@@ -158,12 +165,17 @@ namespace Slimecow.Core.UI
                 labelRect.offsetMax = new Vector2(-right, labelRect.offsetMax.y);
                 return;
             }
-            label.alignment = TextAlignmentOptions.MidlineLeft;
+            // [CHANGED] 2026-12-03 (Mistress: "7Zee Emergency Contact Services" sat high): Left (= middle left) centres on
+            // the font's line; MidlineLeft centred on the drawn letters, so descenders (g, y) lifted the whole text.
+            label.alignment = TextAlignmentOptions.Left;
             float iconWidth = icon.sizeDelta.x;
             float room = Mathf.Max(0f, size.x - left - iconWidth - IconGap - right); // the most the text can have
             float text = Mathf.Min(label.GetPreferredValues(label.text, room, size.y).x, room); // measured at its max size
-            float start = Mathf.Max(left, (size.x - (iconWidth + IconGap + text)) / 2f);
-            icon.anchoredPosition = new Vector2(start, FaceCentreOffset(size.y)); // centred on the face, like the text
+            float group = iconWidth + IconGap + text;
+            float start = betweenLimits
+                ? left + Mathf.Max(0f, (size.x - left - right - group) / 2f)
+                : Mathf.Max(left, (size.x - group) / 2f);
+            icon.anchoredPosition = new Vector2(start, lip ? FaceCentreOffset(size.y) : 0f); // centred on the face, like the text
             labelRect.offsetMin = new Vector2(start + iconWidth + IconGap, labelRect.offsetMin.y);
             labelRect.offsetMax = new Vector2(-right, labelRect.offsetMax.y);
         }
@@ -197,11 +209,13 @@ namespace Slimecow.Core.UI
         /// <paramref name="host"/> (see <see cref="CentreGroup"/>): now, whenever the host's size changes (layouts), and
         /// on <see cref="Recentre"/> (call it after changing the text or the icon).
         /// </summary>
-        internal static void KeepCentred(RectTransform host, RectTransform icon, TMP_Text label, float left, float right)
+        internal static void KeepCentred(RectTransform host, RectTransform icon, TMP_Text label, float left, float right,
+                                         bool betweenLimits = false)
         {
             var keeper = host.GetComponent<GroupCentring>();
             if (keeper == null) keeper = host.gameObject.AddComponent<GroupCentring>();
             keeper.Icon = icon; keeper.Label = label; keeper.Left = left; keeper.Right = right;
+            keeper.BetweenLimits = betweenLimits;
             keeper.Centre();
         }
 
@@ -218,10 +232,11 @@ namespace Slimecow.Core.UI
             internal RectTransform Icon;
             internal TMP_Text Label;
             internal float Left, Right;
+            internal bool BetweenLimits;
 
             internal void Centre()
             {
-                if (Label != null) CentreGroup((RectTransform)transform, Icon, Label, Left, Right);
+                if (Label != null) CentreGroup((RectTransform)transform, Icon, Label, Left, Right, BetweenLimits);
             }
 
             private void OnRectTransformDimensionsChange() => Centre();

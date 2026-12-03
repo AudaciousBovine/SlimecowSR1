@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Slimecow.Core.Lang;
+using Slimecow.Core.SettingsData;
 using Slimecow.Core.UI;
 
 namespace Slimecow.Core.Foundation
@@ -188,16 +189,14 @@ namespace Slimecow.Core.Foundation
             var button = _play.GetComponent<Button>();
             button.onClick = new Button.ButtonClickedEvent(); // drops the game's New Game listener
             button.onClick.AddListener(OnPlay);
-            var label = _play.GetComponentInChildren<TMPro.TMP_Text>(true);
-            if (label != null)
-            {
-                UILanguageText.Set(label, CoreUITexts.TitlePlay);
-                label.fontSize = label.fontSizeMax = PlayTextSize;
-            }
+            var label = _play.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+            var language = label != null ? UILanguageText.Set(label, CoreUITexts.TitlePlay) : null;
+            if (label != null) label.fontSize = label.fontSizeMax = PlayTextSize;
 
             var rect = (RectTransform)_play.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
             rect.sizeDelta = new Vector2(PlayWidth, UIBubbleButton.Height);
+            AddPlayKey(button, label, language);
             rect.localScale = new Vector3(PlayScale, PlayScale, 1f); // before UIBounce first measures its resting scale
             float height = UIBubbleButton.Height * PlayScale;
             float below = root.rect.height - logoBottom;
@@ -208,6 +207,18 @@ namespace Slimecow.Core.Foundation
             if (options != null) HiddenUntilPlay.Add(options.gameObject);
             if (mods != null) HiddenUntilPlay.Add(mods.gameObject);
             foreach (var go in HiddenUntilPlay) go.SetActive(false);
+        }
+
+        // [CHANGED] 2026-12-03 (Mistress): Play shows the Menu Proceed key (E) and the key presses it. A bubble has no lip,
+        // so the keycap centres on the whole height; it re-centres when the text changes language.
+        // [PERFORMANCE] One key read per frame while Play is on screen (UICapsuleButton's key listener).
+        private static void AddPlayKey(Button button, TMPro.TextMeshProUGUI label, UILanguageText language)
+        {
+            var color = ColorPresetLibrary.Get(ColorPresetLibrary.BubblePink);
+            var cap = UICapsuleButton.AddKey(button, color, MenuKeyLibrary.Proceed, listen: true, lip: false);
+            if (cap == null) { Main.Log.Warn("TitleMenuLayout: Play's keycap couldn't be added."); return; }
+            var host = (RectTransform)cap.parent;
+            if (language != null) language.Refreshed = () => UICapsuleButton.CentreKeyAndLabel(host, cap, label, lip: false);
         }
 
         private static void OnPlay()

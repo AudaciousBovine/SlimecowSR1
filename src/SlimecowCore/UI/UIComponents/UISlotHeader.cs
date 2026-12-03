@@ -44,7 +44,7 @@ namespace Slimecow.Core.UI
             size.flexibleHeight = 0f;
 
             var label = UILabel.Add(row, text, TextSize, UILabel.TextOnLight,
-                                    centred ? TextAlignmentOptions.Midline : TextAlignmentOptions.MidlineLeft);
+                                    centred ? TextAlignmentOptions.Center : TextAlignmentOptions.Left);
             label.enableWordWrapping = false;
             if (centred) label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f; // spans the row: centred over the slot
             UIBounce.AddIntroOnly(label.gameObject);

@@ -369,6 +369,9 @@ namespace Slimecow.Core.UI
         /// <summary>
         /// [CHANGED] 2026-12-02: drops the hover / press of lifted elements that aren't fully visible any more (their
         /// list scrolled). UIScrollList calls it on every scroll.
+        /// [CHANGED] 2026-12-03 (Mistress: in Options a hovered control still showed over the frame after scrolling): also
+        /// drops the selected state (a clicked control stays selected), and the lift goes at once, so it is clipped by
+        /// its list while it shrinks back (it stayed lifted until back at rest).
         /// </summary>
         // [PERFORMANCE] Per scroll step: a visibility check per lifted element (one or two at most).
         public static void ReleaseHidden()
@@ -377,8 +380,9 @@ namespace Slimecow.Core.UI
             {
                 var bounce = Lifted[i];
                 if (bounce == null) { Lifted.RemoveAt(i); continue; }
-                if (!(bounce._hover || bounce._pressed) || bounce.FullyVisible()) continue;
-                bounce._hover = bounce._pressed = false;
+                if (bounce.FullyVisible()) continue;
+                bounce._hover = bounce._pressed = bounce._selected = false;
+                bounce.SetLifted(false); // removes it from Lifted
                 bounce.Retarget();
             }
         }

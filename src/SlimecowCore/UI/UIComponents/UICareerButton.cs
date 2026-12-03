@@ -136,7 +136,7 @@ namespace Slimecow.Core.UI
 
             private static TextMeshProUGUI Text(RectTransform root, float size, Color color, float top, float height)
             {
-                var text = UILabel.Add(root, "", size, color, TextAlignmentOptions.MidlineLeft);
+                var text = UILabel.Add(root, "", size, color, TextAlignmentOptions.Left);
                 text.raycastTarget = false;
                 text.enableAutoSizing = true;
                 text.fontSizeMax = size;
@@ -223,7 +223,7 @@ namespace Slimecow.Core.UI
                 size.minWidth = size.preferredWidth = iconSize;
                 size.minHeight = size.preferredHeight = iconSize;
 
-                text = UILabel.Add(item.transform, "", textSize, color, TextAlignmentOptions.MidlineLeft);
+                text = UILabel.Add(item.transform, "", textSize, color, TextAlignmentOptions.Left);
                 text.raycastTarget = false;
                 return item;
             }

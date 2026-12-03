@@ -103,7 +103,7 @@ namespace Slimecow.Core.UI
             var button = UISlotCard.AddButton(parent, _windowColor, () => Select(index));
             // [CHANGED] Mistress: name centred, version right-aligned.
             UILabel.Add(button.transform, mod.Name ?? mod.Id, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Center);
-            UILabel.Add(button.transform, mod.Version.ToString(), UIStyle.SmallSize, UILabel.TextOnLight, TextAlignmentOptions.MidlineRight);
+            UILabel.Add(button.transform, mod.Version.ToString(), UIStyle.SmallSize, UILabel.TextOnLight, TextAlignmentOptions.Right);
             return button;
         }
 

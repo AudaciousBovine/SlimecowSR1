@@ -57,7 +57,7 @@ namespace Slimecow.Core.UI
             text.supportRichText = false;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             var label = UILabel.Add(area, "", textSize, UILabel.TextOnLight,
-                                    centred ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft);
+                                    centred ? TextAlignmentOptions.Center : TextAlignmentOptions.Left);
             UIStretch.Fill(label.rectTransform);
 
             box.gameObject.SetActive(false); // wired while inactive, so the field starts with its parts in place

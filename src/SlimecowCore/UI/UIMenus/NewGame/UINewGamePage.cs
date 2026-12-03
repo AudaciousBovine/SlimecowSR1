@@ -128,7 +128,7 @@ namespace Slimecow.Core.UI
         protected void AddTripName(Transform field, Transform headerRow)
         {
             var problem = UILabel.Add(headerRow, "", UISlotHeader.TextSize, ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime),
-                                      TextAlignmentOptions.MidlineRight);
+                                      TextAlignmentOptions.Right);
             Flexible(problem.transform, width: true);
             var box = UITextBox.Add(field, 0f, InputField.ContentType.Standard, centred: false, TripNameHeight, TripNameSize);
             Flexible(box.transform, width: true);
@@ -250,7 +250,7 @@ namespace Slimecow.Core.UI
             Fixed(card.transform, -1f, height);
             UIBounce.AddIntroOnly(card.gameObject);
             SetSlotIcon(card, icon);
-            var text = UILabel.Add(card.transform, value, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
+            var text = UILabel.Add(card.transform, value, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Left);
             text.enableWordWrapping = false;
             text.overflowMode = TextOverflowModes.Overflow;
             Flexible(text.transform, width: false, height: true);

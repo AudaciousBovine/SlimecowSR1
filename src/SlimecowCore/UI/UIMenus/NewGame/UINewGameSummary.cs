@@ -9,12 +9,13 @@ namespace Slimecow.Core.UI
 {
     // [CHANGED] 2026-12-02: new (Mistress; docs/design.md → "New Game and Load Game" → Layout). The New Game window's
     // Summary page: everything on one screen, editable here too; the window's Travel To The Range starts from here.
-    // Mistress's layout:
-    //   [ Trip Sticker ] [ Trip Name (centred on the block) ] [ Emergency Contact (dropdown) ]
-    //   Game Mode (dropdown)  | Difficulty (dropdown)   | Summary (scrolls, down to the bottom):
-    //   Gameplay (tab buttons)| Modifiers (Add, greyed) |   Game Mode / Difficulty / Gameplay / (Modifiers: hidden if none)
-    //                         |                         |   (gap) Starting Health / Starting Funds / Starting Equipment
-    // Columns 25% / 25% / 50%. Every summary entry is its own light slot: hover shows its description, a click does
+    // Mistress's layout ([CHANGED] 2026-12-03: two halves 60% / 40%; the contact under the trip name, the summary from
+    // the top of the panel; was a top row over three columns 25 / 25 / 50):
+    //   [ Trip Sticker ] [ Trip Name         ]     | Summary (scrolls, top to bottom):
+    //                    [ Emergency Contact ]     |   Game Mode / Difficulty / Gameplay / (Modifiers: hidden if none)
+    //   Game Mode (dropdown)  | Difficulty (dropdown)   |   (gap) Starting Health / Starting Funds / Starting Equipment
+    //   Gameplay (tab buttons)| Modifiers (Add, greyed) |
+    // Every summary entry is its own light slot: hover shows its description, a click does
     // nothing yet (Mistress: each will edit its value on the spot, built later). The pieces it shares with Contract and
     // Rancher Information are UINewGamePage's; edits show on every page.
     // [SOURCE] Our UINewGamePage pieces, UIScrollList, UISlotCard.AddButton.
@@ -25,7 +26,9 @@ namespace Slimecow.Core.UI
     internal sealed class UINewGameSummary : UINewGamePage
     {
         private const float SectionGap = UIStyle.Spacing;
-        private const float OptionsShare = 1f, SummaryShare = 2f; // 25% / 25% / 50% (Mistress)
+        private const float LeftShare = 3f, SummaryShare = 2f; // 60% / 40% (Mistress, 2026-12-03)
+        // The top block: trip name over the emergency contact (a dropdown, taller than Rancher Information's text box).
+        private const float TopHeight = HeaderSpace + TripNameHeight + FieldGap + HeaderSpace + DropdownHeight;
         private const string EntryFormat = "<b>{0}</b>: {1}";
         private static readonly SaveSlotColumn[] SummaryColumns =
             { SaveSlotColumn.GameMode, SaveSlotColumn.Difficulty, SaveSlotColumn.Gameplay };
@@ -47,47 +50,47 @@ namespace Slimecow.Core.UI
         protected override void Build(RectTransform area)
         {
             _selections.Clear();
-            var page = Stack(area, SectionGap);
-            BuildTop(page);
+            var halves = Row(area, SectionGap);
+            var left = Stack(NewChild(halves, "Left"), SectionGap);
+            Flexible(left, width: true, weight: LeftShare);
+            var right = Stack(NewChild(halves, "Right"), SectionGap);
+            Flexible(right, width: true, weight: SummaryShare);
 
-            var columns = Row(NewChild(page, "Columns"), SectionGap);
+            BuildTop(left);
+            var columns = Row(NewChild(left, "Columns"), SectionGap);
             Flexible(columns, width: false, height: true);
             var first = Stack(NewChild(columns, "Column 1"), SectionGap);
-            Flexible(first, width: true, weight: OptionsShare);
+            Flexible(first, width: true);
             AddOptionDropdown(Field(first, CoreUITexts.SlotColumnGameMode.Value, out _), SaveSlotColumn.GameMode);
             AddOptionTabs(Field(first, CoreUITexts.SlotColumnGameplay.Value, out _), SaveSlotColumn.Gameplay);
 
             var second = Stack(NewChild(columns, "Column 2"), SectionGap);
-            Flexible(second, width: true, weight: OptionsShare);
+            Flexible(second, width: true);
             AddOptionDropdown(Field(second, CoreUITexts.SlotColumnDifficulty.Value, out _), SaveSlotColumn.Difficulty);
             AddModifierButton(Field(second, CoreUITexts.SlotColumnModifiers.Value, out _));
 
-            var third = Stack(NewChild(columns, "Column 3"), SectionGap);
-            Flexible(third, width: true, weight: SummaryShare);
-            BuildSummary(third);
+            BuildSummary(right);
         }
 
-        // ---- Sticker | trip name | emergency contact (the last two centred on the sticker's block) ----------------------
+        // ---- Sticker | trip name over emergency contact (the sticker centred on the two) ----------------------------
 
-        private void BuildTop(Transform page)
+        private void BuildTop(Transform column)
         {
-            var row = Row(NewChild(page, "Top"), SectionGap);
-            Fixed(row, -1f, StickerBlockHeight);
+            var row = Row(NewChild(column, "Top"), SectionGap);
+            Fixed(row, -1f, TopHeight);
             var layout = row.GetComponent<HorizontalLayoutGroup>();
             layout.childForceExpandHeight = false;
-            layout.childAlignment = TextAnchor.MiddleLeft; // name and contact centred on the two rows (Mistress)
+            layout.childAlignment = TextAnchor.MiddleLeft; // the sticker centred on the two fields
 
             var sticker = Field(row, CoreUITexts.SlotIcon.Value, out _, centred: true);
             Fixed(sticker, StickerSize, -1f);
             AddSticker(sticker);
 
-            var name = Field(row, CoreUITexts.SlotName.Value, out var nameHeader);
-            Flexible(name, width: true);
+            var fields = Stack(NewChild(row, "Fields"), FieldGap);
+            Flexible(fields, width: true);
+            var name = Field(fields, CoreUITexts.SlotName.Value, out var nameHeader);
             AddTripName(name, nameHeader);
-
-            var contact = Field(row, CoreUITexts.SlotEmergencyContact.Value, out _);
-            Flexible(contact, width: true);
-            AddOptionDropdown(contact, SaveSlotColumn.EmergencyContact);
+            AddOptionDropdown(Field(fields, CoreUITexts.SlotEmergencyContact.Value, out _), SaveSlotColumn.EmergencyContact);
         }
 
         // ---- Summary ------------------------------------------------------------------------------------------------
@@ -141,7 +144,7 @@ namespace Slimecow.Core.UI
             SetSlotIcon(slot, icon);
             Fixed(slot.transform, -1f, EntryHeight); // [CHANGED] 2026-12-02 (Mistress): a button's face high, like the other entries
             var text = UILabel.Add(slot.transform, label.Length > 0 ? string.Format(EntryFormat, label, value) : "",
-                                   UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
+                                   UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Left);
             text.enableWordWrapping = false;
             text.overflowMode = TextOverflowModes.Overflow;
             Flexible(text.transform, width: false, height: true); // centred on the slot

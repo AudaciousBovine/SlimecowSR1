@@ -138,9 +138,10 @@ namespace Slimecow.Core.UI
         public const string IconFunds = "Vanilla Icon Funds";
         /// <summary>Equipment: Slimepedia (the game's tutorial picture tut_pedia2).</summary>
         public const string IconEquipmentSlimepedia = "Vanilla Icon Equipment Slimepedia";
-        /// <summary>Equipment: Standard Issue Boots (the RUN_EFFICIENCY upgrade).</summary>
-        public const string IconEquipmentBoots = "Vanilla Icon Equipment Boots";
-        // Equipment: Vacpack waits for bundled art (its game icon only exists in game, Mistress).
+        /// <summary>[CHANGED] 2026-12-03: Equipment: Standard Issue Boots (Mistress's art; was the RUN_EFFICIENCY upgrade).</summary>
+        public const string IconEquipmentBoots = "Icon_Gear_Boots";
+        /// <summary>[CHANGED] 2026-12-03: Equipment: Vacpack (Mistress's art; the game's icon only exists in game).</summary>
+        public const string IconEquipmentVacpack = "Icon_Gear_Vac";
 
         // ---- Mouse (Mistress's art, 424², 2026-11-29) --------------------------------------------------------------
         // The greyscale base (brightened at load: tinted, its mid greys turned the pink mauve) and one overlay per button,
@@ -341,7 +342,8 @@ namespace Slimecow.Core.UI
             GameUpgradeIcon(d, IconHealth, PlayerState.Upgrade.HEALTH_1);
             VanillaIcon(d, IconFunds, "iconNewBuck");
             VanillaIcon(d, IconEquipmentSlimepedia, "tut_pedia2");
-            GameUpgradeIcon(d, IconEquipmentBoots, PlayerState.Upgrade.RUN_EFFICIENCY);
+            d[IconEquipmentBoots] = new UISpriteEntry(UISpriteCategory.Icon);
+            d[IconEquipmentVacpack] = new UISpriteEntry(UISpriteCategory.Icon);
             d[OverlayBoomCracks] = new UISpriteEntry(UISpriteCategory.Overlay);
             d[MouseBase] = new UISpriteEntry(UISpriteCategory.Icon, crop: MouseCrop, process: UISpriteProcess.Brighten);
             foreach (var overlay in new[] { MouseLeft, MouseRight, MouseMiddle, MouseScrollUp, MouseScrollDown,

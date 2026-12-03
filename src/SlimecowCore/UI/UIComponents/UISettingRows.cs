@@ -42,7 +42,7 @@ namespace Slimecow.Core.UI
         /// <summary>A section header (bold, on the panel). Returns its object.</summary>
         internal GameObject Header(Transform page, string title)
         {
-            var label = UILabel.Add(page, title, UIStyle.HeaderSize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
+            var label = UILabel.Add(page, title, UIStyle.HeaderSize, UILabel.TextOnLight, TextAlignmentOptions.Left);
             label.fontStyle = FontStyles.Bold;
             return label.gameObject;
         }
@@ -57,7 +57,7 @@ namespace Slimecow.Core.UI
             var card = UISlotCard.Add(page, _windowColor);
             UITooltip.AddTo(card.gameObject, setting.Description); // [CHANGED] 2026-11-29: whole-row hover (Mistress)
             var line = NewLine(card.transform);
-            var label = UILabel.Add(line, setting.Label, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
+            var label = UILabel.Add(line, setting.Label, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Left);
             label.enableWordWrapping = true; // long labels wrap instead of pushing the control out
             label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
 

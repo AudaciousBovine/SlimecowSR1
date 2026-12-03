@@ -34,6 +34,7 @@ namespace Slimecow.Core.UI
         private const float ItemTextInset = 14f;
         private const float ArrowSize = 20f;
         private const float ArrowInset = 16f;   // from the right round end
+        private const float CaptionLeft = ArrowInset; // [CHANGED] 2026-12-03: the caption's room from the left end, like the arrow's
         // [CHANGED] 2026-12-02 (Mistress: icons fill their space): a list row's icon is the row's height inside its gaps.
         private const float RowIconSize = ItemHeight - 2f * ItemGap;
         private const float TextPadding = 4f;   // caption above the lip and below the top
@@ -71,14 +72,17 @@ namespace Slimecow.Core.UI
             caption.enableAutoSizing = true;
             caption.fontSizeMax = UIStyle.BodySize;
             caption.fontSizeMin = MinTextSize;
-            float sides = ArrowInset + ArrowSize + UIBubbleButton.IconTextGap;
-            UIStretch.Fill(caption.rectTransform, sides, lip + TextPadding, sides, TextPadding);
+            // [CHANGED] 2026-12-03 (Mistress): icon + caption centred between the left end and the arrow (were centred on
+            // the whole dropdown with the arrow's room on both sides; a long caption started far from the left).
+            float arrowRoom = ArrowInset + ArrowSize + UIBubbleButton.IconTextGap;
+            UIStretch.Fill(caption.rectTransform, CaptionLeft, lip + TextPadding, arrowRoom, TextPadding);
             dropdown.captionText = caption;
             // [CHANGED] 2026-12-02 (Mistress): an option's icon shows before the caption, centred with it as one group
             // (TMP shows the option's image in captionImage and hides it when the option has none).
             var captionIcon = UICapsuleButton.AddIcon(image.rectTransform, UICapsuleButton.FaceHeight(size.y)); // the face
             dropdown.captionImage = captionIcon;
-            UICapsuleButton.KeepCentred(image.rectTransform, captionIcon.rectTransform, caption, sides, sides);
+            UICapsuleButton.KeepCentred(image.rectTransform, captionIcon.rectTransform, caption, CaptionLeft, arrowRoom,
+                                        betweenLimits: true);
             dropdown.onValueChanged.AddListener(_ => Recentre(dropdown));
 
             var arrow = UISpriteImage.Add(image.transform, "Arrow", UISpriteLibrary.IconDropdownArrow, UILabel.TextOnDark);
@@ -188,7 +192,7 @@ namespace Slimecow.Core.UI
             selected.raycastTarget = false;
             toggle.graphic = selected;
 
-            var label = UILabel.Add(item, "", UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
+            var label = UILabel.Add(item, "", UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Left);
             UIStretch.Fill(label.rectTransform, ItemTextInset, 0f, ItemTextInset, 0f);
             itemText = label;
 

@@ -68,7 +68,7 @@ namespace Slimecow.Core.UI
                 if (i > 0) Spacer(strip.transform, ItemGap - IconTextGap); // the row's own spacing adds the rest
                 AddIcon(strip.transform, items[i], pink);
                 var label = UILabel.Add(strip.transform, items[i].Label != null ? items[i].Label.Value : "", UIStyle.BodySize,
-                                        UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
+                                        UILabel.TextOnLight, TextAlignmentOptions.Left);
                 label.enableWordWrapping = false;
             }
             return strip.rectTransform;

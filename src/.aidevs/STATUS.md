@@ -5,7 +5,7 @@ live in each area's own status file (below); read the one for the area being wor
 session): update that area's file, then the one-liners here. Facts live in one place only: here is a summary and a
 pointer, never the details.
 
-_Last updated: 2026-12-02 (Question numbers restart at 1 each session; Q-numbers in the status files are
+_Last updated: 2026-12-03 (Question numbers restart at 1 each session; Q-numbers in the status files are
 history)_
 
 ---
@@ -356,14 +356,24 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   (`UIBounce.PlayOutro`), the column pops in. Top group (Continue, Load, New Game; Career button next) 24 below the logo
   art, bottom group (Options, Mods, gap, Quit) on the bottom edge; the game's buttons moved into them. Windows on the
   main menu start 24 right of the column (`UIWindow.LeftLimit`); Options / Mods close their window when it's open.
+- **Polish (2026-12-03, tested):** Vacpack / Boots icons = Mistress's bundled `Icon_Gear_Vac` / `Icon_Gear_Boots`
+  (`Assets/Icons`); Play shows the Menu Proceed keycap E (`UICapsuleButton.AddKey(lip: false)` for bubbles; re-centres
+  on a language change via `UILanguageText.Refreshed`); `UIBounce.ReleaseHidden` also drops the selected state and the
+  lift at once (Options controls no longer show over the frame after scrolling); Options subtabs 4 per row, width
+  worked out from the window; Trip Summary = halves 60 / 40 (sticker + Trip Name over Emergency Contact, then Game
+  Mode / Difficulty + Gameplay / Modifiers | the summary list full height); dropdown icon + caption centred between the
+  left end and the arrow (`CentreGroup(betweenLimits)`). **Text rule:** every text centres vertically on the font's
+  line (`Left` / `Center` / `Right`), never the `Midline` options (they centre on the drawn letters; descenders lifted
+  the text).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
-0. **Start here next session (2026-12-02):** the New Game window is done (4 pages, icons, start, remembered options),
-   plus the window Back button, the background split and Export Game Icons. **In progress: Mistress goes through every
-   use of icons one by one** (send the next instance; add it with `VanillaIcon` / `GameItemIcon` / `GameGadgetIcon` /
-   `GameUpgradeIcon` / `GameToyIcon` in `UISpriteLibrary`, named after what it shows when shared; Vacpack needs bundled
-   art). Other candidates: Edit Save as the Trip Summary, Career Create on `UIIconPicker`, summary slots editing on the
+0. **Start here next session (2026-12-03):** the New Game window is done (4 pages, icons, start, remembered options),
+   plus the window Back button, the background split, Export Game Icons and the 2026-12-03 polish. **In progress:
+   Mistress goes through every use of icons one by one** (send the next instance; add it with `VanillaIcon` /
+   `GameItemIcon` / `GameGadgetIcon` / `GameUpgradeIcon` / `GameToyIcon` in `UISpriteLibrary`, or bundled art in
+   `Assets/Icons`, named after what it shows when shared). The Starting Equipment summary slot has no icon (Mistress:
+   not at this time). Other candidates: Edit Save as the Trip Summary, Career Create on `UIIconPicker`, summary slots editing on the
    spot, first install (Play, Career slice 4), applying the stored-only options in game, Career button texture.
    Older (2026-11-30): more pause menu; **enable / disable
    mods** in the Mods menu (rename the file, on restart; dependants warned, Core can't be disabled); her own

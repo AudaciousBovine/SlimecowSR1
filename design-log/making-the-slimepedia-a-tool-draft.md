@@ -1,3 +1,5 @@
 # Making the Slimepedia a Tool — Draft
 
 In-game, the Slimepedia was a physical object. It had a physical concept that was shown in art, looking like a small handheld device sitting on our character's hip, looking a little like a Game Boy. However, in-game, functionally, the Slimepedia was simply a wiki page that contains tutorials and information on slimes and resources. I felt like the physical concept of the Slimepedia and the functional aspect of it needed to come together to represent what it was a lot better.
+
+The Slimepedia had multiple ways to be accessed. It had a dedicated key at F1, it had its own button on the pause screen, and there was also an in-game physical console that you could interact with that would open it. So many ways of opening the Slimepedia suggest that it is a central system to the game. However, despite all these methods of entry, it felt very disconnected from the game. I decided upon the concept of turning it into a physical tool that would govern the in-game menu, using its own colors, a yellow case with a blue screen, as the basis of the menu and panels.

@@ -61,6 +61,12 @@ namespace Slimecow.Core.UI
         internal static float Corners(float height) => CornerPixels / (height / 2f);
 
         /// <summary>
+        /// [CHANGED] 2026-12-02: how far above the capsule's centre its face's centre sits (the face is above the lip),
+        /// for a capsule <paramref name="height"/> tall. Keycaps and icons centre on it, like the text.
+        /// </summary>
+        internal static float FaceCentreOffset(float height) => LipPixels / Corners(height) / 2f;
+
+        /// <summary>
         /// [CHANGED] 2026-11-27: the button text on <paramref name="capsule"/> (a capsule <paramref name="height"/> tall):
         /// centred on the face above the lip, padded, shrinking to fit. Shared with UITabButton.
         /// </summary>
@@ -121,12 +127,11 @@ namespace Slimecow.Core.UI
         internal static void CentreKeyAndLabel(RectTransform capsule, RectTransform cap, TextMeshProUGUI label)
         {
             Vector2 size = capsule.sizeDelta;
-            float lip = LipPixels / Corners(size.y);
             float capWidth = cap.sizeDelta.x, gap = UIBubbleButton.IconTextGap;
             float room = size.x - KeycapInset - capWidth - gap - SidePadding; // the most the text can have
             float text = Mathf.Min(label.GetPreferredValues(label.text, room, size.y).x, room); // measured at its max size
             float start = Mathf.Max(KeycapInset, (size.x - (capWidth + gap + text)) / 2f);
-            cap.anchoredPosition = new Vector2(start, lip / 2f); // centred on the face, like the text
+            cap.anchoredPosition = new Vector2(start, FaceCentreOffset(size.y)); // centred on the face, like the text
             label.rectTransform.offsetMin = new Vector2(start + capWidth + gap, label.rectTransform.offsetMin.y);
         }
 

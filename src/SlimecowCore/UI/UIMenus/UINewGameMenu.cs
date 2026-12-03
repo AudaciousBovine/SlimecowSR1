@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
+using Slimecow.Core.SaveData;
 using Slimecow.Core.SettingsData;
 
 namespace Slimecow.Core.UI
@@ -31,11 +32,12 @@ namespace Slimecow.Core.UI
         // Mistress's order. Modules add to the pages later.
         private readonly UINewGamePage[] _pages =
         {
-            new UINewGameContract(), new UINewGameBoarding(), new UINewGameSupplies(), new UINewGameSummary(),
+            new UINewGameSaveOptions(), new UINewGameBoarding(), new UINewGameSupplies(), new UINewGameSummary(),
         };
         private readonly List<UITabButton> _tabs = new List<UITabButton>();
         private GameObject[] _built;
         private int _page; // kept across a language rebuild (same object)
+        private readonly SaveSlotSetup _setup = new SaveSlotSetup(); // [CHANGED] 2026-12-02: the picks, shared by the pages
         private UIMenuLayer _layer;
         private RectTransform _pageArea;
         private Color _windowColor;
@@ -82,7 +84,7 @@ namespace Slimecow.Core.UI
             row.sizeDelta = new Vector2(0f, TabSize.y);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = Gap;
-            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childAlignment = TextAnchor.MiddleCenter; // [CHANGED] 2026-12-02 (Mistress): centred
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
 
@@ -122,7 +124,7 @@ namespace Slimecow.Core.UI
         {
             var area = NewRect(_pageArea, "Page " + page.GetType().Name);
             UIStretch.Fill(area);
-            try { page.Build(area, _windowColor); }
+            try { page.Build(area, _windowColor, _setup); }
             catch (Exception e) { Main.Log.Error($"UINewGameMenu: page '{page.GetType().Name}' failed to build: {e}"); }
             return area.gameObject;
         }
@@ -188,8 +190,9 @@ namespace Slimecow.Core.UI
 
         /// <summary>
         /// Builds the page into <paramref name="area"/> (fills the panel, padded) on its first visit per open.
-        /// <paramref name="windowColor"/>: for UIColorShades. Exceptions are logged by the window.
+        /// <paramref name="windowColor"/>: for UIColorShades. <paramref name="setup"/>: the picks every page shares
+        /// (read and change it). Exceptions are logged by the window.
         /// </summary>
-        public abstract void Build(RectTransform area, Color windowColor);
+        public abstract void Build(RectTransform area, Color windowColor, SaveSlotSetup setup);
     }
 }

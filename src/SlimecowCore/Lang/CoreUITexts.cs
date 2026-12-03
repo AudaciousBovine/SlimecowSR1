@@ -81,6 +81,46 @@ namespace Slimecow.Core.Lang
         /// <summary>The Summary's start button (Mistress).</summary>
         internal static readonly LanguageEntry NewGameStart = T("new_game.start", "Travel To The Range");
 
+        // ---- Save slot options (the New Game "Contract"; [CHANGED] 2026-12-02) ----------------------------------------
+        // Names / descriptions marked fallback stand in for the game's own; the rest are placeholders (Mistress) until
+        // game mode and difficulty are decoupled.
+        internal static readonly LanguageEntry SlotColumnGameMode = T("save_slot.column.game_mode", "Game Mode");
+        internal static readonly LanguageEntry SlotColumnDifficulty = T("save_slot.column.difficulty", "Difficulty");
+        internal static readonly LanguageEntry SlotColumnGameplay = T("save_slot.column.gameplay", "Gameplay");
+        internal static readonly LanguageEntry SlotStory = T("save_slot.story", "Story");
+        /// <summary>Fallback for the game's "m.desc.gamemode_classic".</summary>
+        internal static readonly LanguageEntry SlotStoryDescription = T("save_slot.story.description",
+            "Live the life of a Slime Rancher and explore the wonders of the Far, Far Range at your own pace.");
+        /// <summary>Fallback for the game's "m.gamemode_time_limit_v2".</summary>
+        internal static readonly LanguageEntry SlotRush = T("save_slot.rush", "Rush");
+        /// <summary>Fallback for the game's "m.desc.gamemode_time_limit_v2".</summary>
+        internal static readonly LanguageEntry SlotRushDescription = T("save_slot.rush.description",
+            "A race against the clock to earn as many newbucks as possible!");
+        internal static readonly LanguageEntry SlotRushLocked = T("save_slot.rush.locked", "Rush is always played on Adventure.");
+        /// <summary>Fallback for the game's "m.gamemode_casual".</summary>
+        internal static readonly LanguageEntry SlotCasual = T("save_slot.casual", "Casual");
+        /// <summary>Fallback for the game's "m.desc.gamemode_casual".</summary>
+        internal static readonly LanguageEntry SlotCasualDescription = T("save_slot.casual.description",
+            "A relaxed take on Adventure Mode without any threat of tarr slimes.");
+        /// <summary>Fallback for the game's "m.gamemode_classic".</summary>
+        internal static readonly LanguageEntry SlotAdventure = T("save_slot.adventure", "Adventure");
+        internal static readonly LanguageEntry SlotAdventureDescription = T("save_slot.adventure.description",
+            "The Range as it was meant to be: tarr slimes and feral slimes are a real threat.");
+        internal static readonly LanguageEntry SlotVanilla = T("save_slot.vanilla", "Vanilla");
+        internal static readonly LanguageEntry SlotVanillaDescription = T("save_slot.vanilla.description",
+            "No extra rules: the game as it comes.");
+        internal static readonly LanguageEntry SlotLineTimeLimit = T("save_slot.line.time_limit", "Time limit");
+        internal static readonly LanguageEntry SlotLineTarr = T("save_slot.line.tarr", "Tarr slimes");
+        internal static readonly LanguageEntry SlotLineExtraRules = T("save_slot.line.extra_rules", "Extra rules");
+        internal static readonly LanguageEntry SlotValueOn = T("save_slot.value.on", "On");
+        internal static readonly LanguageEntry SlotValueOff = T("save_slot.value.off", "Off");
+        internal static readonly LanguageEntry SlotValueNone = T("save_slot.value.none", "None");
+        /// <summary>The (greyed in v1) button that opens the modifiers pop-up.</summary>
+        internal static readonly LanguageEntry SlotAddModifier = T("save_slot.add_modifier", "Add Modifier");
+        internal static readonly LanguageEntry SlotColumnModifiers = T("save_slot.column.modifiers", "Modifiers");
+        internal static readonly LanguageEntry SlotDescription = T("save_slot.description", "Description");
+        internal static readonly LanguageEntry SlotSelections = T("save_slot.selections", "Selections");
+
         // ---- Loading screen -------------------------------------------------------------------------------------------
         internal static readonly LanguageEntry LoadingText = T("loading.text", "Loading..."); // fallback
 

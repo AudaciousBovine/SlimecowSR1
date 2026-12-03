@@ -1,5 +1,6 @@
 using UnityEngine;
 using Slimecow.Core.Lang;
+using Slimecow.Core.SaveData;
 
 namespace Slimecow.Core.UI
 {
@@ -13,6 +14,6 @@ namespace Slimecow.Core.UI
     {
         public override string Title => CoreUITexts.NewGameBoarding.Value;
 
-        public override void Build(RectTransform area, Color windowColor) { }
+        public override void Build(RectTransform area, Color windowColor, SaveSlotSetup setup) { }
     }
 }

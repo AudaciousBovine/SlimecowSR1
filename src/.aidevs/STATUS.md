@@ -269,6 +269,12 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   Shown later on two Achievements pages (Career menu, expanded later; Slimepedia with Career / Ranch tabs). Future:
   each ranch achievement earns "7Zee Tax Free" profits before cashing out; the popups get restyled.
   **Next:** ask Mistress: slice 4 (first install, Play), Career button texture, the Achievements pages.
+- **Export Game Icons (2026-12-02, tested):** Core → Debug button (`Foundation/GameLookups/VanillaIconExport`): every
+  loaded sprite as PNG into `Exports/Main Menu/` or `Exports/In Game/` (Mistress's layout; by where it's pressed), in
+  Identifiable / Gadgets / Upgrades / Toys (LookupDirector dictionaries, by game id) / Other, plus icons.json and
+  index.html. Found: the Secret Styles' icons only exist in game (DLC assets load with a save,
+  `DLCDirector.RefreshPackagesAsync`). Open: loading them on the menu (test the game's own refresh at startup) only if
+  a menu screen needs them (Mistress decides).
 - **Background split + Start On Summary (2026-12-02, tested):** Title Screen → **Background Mode** (3D / Static / Random /
   Day Synch, key `titleBackgroundMode`) + **Static Background** (the picture, `titleBackgroundPicture`, greyed unless
   Static via the new `EnableWhen(condition, watched)`: live, a CanvasGroup on the row's control). The retired

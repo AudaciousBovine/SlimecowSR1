@@ -75,6 +75,33 @@ namespace Slimecow.Core.SettingsData
             "Export Game Texts", "Writes the game's own texts in the current language to SRML/Config/slimecow_core/Lang/template/game/, one file per kind (menus, Slimepedia, mail, …), ready to copy and change.",
             DebugTab);
 
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress: which icons can we use): exports every loaded game sprite as PNGs with a gallery
+        /// (VanillaIconExport) and opens the folder. Press on the main menu and in game for both.
+        /// </summary>
+        internal static readonly ActionSetting ExportGameIcons = Group.Action("exportGameIcons", ExportIcons,
+            "Export Game Icons", "Saves every icon the game has loaded right now as a PNG in SRML/Config/slimecow_core/Exports/, in \"Main Menu\" or \"In Game\" depending on where you press it, with index.html to browse them.",
+            DebugTab);
+
+        // [CHANGED] 2026-12-02 (Mistress's folders): Exports/Main Menu or Exports/In Game (was Icons/).
+        private const string ExportsFolder = "Exports", MainMenuFolder = "Main Menu", InGameFolder = "In Game";
+
+        private static void ExportIcons()
+        {
+            bool onMenu = UnityEngine.SceneManagement.SceneManager.GetSceneByName(VanillaTitle.SceneName).isLoaded;
+            string folder = Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, ModId, ExportsFolder,
+                                                          onMenu ? MainMenuFolder : InGameFolder));
+            int written = VanillaIconExport.Export(folder);
+            if (written == 0)
+            {
+                UIToast.Show(CoreUITexts.ExportFailedTitle.Value, CoreUITexts.ExportFailed.Value, UISpriteLibrary.IconRevert, UIToastStyle.Warning);
+                return;
+            }
+            UIToast.Show(CoreUITexts.ExportIconsDoneTitle.Value, CoreUITexts.ExportIconsDone.Format(written, folder),
+                         UISpriteLibrary.IconCheckmark, UIToastStyle.Success);
+            FolderOpener.Open(folder);
+        }
+
         private const string LangFolder = "Lang", TemplateFolder = "template";
 
         private static void ExportGame()

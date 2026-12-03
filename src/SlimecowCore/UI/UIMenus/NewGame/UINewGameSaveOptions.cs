@@ -32,38 +32,30 @@ namespace Slimecow.Core.UI
         // [CHANGED] 2026-12-02 (Mistress: 25% / 25% / 50%, was three equal columns): the columns' width shares.
         private const float OptionsShare = 1f, SummaryShare = 2f;
 
-        private readonly List<Entry> _entries = new List<Entry>();
-        private readonly List<SaveSlotOption> _scratch = new List<SaveSlotOption>(); // reused per column
         private readonly StringBuilder _text = new StringBuilder();
-        private SaveSlotSetup _setup;
-        private TextMeshProUGUI _description, _selections;
-
-        private struct Entry
-        {
-            public SaveSlotOption Option;
-            public UITabButton Tab;
-        }
 
         public override string Title => CoreUITexts.NewGameContract.Value;
 
-        public override void Build(RectTransform area, Color windowColor, SaveSlotSetup setup)
+        protected override void Build(RectTransform area)
         {
-            _setup = setup;
-            _entries.Clear();
             var columns = Row(area, Gap);
 
             var first = Column(NewChild(columns, "Column 1"), Gap, OptionsShare);
-            AddOptions(Cell(first, CoreUITexts.SlotColumnGameMode.Value), SaveSlotColumn.GameMode);
-            AddOptions(Cell(first, CoreUITexts.SlotColumnGameplay.Value), SaveSlotColumn.Gameplay);
+            AddOptionTabs(Cell(first, CoreUITexts.SlotColumnGameMode.Value), SaveSlotColumn.GameMode);
+            AddOptionTabs(Cell(first, CoreUITexts.SlotColumnGameplay.Value), SaveSlotColumn.Gameplay);
 
             var second = Column(NewChild(columns, "Column 2"), Gap, OptionsShare);
-            AddOptions(Cell(second, CoreUITexts.SlotColumnDifficulty.Value), SaveSlotColumn.Difficulty);
+            AddOptionTabs(Cell(second, CoreUITexts.SlotColumnDifficulty.Value), SaveSlotColumn.Difficulty);
             AddModifierButton(Cell(second, CoreUITexts.SlotColumnModifiers.Value));
 
             var third = Column(NewChild(columns, "Column 3"), Gap, SummaryShare);
-            _description = AddCard(Cell(third, CoreUITexts.SlotDescription.Value), windowColor);
-            _selections = AddCard(Cell(third, CoreUITexts.SlotSelections.Value), windowColor);
-            Refresh();
+            var description = AddCard(Cell(third, CoreUITexts.SlotDescription.Value), WindowColor);
+            var selections = AddCard(Cell(third, CoreUITexts.SlotSelections.Value), WindowColor);
+            OnChange(() =>
+            {
+                description.text = Describe();
+                selections.text = ListSelections();
+            });
         }
 
         // ---- Cells ---------------------------------------------------------------------------------------------------
@@ -85,26 +77,6 @@ namespace Slimecow.Core.UI
             return cell;
         }
 
-        private void AddOptions(Transform cell, SaveSlotColumn column)
-        {
-            SaveSlotOptions.In(column, _scratch);
-            foreach (var option in _scratch)
-            {
-                var picked = option;
-                var tab = UITabButton.Add(cell, option.Name, () => Pick(picked));
-                _entries.Add(new Entry { Option = option, Tab = tab });
-            }
-        }
-
-        // [CHANGED] 2026-12-02 (design: "Add modifier" opens the modifiers pop-up): built now so the page never needs
-        // rearranging (Mistress's rule); greyed until modifiers exist (Mistress).
-        private static void AddModifierButton(Transform cell)
-        {
-            var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
-            var button = UICapsuleButton.Add(cell, CoreUITexts.SlotAddModifier.Value, pink, Vector2.zero, null);
-            UICapsuleButton.SetInteractable(button, false);
-        }
-
         // A card filling the rest of its cell, holding one text (normal size, top left) that scrolls when it overflows
         // ([CHANGED] 2026-12-02, Mistress: was small and shrinking to fit). The scroll list clips inside the card's
         // padding; its bar only shows while the text overflows.
@@ -121,26 +93,7 @@ namespace Slimecow.Core.UI
             return label;
         }
 
-        // ---- Picking ------------------------------------------------------------------------------------------------
-
-        private void Pick(SaveSlotOption option)
-        {
-            if (_setup.Pick(option)) Refresh();
-        }
-
-        // Entries show picked / blocked; column 3 describes the picks.
-        private void Refresh()
-        {
-            foreach (var e in _entries)
-            {
-                string blocked = _setup.BlockedReason(e.Option);
-                e.Tab.SetSelected(_setup.IsPicked(e.Option));
-                e.Tab.Button.interactable = blocked == null;
-                UITooltip.SetText(e.Tab.Root.gameObject, blocked ?? e.Option.Description);
-            }
-            _description.text = Describe();
-            _selections.text = ListSelections();
-        }
+        // ---- Column 3 (follows every pick) --------------------------------------------------------------------------
 
         // One paragraph per pick: "Name: description".
         private string Describe()
@@ -148,7 +101,7 @@ namespace Slimecow.Core.UI
             _text.Length = 0;
             foreach (var option in SaveSlotOptions.All)
             {
-                if (!OnThisPage(option) || !_setup.IsPicked(option)) continue;
+                if (!OnThisPage(option) || !Setup.IsPicked(option)) continue;
                 if (_text.Length > 0) _text.Append('\n');
                 _text.Append("<b>").Append(option.Name).Append("</b>: ").Append(option.Description);
             }
@@ -161,7 +114,7 @@ namespace Slimecow.Core.UI
             _text.Length = 0;
             foreach (var option in SaveSlotOptions.All)
             {
-                if (!OnThisPage(option) || !_setup.IsPicked(option)) continue;
+                if (!OnThisPage(option) || !Setup.IsPicked(option)) continue;
                 if (_text.Length > 0) _text.Append('\n');
                 _text.Append("<b>").Append(ColumnName(option.Column)).Append("</b>: ").Append(option.Name);
             }
@@ -171,15 +124,6 @@ namespace Slimecow.Core.UI
         // [CHANGED] 2026-12-02: the emergency contact is a pick too, on the Rancher Information page.
         private static bool OnThisPage(SaveSlotOption option) => option.Column != SaveSlotColumn.EmergencyContact;
 
-        private static string ColumnName(SaveSlotColumn column)
-        {
-            switch (column)
-            {
-                case SaveSlotColumn.GameMode: return CoreUITexts.SlotColumnGameMode.Value;
-                case SaveSlotColumn.Difficulty: return CoreUITexts.SlotColumnDifficulty.Value;
-                default: return CoreUITexts.SlotColumnGameplay.Value;
-            }
-        }
 
         // ---- Layout helpers (NewChild / Row: UINewGamePage) -----------------------------------------------------------------------------------------
 

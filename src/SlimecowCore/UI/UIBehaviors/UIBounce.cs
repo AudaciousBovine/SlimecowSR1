@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -361,10 +362,33 @@ namespace Slimecow.Core.UI
         private Canvas _liftCanvas;
         private bool _lifted;
 
+        // [CHANGED] 2026-12-02 (Mistress: a hovered slot scrolled out over the window): the lifted elements, so a scroll
+        // can let go of those no longer fully visible (scrolling sends no pointer exit).
+        private static readonly List<UIBounce> Lifted = new List<UIBounce>();
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: drops the hover / press of lifted elements that aren't fully visible any more (their
+        /// list scrolled). UIScrollList calls it on every scroll.
+        /// </summary>
+        // [PERFORMANCE] Per scroll step: a visibility check per lifted element (one or two at most).
+        public static void ReleaseHidden()
+        {
+            for (int i = Lifted.Count - 1; i >= 0; i--)
+            {
+                var bounce = Lifted[i];
+                if (bounce == null) { Lifted.RemoveAt(i); continue; }
+                if (!(bounce._hover || bounce._pressed) || bounce.FullyVisible()) continue;
+                bounce._hover = bounce._pressed = false;
+                bounce.Retarget();
+            }
+        }
+
         private void SetLifted(bool lifted)
         {
             if (lifted == _lifted) return;
             _lifted = lifted;
+            if (lifted) Lifted.Add(this);
+            else Lifted.Remove(this);
             if (_liftCanvas == null)
             {
                 if (!lifted) return;

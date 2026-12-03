@@ -1,18 +1,154 @@
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using Slimecow.Core.Lang;
 using Slimecow.Core.SaveData;
 
 namespace Slimecow.Core.UI
 {
     // [CHANGED] 2026-12-02: new (Mistress; docs/design.md → "New Game and Load Game" → Layout). The New Game window's
-    // Summary page: everything on one screen; the window's Travel To The Range starts from here. Filled in slice 4.
-    // [PERFORMANCE] Built on its first visit per open; nothing per frame.
+    // Summary page: everything on one screen, editable here too; the window's Travel To The Range starts from here.
+    // Mistress's layout:
+    //   [ Trip Sticker ] [ Trip Name (centred on the block) ] [ Emergency Contact (dropdown) ]
+    //   Game Mode (dropdown)  | Difficulty (dropdown)   | Summary (scrolls, down to the bottom):
+    //   Gameplay (tab buttons)| Modifiers (Add, greyed) |   Game Mode / Difficulty / Gameplay / (Modifiers: hidden if none)
+    //                         |                         |   (gap) Starting Health / Starting Funds / Starting Equipment
+    // Columns 25% / 25% / 50%. Every summary entry is its own light slot: hover shows its description, a click does
+    // nothing yet (Mistress: each will edit its value on the spot, built later). The pieces it shares with Contract and
+    // Rancher Information are UINewGamePage's; edits show on every page.
+    // [SOURCE] Our UINewGamePage pieces, UIScrollList, UISlotCard.AddButton.
+    // [PERFORMANCE] Built on the page's first visit. The selection slots are reused (texts set on every change, extra
+    //               ones hidden), never rebuilt; typing the trip name only sets their texts again. Nothing per frame.
 
     /// <summary>The New Game window's Summary page.</summary>
     internal sealed class UINewGameSummary : UINewGamePage
     {
+        private const float SectionGap = UIStyle.Spacing;
+        private const float OptionsShare = 1f, SummaryShare = 2f; // 25% / 25% / 50% (Mistress)
+        private const string EntryFormat = "<b>{0}</b>: {1}";
+        private static readonly SaveSlotColumn[] SummaryColumns =
+            { SaveSlotColumn.GameMode, SaveSlotColumn.Difficulty, SaveSlotColumn.Gameplay };
+
+        private readonly List<Entry> _selections = new List<Entry>(); // reused slots, in order
+        private Transform _selectionList;
+
+        private struct Entry
+        {
+            public GameObject Slot;
+            public TextMeshProUGUI Text;
+        }
+
         public override string Title => CoreUITexts.NewGameSummary.Value;
 
-        public override void Build(RectTransform area, Color windowColor, SaveSlotSetup setup) { }
+        // Starting needs every page's answers; for now that's the trip name.
+        public override string Problem(SaveSlotSetup setup) => setup.NameProblem();
+
+        protected override void Build(RectTransform area)
+        {
+            _selections.Clear();
+            var page = Stack(area, SectionGap);
+            BuildTop(page);
+
+            var columns = Row(NewChild(page, "Columns"), SectionGap);
+            Flexible(columns, width: false, height: true);
+            var first = Stack(NewChild(columns, "Column 1"), SectionGap);
+            Flexible(first, width: true, weight: OptionsShare);
+            AddOptionDropdown(Field(first, CoreUITexts.SlotColumnGameMode.Value, out _), SaveSlotColumn.GameMode);
+            AddOptionTabs(Field(first, CoreUITexts.SlotColumnGameplay.Value, out _), SaveSlotColumn.Gameplay);
+
+            var second = Stack(NewChild(columns, "Column 2"), SectionGap);
+            Flexible(second, width: true, weight: OptionsShare);
+            AddOptionDropdown(Field(second, CoreUITexts.SlotColumnDifficulty.Value, out _), SaveSlotColumn.Difficulty);
+            AddModifierButton(Field(second, CoreUITexts.SlotColumnModifiers.Value, out _));
+
+            var third = Stack(NewChild(columns, "Column 3"), SectionGap);
+            Flexible(third, width: true, weight: SummaryShare);
+            BuildSummary(third);
+        }
+
+        // ---- Sticker | trip name | emergency contact (the last two centred on the sticker's block) ----------------------
+
+        private void BuildTop(Transform page)
+        {
+            var row = Row(NewChild(page, "Top"), SectionGap);
+            Fixed(row, -1f, StickerBlockHeight);
+            var layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = TextAnchor.MiddleLeft; // name and contact centred on the two rows (Mistress)
+
+            var sticker = Field(row, CoreUITexts.SlotIcon.Value, out _, centred: true);
+            Fixed(sticker, StickerSize, -1f);
+            AddSticker(sticker);
+
+            var name = Field(row, CoreUITexts.SlotName.Value, out var nameHeader);
+            Flexible(name, width: true);
+            AddTripName(name, nameHeader);
+
+            var contact = Field(row, CoreUITexts.SlotEmergencyContact.Value, out _);
+            Flexible(contact, width: true);
+            AddOptionDropdown(contact, SaveSlotColumn.EmergencyContact);
+        }
+
+        // ---- Summary ------------------------------------------------------------------------------------------------
+
+        private void BuildSummary(Transform column)
+        {
+            var field = Field(column, CoreUITexts.NewGameSummary.Value, out _);
+            Flexible(field, width: false, height: true);
+            var list = UIScrollList.Add(field, WindowColor, background: false, autoHideBar: true, padding: new RectOffset(0, 0, 0, 0));
+            Flexible(list.Root, width: false, height: true); // down to the bottom; scrolls when the entries need more
+            var content = list.Content; // the list's own column stacks the two blocks, a gap between
+            content.GetComponent<VerticalLayoutGroup>().spacing = SectionGap;
+
+            _selectionList = Stack(NewChild(content, "Selections"), UIScrollList.RowSpacing);
+            var starting = Stack(NewChild(content, "Starting"), UIScrollList.RowSpacing);
+            AddEntry(starting, CoreUITexts.SlotStartingHealth.Value, Setup.StartingHealth.ToString(), null);
+            AddEntry(starting, CoreUITexts.SlotStartingFunds.Value, Setup.StartingFunds.ToString(), null);
+            AddEntry(starting, CoreUITexts.SlotStartingEquipment.Value, CoreUITexts.SlotStandardIssue.Value,
+                     string.Join("\n", SaveSlotOptions.StartingEquipment()));
+            OnChange(ShowSelections);
+        }
+
+        // One slot per pick in Game Mode, Difficulty, Gameplay (Modifiers join here once they exist; hidden while none).
+        private void ShowSelections()
+        {
+            int used = 0;
+            foreach (var column in SummaryColumns)
+                foreach (var option in SaveSlotOptions.All)
+                {
+                    if (option.Column != column || !Setup.IsPicked(option)) continue;
+                    var entry = used < _selections.Count ? _selections[used] : NewSelection();
+                    entry.Slot.SetActive(true);
+                    entry.Text.text = string.Format(EntryFormat, ColumnName(column), option.Name);
+                    UITooltip.SetText(entry.Slot, option.Description);
+                    used++;
+                }
+            for (int i = used; i < _selections.Count; i++) _selections[i].Slot.SetActive(false);
+        }
+
+        private Entry NewSelection()
+        {
+            var entry = AddEntry(_selectionList, "", "", null);
+            _selections.Add(entry);
+            return entry;
+        }
+
+        // A light slot ("Label: value"), a button that does nothing yet (each will edit its value on the spot, Mistress).
+        private Entry AddEntry(Transform parent, string label, string value, string description)
+        {
+            var slot = UISlotCard.AddButton(parent, WindowColor, NotYet);
+            Fixed(slot.transform, -1f, UITextBox.Height); // [CHANGED] 2026-12-02 (Mistress): tight, like the other slots
+            var text = UILabel.Add(slot.transform, label.Length > 0 ? string.Format(EntryFormat, label, value) : "",
+                                   UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
+            text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Overflow;
+            Flexible(text.transform, width: false, height: true); // centred on the slot
+            if (!string.IsNullOrEmpty(description)) UITooltip.SetText(slot.gameObject, description);
+            return new Entry { Slot = slot.gameObject, Text = text };
+        }
+
+        // [TEMPORARY] clicking a summary slot will edit its value on the spot (Mistress, built later).
+        private static void NotYet() { }
     }
 }

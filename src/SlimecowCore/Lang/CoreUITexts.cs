@@ -73,10 +73,10 @@ namespace Slimecow.Core.Lang
 
         // ---- New Game window ([CHANGED] 2026-12-02) ---------------------------------------------------------------------
         internal static readonly LanguageEntry NewGameTitle = T("new_game.title", "New Game");
-        internal static readonly LanguageEntry NewGameContract = T("new_game.page.contract", "Contract");
+        internal static readonly LanguageEntry NewGameContract = T("new_game.page.contract", "Contract Selection");
         internal static readonly LanguageEntry NewGameRancherInfo = T("new_game.page.rancher_info", "Rancher Information");
         internal static readonly LanguageEntry NewGameBagCheckIn = T("new_game.page.bag_check_in", "Bag Check-In");
-        internal static readonly LanguageEntry NewGameSummary = T("new_game.page.summary", "Summary");
+        internal static readonly LanguageEntry NewGameSummary = T("new_game.page.summary", "Trip Summary");
         /// <summary>[CHANGED] 2026-12-02: the shared icon picker's title (save slots, career profiles).</summary>
         internal static readonly LanguageEntry IconPickerTitle = T("icon_picker.title", "Choose an Icon");
         internal static readonly LanguageEntry NewGameNext = T("new_game.next", "Next");
@@ -145,6 +145,10 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry SlotItemVacpack = T("save_slot.item.vacpack", "Vacpack");
         internal static readonly LanguageEntry SlotItemSlimepedia = T("save_slot.item.slimepedia", "Slimepedia");
         internal static readonly LanguageEntry SlotItemBoots = T("save_slot.item.boots", "Standard Issue Boots");
+        // [CHANGED] 2026-12-02: the Summary page's starting entries.
+        internal static readonly LanguageEntry SlotStartingHealth = T("save_slot.starting_health", "Starting Health");
+        internal static readonly LanguageEntry SlotStartingEquipment = T("save_slot.starting_equipment", "Starting Equipment");
+        internal static readonly LanguageEntry SlotStandardIssue = T("save_slot.standard_issue", "Standard Issue");
         internal static readonly LanguageEntry SlotColumnModifiers = T("save_slot.column.modifiers", "Modifiers");
         internal static readonly LanguageEntry SlotDescription = T("save_slot.description", "Description");
         internal static readonly LanguageEntry SlotSelections = T("save_slot.selections", "Selections");

@@ -21,7 +21,7 @@ namespace Slimecow.Core.UI
 
         public override string Title => CoreUITexts.NewGameBagCheckIn.Value;
 
-        public override void Build(RectTransform area, Color windowColor, SaveSlotSetup setup)
+        protected override void Build(RectTransform area)
         {
             var columns = Row(area, SectionGap);
             var left = Stack(NewChild(columns, "Left"), SectionGap);
@@ -29,17 +29,17 @@ namespace Slimecow.Core.UI
             var right = Stack(NewChild(columns, "Right"), SectionGap);
             Flexible(right, width: true, weight: RightShare);
 
-            AddReadOnly(Field(left, CoreUITexts.SlotStartingFunds.Value, out _), setup.StartingFunds.ToString(),
-                        UITextBox.Height, windowColor);
+            AddReadOnly(Field(left, CoreUITexts.SlotStartingFunds.Value, out _), Setup.StartingFunds.ToString(),
+                        UITextBox.Height, WindowColor);
 
             var equipment = Field(left, CoreUITexts.SlotEquipment.Value, out _);
             Flexible(equipment, width: false, height: true);
             foreach (var item in SaveSlotOptions.StartingEquipment())
-                AddReadOnly(equipment, item, UITextBox.Height, windowColor);
+                AddReadOnly(equipment, item, UITextBox.Height, WindowColor);
 
             var description = Field(right, CoreUITexts.SlotDescription.Value, out _);
             Flexible(description, width: false, height: true);
-            var text = AddReadOnly(description, CoreUITexts.SlotBagDescription.Value, -1f, windowColor);
+            var text = AddReadOnly(description, CoreUITexts.SlotBagDescription.Value, -1f, WindowColor);
             Flexible(text.transform.parent, width: false, height: true); // its card fills the field
             text.alignment = TextAlignmentOptions.TopLeft;
             text.enableWordWrapping = true;

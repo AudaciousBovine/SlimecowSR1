@@ -24,6 +24,12 @@ namespace Slimecow.Core.SaveData
         /// </summary>
         public int StartingFunds => 250;
 
+        /// <summary>
+        /// [CHANGED] 2026-12-02: the max health a new game starts with. [TEMPORARY] fixed at 100 (Mistress); later the
+        /// override a new game sets the player's max health to.
+        /// </summary>
+        public int StartingHealth => 100;
+
         /// <summary>The game's longest save name (NewGameUI.GAME_NAME_MAX_LENGTH).</summary>
         public const int NameMaxLength = 24;
         private const int DefaultNameTries = 999;

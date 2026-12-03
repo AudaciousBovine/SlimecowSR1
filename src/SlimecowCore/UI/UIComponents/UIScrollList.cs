@@ -60,6 +60,7 @@ namespace Slimecow.Core.UI
             scroll.verticalScrollbarVisibility = autoHideBar
                 ? ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport
                 : ScrollRect.ScrollbarVisibility.Permanent;
+            scroll.onValueChanged.AddListener(_ => UIBounce.ReleaseHidden()); // [CHANGED] 2026-12-02: no lifted part escapes
             list.Scroll = scroll;
             return list;
         }

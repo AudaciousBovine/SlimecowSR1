@@ -34,7 +34,6 @@ namespace Slimecow.Core.UI
         private const float ItemTextInset = 14f;
         private const float ArrowSize = 20f;
         private const float ArrowInset = 16f;   // from the right round end
-        private const float SidePadding = 16f;  // caption from the left round end
         private const float TextPadding = 4f;   // caption above the lip and below the top
         private const float MinTextSize = 14f;
         private const float LipPixels = 31f;    // the capsule art's bottom lip (as UICapsuleButton)
@@ -64,11 +63,14 @@ namespace Slimecow.Core.UI
             UIBounce.AddTo(image.gameObject).Lift = true;
 
             float lip = LipPixels / corners; // the lip on screen, scaled like the corners
-            var caption = UILabel.Add(image.transform, "", UIStyle.BodySize, UILabel.TextOnDark, TextAlignmentOptions.MidlineLeft);
+            // [CHANGED] 2026-12-02 (Mistress: centred like buttons): the caption is centred, with the arrow's room on both
+            // sides so it sits in the middle of the dropdown and never under the arrow; it still shrinks to fit.
+            var caption = UILabel.Add(image.transform, "", UIStyle.BodySize, UILabel.TextOnDark, TextAlignmentOptions.Center);
             caption.enableAutoSizing = true;
             caption.fontSizeMax = UIStyle.BodySize;
             caption.fontSizeMin = MinTextSize;
-            UIStretch.Fill(caption.rectTransform, SidePadding, lip + TextPadding, ArrowInset + ArrowSize + UIBubbleButton.IconTextGap, TextPadding);
+            float sides = ArrowInset + ArrowSize + UIBubbleButton.IconTextGap;
+            UIStretch.Fill(caption.rectTransform, sides, lip + TextPadding, sides, TextPadding);
             dropdown.captionText = caption;
 
             var arrow = UISpriteImage.Add(image.transform, "Arrow", UISpriteLibrary.IconDropdownArrow, UILabel.TextOnDark);

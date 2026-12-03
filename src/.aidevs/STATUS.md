@@ -309,7 +309,17 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   StartingEquipment()`: Vacpack, Slimepedia, Standard Issue Boots; icon grid later) | Description (later the
   perks / penalties; placeholder text). New shared `UI/UIComponents/UISlotHeader` (Mistress: the small header above a
   slot, 18 / 22 / gap 4, row with room on its right); the pages' field helpers live on `UINewGamePage`.
-  **Next: slice 4b (Summary + Travel To The Range + options remembered per profile; `LoadNewGame` from Legacy).**
+  **Slice 4b (tested): Trip Summary** = `UINewGameSummary`: Trip Sticker | Trip Name (centred) | Emergency Contact;
+  columns 25 / 25 / 50: Game Mode dropdown + Gameplay buttons | Difficulty dropdown + Modifiers (greyed) | summary
+  (scrolls to the bottom): one 40 light slot per pick, a gap, Starting Health / Funds / Equipment ("Standard Issue",
+  hover lists the items); hover = description, click does nothing yet (`[TEMPORARY]`; later edits on the spot).
+  Tabs: Contract Selection, Rancher Information, Bag Check-In, Trip Summary. `UI/UIMenus/NewGame/UINewGamePage`
+  (own file) owns the setup subscription (`OnChange` refresh actions, dropped on close / rebuild) and the shared
+  pieces (sticker, trip name, option dropdown / tabs, Add Modifier); edits on any page show on all.
+  `SaveSlotSetup.StartingHealth` (100, `[TEMPORARY]`). Shared fixes: `UIBounce.ReleaseHidden` (scroll lists drop the
+  hover of lifted parts scrolled out), `UIDropdown` captions centred (arrow room both sides, shrink to fit).
+  **Next: slice 4c (Travel To The Range starts the game via `LoadNewGame`, then `Legacy/UI/SaveSetupWindow.cs` goes;
+  options remembered per profile).**
 - **Intro skip back (2026-12-02, tested):** `Features/IntroSkip/IntroSkip.cs` (hold any key 0.5 s, or the "Skip New
   Game Intro" setting in Core → General + Game Settings → Gameplay). Details: `status/QoL.md`.
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at

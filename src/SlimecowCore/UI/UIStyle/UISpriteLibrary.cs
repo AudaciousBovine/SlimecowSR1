@@ -47,14 +47,22 @@ namespace Slimecow.Core.UI
         public readonly string ShadeReference;
         /// <summary>The PNG's size relative to the art the border was measured on (0.5 = saved at half size); 0 = 1.</summary>
         public readonly float ArtScale;
+        /// <summary>
+        /// [CHANGED] 2026-12-02: vanilla by name: the game sprite's name. Every such entry is found in one shared scan
+        /// (UISpriteLibrary.ResolveByName). Null for other entries.
+        /// </summary>
+        public readonly string GameName;
 
         public UISpriteEntry(UISpriteCategory category, Vector4 border = default, Rect crop = default,
                              Func<Sprite> vanilla = null, string source = null, UISpriteProcess process = UISpriteProcess.None,
-                             string shadeReference = null, float artScale = 1f)
+                             string shadeReference = null, float artScale = 1f, string gameName = null)
         {
             Category = category; Border = border; Crop = crop; Vanilla = vanilla; Source = source;
-            Process = process; ShadeReference = shadeReference; ArtScale = artScale;
+            Process = process; ShadeReference = shadeReference; ArtScale = artScale; GameName = gameName;
         }
+
+        /// <summary>True for a vanilla sprite (by name or by its own lookup).</summary>
+        public bool IsVanilla => Vanilla != null || GameName != null;
     }
 
     /// <summary>The sprite library. Use the name constants, never raw strings.</summary>
@@ -110,6 +118,29 @@ namespace Slimecow.Core.UI
         public const string IconRevert = "UI_Icon_RevertArrow";
         /// <summary>[CHANGED] 2026-12-01: Beatrix's Career profile icon (Mistress's art, 512²).</summary>
         public const string IconCareerBeatrix = "Icon_Save_Beatrix";
+
+        // ---- Save slot icons ([CHANGED] 2026-12-02, Mistress's picks from the game's art; Exports/Main Menu) ----------
+        /// <summary>Game mode Story (the game's tutorial picture tut_explore2).</summary>
+        public const string IconGameModeStory = "Vanilla Icon Game Mode Story";
+        /// <summary>Game mode Rush (the gold plort).</summary>
+        public const string IconGameModeRush = "Vanilla Icon Game Mode Rush";
+        /// <summary>Difficulty Casual (iconInstrumentSlimeSing).</summary>
+        public const string IconDifficultyCasual = "Vanilla Icon Difficulty Casual";
+        /// <summary>Difficulty Adventure (the hunter slime).</summary>
+        public const string IconDifficultyAdventure = "Vanilla Icon Difficulty Adventure";
+        /// <summary>Gameplay Vanilla (iconGordoPink).</summary>
+        public const string IconGameplayVanilla = "Vanilla Icon Gameplay Vanilla";
+        /// <summary>Emergency contact 7Zee (iconPartnerPedia).</summary>
+        public const string IconContactSevenZee = "Vanilla Icon Contact 7Zee";
+        /// <summary>Medical history: Health (the HEALTH_1 upgrade).</summary>
+        public const string IconHealth = "Vanilla Icon Health";
+        /// <summary>Starting funds (iconNewBuck).</summary>
+        public const string IconFunds = "Vanilla Icon Funds";
+        /// <summary>Equipment: Slimepedia (the game's tutorial picture tut_pedia2).</summary>
+        public const string IconEquipmentSlimepedia = "Vanilla Icon Equipment Slimepedia";
+        /// <summary>Equipment: Standard Issue Boots (the RUN_EFFICIENCY upgrade).</summary>
+        public const string IconEquipmentBoots = "Vanilla Icon Equipment Boots";
+        // Equipment: Vacpack waits for bundled art (its game icon only exists in game, Mistress).
 
         // ---- Mouse (Mistress's art, 424², 2026-11-29) --------------------------------------------------------------
         // The greyscale base (brightened at load: tinted, its mid greys turned the pink mauve) and one overlay per button,
@@ -177,18 +208,48 @@ namespace Slimecow.Core.UI
             if (Missing.Contains(name)) return null;
 
             Entries.TryGetValue(name, out var entry);
-            var sprite = entry.Vanilla != null
-                ? UISpriteLoader.Recut(FindVanilla(name, entry.Vanilla), name, entry)
-                : UISpriteLoader.LoadBundled(name, entry);
+            Sprite sprite;
+            if (entry.GameName != null) sprite = ResolveByName(name);
+            else if (entry.Vanilla != null) sprite = UISpriteLoader.Recut(FindVanilla(name, entry.Vanilla), name, entry);
+            else sprite = UISpriteLoader.LoadBundled(name, entry);
             if (sprite == null)
             {
-                if (entry.Vanilla == null) Missing.Add(name);
-                if (entry.Vanilla == null || Warned.Add(name))
-                    Main.Log.Warn($"UISpriteLibrary: '{name}' was not found ({(entry.Vanilla != null ? "vanilla" : "bundled")}).");
+                if (!entry.IsVanilla) Missing.Add(name);
+                if (!entry.IsVanilla || Warned.Add(name))
+                    Main.Log.Warn($"UISpriteLibrary: '{name}' was not found ({(entry.IsVanilla ? "vanilla" : "bundled")}).");
                 return null;
             }
             Cache[name] = sprite;
             return sprite;
+        }
+
+        // [CHANGED] 2026-12-02 (Mistress: many game icons): every by-name entry not cached yet is looked for in one scan,
+        // and those found are cached (re-cut where they have a border). Ones the game hasn't loaded stay out and are
+        // looked for again on their next request. Returns the asked-for entry's sprite, or null.
+        // [PERFORMANCE] One scan of the loaded sprites for all pending names (was one per name); only our entries kept.
+        private static readonly Dictionary<string, Sprite> Wanted = new Dictionary<string, Sprite>(); // reused
+
+        private static Sprite ResolveByName(string name)
+        {
+            Wanted.Clear();
+            foreach (var pair in Entries)
+            {
+                if (pair.Value.GameName == null) continue;
+                if (Cache.TryGetValue(pair.Key, out var have) && have != null) continue;
+                Wanted[pair.Value.GameName] = null;
+            }
+            try { VanillaSprites.ByNames(Wanted); }
+            catch (Exception e) { Main.Log.Warn("UISpriteLibrary: the vanilla sprite scan failed: " + e.Message); }
+            foreach (var pair in Entries)
+            {
+                if (pair.Value.GameName == null || pair.Key == name) continue;
+                if (Wanted.TryGetValue(pair.Value.GameName, out var found) && found != null)
+                    Cache[pair.Key] = UISpriteLoader.Recut(found, pair.Key, pair.Value);
+            }
+            var entry = Entries[name];
+            Wanted.TryGetValue(entry.GameName, out var mine);
+            Wanted.Clear(); // never keep game sprites here
+            return UISpriteLoader.Recut(mine, name, entry);
         }
 
         /// <summary>True if a PNG named <paramref name="name"/> is bundled (no loading, no warning). For optional art.</summary>
@@ -202,7 +263,7 @@ namespace Slimecow.Core.UI
         public static Sprite LoadUncached(string name)
         {
             Entries.TryGetValue(name, out var entry);
-            if (entry.Vanilla != null)
+            if (entry.IsVanilla)
             {
                 Main.Log.Warn($"UISpriteLibrary: '{name}' is vanilla; use Get.");
                 return null;
@@ -271,6 +332,16 @@ namespace Slimecow.Core.UI
             d[IconCheckmark] = new UISpriteEntry(UISpriteCategory.Icon);
             d[IconRevert] = new UISpriteEntry(UISpriteCategory.Icon);
             d[IconCareerBeatrix] = new UISpriteEntry(UISpriteCategory.Icon);
+            VanillaIcon(d, IconGameModeStory, "tut_explore2");
+            GameItemIcon(d, IconGameModeRush, Identifiable.Id.GOLD_PLORT);
+            VanillaIcon(d, IconDifficultyCasual, "iconInstrumentSlimeSing");
+            GameItemIcon(d, IconDifficultyAdventure, Identifiable.Id.HUNTER_SLIME);
+            VanillaIcon(d, IconGameplayVanilla, "iconGordoPink");
+            VanillaIcon(d, IconContactSevenZee, "iconPartnerPedia");
+            GameUpgradeIcon(d, IconHealth, PlayerState.Upgrade.HEALTH_1);
+            VanillaIcon(d, IconFunds, "iconNewBuck");
+            VanillaIcon(d, IconEquipmentSlimepedia, "tut_pedia2");
+            GameUpgradeIcon(d, IconEquipmentBoots, PlayerState.Upgrade.RUN_EFFICIENCY);
             d[OverlayBoomCracks] = new UISpriteEntry(UISpriteCategory.Overlay);
             d[MouseBase] = new UISpriteEntry(UISpriteCategory.Icon, crop: MouseCrop, process: UISpriteProcess.Brighten);
             foreach (var overlay in new[] { MouseLeft, MouseRight, MouseMiddle, MouseScrollUp, MouseScrollDown,
@@ -290,7 +361,31 @@ namespace Slimecow.Core.UI
 
         // [CHANGED] A building block from the game's sprite called gameName (found once by name, re-cut with border).
         private static void VanillaBlock(Dictionary<string, UISpriteEntry> d, string name, Vector4 border, string gameName) =>
-            d[name] = new UISpriteEntry(UISpriteCategory.Block, border, vanilla: () => VanillaSprites.ByName(gameName));
+            d[name] = new UISpriteEntry(UISpriteCategory.Block, border, gameName: gameName);
+
+        // [CHANGED] 2026-12-02 (Mistress): an icon that is the game's sprite called gameName (Exports → Other: the file
+        // name is the sprite name).
+        private static void VanillaIcon(Dictionary<string, UISpriteEntry> d, string name, string gameName) =>
+            d[name] = new UISpriteEntry(UISpriteCategory.Icon, gameName: gameName);
+
+        // [CHANGED] 2026-12-02 (Mistress): an icon that is the game's icon for a vacpack item (Exports → Identifiable:
+        // the file name is the id), read from the game's own list.
+        private static void GameItemIcon(Dictionary<string, UISpriteEntry> d, string name, Identifiable.Id id) =>
+            d[name] = new UISpriteEntry(UISpriteCategory.Icon, vanilla: () => VanillaSprites.ByIdentifiable(id));
+
+#pragma warning disable IDE0051 // ready for Mistress's icon picks (gadgets, toys); used as entries need them
+        // [CHANGED] 2026-12-02 (Mistress): the game's icon for a gadget (Exports → Gadgets: the file name is the id).
+        private static void GameGadgetIcon(Dictionary<string, UISpriteEntry> d, string name, Gadget.Id id) =>
+            d[name] = new UISpriteEntry(UISpriteCategory.Icon, vanilla: () => VanillaSprites.ByGadget(id));
+
+        // [CHANGED] 2026-12-02 (Mistress): the game's icon for a vacpack upgrade (Exports → Upgrades: the file name is the upgrade).
+        private static void GameUpgradeIcon(Dictionary<string, UISpriteEntry> d, string name, PlayerState.Upgrade upgrade) =>
+            d[name] = new UISpriteEntry(UISpriteCategory.Icon, vanilla: () => VanillaSprites.ByUpgrade(upgrade));
+
+        // [CHANGED] 2026-12-02 (Mistress): the game's icon for a toy (Exports → Toys: the file name is the id).
+        private static void GameToyIcon(Dictionary<string, UISpriteEntry> d, string name, Identifiable.Id id) =>
+            d[name] = new UISpriteEntry(UISpriteCategory.Icon, vanilla: () => VanillaSprites.ByToy(id));
+#pragma warning restore IDE0051
 
         // A bubble shading layer read from another PNG, relative to the normal bubble's body grey.
         private static void Shade(Dictionary<string, UISpriteEntry> d, string name, string source) =>

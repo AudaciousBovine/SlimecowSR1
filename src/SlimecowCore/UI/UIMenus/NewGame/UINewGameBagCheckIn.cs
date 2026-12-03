@@ -30,12 +30,12 @@ namespace Slimecow.Core.UI
             Flexible(right, width: true, weight: RightShare);
 
             AddReadOnly(Field(left, CoreUITexts.SlotStartingFunds.Value, out _), Setup.StartingFunds.ToString(),
-                        UITextBox.Height, WindowColor);
+                        EntryHeight, WindowColor, UISpriteLibrary.IconFunds);
 
             var equipment = Field(left, CoreUITexts.SlotEquipment.Value, out _);
             Flexible(equipment, width: false, height: true);
             foreach (var item in SaveSlotOptions.StartingEquipment())
-                AddReadOnly(equipment, item, UITextBox.Height, WindowColor);
+                AddReadOnly(equipment, item.Name, EntryHeight, WindowColor, item.Icon);
 
             var description = Field(right, CoreUITexts.SlotDescription.Value, out _);
             Flexible(description, width: false, height: true);

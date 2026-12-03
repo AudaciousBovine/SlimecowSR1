@@ -155,6 +155,9 @@ namespace Slimecow.Core.UI
             var names = new List<string>(options.Count);
             foreach (var o in options) names.Add(o.Name);
             var dropdown = UIDropdown.Add(field, names, WindowColor, new Vector2(0f, DropdownHeight));
+            var icons = new List<Sprite>(options.Count); // [CHANGED] 2026-12-02 (Mistress): each option's icon
+            foreach (var o in options) icons.Add(IconSprite(o.Icon));
+            UIDropdown.SetIcons(dropdown, icons);
             Flexible(dropdown.transform, width: true);
             dropdown.onValueChanged.AddListener(i => { if (i >= 0 && i < options.Count) Setup.Pick(options[i]); });
             OnChange(() =>
@@ -164,7 +167,7 @@ namespace Slimecow.Core.UI
                 {
                     if (locked == null) locked = Setup.BlockedReason(options[i]);
                     if (!Setup.IsPicked(options[i])) continue;
-                    if (dropdown.value != i) dropdown.SetValueWithoutNotify(i);
+                    if (dropdown.value != i) { dropdown.SetValueWithoutNotify(i); UIDropdown.Recentre(dropdown); }
                     description = options[i].Description;
                 }
                 dropdown.interactable = locked == null;
@@ -185,7 +188,9 @@ namespace Slimecow.Core.UI
             foreach (var option in options)
             {
                 var picked = option;
-                tabs.Add(UITabButton.Add(field, option.Name, () => Setup.Pick(picked)));
+                var tab = UITabButton.Add(field, option.Name, () => Setup.Pick(picked));
+                tab.SetIcon(IconSprite(option.Icon)); // [CHANGED] 2026-12-02 (Mistress): centred with the text
+                tabs.Add(tab);
             }
             OnChange(() =>
             {
@@ -237,16 +242,63 @@ namespace Slimecow.Core.UI
         // A read-only value: a card in the row shade holding one text, height fixed (or -1: from the layout).
         // [CHANGED] 2026-12-02: the text overflows instead of "…" (a 40 card left 28 px for 24 text and the ellipsis
         // hid the whole name).
-        protected static TextMeshProUGUI AddReadOnly(Transform field, string value, float height, Color windowColor)
+        // [CHANGED] 2026-12-02 (Mistress): icon (a UISpriteLibrary name, null: none) at the slot's left, the text after it.
+        protected static TextMeshProUGUI AddReadOnly(Transform field, string value, float height, Color windowColor,
+                                                     string icon = null)
         {
             var card = UISlotCard.Add(field, windowColor);
             Fixed(card.transform, -1f, height);
             UIBounce.AddIntroOnly(card.gameObject);
+            SetSlotIcon(card, icon);
             var text = UILabel.Add(card.transform, value, UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
             text.enableWordWrapping = false;
             text.overflowMode = TextOverflowModes.Overflow;
             Flexible(text.transform, width: false, height: true);
             return text;
+        }
+
+        /// <summary>[CHANGED] 2026-12-02: the sprite for a UISpriteLibrary name, or null for none / not found.</summary>
+        protected static Sprite IconSprite(string icon) => string.IsNullOrEmpty(icon) ? null : UISpriteLibrary.Get(icon);
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress): an entry slot's height (summary, bag, medical history): a button's face, so
+        /// slots and buttons read alike (~48; text 24 like buttons).
+        /// </summary>
+        protected static readonly float EntryHeight = UICapsuleButton.FaceHeight(UICapsuleButton.Height);
+
+        /// <summary>A slot icon's size: the entry slot's whole height (like a button's icon fills its face).</summary>
+        protected static readonly float SlotIconSize = EntryHeight;
+        private const string SlotIconName = "Slot Icon";
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress): shows <paramref name="icon"/> (a UISpriteLibrary name; null: none) at the
+        /// left of a light slot (UISlotCard) and moves its text after it; can be called again (reused slots).
+        /// </summary>
+        protected static void SetSlotIcon(Component card, string icon)
+        {
+            var sprite = IconSprite(icon);
+            var existing = card.transform.Find(SlotIconName);
+            var image = existing != null ? existing.GetComponent<Image>() : null;
+            if (image == null)
+            {
+                if (sprite == null) return;
+                image = new GameObject(SlotIconName, typeof(RectTransform)).AddComponent<Image>();
+                image.transform.SetParent(card.transform, false);
+                image.gameObject.AddComponent<LayoutElement>().ignoreLayout = true; // beside the card's column, not in it
+                var rect = image.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+                rect.sizeDelta = new Vector2(SlotIconSize, SlotIconSize);
+                rect.anchoredPosition = new Vector2(UISlotCard.SidePadding, 0f);
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+            }
+            image.sprite = sprite;
+            image.enabled = sprite != null;
+            var column = card.GetComponent<VerticalLayoutGroup>();
+            if (column == null) return;
+            int left = UISlotCard.SidePadding + (sprite != null ? (int)(SlotIconSize + UICapsuleButton.IconGap) : 0);
+            if (column.padding.left == left) return;
+            column.padding = new RectOffset(left, column.padding.right, column.padding.top, column.padding.bottom);
         }
 
         protected static RectTransform NewChild(Transform parent, string name)

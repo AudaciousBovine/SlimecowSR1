@@ -67,6 +67,12 @@ namespace Slimecow.Core.UI
         internal static float FaceCentreOffset(float height) => LipPixels / Corners(height) / 2f;
 
         /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress: icons fill the button): the height of a capsule's face (above the lip) for a
+        /// capsule <paramref name="height"/> tall; icons on capsules are this big (~48 at 56).
+        /// </summary>
+        internal static float FaceHeight(float height) => height - LipPixels / Corners(height);
+
+        /// <summary>
         /// [CHANGED] 2026-11-27: the button text on <paramref name="capsule"/> (a capsule <paramref name="height"/> tall):
         /// centred on the face above the lip, padded, shrinking to fit. Shared with UITabButton.
         /// </summary>
@@ -124,15 +130,101 @@ namespace Slimecow.Core.UI
         /// <see cref="KeycapInset"/> from the end and the text shrinks to fit.
         /// </summary>
         // [PERFORMANCE] One TMP measure per call (build / text change), never per frame.
-        internal static void CentreKeyAndLabel(RectTransform capsule, RectTransform cap, TextMeshProUGUI label)
+        internal static void CentreKeyAndLabel(RectTransform capsule, RectTransform cap, TextMeshProUGUI label) =>
+            CentreGroup(capsule, cap, label, KeycapInset, SidePadding);
+
+        // ---- Icon + text as one centred group ([CHANGED] 2026-12-02, Mistress: icons on tabs and dropdowns too) --------
+
+        /// <summary>The gap between an icon and its text (shared with the bubbles).</summary>
+        internal const float IconGap = UIBubbleButton.IconTextGap;
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: places <paramref name="icon"/> and <paramref name="label"/> as one group centred on
+        /// <paramref name="host"/> (a capsule; on its face above the lip), the icon at least <paramref name="left"/> from
+        /// the left end, the text at most to <paramref name="right"/> from the right end (a long text shrinks). A hidden
+        /// icon (inactive, disabled or without a sprite) leaves the text centred alone between the two. Shared by
+        /// keycaps, tab icons and dropdown captions.
+        /// </summary>
+        // [PERFORMANCE] One TMP measure per call (build, text / size change), never per frame.
+        internal static void CentreGroup(RectTransform host, RectTransform icon, TMP_Text label, float left, float right)
         {
-            Vector2 size = capsule.sizeDelta;
-            float capWidth = cap.sizeDelta.x, gap = UIBubbleButton.IconTextGap;
-            float room = size.x - KeycapInset - capWidth - gap - SidePadding; // the most the text can have
+            Vector2 size = host.rect.size;
+            if (size.x <= 0f) size = host.sizeDelta; // not laid out yet
+            var labelRect = label.rectTransform;
+            if (!Shown(icon))
+            {
+                label.alignment = TextAlignmentOptions.Center;
+                labelRect.offsetMin = new Vector2(left, labelRect.offsetMin.y);
+                labelRect.offsetMax = new Vector2(-right, labelRect.offsetMax.y);
+                return;
+            }
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            float iconWidth = icon.sizeDelta.x;
+            float room = Mathf.Max(0f, size.x - left - iconWidth - IconGap - right); // the most the text can have
             float text = Mathf.Min(label.GetPreferredValues(label.text, room, size.y).x, room); // measured at its max size
-            float start = Mathf.Max(KeycapInset, (size.x - (capWidth + gap + text)) / 2f);
-            cap.anchoredPosition = new Vector2(start, FaceCentreOffset(size.y)); // centred on the face, like the text
-            label.rectTransform.offsetMin = new Vector2(start + capWidth + gap, label.rectTransform.offsetMin.y);
+            float start = Mathf.Max(left, (size.x - (iconWidth + IconGap + text)) / 2f);
+            icon.anchoredPosition = new Vector2(start, FaceCentreOffset(size.y)); // centred on the face, like the text
+            labelRect.offsetMin = new Vector2(start + iconWidth + IconGap, labelRect.offsetMin.y);
+            labelRect.offsetMax = new Vector2(-right, labelRect.offsetMax.y);
+        }
+
+        private static bool Shown(RectTransform icon)
+        {
+            if (icon == null || !icon.gameObject.activeSelf) return false;
+            var image = icon.GetComponent<Image>();
+            return image == null || (image.enabled && image.sprite != null);
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: an empty icon image <paramref name="size"/> square on <paramref name="host"/> (hidden
+        /// until it gets a sprite). Pair it with <see cref="KeepCentred"/>. Never null.
+        /// </summary>
+        internal static Image AddIcon(RectTransform host, float size)
+        {
+            var icon = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
+            icon.transform.SetParent(host, false);
+            var rect = icon.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+            rect.sizeDelta = new Vector2(size, size);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            icon.enabled = false;
+            return icon;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: keeps <paramref name="icon"/> and <paramref name="label"/> centred on
+        /// <paramref name="host"/> (see <see cref="CentreGroup"/>): now, whenever the host's size changes (layouts), and
+        /// on <see cref="Recentre"/> (call it after changing the text or the icon).
+        /// </summary>
+        internal static void KeepCentred(RectTransform host, RectTransform icon, TMP_Text label, float left, float right)
+        {
+            var keeper = host.GetComponent<GroupCentring>();
+            if (keeper == null) keeper = host.gameObject.AddComponent<GroupCentring>();
+            keeper.Icon = icon; keeper.Label = label; keeper.Left = left; keeper.Right = right;
+            keeper.Centre();
+        }
+
+        /// <summary>[CHANGED] 2026-12-02: centres <paramref name="host"/>'s icon and text again (after a change). Null-safe.</summary>
+        internal static void Recentre(RectTransform host)
+        {
+            var keeper = host != null ? host.GetComponent<GroupCentring>() : null;
+            if (keeper != null) keeper.Centre();
+        }
+
+        // Re-centres when the host is resized (layouts size tabs after they're built). No Update.
+        private sealed class GroupCentring : MonoBehaviour
+        {
+            internal RectTransform Icon;
+            internal TMP_Text Label;
+            internal float Left, Right;
+
+            internal void Centre()
+            {
+                if (Label != null) CentreGroup((RectTransform)transform, Icon, Label, Left, Right);
+            }
+
+            private void OnRectTransformDimensionsChange() => Centre();
         }
 
         /// <summary>

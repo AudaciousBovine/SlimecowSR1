@@ -103,10 +103,9 @@ namespace Slimecow.Core.UI
 
             _selectionList = Stack(NewChild(content, "Selections"), UIScrollList.RowSpacing);
             var starting = Stack(NewChild(content, "Starting"), UIScrollList.RowSpacing);
-            AddEntry(starting, CoreUITexts.SlotStartingHealth.Value, Setup.StartingHealth.ToString(), null);
-            AddEntry(starting, CoreUITexts.SlotStartingFunds.Value, Setup.StartingFunds.ToString(), null);
-            AddEntry(starting, CoreUITexts.SlotStartingEquipment.Value, CoreUITexts.SlotStandardIssue.Value,
-                     string.Join("\n", SaveSlotOptions.StartingEquipment()));
+            AddEntry(starting, CoreUITexts.SlotStartingHealth.Value, Setup.StartingHealth.ToString(), null, UISpriteLibrary.IconHealth);
+            AddEntry(starting, CoreUITexts.SlotStartingFunds.Value, Setup.StartingFunds.ToString(), null, UISpriteLibrary.IconFunds);
+            AddEntry(starting, CoreUITexts.SlotStartingEquipment.Value, CoreUITexts.SlotStandardIssue.Value, EquipmentList(), null);
             OnChange(ShowSelections);
         }
 
@@ -122,6 +121,7 @@ namespace Slimecow.Core.UI
                     entry.Slot.SetActive(true);
                     entry.Text.text = string.Format(EntryFormat, ColumnName(column), option.Name);
                     UITooltip.SetText(entry.Slot, option.Description);
+                    SetSlotIcon(entry.Slot.transform, option.Icon); // [CHANGED] 2026-12-02 (Mistress)
                     used++;
                 }
             for (int i = used; i < _selections.Count; i++) _selections[i].Slot.SetActive(false);
@@ -129,16 +129,17 @@ namespace Slimecow.Core.UI
 
         private Entry NewSelection()
         {
-            var entry = AddEntry(_selectionList, "", "", null);
+            var entry = AddEntry(_selectionList, "", "", null, null);
             _selections.Add(entry);
             return entry;
         }
 
         // A light slot ("Label: value"), a button that does nothing yet (each will edit its value on the spot, Mistress).
-        private Entry AddEntry(Transform parent, string label, string value, string description)
+        private Entry AddEntry(Transform parent, string label, string value, string description, string icon)
         {
             var slot = UISlotCard.AddButton(parent, WindowColor, NotYet);
-            Fixed(slot.transform, -1f, UITextBox.Height); // [CHANGED] 2026-12-02 (Mistress): tight, like the other slots
+            SetSlotIcon(slot, icon);
+            Fixed(slot.transform, -1f, EntryHeight); // [CHANGED] 2026-12-02 (Mistress): a button's face high, like the other entries
             var text = UILabel.Add(slot.transform, label.Length > 0 ? string.Format(EntryFormat, label, value) : "",
                                    UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
             text.enableWordWrapping = false;
@@ -146,6 +147,15 @@ namespace Slimecow.Core.UI
             Flexible(text.transform, width: false, height: true); // centred on the slot
             if (!string.IsNullOrEmpty(description)) UITooltip.SetText(slot.gameObject, description);
             return new Entry { Slot = slot.gameObject, Text = text };
+        }
+
+        // The equipment's names, one per line (the Standard Issue slot's tooltip).
+        private static string EquipmentList()
+        {
+            var items = SaveSlotOptions.StartingEquipment();
+            var names = new string[items.Count];
+            for (int i = 0; i < items.Count; i++) names[i] = items[i].Name;
+            return string.Join("\n", names);
         }
 
         // [TEMPORARY] clicking a summary slot will edit its value on the spot (Mistress, built later).

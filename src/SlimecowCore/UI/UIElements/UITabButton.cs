@@ -23,6 +23,13 @@ namespace Slimecow.Core.UI
     {
         /// <summary>The selected tab's white outline width (Mistress, 2026-11-27).</summary>
         public const float OutlineWidth = 4f;
+        /// <summary>
+        /// [CHANGED] 2026-12-02: a tab's icon size: the whole face (Mistress: fill the button; was 32, the old New Game
+        /// window had 40 on 54 tabs).
+        /// </summary>
+        public static float IconSize => UICapsuleButton.FaceHeight(UICapsuleButton.Height);
+        private const float IconInset = 16f; // the icon's least distance from the left round end
+        private const float TextInset = 8f;  // the text's from the right one (UICapsuleButton's label padding)
 
         /// <summary>The root: size it (or let a layout size it) and position it.</summary>
         public RectTransform Root { get; private set; }
@@ -33,6 +40,7 @@ namespace Slimecow.Core.UI
 
         private Image _outline;
         private TextMeshProUGUI _label;
+        private Image _icon; // made on the first SetIcon
 
         /// <summary>
         /// Adds a tab labelled <paramref name="text"/> under <paramref name="parent"/>, <see cref="UICapsuleButton.Height"/>
@@ -62,6 +70,24 @@ namespace Slimecow.Core.UI
             UIBounce.AddTo(root).Lift = true;
             tab.SetSelected(false);
             return tab;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress): shows <paramref name="sprite"/> before the text, both centred on the tab as
+        /// one group; null hides it (the text centres alone).
+        /// </summary>
+        public void SetIcon(Sprite sprite)
+        {
+            var body = ((Image)Button.targetGraphic).rectTransform;
+            if (_icon == null)
+            {
+                if (sprite == null) return;
+                _icon = UICapsuleButton.AddIcon(body, IconSize);
+                UICapsuleButton.KeepCentred(body, _icon.rectTransform, _label, IconInset, TextInset);
+            }
+            _icon.sprite = sprite;
+            _icon.enabled = sprite != null;
+            UICapsuleButton.Recentre(body);
         }
 
         /// <summary>Shows the tab as the current one (yellow, black text, white outline) or not (Phosphor, white text).</summary>

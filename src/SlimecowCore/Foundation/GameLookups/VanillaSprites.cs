@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -96,5 +97,67 @@ namespace Slimecow.Core.Foundation
                 if (sprite != null && sprite.name == name) return sprite;
             return null;
         }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress: many icons from the game): fills every null value of <paramref name="wanted"/>
+        /// (game sprite name → sprite) in one scan of the loaded sprites; names the game hasn't loaded stay null. First
+        /// match wins. Returns how many were found.
+        /// </summary>
+        // [PERFORMANCE] One scan (~0.1 ms) for any number of names; only the wanted sprites are handed back (the caller
+        //               keeps those, never the whole list: see ByName).
+        public static int ByNames(Dictionary<string, Sprite> wanted)
+        {
+            if (wanted == null || wanted.Count == 0) return 0;
+            int open = 0;
+            foreach (var value in wanted.Values) if (value == null) open++;
+            int found = 0;
+            foreach (var sprite in Resources.FindObjectsOfTypeAll<Sprite>())
+            {
+                if (found == open) break;
+                if (sprite == null || !wanted.TryGetValue(sprite.name, out var have) || have != null) continue;
+                wanted[sprite.name] = sprite;
+                found++;
+            }
+            return found;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: the game's icon for a vacpack item (slime, plort, food, resource …), read from its own
+        /// list (LookupDirector.vacItemDict), or null when it has none or isn't ready. Unlike GetIcon, a missing one
+        /// logs nothing in the game.
+        /// </summary>
+        public static Sprite ByIdentifiable(Identifiable.Id id)
+        {
+            var lookup = Lookup();
+            if (lookup == null || lookup.vacItemDict == null) return null;
+            return lookup.vacItemDict.TryGetValue(id, out var item) && item != null ? item.icon : null;
+        }
+
+        /// <summary>[CHANGED] 2026-12-02: a gadget's icon from the game's gadget list (Exports → Gadgets), or null.</summary>
+        public static Sprite ByGadget(Gadget.Id id)
+        {
+            var lookup = Lookup();
+            if (lookup == null || lookup.gadgetDefinitionDict == null) return null;
+            return lookup.gadgetDefinitionDict.TryGetValue(id, out var gadget) && gadget != null ? gadget.icon : null;
+        }
+
+        /// <summary>[CHANGED] 2026-12-02: a vacpack upgrade's icon from the game's upgrade list (Exports → Upgrades), or null.</summary>
+        public static Sprite ByUpgrade(PlayerState.Upgrade upgrade)
+        {
+            var lookup = Lookup();
+            if (lookup == null || lookup.upgradeDefinitionDict == null) return null;
+            return lookup.upgradeDefinitionDict.TryGetValue(upgrade, out var definition) && definition != null ? definition.icon : null;
+        }
+
+        /// <summary>[CHANGED] 2026-12-02: a toy's icon from the game's toy list (Exports → Toys), or null.</summary>
+        public static Sprite ByToy(Identifiable.Id id)
+        {
+            var lookup = Lookup();
+            if (lookup == null || lookup.toyDict == null) return null;
+            return lookup.toyDict.TryGetValue(id, out var toy) && toy != null ? toy.icon : null;
+        }
+
+        private static LookupDirector Lookup() =>
+            SRSingleton<GameContext>.Instance != null ? SRSingleton<GameContext>.Instance.LookupDirector : null;
     }
 }

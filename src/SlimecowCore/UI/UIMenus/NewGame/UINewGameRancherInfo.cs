@@ -98,7 +98,8 @@ namespace Slimecow.Core.UI
         {
             var field = Field(column, CoreUITexts.SlotMedicalHistory.Value, out _);
             Flexible(field, width: false, height: true);
-            AddReadOnly(field, CoreUITexts.SlotHealth.Format(Setup.StartingHealth), UITextBox.Height, WindowColor);
+            AddReadOnly(field, CoreUITexts.SlotHealth.Format(Setup.StartingHealth), EntryHeight, WindowColor,
+                        UISpriteLibrary.IconHealth);
         }
     }
 }

@@ -34,6 +34,8 @@ namespace Slimecow.Core.UI
         private const float ItemTextInset = 14f;
         private const float ArrowSize = 20f;
         private const float ArrowInset = 16f;   // from the right round end
+        // [CHANGED] 2026-12-02 (Mistress: icons fill their space): a list row's icon is the row's height inside its gaps.
+        private const float RowIconSize = ItemHeight - 2f * ItemGap;
         private const float TextPadding = 4f;   // caption above the lip and below the top
         private const float MinTextSize = 14f;
         private const float LipPixels = 31f;    // the capsule art's bottom lip (as UICapsuleButton)
@@ -72,6 +74,12 @@ namespace Slimecow.Core.UI
             float sides = ArrowInset + ArrowSize + UIBubbleButton.IconTextGap;
             UIStretch.Fill(caption.rectTransform, sides, lip + TextPadding, sides, TextPadding);
             dropdown.captionText = caption;
+            // [CHANGED] 2026-12-02 (Mistress): an option's icon shows before the caption, centred with it as one group
+            // (TMP shows the option's image in captionImage and hides it when the option has none).
+            var captionIcon = UICapsuleButton.AddIcon(image.rectTransform, UICapsuleButton.FaceHeight(size.y)); // the face
+            dropdown.captionImage = captionIcon;
+            UICapsuleButton.KeepCentred(image.rectTransform, captionIcon.rectTransform, caption, sides, sides);
+            dropdown.onValueChanged.AddListener(_ => Recentre(dropdown));
 
             var arrow = UISpriteImage.Add(image.transform, "Arrow", UISpriteLibrary.IconDropdownArrow, UILabel.TextOnDark);
             arrow.raycastTarget = false;
@@ -83,7 +91,42 @@ namespace Slimecow.Core.UI
             AttachList(dropdown, windowColor);
             dropdown.ClearOptions();
             dropdown.AddOptions(new List<string>(options));
+            Recentre(dropdown);
             return dropdown;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: gives the options icons (same order; null entries none) and shows the current one's.
+        /// Null-safe.
+        /// </summary>
+        public static void SetIcons(TMP_Dropdown dropdown, IList<Sprite> icons)
+        {
+            if (dropdown == null || icons == null) return;
+            bool any = false;
+            for (int i = 0; i < dropdown.options.Count && i < icons.Count; i++)
+            {
+                dropdown.options[i].image = icons[i];
+                any |= icons[i] != null;
+            }
+            // [CHANGED] 2026-12-02 (Mistress: icons overlapped the text): with icons, every row's text starts after the
+            // icon's place (set on the row template, so every row copies it; was per row on open, which the list's
+            // layout undid).
+            if (any && dropdown.itemText != null)
+            {
+                var rect = dropdown.itemText.rectTransform;
+                rect.offsetMin = new Vector2(ItemTextInset + RowIconSize + UIBubbleButton.IconTextGap, rect.offsetMin.y);
+            }
+            dropdown.RefreshShownValue();
+            Recentre(dropdown);
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: centres the caption (and its icon) again: after SetValueWithoutNotify, which shows the
+        /// new value without the change event. Null-safe.
+        /// </summary>
+        public static void Recentre(TMP_Dropdown dropdown)
+        {
+            if (dropdown != null) UICapsuleButton.Recentre((RectTransform)dropdown.transform);
         }
 
         /// <summary>
@@ -94,15 +137,16 @@ namespace Slimecow.Core.UI
         public static RectTransform AttachList(TMP_Dropdown dropdown, Color windowColor)
         {
             if (dropdown == null) return null;
-            var template = BuildTemplate(dropdown.transform, windowColor, out var itemText);
+            var template = BuildTemplate(dropdown.transform, windowColor, out var itemText, out var itemImage);
             dropdown.template = template;
             dropdown.itemText = itemText;
+            dropdown.itemImage = itemImage; // [CHANGED] 2026-12-02: rows show their option's icon
             if (dropdown.GetComponent<Placer>() == null) dropdown.gameObject.AddComponent<Placer>();
             return template;
         }
 
         // Template (frame + ScrollRect) > Viewport (rounded mask) > Content > Item (Toggle: background, selected, label).
-        private static RectTransform BuildTemplate(Transform parent, Color windowColor, out TMP_Text itemText)
+        private static RectTransform BuildTemplate(Transform parent, Color windowColor, out TMP_Text itemText, out Image itemImage)
         {
             float corners = SlotCornerPixels / ListCornerRadius;
             var template = UISpriteImage.Add(parent, "Template", UISpriteLibrary.Panel, UIColorShades.Panel(windowColor), corners).rectTransform;
@@ -147,6 +191,17 @@ namespace Slimecow.Core.UI
             var label = UILabel.Add(item, "", UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.MidlineLeft);
             UIStretch.Fill(label.rectTransform, ItemTextInset, 0f, ItemTextInset, 0f);
             itemText = label;
+
+            // [CHANGED] 2026-12-02 (Mistress): the option's icon at the row's left (TMP hides it on rows without one, e.g.
+            // every Settings dropdown); SetIcons moves the text after it.
+            itemImage = new GameObject("Item Icon", typeof(RectTransform)).AddComponent<Image>();
+            itemImage.transform.SetParent(item, false);
+            var iconRect = itemImage.rectTransform;
+            iconRect.anchorMin = iconRect.anchorMax = iconRect.pivot = new Vector2(0f, 0.5f);
+            iconRect.sizeDelta = new Vector2(RowIconSize, RowIconSize);
+            iconRect.anchoredPosition = new Vector2(ItemTextInset, 0f);
+            itemImage.preserveAspect = true;
+            itemImage.raycastTarget = false;
 
             scroll.viewport = viewport;
             scroll.content = content;

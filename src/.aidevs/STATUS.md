@@ -269,12 +269,22 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   Shown later on two Achievements pages (Career menu, expanded later; Slimepedia with Career / Ranch tabs). Future:
   each ranch achievement earns "7Zee Tax Free" profits before cashing out; the popups get restyled.
   **Next:** ask Mistress: slice 4 (first install, Play), Career button texture, the Achievements pages.
+- **Game icons in the library (2026-12-02, tested):** `UISpriteLibrary` helpers `VanillaIcon` (game sprite name, all
+  by-name entries found in one shared scan, `VanillaSprites.ByNames`; only ours kept), `GameItemIcon` / `GameGadgetIcon`
+  / `GameUpgradeIcon` / `GameToyIcon` (the LookupDirector's own lists, no GetIcon error logs). New Game icons (Mistress's
+  picks): Story tut_explore2, Rush GOLD_PLORT, Casual iconInstrumentSlimeSing, Adventure HUNTER_SLIME, Vanilla
+  iconGordoPink, 7Zee iconPartnerPedia, Health HEALTH_1, Funds iconNewBuck, Slimepedia tut_pedia2, Boots RUN_EFFICIENCY;
+  **Vacpack waits for bundled art** (its game icon is in game only). `SaveSlotOption.Icon`, `SaveSlotItem`. Shown:
+  option buttons (`UITabButton.SetIcon`), dropdown captions + list rows (`UIDropdown.SetIcons`), entry slots
+  (`UINewGamePage.SetSlotIcon`). Icons fill the button face (`UICapsuleButton.FaceHeight`, ~48); entry slots (summary,
+  bag, medical) are a face high (`EntryHeight`), text 24. Shared centring `UICapsuleButton.CentreGroup` / `KeepCentred`
+  (keycaps, tab icons, captions; re-centres on resize).
 - **Export Game Icons (2026-12-02, tested):** Core → Debug button (`Foundation/GameLookups/VanillaIconExport`): every
   loaded sprite as PNG into `Exports/Main Menu/` or `Exports/In Game/` (Mistress's layout; by where it's pressed), in
   Identifiable / Gadgets / Upgrades / Toys (LookupDirector dictionaries, by game id) / Other, plus icons.json and
   index.html. Found: the Secret Styles' icons only exist in game (DLC assets load with a save,
-  `DLCDirector.RefreshPackagesAsync`). Open: loading them on the menu (test the game's own refresh at startup) only if
-  a menu screen needs them (Mistress decides).
+  `DLCDirector.RefreshPackagesAsync`). **Deferred (Mistress, 2026-12-02):** loading them on the menu (test the game's
+  own refresh at startup); icons that use them (e.g. game modes) need a fallback anyway for players without the DLC.
 - **Background split + Start On Summary (2026-12-02, tested):** Title Screen → **Background Mode** (3D / Static / Random /
   Day Synch, key `titleBackgroundMode`) + **Static Background** (the picture, `titleBackgroundPicture`, greyed unless
   Static via the new `EnableWhen(condition, watched)`: live, a CanvasGroup on the row's control). The retired

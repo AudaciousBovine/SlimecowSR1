@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
+using Slimecow.Core.UI;
 
 namespace Slimecow.Core.SaveData
 {
@@ -55,29 +56,29 @@ namespace Slimecow.Core.SaveData
 
         private static List<SaveSlotOption> Build() => new List<SaveSlotOption>
         {
-            new SaveSlotOption(Story, SaveSlotColumn.GameMode,
+            new SaveSlotOption(Story, SaveSlotColumn.GameMode, UISpriteLibrary.IconGameModeStory,
                 () => CoreUITexts.SlotStory.Value,
                 () => VanillaText.Get("m.desc.gamemode_classic", CoreUITexts.SlotStoryDescription.Value),
                 Line(CoreUITexts.SlotLineTimeLimit, CoreUITexts.SlotValueNone)),
-            new SaveSlotOption(Rush, SaveSlotColumn.GameMode,
+            new SaveSlotOption(Rush, SaveSlotColumn.GameMode, UISpriteLibrary.IconGameModeRush,
                 () => VanillaText.Get("m.gamemode_time_limit_v2", CoreUITexts.SlotRush.Value),
                 RushDescription,
                 Line(CoreUITexts.SlotLineTimeLimit, CoreUITexts.SlotValueOn)),
-            new SaveSlotOption(Casual, SaveSlotColumn.Difficulty,
+            new SaveSlotOption(Casual, SaveSlotColumn.Difficulty, UISpriteLibrary.IconDifficultyCasual,
                 () => VanillaText.Get("m.gamemode_casual", CoreUITexts.SlotCasual.Value),
                 () => VanillaText.Get("m.desc.gamemode_casual", CoreUITexts.SlotCasualDescription.Value),
                 Line(CoreUITexts.SlotLineTarr, CoreUITexts.SlotValueOff)),
-            new SaveSlotOption(Adventure, SaveSlotColumn.Difficulty,
+            new SaveSlotOption(Adventure, SaveSlotColumn.Difficulty, UISpriteLibrary.IconDifficultyAdventure,
                 () => VanillaText.Get("m.gamemode_classic", CoreUITexts.SlotAdventure.Value),
                 () => CoreUITexts.SlotAdventureDescription.Value,
                 Line(CoreUITexts.SlotLineTarr, CoreUITexts.SlotValueOn)),
-            new SaveSlotOption(Vanilla, SaveSlotColumn.Gameplay,
+            new SaveSlotOption(Vanilla, SaveSlotColumn.Gameplay, UISpriteLibrary.IconGameplayVanilla,
                 () => CoreUITexts.SlotVanilla.Value,
                 () => CoreUITexts.SlotVanillaDescription.Value,
                 Line(CoreUITexts.SlotLineExtraRules, CoreUITexts.SlotValueNone)),
             // [CHANGED] 2026-12-02 (design: the default when you have nobody; perks come later with the debt). Its
             // description is its perk.
-            new SaveSlotOption(SevenZee, SaveSlotColumn.EmergencyContact,
+            new SaveSlotOption(SevenZee, SaveSlotColumn.EmergencyContact, UISpriteLibrary.IconContactSevenZee,
                 () => CoreUITexts.SlotSevenZee.Value,
                 () => CoreUITexts.SlotPerkNone.Value),
         };
@@ -86,9 +87,11 @@ namespace Slimecow.Core.SaveData
         /// [CHANGED] 2026-12-02 (Mistress): the equipment a new game starts with, by name (Bag Check-In). The same for
         /// every setup for now; per game mode later (takes the setup then; e.g. a crash landing lists only your clothes).
         /// </summary>
-        public static IReadOnlyList<string> StartingEquipment() => new[]
+        public static IReadOnlyList<SaveSlotItem> StartingEquipment() => new[]
         {
-            CoreUITexts.SlotItemVacpack.Value, CoreUITexts.SlotItemSlimepedia.Value, CoreUITexts.SlotItemBoots.Value,
+            new SaveSlotItem(CoreUITexts.SlotItemVacpack.Value, null), // [TEMPORARY] no icon: its game icon is in game only (bundled later)
+            new SaveSlotItem(CoreUITexts.SlotItemSlimepedia.Value, UISpriteLibrary.IconEquipmentSlimepedia),
+            new SaveSlotItem(CoreUITexts.SlotItemBoots.Value, UISpriteLibrary.IconEquipmentBoots),
         };
 
         private static SaveSlotLine Line(LanguageEntry label, LanguageEntry value) =>
@@ -135,27 +138,46 @@ namespace Slimecow.Core.SaveData
         /// <summary>The lines it adds to the breakdown (setting, value). Never null.</summary>
         public readonly IReadOnlyList<SaveSlotLine> Breakdown;
 
+        /// <summary>[CHANGED] 2026-12-02: its icon (a UISpriteLibrary name), or null for none.</summary>
+        public readonly string Icon;
+
         /// <summary>Its display name in the current language.</summary>
         public string Name => _name();
         /// <summary>Its description in the current language.</summary>
         public string Description => _description();
 
-        /// <summary>An option; <paramref name="breakdown"/>: its setting lines (may be empty).</summary>
-        public SaveSlotOption(string id, SaveSlotColumn column, Func<string> name, Func<string> description,
+        /// <summary>
+        /// An option; <paramref name="icon"/>: a UISpriteLibrary name (null: none); <paramref name="breakdown"/>: its
+        /// setting lines (may be empty).
+        /// </summary>
+        public SaveSlotOption(string id, SaveSlotColumn column, string icon, Func<string> name, Func<string> description,
                               params SaveSlotLine[] breakdown)
-            : this(id, column, name, description, false, breakdown) { }
+            : this(id, column, icon, name, description, false, breakdown) { }
 
         /// <summary>An option that may be <paramref name="hidden"/>.</summary>
-        public SaveSlotOption(string id, SaveSlotColumn column, Func<string> name, Func<string> description, bool hidden,
-                              params SaveSlotLine[] breakdown)
+        public SaveSlotOption(string id, SaveSlotColumn column, string icon, Func<string> name, Func<string> description,
+                              bool hidden, params SaveSlotLine[] breakdown)
         {
             Id = id;
             Column = column;
+            Icon = icon;
             Hidden = hidden;
             _name = name ?? (() => id);
             _description = description ?? (() => "");
             Breakdown = breakdown ?? new SaveSlotLine[0];
         }
+    }
+
+    /// <summary>[CHANGED] 2026-12-02: one piece of starting equipment: its name (current language) and icon (or null).</summary>
+    public struct SaveSlotItem
+    {
+        /// <summary>Its name.</summary>
+        public readonly string Name;
+        /// <summary>Its icon (a UISpriteLibrary name), or null.</summary>
+        public readonly string Icon;
+
+        /// <summary>An item.</summary>
+        public SaveSlotItem(string name, string icon) { Name = name; Icon = icon; }
     }
 
     /// <summary>[CHANGED] 2026-12-02: one breakdown line: a setting and its value, read when shown.</summary>

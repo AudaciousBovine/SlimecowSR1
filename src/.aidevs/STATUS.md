@@ -5,7 +5,7 @@ live in each area's own status file (below); read the one for the area being wor
 session): update that area's file, then the one-liners here. Facts live in one place only: here is a summary and a
 pointer, never the details.
 
-_Last updated: 2026-11-30 (Question numbers restart at 1 each session; Q-numbers in the status files are
+_Last updated: 2026-12-02 (Question numbers restart at 1 each session; Q-numbers in the status files are
 history)_
 
 ---
@@ -359,8 +359,13 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
-0. **Start here next session (2026-11-30):** Options from the pause menu is done (PauseScreen / UIPauseMenu). Ask
-   Mistress what's next: more pause menu (Options, bubbles, quit buttons done); **enable / disable
+0. **Start here next session (2026-12-02):** the New Game window is done (4 pages, icons, start, remembered options),
+   plus the window Back button, the background split and Export Game Icons. **In progress: Mistress goes through every
+   use of icons one by one** (send the next instance; add it with `VanillaIcon` / `GameItemIcon` / `GameGadgetIcon` /
+   `GameUpgradeIcon` / `GameToyIcon` in `UISpriteLibrary`, named after what it shows when shared; Vacpack needs bundled
+   art). Other candidates: Edit Save as the Trip Summary, Career Create on `UIIconPicker`, summary slots editing on the
+   spot, first install (Play, Career slice 4), applying the stored-only options in game, Career button texture.
+   Older (2026-11-30): more pause menu; **enable / disable
    mods** in the Mods menu (rename the file, on restart; dependants warned, Core can't be disabled); her own
    **loading screens** (e.g. the New Game ship, `docs/design.md`); the **Slimecow side of About** (her title art, our
    credits); or the items below. Slimecow default overrides are added per option as she lists them

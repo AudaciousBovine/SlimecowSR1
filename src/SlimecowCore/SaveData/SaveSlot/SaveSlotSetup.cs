@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json.Linq;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
 
@@ -101,6 +103,60 @@ namespace Slimecow.Core.SaveData
             if (_takenNames.Contains(_slotName)) return VanillaText.Get("e.game_name_exists", CoreUITexts.SlotNameTaken.Value);
             return null;
         }
+
+        // ---- Remembered per profile ([CHANGED] 2026-12-02, Mistress) --------------------------------------------------
+        // The last options started with, in "new_game.json" in the profile's data folder (CareerSaveFolder.DataFolderOf,
+        // Beatrix's too): picks, sticker, emergency contact; never the name (always the next free "Ranch N"). Unknown or
+        // missing ids keep their defaults (files stay readable as options come and go).
+
+        private const string MemoryFile = "new_game.json";
+        private const int MemoryVersion = 1;
+        private const string KeyVersion = "version", KeyGameMode = "gameMode", KeyDifficulty = "difficulty",
+                             KeyGameplay = "gameplay", KeyContact = "emergencyContact", KeyIcon = "icon";
+
+        /// <summary>Applies <paramref name="profile"/>'s remembered options, if it has any. Fails soft (logged).</summary>
+        public void Recall(CareerProfile profile)
+        {
+            if (profile == null) return;
+            if (JsonFile.TryRead(MemoryPath(profile), Main.Log, out var json) != JsonReadResult.Ok) return;
+            PickId(SaveSlotColumn.GameMode, (string)json[KeyGameMode]);
+            PickId(SaveSlotColumn.Difficulty, (string)json[KeyDifficulty]);
+            PickId(SaveSlotColumn.EmergencyContact, (string)json[KeyContact]);
+            if (json[KeyGameplay] is JArray gameplay)
+            {
+                var ids = new List<string>();
+                foreach (var id in gameplay)
+                    if (SaveSlotOptions.Find(SaveSlotColumn.Gameplay, (string)id) != null) ids.Add((string)id);
+                if (ids.Count > 0) { _gameplay.Clear(); _gameplay.AddRange(ids); }
+            }
+            string icon = (string)json[KeyIcon];
+            if (!string.IsNullOrEmpty(icon)) Icon = icon;
+            RaiseChanged();
+        }
+
+        /// <summary>Stores these options as <paramref name="profile"/>'s last ones (when a game starts). Fails soft (logged).</summary>
+        public void Remember(CareerProfile profile)
+        {
+            if (profile == null) return;
+            var json = new JObject
+            {
+                [KeyVersion] = MemoryVersion,
+                [KeyGameMode] = GameMode,
+                [KeyDifficulty] = Difficulty,
+                [KeyGameplay] = new JArray(_gameplay),
+                [KeyContact] = EmergencyContact,
+                [KeyIcon] = Icon,
+            };
+            JsonFile.WriteAtomic(MemoryPath(profile), json, Main.Log);
+        }
+
+        private void PickId(SaveSlotColumn column, string id)
+        {
+            var option = SaveSlotOptions.Find(column, id);
+            if (option != null) PickQuietly(option);
+        }
+
+        private static string MemoryPath(CareerProfile profile) => Path.Combine(CareerSaveFolder.DataFolderOf(profile), MemoryFile);
 
         private void RaiseChanged()
         {

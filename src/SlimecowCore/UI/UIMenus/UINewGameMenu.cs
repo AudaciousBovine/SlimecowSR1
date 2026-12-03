@@ -14,7 +14,9 @@ namespace Slimecow.Core.UI
     // window going through pages like a travel document: Contract → Boarding → Supplies → Summary (Mistress: Contract
     // first). Page tabs along the top jump to any page; the footer has Back (Q: the previous page, closes on the first)
     // and Next (E: the next page; "Travel To The Range" on the Summary, the only place to start). Esc always closes.
-    // Our slime look for now; the Ship theme comes later. Slice 1: the shell (pages empty, Start greyed).
+    // Our slime look for now; the Ship theme comes later. [CHANGED] 2026-12-02 (slice 4c): Travel To The Range saves the
+    // options as the profile's last ones and starts the game the game's way (GameSession.StartNewGame); the window
+    // closes first (layers outlive scenes) and opens again, on the same page, if the game refuses.
     // [SOURCE] Our UISettingsMenu (tabs as UITabButtons, pages built on first visit, the rows' pop-in per showing).
     // [PERFORMANCE] Built once per open, each page on its first visit (kept, hidden, while the window is open). Per
     //               frame: only Next's E key read (UICapsuleButton key trigger) while the window is open.
@@ -49,19 +51,28 @@ namespace Slimecow.Core.UI
         /// <summary>Opens the window on top (or brings it to the front). <paramref name="scaleFrom"/>: a game canvas.</summary>
         public static void Open(Canvas scaleFrom)
         {
-            var menu = new UINewGameMenu();
+            var menu = new UINewGameMenu { _scaleFrom = scaleFrom };
             menu.PrepareSetup();
             UILayerStack.OpenLayer(LayerId, menu.Build, scaleFrom);
         }
 
+        private Canvas _scaleFrom; // to open again after a refused start
+
         // [CHANGED] 2026-12-02: once per open (not per rebuild): the saves' names (read once), the first free "Ranch N",
-        // the game's first icon. Remembered options per profile come with slice 4.
+        // the sticker = the profile's career icon (Mistress) when it's one of the game's (save slots only take those),
+        // else the game's first; then the profile's remembered options (slice 4c).
         private void PrepareSetup()
         {
+            var profile = CareerLibrary.Current;
             _setup.ReadTakenNames();
             _setup.SlotName = _setup.FreeDefaultName();
-            var icons = UIIconPicker.GameIcons();
-            if (icons.Count > 0) _setup.Icon = icons[0].Id;
+            if (profile != null && UIIconPicker.GameId(profile.Icon) != null) _setup.Icon = profile.Icon;
+            else
+            {
+                var icons = UIIconPicker.GameIcons();
+                if (icons.Count > 0) _setup.Icon = icons[0].Id;
+            }
+            _setup.Recall(profile);
         }
 
         private bool Build(UIMenuLayer layer)
@@ -184,7 +195,31 @@ namespace Slimecow.Core.UI
         private void OnNext()
         {
             if (_page < _pages.Length - 1) ShowPage(_page + 1, play: true);
-            // The Summary's start comes with slice 4 (the button is greyed there until then).
+            else StartGame();
+        }
+
+        // [CHANGED] 2026-12-02 (slice 4c): Travel To The Range. Remembers the options, closes the window (layers outlive
+        // the scene change) and starts the game; a refused start opens the window again where it was.
+        private void StartGame()
+        {
+            if (FirstProblem() != null) return;
+            var icon = UIIconPicker.GameId(_setup.Icon) ?? Identifiable.Id.PINK_SLIME; // the game needs one of its own
+            _setup.Remember(CareerLibrary.Current);
+            _layer.Close();
+            if (!GameSession.StartNewGame(_setup.SlotName, icon, _setup.ToGameMode(), Reopen)) Reopen();
+        }
+
+        private void Reopen() => UILayerStack.OpenLayer(LayerId, Build, _scaleFrom);
+
+        // The first page's reason the game can't start yet, or null.
+        private string FirstProblem()
+        {
+            foreach (var page in _pages)
+            {
+                string problem = page.Problem(_setup);
+                if (problem != null) return problem;
+            }
+            return null;
         }
 
         // Next on every page but the Summary, which starts the game.
@@ -194,9 +229,10 @@ namespace Slimecow.Core.UI
             bool last = _page == _pages.Length - 1;
             _nextLabel.text = last ? CoreUITexts.NewGameStart.Value : CoreUITexts.NewGameNext.Value;
             if (_nextKey != null) UICapsuleButton.CentreKeyAndLabel((RectTransform)_next.transform, _nextKey, _nextLabel);
-            // [CHANGED] 2026-12-02 (Mistress): greyed while the page has a problem (e.g. the slot name); the tooltip says why
-            string problem = last ? null : _pages[_page].Problem(_setup);
-            UICapsuleButton.SetInteractable(_next, !last && problem == null); // [TEMPORARY] Summary greyed until slice 4
+            // [CHANGED] 2026-12-02 (Mistress): greyed while the page has a problem (e.g. the slot name), Travel while any
+            // page has one; the tooltip says why
+            string problem = last ? FirstProblem() : _pages[_page].Problem(_setup);
+            UICapsuleButton.SetInteractable(_next, problem == null);
             UITooltip.SetText(_next.gameObject, problem ?? "");
         }
 

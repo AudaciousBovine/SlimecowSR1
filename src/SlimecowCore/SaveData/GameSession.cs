@@ -34,6 +34,35 @@ namespace Slimecow.Core.SaveData
             }
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (New Game window): starts a new game the way the game's own New Game window does
+        /// (AutoSaveDirector.LoadNewGame: its loading screen, then the game scene). <paramref name="onError"/> runs if the
+        /// game can't start it (as the game's window shows itself again). Returns false (logged) when it couldn't even
+        /// begin; <paramref name="onError"/> isn't called then.
+        /// </summary>
+        // [SOURCE] NewGameUI.PlayNewGame decompile; the old SaveSetupWindow.Confirm (Legacy).
+        public static bool StartNewGame(string name, Identifiable.Id icon, PlayerState.GameMode mode, Action onError)
+        {
+            var game = SRSingleton<GameContext>.Instance;
+            if (game == null || game.AutoSaveDirector == null) { Main.Log.Warn("GameSession: the game isn't ready to start."); return false; }
+            try
+            {
+                game.AutoSaveDirector.LoadNewGame(name, icon, mode, () =>
+                {
+                    Main.Log.Warn($"GameSession: the game couldn't start '{name}'.");
+                    try { onError?.Invoke(); }
+                    catch (Exception e) { Main.Log.Error("GameSession: the start error handler failed: " + e); }
+                });
+                Main.Log.Info($"Starting a new game: '{name}', {mode}, icon {icon}.");
+                return true;
+            }
+            catch (Exception e)
+            {
+                Main.Log.Error("GameSession: starting the new game failed: " + e);
+                return false;
+            }
+        }
+
         /// <summary>Saves, ends the session and closes the game. Stays in the game if saving fails.</summary>
         public static void QuitToDesktop()
         {

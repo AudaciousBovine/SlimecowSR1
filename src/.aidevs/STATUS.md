@@ -276,7 +276,7 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   layer is on top): Career menu Delete takes X. Mods folder buttons right-aligned, Create New centred, Settings legend
   after Back, colour picker got a footer (+80 tall), Career Delete hold buttons 260 centred beside Back. Fix:
   `UIBounce.AddIntroOnly` keeps an existing bounce (Manage DLC / About had lost their hover).
-- **New Game window (2026-12-02, in progress; design: `docs/design.md` → "New Game and Load Game" → Layout).**
+- **New Game window (2026-12-02, done; design: `docs/design.md` → "New Game and Load Game" → Layout).**
   Slices (Mistress): 1 shell, 2 Contract, 3 Rancher Information (was Boarding), 4 Bag Check-In + Summary + Start
   (`LoadNewGame` from `Legacy/UI/SaveSetupWindow.cs`, then the Legacy file goes), options remembered per profile
   (`new_game.json` in the profile's data folder; default Story + Adventure + Vanilla). Decisions: page order Contract
@@ -318,8 +318,15 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   pieces (sticker, trip name, option dropdown / tabs, Add Modifier); edits on any page show on all.
   `SaveSlotSetup.StartingHealth` (100, `[TEMPORARY]`). Shared fixes: `UIBounce.ReleaseHidden` (scroll lists drop the
   hover of lifted parts scrolled out), `UIDropdown` captions centred (arrow room both sides, shrink to fit).
-  **Next: slice 4c (Travel To The Range starts the game via `LoadNewGame`, then `Legacy/UI/SaveSetupWindow.cs` goes;
-  options remembered per profile).**
+  **Slice 4c (tested):** Travel To The Range (greyed while any page has a problem) remembers the options, closes the
+  window (layers outlive scenes) and starts the game the game's way (`GameSession.StartNewGame` →
+  `AutoSaveDirector.LoadNewGame`); a refused start reopens the window where it was. Sticker default = the profile's
+  career icon when it's a game icon (Mistress), else the game's first. Options remembered per profile:
+  `SaveSlotSetup.Recall / Remember`, `new_game.json` in `CareerSaveFolder.DataFolderOf` (picks, contact, sticker; not
+  the name). `Legacy/UI/SaveSetupWindow.cs` removed (the Legacy Save Manager still names it). Not applied in game yet:
+  starting health / funds (vanilla's anyway), emergency contact, gameplay picks. **The New Game window works.**
+  Next (ask Mistress): Edit Save as the Trip Summary, the Career window on `UIIconPicker`, the Ship theme, summary
+  slots editing on the spot, first install (Play).
 - **Intro skip back (2026-12-02, tested):** `Features/IntroSkip/IntroSkip.cs` (hold any key 0.5 s, or the "Skip New
   Game Intro" setting in Core → General + Game Settings → Gameplay). Details: `status/QoL.md`.
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at

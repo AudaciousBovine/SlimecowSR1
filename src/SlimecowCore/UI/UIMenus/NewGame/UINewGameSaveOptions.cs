@@ -148,7 +148,7 @@ namespace Slimecow.Core.UI
             _text.Length = 0;
             foreach (var option in SaveSlotOptions.All)
             {
-                if (!_setup.IsPicked(option)) continue;
+                if (!OnThisPage(option) || !_setup.IsPicked(option)) continue;
                 if (_text.Length > 0) _text.Append('\n');
                 _text.Append("<b>").Append(option.Name).Append("</b>: ").Append(option.Description);
             }
@@ -161,12 +161,15 @@ namespace Slimecow.Core.UI
             _text.Length = 0;
             foreach (var option in SaveSlotOptions.All)
             {
-                if (!_setup.IsPicked(option)) continue;
+                if (!OnThisPage(option) || !_setup.IsPicked(option)) continue;
                 if (_text.Length > 0) _text.Append('\n');
                 _text.Append("<b>").Append(ColumnName(option.Column)).Append("</b>: ").Append(option.Name);
             }
             return _text.ToString();
         }
+
+        // [CHANGED] 2026-12-02: the emergency contact is a pick too, on the Rancher Information page.
+        private static bool OnThisPage(SaveSlotOption option) => option.Column != SaveSlotColumn.EmergencyContact;
 
         private static string ColumnName(SaveSlotColumn column)
         {

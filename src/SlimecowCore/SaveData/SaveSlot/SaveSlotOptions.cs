@@ -29,6 +29,8 @@ namespace Slimecow.Core.SaveData
         public const string Adventure = "adventure";
         /// <summary>Gameplay: Vanilla, the "none" entry (on when nothing else is).</summary>
         public const string Vanilla = "vanilla";
+        /// <summary>[CHANGED] 2026-12-02: emergency contact: 7Zee Emergency Contact Services (the default; no perk).</summary>
+        public const string SevenZee = "7zee";
 
         private static List<SaveSlotOption> _all;
 
@@ -73,6 +75,11 @@ namespace Slimecow.Core.SaveData
                 () => CoreUITexts.SlotVanilla.Value,
                 () => CoreUITexts.SlotVanillaDescription.Value,
                 Line(CoreUITexts.SlotLineExtraRules, CoreUITexts.SlotValueNone)),
+            // [CHANGED] 2026-12-02 (design: the default when you have nobody; perks come later with the debt). Its
+            // description is its perk.
+            new SaveSlotOption(SevenZee, SaveSlotColumn.EmergencyContact,
+                () => CoreUITexts.SlotSevenZee.Value,
+                () => CoreUITexts.SlotPerkNone.Value),
         };
 
         private static SaveSlotLine Line(LanguageEntry label, LanguageEntry value) =>
@@ -101,6 +108,8 @@ namespace Slimecow.Core.SaveData
         Difficulty,
         /// <summary>Any number of picks; Vanilla = none of the others.</summary>
         Gameplay,
+        /// <summary>[CHANGED] 2026-12-02: one pick, on the Rancher Information page (description = its perk).</summary>
+        EmergencyContact,
     }
 
     /// <summary>[CHANGED] 2026-12-02: one save slot option. Texts are read when shown (they follow the language).</summary>

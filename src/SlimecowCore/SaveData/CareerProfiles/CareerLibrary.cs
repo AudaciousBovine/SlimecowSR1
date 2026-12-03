@@ -30,8 +30,9 @@ namespace Slimecow.Core.SaveData
         private const string IdPrefix = "career-";
         private const int IdLength = 8; // hex digits of a new GUID: plenty for a handful of profiles
 
+        // [CHANGED] 2026-12-02 (Mistress): her full name "Beatrix LeBeau" (was "Beatrix"); never stored, so nothing to migrate.
         private static readonly CareerProfile Beatrix =
-            new CareerProfile(BeatrixId, "Beatrix", "Beatrix", "LeBeau", CareerProfile.DefaultContact, "", null, true);
+            new CareerProfile(BeatrixId, "Beatrix LeBeau", "Beatrix", "LeBeau", CareerProfile.DefaultContact, "", null, true);
 
         private static readonly List<CareerProfile> All = new List<CareerProfile> { Beatrix };
         private static CareerProfile _current = Beatrix;

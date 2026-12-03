@@ -25,14 +25,15 @@ namespace Slimecow.Core.UI
         /// <summary>The window's layer id (one at a time).</summary>
         public const string LayerId = "NewGame";
         private static readonly Vector2 WindowSize = new Vector2(1200f, 720f); // like Settings
-        private static readonly Vector2 TabSize = new Vector2(180f, UICapsuleButton.Height); // like the Settings subtabs
+        // [CHANGED] 2026-12-02 (Mistress: all wider, "Rancher Information" fits): 240 (was 180, the Settings subtabs')
+        private static readonly Vector2 TabSize = new Vector2(240f, UICapsuleButton.Height);
         private const float Gap = UIWindow.Padding;
         private const float NextWidth = 260f; // fits "Travel To The Range" with its keycap
 
         // Mistress's order. Modules add to the pages later.
         private readonly UINewGamePage[] _pages =
         {
-            new UINewGameSaveOptions(), new UINewGameBoarding(), new UINewGameSupplies(), new UINewGameSummary(),
+            new UINewGameSaveOptions(), new UINewGameRancherInfo(), new UINewGameSupplies(), new UINewGameSummary(),
         };
         private readonly List<UITabButton> _tabs = new List<UITabButton>();
         private GameObject[] _built;
@@ -49,7 +50,18 @@ namespace Slimecow.Core.UI
         public static void Open(Canvas scaleFrom)
         {
             var menu = new UINewGameMenu();
+            menu.PrepareSetup();
             UILayerStack.OpenLayer(LayerId, menu.Build, scaleFrom);
+        }
+
+        // [CHANGED] 2026-12-02: once per open (not per rebuild): the saves' names (read once), the first free "Ranch N",
+        // the game's first icon. Remembered options per profile come with slice 4.
+        private void PrepareSetup()
+        {
+            _setup.ReadTakenNames();
+            _setup.SlotName = _setup.FreeDefaultName();
+            var icons = UIIconPicker.GameIcons();
+            if (icons.Count > 0) _setup.Icon = icons[0].Id;
         }
 
         private bool Build(UIMenuLayer layer)
@@ -58,6 +70,8 @@ namespace Slimecow.Core.UI
             _tabs.Clear();
             _built = new GameObject[_pages.Length];
             layer.BackOverride = StepBack; // Q steps back a page first
+            layer.Closed += OnClosed;
+            _setup.Changed += UpdateNext; // [CHANGED] 2026-12-02: a page's problem greys Next
 
             var window = UIWindow.Add(layer.Content, CoreUITexts.NewGameTitle.Value, WindowSize, layer.Close, footer: true,
                                       onBack: StepBackOrClose);
@@ -71,6 +85,18 @@ namespace Slimecow.Core.UI
             UIStagger.AddTo(window.Root.gameObject).Play();
             Main.Log.Debug($"UINewGameMenu: opened on page {_page}.");
             return true;
+        }
+
+        // Closing or rebuilding: every page and the window let go of the setup (it outlives a rebuild).
+        private void OnClosed(UIMenuLayer layer)
+        {
+            _setup.Changed -= UpdateNext;
+            for (int i = 0; i < _pages.Length; i++)
+            {
+                if (_built == null || _built[i] == null) continue;
+                try { _pages[i].Teardown(); }
+                catch (Exception e) { Main.Log.Error($"UINewGameMenu: page '{_pages[i].GetType().Name}' teardown failed: {e}"); }
+            }
         }
 
         // ---- Tabs and page area -------------------------------------------------------------------------------------
@@ -168,7 +194,10 @@ namespace Slimecow.Core.UI
             bool last = _page == _pages.Length - 1;
             _nextLabel.text = last ? CoreUITexts.NewGameStart.Value : CoreUITexts.NewGameNext.Value;
             if (_nextKey != null) UICapsuleButton.CentreKeyAndLabel((RectTransform)_next.transform, _nextKey, _nextLabel);
-            UICapsuleButton.SetInteractable(_next, !last); // [TEMPORARY] greyed until slice 4 starts the game
+            // [CHANGED] 2026-12-02 (Mistress): greyed while the page has a problem (e.g. the slot name); the tooltip says why
+            string problem = last ? null : _pages[_page].Problem(_setup);
+            UICapsuleButton.SetInteractable(_next, !last && problem == null); // [TEMPORARY] Summary greyed until slice 4
+            UITooltip.SetText(_next.gameObject, problem ?? "");
         }
 
         private static RectTransform NewRect(Transform parent, string name)
@@ -194,5 +223,17 @@ namespace Slimecow.Core.UI
         /// (read and change it). Exceptions are logged by the window.
         /// </summary>
         public abstract void Build(RectTransform area, Color windowColor, SaveSlotSetup setup);
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: why the player can't go on from this page yet (Next greyed, the tooltip shows it), or
+        /// null. Asked whenever the setup changes.
+        /// </summary>
+        public virtual string Problem(SaveSlotSetup setup) => null;
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: the window closes or rebuilds: undo what Build subscribed to (the setup outlives the
+        /// page's objects). Only called for built pages.
+        /// </summary>
+        public virtual void Teardown() { }
     }
 }

@@ -74,9 +74,11 @@ namespace Slimecow.Core.Lang
         // ---- New Game window ([CHANGED] 2026-12-02) ---------------------------------------------------------------------
         internal static readonly LanguageEntry NewGameTitle = T("new_game.title", "New Game");
         internal static readonly LanguageEntry NewGameContract = T("new_game.page.contract", "Contract");
-        internal static readonly LanguageEntry NewGameBoarding = T("new_game.page.boarding", "Boarding");
+        internal static readonly LanguageEntry NewGameRancherInfo = T("new_game.page.rancher_info", "Rancher Information");
         internal static readonly LanguageEntry NewGameSupplies = T("new_game.page.supplies", "Supplies");
         internal static readonly LanguageEntry NewGameSummary = T("new_game.page.summary", "Summary");
+        /// <summary>[CHANGED] 2026-12-02: the shared icon picker's title (save slots, career profiles).</summary>
+        internal static readonly LanguageEntry IconPickerTitle = T("icon_picker.title", "Choose an Icon");
         internal static readonly LanguageEntry NewGameNext = T("new_game.next", "Next");
         /// <summary>The Summary's start button (Mistress).</summary>
         internal static readonly LanguageEntry NewGameStart = T("new_game.start", "Travel To The Range");
@@ -117,6 +119,24 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry SlotValueNone = T("save_slot.value.none", "None");
         /// <summary>The (greyed in v1) button that opens the modifiers pop-up.</summary>
         internal static readonly LanguageEntry SlotAddModifier = T("save_slot.add_modifier", "Add Modifier");
+        // [CHANGED] 2026-12-02: the Rancher Information page.
+        /// <summary>{0} = the number (Mistress: "Ranch 1", "Ranch 2", …).</summary>
+        internal static readonly LanguageEntry SlotDefaultName = T("save_slot.default_name", "Ranch {0}");
+        /// <summary>Fallback for the game's "e.max_length" ({0} = 24).</summary>
+        internal static readonly LanguageEntry SlotNameLength = T("save_slot.name_length",
+            "Game names must be between 1 and {0} characters in length.");
+        /// <summary>Fallback for the game's "e.game_name_exists".</summary>
+        internal static readonly LanguageEntry SlotNameTaken = T("save_slot.name_taken", "A game of that name already exists.");
+        internal static readonly LanguageEntry SlotIcon = T("save_slot.icon", "Trip Sticker");
+        internal static readonly LanguageEntry SlotName = T("save_slot.name", "Trip Name");
+        internal static readonly LanguageEntry SlotRancher = T("save_slot.rancher", "Rancher Name");
+        internal static readonly LanguageEntry SlotEmergencyContact = T("save_slot.emergency_contact", "Emergency Contact");
+        internal static readonly LanguageEntry SlotContactPerk = T("save_slot.contact_perk", "Emergency Contact Perk");
+        internal static readonly LanguageEntry SlotSevenZee = T("save_slot.contact.7zee", "7Zee Emergency Contact Services");
+        internal static readonly LanguageEntry SlotPerkNone = T("save_slot.perk.none", "None");
+        internal static readonly LanguageEntry SlotMedicalHistory = T("save_slot.medical_history", "Medical History");
+        /// <summary>{0} = the max health ([TEMPORARY] fixed 100; later the value a new game sets).</summary>
+        internal static readonly LanguageEntry SlotHealth = T("save_slot.health", "Health {0}");
         internal static readonly LanguageEntry SlotColumnModifiers = T("save_slot.column.modifiers", "Modifiers");
         internal static readonly LanguageEntry SlotDescription = T("save_slot.description", "Description");
         internal static readonly LanguageEntry SlotSelections = T("save_slot.selections", "Selections");

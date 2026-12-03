@@ -30,15 +30,19 @@ namespace Slimecow.Core.UI
         /// <summary>
         /// Adds a text box under <paramref name="parent"/>, <paramref name="width"/> × <see cref="Height"/> (also its
         /// layout size), taking <paramref name="content"/> (numbers, text, ...), text centred or left. Not positioned.
-        /// Never null.
+        /// [CHANGED] 2026-12-02 (Mistress: the Trip Name bigger): <paramref name="height"/> / <paramref name="textSize"/>
+        /// (0 = <see cref="Height"/> / UIStyle.BodySize). Never null.
         /// </summary>
-        public static InputField Add(Transform parent, float width, InputField.ContentType content, bool centred)
+        public static InputField Add(Transform parent, float width, InputField.ContentType content, bool centred,
+                                     float height = 0f, float textSize = 0f)
         {
+            if (height <= 0f) height = Height;
+            if (textSize <= 0f) textSize = UIStyle.BodySize;
             var box = UISpriteImage.Add(parent, "Text Box", UISpriteLibrary.Slot, Color.white, UIStyle.CornersSmall);
-            box.rectTransform.sizeDelta = new Vector2(width, Height);
+            box.rectTransform.sizeDelta = new Vector2(width, height);
             var size = box.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = width;
-            size.minHeight = size.preferredHeight = Height;
+            size.minHeight = size.preferredHeight = height;
 
             var area = NewRect(box.transform, "Text Area");
             UIStretch.Fill(area, TextInset, 0f, TextInset, 0f);
@@ -46,11 +50,11 @@ namespace Slimecow.Core.UI
             var text = NewRect(area, "Text").gameObject.AddComponent<Text>();
             UIStretch.Fill(text.rectTransform);
             text.font = LegacyFont();
-            text.fontSize = Mathf.RoundToInt(UIStyle.BodySize);
+            text.fontSize = Mathf.RoundToInt(textSize);
             text.alignment = centred ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             text.supportRichText = false;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var label = UILabel.Add(area, "", UIStyle.BodySize, UILabel.TextOnLight,
+            var label = UILabel.Add(area, "", textSize, UILabel.TextOnLight,
                                     centred ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft);
             UIStretch.Fill(label.rectTransform);
 

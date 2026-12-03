@@ -277,8 +277,8 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   after Back, colour picker got a footer (+80 tall), Career Delete hold buttons 260 centred beside Back. Fix:
   `UIBounce.AddIntroOnly` keeps an existing bounce (Manage DLC / About had lost their hover).
 - **New Game window (2026-12-02, in progress; design: `docs/design.md` → "New Game and Load Game" → Layout).**
-  Slices (Mistress): 1 shell, 2 Contract, 3 Boarding (audit `Legacy/UI/SaveSetupWindow.cs` and `git mv` its
-  name rules / `LoadNewGame` / icon list), 4 Supplies + Summary + Start, options remembered per profile
+  Slices (Mistress): 1 shell, 2 Contract, 3 Rancher Information (was Boarding), 4 Supplies + Summary + Start
+  (`LoadNewGame` from `Legacy/UI/SaveSetupWindow.cs`, then the Legacy file goes), options remembered per profile
   (`new_game.json` in the profile's data folder; default Story + Adventure + Vanilla). Decisions: page order Contract
   → Boarding → Supplies → Summary; slime look now (Ship theme later); Rush locks difficulty to Adventure for now
   (mode and difficulty decoupled later); Gameplay column has one entry "Vanilla" (= none); start text "Travel To The
@@ -293,7 +293,17 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   centres with the text as a group). Data: `SaveData/SaveSlot/SaveSlotOptions` (catalogue, stored text ids, texts
   from the game where it has them; Adventure / Vanilla descriptions are placeholders) + `SaveSlotSetup` (picks, rules,
   `ToGameMode`); the window shares one setup with every page. Setting lines (`SaveSlotOption.Breakdown`) not shown
-  until mode and difficulty are decoupled. Tabs centred. **Next: slice 3 (Boarding).**
+  until mode and difficulty are decoupled. Tabs centred.
+  **Slice 3 (tested): Rancher Information** = `UINewGameRancherInfo` (columns 60 / 40; small 18 labels above each
+  slot): Trip Sticker (save icon, opens the shared `UI/UIMenus/UIIconPicker`: the game's set as "game:<id>", sources
+  change later, the Career window switches to it later) + Trip Name (56 box, 32 text, hover 1.02; 24 max, first free
+  "Ranch N"; the game's own errors in Boom red, Next greyed via `UINewGamePage.Problem`) + Rancher Name (from the
+  profile; Beatrix's built-in name is now "Beatrix LeBeau"); Emergency Contact (dropdown, 7Zee = a
+  `SaveSlotColumn.EmergencyContact` option) + Emergency Contact Perk (None); Medical History: one light slot per entry
+  (Health 100, `[TEMPORARY]` fixed; later the max health a new game sets). Taken names read once per open
+  (`AvailableGamesByDisplayName`; the game's `DisplayNameAvailable` reads every save per call). `SaveSlotSetup.Changed`,
+  `UINewGamePage.Teardown`; `UITextBox.Add` takes height / text size; tabs 240. Open: smaller hover for every text
+  box? **Next: slice 4 (Supplies + Summary + Start, remembered options).**
 - **Intro skip back (2026-12-02, tested):** `Features/IntroSkip/IntroSkip.cs` (hold any key 0.5 s, or the "Skip New
   Game Intro" setting in Core → General + Game Settings → Gameplay). Details: `status/QoL.md`.
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at

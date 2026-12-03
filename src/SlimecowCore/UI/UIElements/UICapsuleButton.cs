@@ -80,17 +80,19 @@ namespace Slimecow.Core.UI
         /// the left of <paramref name="button"/> (a capsule in <paramref name="color"/>); the text moves after it,
         /// left-aligned. <paramref name="listen"/>: pressing the key clicks the button while it's usable, its layer is the
         /// top one and nobody types or rebinds (false when something else already reads the key, e.g. the layer stack's
-        /// Menu Back). The key name is read once, here.
+        /// Menu Back). The key name is read once, here. Returns the keycap ([CHANGED] 2026-12-02: for
+        /// <see cref="CentreKeyAndLabel"/> after a text change), or null when nothing was added.
         /// </summary>
         // [PERFORMANCE] listen: one key read per frame while the button is shown; otherwise nothing per frame.
-        public static void AddKey(Button button, Color color, PlayerAction key, bool listen)
+        public static RectTransform AddKey(Button button, Color color, PlayerAction key, bool listen)
         {
-            if (button == null || key == null) return;
+            if (button == null || key == null) return null;
             var image = button.targetGraphic as Image;
             var label = button.GetComponentInChildren<TextMeshProUGUI>();
-            if (image == null || label == null) return;
-            AddKeycap(image, label, MenuKeyLibrary.KeyName(key), color);
+            if (image == null || label == null) return null;
+            var cap = AddKeycap(image, label, MenuKeyLibrary.KeyName(key), color);
             if (listen) button.gameObject.AddComponent<KeyTrigger>().Init(button, key);
+            return cap;
         }
 
         /// <summary>
@@ -101,6 +103,7 @@ namespace Slimecow.Core.UI
         internal static RectTransform AddKeycap(Image capsule, TextMeshProUGUI label, string keyName, Color color)
         {
             var cap = UIKeycap.Add(capsule.transform, keyName, UIColorShades.Pressed(color), UILabel.TextOnDark, small: true);
+            capsule.gameObject.AddComponent<KeycapLink>().Cap = cap; // SetInteractable darkens it with the button
             var rect = cap.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
             label.alignment = TextAlignmentOptions.MidlineLeft;
@@ -125,6 +128,38 @@ namespace Slimecow.Core.UI
             float start = Mathf.Max(KeycapInset, (size.x - (capWidth + gap + text)) / 2f);
             cap.anchoredPosition = new Vector2(start, lip / 2f); // centred on the face, like the text
             label.rectTransform.offsetMin = new Vector2(start + capWidth + gap, label.rectTransform.offsetMin.y);
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress: a greyed button's keycap stayed bright): sets whether
+        /// <paramref name="button"/> can be used; its keycap (if any) darkens by the same amount as the button's own
+        /// disabled shade. Use this instead of setting <c>interactable</c> on buttons with a keycap. Null-safe.
+        /// </summary>
+        // [SOURCE] Unity's ColorTint multiplies the target graphic's colour; the same multiplier goes on the keycap.
+        // [PERFORMANCE] Only when called; one component lookup and an instant colour set.
+        public static void SetInteractable(Selectable button, bool interactable)
+        {
+            if (button == null) return;
+            button.interactable = interactable;
+            var link = button.GetComponent<KeycapLink>();
+            if (link == null || link.Cap == null) return;
+            link.Cap.CrossFadeColor(interactable ? Color.white : DisabledTint(button.colors), 0f, true, true);
+        }
+
+        // The disabled shade relative to the normal one, per channel (what the button's own tint changes).
+        private static Color DisabledTint(ColorBlock states)
+        {
+            Color normal = states.normalColor, disabled = states.disabledColor;
+            return new Color(Ratio(disabled.r, normal.r), Ratio(disabled.g, normal.g), Ratio(disabled.b, normal.b),
+                             Ratio(disabled.a, normal.a));
+        }
+
+        private static float Ratio(float part, float whole) => whole > 0.001f ? Mathf.Clamp01(part / whole) : part;
+
+        // Remembers a button's keycap for SetInteractable.
+        private sealed class KeycapLink : MonoBehaviour
+        {
+            internal Image Cap;
         }
 
         // Clicks the button when its key is pressed (see AddKey). The key is re-armed on every show, ignoring one already

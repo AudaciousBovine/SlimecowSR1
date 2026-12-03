@@ -71,6 +71,16 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry CareerDeleteFailed = T("career.delete_failed", "Profile not deleted");
         internal static readonly LanguageEntry CareerDeleteFailedText = T("career.delete_failed_text", "Its saves couldn't be moved or deleted; the log has the details.");
 
+        // ---- New Game window ([CHANGED] 2026-12-02) ---------------------------------------------------------------------
+        internal static readonly LanguageEntry NewGameTitle = T("new_game.title", "New Game");
+        internal static readonly LanguageEntry NewGameContract = T("new_game.page.contract", "Contract");
+        internal static readonly LanguageEntry NewGameBoarding = T("new_game.page.boarding", "Boarding");
+        internal static readonly LanguageEntry NewGameSupplies = T("new_game.page.supplies", "Supplies");
+        internal static readonly LanguageEntry NewGameSummary = T("new_game.page.summary", "Summary");
+        internal static readonly LanguageEntry NewGameNext = T("new_game.next", "Next");
+        /// <summary>The Summary's start button (Mistress).</summary>
+        internal static readonly LanguageEntry NewGameStart = T("new_game.start", "Travel To The Range");
+
         // ---- Loading screen -------------------------------------------------------------------------------------------
         internal static readonly LanguageEntry LoadingText = T("loading.text", "Loading..."); // fallback
 

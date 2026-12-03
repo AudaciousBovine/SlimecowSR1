@@ -236,6 +236,14 @@ namespace Slimecow.Core.UI
             return hit != null ? hit.GetComponentInParent<UIMenuLayer>() : null;
         }
 
+        // [CHANGED] 2026-12-02: the layer's own Menu Back handling (UIMenuLayer.BackOverride), fail soft.
+        private static bool HandledBack(UIMenuLayer layer)
+        {
+            if (layer == null || layer.BackOverride == null) return false;
+            try { return layer.BackOverride(); }
+            catch (Exception e) { Main.Log.Error($"UILayerStack: '{layer.Id}' failed to handle Menu Back: " + e); return false; }
+        }
+
         /// <summary>Per frame while a layer is open: Esc closes the top layer, a press brings its layer to the front.</summary>
         // [CHANGED] 2026-11-29 (slice 4a): Menu Back closes the top layer too (Mistress's menu keys), and neither key
         // does while the player types (Esc leaving a text box shouldn't also close its window). The key is re-armed
@@ -252,7 +260,13 @@ namespace Slimecow.Core.UI
                 {
                     bool back = _back != null && _back.WasPressed(); // read every frame: it tracks the previous one
                     bool cancel = SRInput.PauseActions != null && SRInput.PauseActions.cancel.WasPressed;
-                    if ((back || cancel) && !MenuKeyLibrary.TypingInTextField() && !UIKeySlot.IsListening) { Close(Top); return; }
+                    if ((back || cancel) && !MenuKeyLibrary.TypingInTextField() && !UIKeySlot.IsListening)
+                    {
+                        // [CHANGED] 2026-12-02: Menu Back asks the top layer first (e.g. a page back); Esc always closes
+                        if (back && !cancel && HandledBack(Top)) return;
+                        Close(Top);
+                        return;
+                    }
                     if (Layers.Count < 2 || !Input.GetMouseButtonDown(0)) return;
                     var layer = LayerUnderPointer();
                     if (layer != null) BringToFront(layer);

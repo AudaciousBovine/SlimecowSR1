@@ -99,6 +99,7 @@ namespace Slimecow.Core.Foundation
             Main.Log.Debug($"TitleButtons: {styled} buttons styled.");
             HookModsButton(); // [CHANGED] the Mods button opens our Mods menu (Mistress, 2026-11-26)
             HookOptionsButton(); // [CHANGED] the Options button opens our Settings window (Mistress, 2026-11-27)
+            HookNewGameButton(); // [CHANGED] 2026-12-02: the New Game button opens our New Game window (Mistress)
             UILanguageSelector.Build(); // [CHANGED] moves to its own canvas (hides the column's row); popped in last below
 
             // [CHANGED] 2026-12-01 (Mistress's layout): Play at startup, the buttons in two groups on the left.
@@ -144,6 +145,17 @@ namespace Slimecow.Core.Foundation
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
             button.onClick.AddListener(() => UILayerStack.Toggle(UISettingsMenu.LayerId, () => UISettingsMenu.Open(scaleFrom)));
+        }
+
+        // [CHANGED] 2026-12-02: the game's New Game button opens our New Game window (Mistress). Replacing the click event
+        // drops the game's own listener (its NewGameUI).
+        private static void HookNewGameButton()
+        {
+            var button = VanillaMainMenu.NewGameButton();
+            if (button == null) { Main.Log.Warn("TitleButtons: the New Game button wasn't found; the game's New Game stays."); return; }
+            var scaleFrom = button.GetComponentInParent<Canvas>();
+            button.onClick = new Button.ButtonClickedEvent();
+            button.onClick.AddListener(() => UILayerStack.Toggle(UINewGameMenu.LayerId, () => UINewGameMenu.Open(scaleFrom)));
         }
 
         /// <summary>

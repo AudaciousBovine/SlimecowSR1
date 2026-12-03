@@ -27,6 +27,13 @@ namespace Slimecow.Core.UI
         /// </summary>
         public bool IsRebuilding { get; internal set; }
 
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress: in the New Game window Q steps back a page): asked first when Menu Back (Q) is
+        /// pressed while this layer is on top; returns true when it handled the key (the layer then stays open). Null or
+        /// false: the stack closes the layer as usual. Esc always closes. Exceptions are logged; the layer then closes.
+        /// </summary>
+        public Func<bool> BackOverride;
+
         /// <summary>How the layer was built (the stack calls it again to rebuild); the canvas it scales like.</summary>
         internal Func<UIMenuLayer, bool> Build;
         internal Canvas ScaleFrom;

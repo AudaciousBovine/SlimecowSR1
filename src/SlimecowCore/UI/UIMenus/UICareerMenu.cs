@@ -141,7 +141,7 @@ namespace Slimecow.Core.UI
             _selected = current;
             if (current < _cards.Count) UIColorShades.ApplyStates(_cards[current], _selectedColor);
             for (int i = 0; i < _currentTags.Count; i++) _currentTags[i].SetActive(i == current);
-            if (_delete != null) _delete.interactable = !CareerLibrary.Current.BuiltIn;
+            UICapsuleButton.SetInteractable(_delete, !CareerLibrary.Current.BuiltIn); // [CHANGED] 2026-12-02: with its X keycap
         }
 
         // ---- Footer: Create New (centre), Delete (right) ([CHANGED] 2026-12-02, Mistress: where Select was) ------------

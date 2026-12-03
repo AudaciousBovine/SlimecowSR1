@@ -276,6 +276,17 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   layer is on top): Career menu Delete takes X. Mods folder buttons right-aligned, Create New centred, Settings legend
   after Back, colour picker got a footer (+80 tall), Career Delete hold buttons 260 centred beside Back. Fix:
   `UIBounce.AddIntroOnly` keeps an existing bounce (Manage DLC / About had lost their hover).
+- **New Game window (2026-12-02, in progress; design: `docs/design.md` → "New Game and Load Game" → Layout).**
+  Slices (Mistress): 1 shell, 2 Boarding (+ `NewGameSetup`, audit `Legacy/UI/SaveSetupWindow.cs` and `git mv` its
+  name rules / `LoadNewGame` / icon list), 3 Contract, 4 Supplies + Summary + Start, options remembered per profile
+  (`new_game.json` in the profile's data folder; default Story + Adventure + Vanilla). Decisions: page order Contract
+  → Boarding → Supplies → Summary; slime look now (Ship theme later); Rush locks difficulty to Adventure for now
+  (mode and difficulty decoupled later); Gameplay column has one entry "Vanilla" (= none); start text "Travel To The
+  Range". **Slice 1 (tested):** `UI/UIMenus/UINewGameMenu` (+ `UINewGamePage` base) and `UI/UIMenus/NewGame/`
+  pages (empty); tabs top, E / Next forward, Q / Back back (closes on the first page; `UIMenuLayer.BackOverride`,
+  `UIWindow.Add(onBack:)`), Esc closes; the main menu's New Game opens it (`TitleButtons`). Start greyed
+  (`[TEMPORARY]`). `UICapsuleButton.SetInteractable` darkens a keycap with its button (use it for keyed buttons).
+  **Next: slice 2.**
 - **Intro skip back (2026-12-02, tested):** `Features/IntroSkip/IntroSkip.cs` (hold any key 0.5 s, or the "Skip New
   Game Intro" setting in Core → General + Game Settings → Gameplay). Details: `status/QoL.md`.
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at

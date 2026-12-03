@@ -65,7 +65,7 @@ namespace Slimecow.Core.UI
             get => _button.interactable;
             set
             {
-                _button.interactable = value;
+                UICapsuleButton.SetInteractable(_button, value); // [CHANGED] 2026-12-02: its keycap darkens too
                 if (!value) ResetHold();
             }
         }

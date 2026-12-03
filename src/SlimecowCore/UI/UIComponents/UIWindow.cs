@@ -63,9 +63,11 @@ namespace Slimecow.Core.UI
         /// titled <paramref name="title"/>. The Esc key calls <paramref name="onClose"/> (may be null: no key).
         /// <paramref name="footer"/>: add a footer row. <paramref name="back"/>: with a footer and a close action, a Boom
         /// Back button at the footer's left shows the Menu Back key and closes too (false: none, e.g. a dialog with its own
-        /// Cancel); left-aligned footer content then starts at <see cref="FooterLeftStart"/>. Never null.
+        /// Cancel); left-aligned footer content then starts at <see cref="FooterLeftStart"/>. <paramref name="onBack"/>:
+        /// what Back does instead of closing (null = <paramref name="onClose"/>; e.g. a page back). Never null.
         /// </summary>
-        public static UIWindow Add(Transform parent, string title, Vector2 size, Action onClose, bool footer, bool back = true)
+        public static UIWindow Add(Transform parent, string title, Vector2 size, Action onClose, bool footer, bool back = true,
+                                   Action onBack = null)
         {
             var window = new UIWindow { Color = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime) };
             var root = new GameObject("Window " + title, typeof(RectTransform));
@@ -84,7 +86,7 @@ namespace Slimecow.Core.UI
             window.Content = AddArea(window.Root, "Content", bottom, HeaderHeight + Padding);
             if (footer) window.Footer = AddFooter(window.Root);
             if (onClose != null) AddCloseKey(window.Root, onClose);
-            if (footer && back && onClose != null) window.Back = AddBackButton(window.Footer, onClose);
+            if (footer && back && onClose != null) window.Back = AddBackButton(window.Footer, onBack ?? onClose);
 
             UIDraggable.AddTo(root).StripHeight = HeaderHeight;
             return window;

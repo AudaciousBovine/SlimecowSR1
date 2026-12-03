@@ -43,6 +43,18 @@ namespace Slimecow.Core.SettingsData
             return setting;
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-12-02: greys the setting's control in the Settings window while <paramref name="condition"/> is
+        /// false, re-checked live whenever <paramref name="watch"/> changes (e.g. a picture only matters in Static mode).
+        /// The value is kept either way.
+        /// </summary>
+        public static T EnableWhen<T>(this T setting, System.Func<bool> condition, Setting watch) where T : Setting
+        {
+            setting.EnableCondition = condition;
+            setting.EnableWatch = watch;
+            return setting;
+        }
+
         /// <summary>Puts the setting under a header (section) within its subtab. Null = no header.</summary>
         public static T InSection<T>(this T setting, string section) where T : Setting
         {

@@ -18,6 +18,9 @@ namespace Slimecow.Core.Foundation
     // [CHANGED] 2026-12-01 (Mistress): the Background setting (Vanilla 3D / Random / Time of Day / one picture; the old
     // "menuBackground" key, so older choices carry over), live on the menu. Everything switched off is remembered, so
     // Vanilla 3D switches exactly that back on; picture to picture only swaps the picture.
+    // [CHANGED] 2026-12-02 (Mistress: one long list was disorganised): two settings, Background Mode (3D / Static /
+    // Random / Day Synch) and Static Background (the picture; greyed unless Static). The old single setting
+    // ("menuBackground") carries over once (CarryOverOldChoice), then leaves the file.
     // [SOURCE] Our old MenuScene.GoStatic / MenuBackgrounds; scene dump (MainMenu roots).
     // [PERFORMANCE] Per menu visit or setting change: one pass over the scene's roots and one JPG decode (~20–40 ms),
     //               the previous picture freed. With a picture the 3D frame (SSAO, Bloom) and slime physics / AI stop,
@@ -34,45 +37,71 @@ namespace Slimecow.Core.Foundation
         private const string StandInName = "Slimecow Stand-in Camera";
         private const string MainCameraTag = "MainCamera"; // Unity's built-in tag; Camera.main looks for it
 
-        // Setting values (the old key's values where they existed: "Animated" was the 3D scene, "DaySync" the time of day).
-        private const string Vanilla3D = "Animated";
-        private const string RandomChoice = "Random";
-        private const string TimeOfDay = "DaySync";
-        private const int FixedChoices = 3; // the three above come before the pictures
+        // Mode values (the old setting's values where they existed: "Animated" was the 3D scene, "DaySync" the time of day).
+        private const string Mode3D = "Animated";
+        private const string ModeStatic = "Static";
+        private const string ModeRandom = "Random";
+        private const string ModeDaySync = "DaySync";
+        private const string OldKey = "menuBackground"; // [CHANGED] 2026-12-02: retired, carried over once
 
-        // Explicit static constructor: the setting below needs Main.Log / the Core group (see CLAUDE.md lessons).
+        // Explicit static constructor: the settings below need Main.Log / the Core group (see CLAUDE.md lessons).
         static TitleBackground() { }
 
-        /// <summary>[CHANGED] 2026-12-01 (Mistress): what's behind the title screen. Live on the menu.</summary>
-        internal static readonly StringSetting Background = CoreSettings.Group.String("menuBackground", RandomChoice,
-                "Background", "What's behind the title screen: the game's 3D scene, a random picture each visit, " +
-                "the ranch at your local time of day, or one picture.", CoreSettings.GeneralTab)
-            .WithChoices(ChoiceValues(), ChoiceLabels())
+        /// <summary>[CHANGED] 2026-12-02 (Mistress): how the title screen's background is picked. Live on the menu.</summary>
+        internal static readonly StringSetting Mode = CoreSettings.Group.String("titleBackgroundMode", ModeRandom,
+                "Background Mode", "What's behind the title screen: the game's 3D scene, the picture chosen below, a " +
+                "random picture each visit, or the ranch at your local time of day.", CoreSettings.GeneralTab)
+            .WithChoices(new[] { Mode3D, ModeStatic, ModeRandom, ModeDaySync }, new[] { "3D", "Static", "Random", "Day Synch" })
             .InSection(CoreSettings.TitleScreenSection)
             .ShowIn(SettingsRegistry.MainTab, CoreSettings.GeneralTab, CoreSettings.TitleScreenSection);
 
-        private static string[] ChoiceValues()
+        /// <summary>[CHANGED] 2026-12-02 (Mistress): the picture in Static mode (greyed in other modes). Live on the menu.</summary>
+        internal static readonly StringSetting Picture = CoreSettings.Group.String("titleBackgroundPicture", FirstPicture(),
+                "Static Background", "The picture behind the title screen in Static mode.", CoreSettings.GeneralTab)
+            .WithChoices(UISpriteLibrary.Backgrounds, PictureLabels())
+            .EnableWhen(() => Mode.Value == ModeStatic, Mode)
+            .InSection(CoreSettings.TitleScreenSection)
+            .ShowIn(SettingsRegistry.MainTab, CoreSettings.GeneralTab, CoreSettings.TitleScreenSection);
+
+        private static string FirstPicture()
         {
             var pictures = UISpriteLibrary.Backgrounds;
-            var values = new string[FixedChoices + pictures.Length];
-            values[0] = Vanilla3D; values[1] = RandomChoice; values[2] = TimeOfDay;
-            pictures.CopyTo(values, FixedChoices);
-            return values;
+            return pictures.Length > 0 ? pictures[0] : "";
         }
 
-        private static string[] ChoiceLabels()
+        private static string[] PictureLabels()
         {
             var pictures = UISpriteLibrary.Backgrounds;
-            var labels = new string[FixedChoices + pictures.Length];
-            labels[0] = "Vanilla 3D"; labels[1] = "Random"; labels[2] = "Time of Day";
-            for (int i = 0; i < pictures.Length; i++) labels[FixedChoices + i] = UIBackgrounds.EnglishName(pictures[i]);
+            var labels = new string[pictures.Length];
+            for (int i = 0; i < pictures.Length; i++) labels[i] = UIBackgrounds.EnglishName(pictures[i]);
             return labels;
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02: carries the retired single setting over (Main.PreLoad, after the Core group loads):
+        /// "Animated" / "Random" / "DaySync" keep their mode, a picture becomes Static with that picture. Once: the old
+        /// key leaves the file. Fail soft: unknown values are dropped (the defaults stay).
+        /// </summary>
+        internal static void CarryOverOldChoice()
+        {
+            string old = CoreSettings.Group.TakeRetired(OldKey);
+            if (old == null) return;
+            if (old == Mode3D || old == ModeRandom || old == ModeDaySync) Mode.Value = old;
+            else if (System.Array.IndexOf(UISpriteLibrary.Backgrounds, old) >= 0)
+            {
+                Mode.Value = ModeStatic;
+                Picture.Value = old;
+            }
+            CoreSettings.Group.Save();
+            Main.Log.Info($"TitleBackground: the old background choice '{old}' carried over to {Mode.Value}" +
+                          (Mode.Value == ModeStatic ? $" / {Picture.Value}." : "."));
         }
 
         /// <summary>Declares the setting (Main.PreLoad, before the Core group loads) and follows it.</summary>
         internal static void DeclareSettings()
         {
-            Background.Changed += _ => OnSettingChanged(); // whole session, like the setting
+            Mode.Changed += _ => OnSettingChanged(); // whole session, like the settings
+            Picture.Changed += _ => { if (Mode.Value == ModeStatic) OnSettingChanged(); };
         }
 
         // This visit's state (all in the MainMenu scene, so gone with it; Unity-null checks guard what's left).
@@ -107,18 +136,18 @@ namespace Slimecow.Core.Foundation
             {
                 var scene = SceneManager.GetSceneByName(VanillaTitle.SceneName);
                 if (!scene.isLoaded) { Main.Log.Warn("TitleBackground: the main menu isn't loaded; background left out."); return; }
-                if (Background.Value == Vanilla3D) Restore3D();
-                else ShowPicture(scene, Resolve(Background.Value));
+                if (Mode.Value == Mode3D) Restore3D();
+                else ShowPicture(scene, Resolve(Mode.Value));
             }
             catch (System.Exception e) { Main.Log.Error("TitleBackground: applying the background failed: " + e); }
         }
 
-        // The picture for a choice (Random / Time of Day picked now).
-        private static string Resolve(string choice)
+        // The picture for a mode (Random / Day Synch picked now).
+        private static string Resolve(string mode)
         {
-            if (choice == RandomChoice) return UIBackgrounds.Random();
-            if (choice == TimeOfDay) return UIBackgrounds.ForTimeOfDay();
-            return choice;
+            if (mode == ModeRandom) return UIBackgrounds.Random();
+            if (mode == ModeDaySync) return UIBackgrounds.ForTimeOfDay();
+            return Picture.Value;
         }
 
         private static void ShowPicture(Scene scene, string name)

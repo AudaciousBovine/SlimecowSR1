@@ -48,10 +48,26 @@ namespace Slimecow.Core.UI
         private TextMeshProUGUI _nextLabel;
         private RectTransform _nextKey;
 
+        // Explicit static constructor: the setting below needs Main.Log / the Core group (CLAUDE.md: beforefieldinit).
+        static UINewGameMenu() { }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress): the window opens on the Trip Summary instead of the first page. Core → General
+        /// and Game Settings → Gameplay, like Skip New Game Intro.
+        /// </summary>
+        internal static readonly BoolSetting StartOnSummary = CoreSettings.Group.Bool("startNewGameOnSummary", false,
+            "Start New Game On Summary", "Opens the New Game window on the Trip Summary instead of the first page.",
+            CoreSettings.GeneralTab)
+            .ShowIn(SettingsRegistry.GameTab, GameplaySettings.Gameplay);
+
+        /// <summary>Declares the setting (touching the class does it). Call from Main.PreLoad in tab order.</summary>
+        internal static void DeclareSettings() { }
+
         /// <summary>Opens the window on top (or brings it to the front). <paramref name="scaleFrom"/>: a game canvas.</summary>
         public static void Open(Canvas scaleFrom)
         {
             var menu = new UINewGameMenu { _scaleFrom = scaleFrom };
+            if (StartOnSummary.Value) menu._page = menu._pages.Length - 1;
             menu.PrepareSetup();
             UILayerStack.OpenLayer(LayerId, menu.Build, scaleFrom);
         }

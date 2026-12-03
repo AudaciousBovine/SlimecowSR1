@@ -23,6 +23,9 @@ namespace Slimecow.Core.SettingsData
         private const string View = "View";
         private const string Mouse = "Mouse";
         private const string Gamepad = "Gamepad";
+        /// <summary>[CHANGED] 2026-12-02: the Gameplay subtab (Core's settings shown here: Skip New Game Intro, Start New
+        /// Game On Summary).</summary>
+        internal const string Gameplay = "Gameplay";
         // Placeholder ranges, replaced by the game's own slider ranges (ReadRanges).
         private const float FovMin = 50f, FovMax = 110f;
         private const float SensitivityMin = -1f, SensitivityMax = 1f;

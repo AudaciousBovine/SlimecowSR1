@@ -157,6 +157,27 @@ namespace Slimecow.Core.SettingsData
             }
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress: Static Background greyed unless the mode is Static): when set, the setting's
+        /// control is greyed while this returns false; re-checked whenever <see cref="EnableWatch"/> changes. Set with
+        /// <see cref="SettingExtensions.EnableWhen"/>.
+        /// </summary>
+        internal Func<bool> EnableCondition { get; set; }
+
+        /// <summary>The setting whose changes re-check <see cref="EnableCondition"/>.</summary>
+        internal Setting EnableWatch { get; set; }
+
+        /// <summary>True unless <see cref="EnableCondition"/> says no. A throwing condition is logged and counts as enabled.</summary>
+        public bool EnabledInMenu
+        {
+            get
+            {
+                if (EnableCondition == null) return true;
+                try { return EnableCondition(); }
+                catch (Exception e) { Main.Log.Error($"Setting '{Key}': its enable condition failed: " + e); return true; }
+            }
+        }
+
         /// <summary>[CHANGED] 2026-11-29: true if a Slimecow default is set (it overrides the game's while it's on).</summary>
         public virtual bool HasSlimecowDefault => false;
 

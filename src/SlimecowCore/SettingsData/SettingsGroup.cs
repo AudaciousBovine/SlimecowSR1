@@ -277,6 +277,17 @@ namespace Slimecow.Core.SettingsData
         // [CHANGED] 2026-11-27 (Mistress): only writes when something changed (closing Settings and quitting both saved
         // the same values).
         // [PERFORMANCE] One JSON compare per setting per save (menu close / quit); a write only on a real change.
+        /// <summary>
+        /// [CHANGED] 2026-12-02: a retired key's stored value as text (to carry an old choice over to new settings), then
+        /// forgets it (gone from the file on the next save). Null when the file has none. Call after <see cref="Load"/>.
+        /// </summary>
+        public string TakeRetired(string key)
+        {
+            if (!_raw.TryGetValue(key, out JToken token)) return null;
+            _raw.Remove(key);
+            return token.Type == JTokenType.String ? (string)token : token.ToString();
+        }
+
         public void Save()
         {
             if (IsGameBacked) return;

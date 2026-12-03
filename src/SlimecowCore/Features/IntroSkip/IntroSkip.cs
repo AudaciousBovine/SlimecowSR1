@@ -41,9 +41,8 @@ namespace Slimecow.Core.Features
         internal static readonly BoolSetting SkipIntro = CoreSettings.Group.Bool("skipNewGameIntro", false,
             "Skip New Game Intro", "Skips the opening text of a new game. Off: it plays, and holding any key skips it.",
             CoreSettings.GeneralTab)
-            .ShowIn(SettingsRegistry.GameTab, GameplayCategory); // [CHANGED] 2026-12-02: also Game Settings → Gameplay (Mistress)
+            .ShowIn(SettingsRegistry.GameTab, GameplaySettings.Gameplay); // [CHANGED] 2026-12-02: also Game Settings → Gameplay (Mistress)
 
-        private const string GameplayCategory = "Gameplay";
 
         /// <summary>Declares the setting (it's a static field: touching the class does it). Call from Main.PreLoad in tab order.</summary>
         internal static void DeclareSettings() { }

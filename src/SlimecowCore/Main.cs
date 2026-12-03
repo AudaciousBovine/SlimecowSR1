@@ -29,7 +29,9 @@ namespace Slimecow.Core
             TitleAddOns.DeclareSettings();     // [CHANGED] 2026-12-01: Title Screen: Slimecow Signature
             TitleButtons.DeclareSettings();    // [CHANGED] 2026-11-29: Hide Slime Rancher 2 advert
             IntroSkip.DeclareSettings();       // [CHANGED] 2026-12-02: Skip New Game Intro
+            UINewGameMenu.DeclareSettings();   // [CHANGED] 2026-12-02: Start New Game On Summary
             CoreSettings.Group.Load();
+            TitleBackground.CarryOverOldChoice(); // [CHANGED] 2026-12-02: the old single Background setting, once
             Log.DebugEnabled = CoreSettings.DebugLogging.Value;
             CoreSettings.DebugLogging.Changed += on => Log.DebugEnabled = on; // lives for the session
             // [CHANGED] 2026-11-29: Slimecow defaults follow their setting (whole session).

@@ -84,6 +84,7 @@ namespace Slimecow.Core.UI
                 case KeyBindSetting k: size.minHeight = UIKeySlot.Height; KeySlots(column, k); break;
             }
             RevertButton(line, setting); // [CHANGED] 2026-11-29: every type with a value (keys too: the game's defaults)
+            FollowEnabled(column, setting);
             return card.gameObject;
         }
 
@@ -96,6 +97,18 @@ namespace Slimecow.Core.UI
                 catch (Exception e) { Main.Log.Error("UISettingRows: an unsubscribe failed: " + e); }
             }
             _teardown.Clear();
+        }
+
+        // [CHANGED] 2026-12-02 (Mistress): a setting with an enable condition greys its control (a non-interactable
+        // CanvasGroup: Unity shows every control in it in its disabled shade) and re-checks when its watched setting
+        // changes. [PERFORMANCE] One condition check per change of the watched setting.
+        private void FollowEnabled(RectTransform column, Setting setting)
+        {
+            if (setting.EnableCondition == null) return;
+            var group = column.gameObject.AddComponent<CanvasGroup>();
+            Action update = () => group.interactable = setting.EnabledInMenu;
+            if (setting.EnableWatch != null) Follow(setting.EnableWatch, update);
+            update();
         }
 
         // Runs changed now on every change of setting, until Teardown.

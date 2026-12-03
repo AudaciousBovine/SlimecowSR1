@@ -82,6 +82,15 @@ namespace Slimecow.Core.SaveData
                 () => CoreUITexts.SlotPerkNone.Value),
         };
 
+        /// <summary>
+        /// [CHANGED] 2026-12-02 (Mistress): the equipment a new game starts with, by name (Bag Check-In). The same for
+        /// every setup for now; per game mode later (takes the setup then; e.g. a crash landing lists only your clothes).
+        /// </summary>
+        public static IReadOnlyList<string> StartingEquipment() => new[]
+        {
+            CoreUITexts.SlotItemVacpack.Value, CoreUITexts.SlotItemSlimepedia.Value, CoreUITexts.SlotItemBoots.Value,
+        };
+
         private static SaveSlotLine Line(LanguageEntry label, LanguageEntry value) =>
             new SaveSlotLine(() => label.Value, () => value.Value);
 

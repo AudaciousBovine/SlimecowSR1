@@ -18,6 +18,12 @@ namespace Slimecow.Core.SaveData
     /// <summary>A save slot's setup. Defaults: Story, Adventure, Vanilla, 7Zee, no name, no icon.</summary>
     public sealed class SaveSlotSetup
     {
+        /// <summary>
+        /// [CHANGED] 2026-12-02: the newbucks a new game starts with. [TEMPORARY] fixed at the game's 250 until the
+        /// player can change it (Mistress).
+        /// </summary>
+        public int StartingFunds => 250;
+
         /// <summary>The game's longest save name (NewGameUI.GAME_NAME_MAX_LENGTH).</summary>
         public const int NameMaxLength = 24;
         private const int DefaultNameTries = 999;

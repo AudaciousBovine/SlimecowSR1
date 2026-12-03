@@ -75,7 +75,7 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry NewGameTitle = T("new_game.title", "New Game");
         internal static readonly LanguageEntry NewGameContract = T("new_game.page.contract", "Contract");
         internal static readonly LanguageEntry NewGameRancherInfo = T("new_game.page.rancher_info", "Rancher Information");
-        internal static readonly LanguageEntry NewGameSupplies = T("new_game.page.supplies", "Supplies");
+        internal static readonly LanguageEntry NewGameBagCheckIn = T("new_game.page.bag_check_in", "Bag Check-In");
         internal static readonly LanguageEntry NewGameSummary = T("new_game.page.summary", "Summary");
         /// <summary>[CHANGED] 2026-12-02: the shared icon picker's title (save slots, career profiles).</summary>
         internal static readonly LanguageEntry IconPickerTitle = T("icon_picker.title", "Choose an Icon");
@@ -137,6 +137,14 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry SlotMedicalHistory = T("save_slot.medical_history", "Medical History");
         /// <summary>{0} = the max health ([TEMPORARY] fixed 100; later the value a new game sets).</summary>
         internal static readonly LanguageEntry SlotHealth = T("save_slot.health", "Health {0}");
+        // [CHANGED] 2026-12-02: the Bag Check-In page.
+        internal static readonly LanguageEntry SlotStartingFunds = T("save_slot.starting_funds", "Starting Funds");
+        internal static readonly LanguageEntry SlotEquipment = T("save_slot.equipment", "Equipment");
+        internal static readonly LanguageEntry SlotBagDescription = T("save_slot.bag_description",
+            "Standard Issue Equipment and Starting Funds for Ranchers.");
+        internal static readonly LanguageEntry SlotItemVacpack = T("save_slot.item.vacpack", "Vacpack");
+        internal static readonly LanguageEntry SlotItemSlimepedia = T("save_slot.item.slimepedia", "Slimepedia");
+        internal static readonly LanguageEntry SlotItemBoots = T("save_slot.item.boots", "Standard Issue Boots");
         internal static readonly LanguageEntry SlotColumnModifiers = T("save_slot.column.modifiers", "Modifiers");
         internal static readonly LanguageEntry SlotDescription = T("save_slot.description", "Description");
         internal static readonly LanguageEntry SlotSelections = T("save_slot.selections", "Selections");

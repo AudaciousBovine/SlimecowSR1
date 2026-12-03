@@ -181,14 +181,7 @@ namespace Slimecow.Core.UI
             }
         }
 
-        // ---- Layout helpers -----------------------------------------------------------------------------------------
-
-        private static RectTransform NewChild(Transform parent, string name)
-        {
-            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-            rect.SetParent(parent, false);
-            return rect;
-        }
+        // ---- Layout helpers (NewChild / Row: UINewGamePage) -----------------------------------------------------------------------------------------
 
         // widthShare > 0: a column of the page taking that share of the width; 0: none (a cell).
         private static Transform Column(RectTransform rect, float spacing, float widthShare)
@@ -204,16 +197,6 @@ namespace Slimecow.Core.UI
             var share = rect.gameObject.AddComponent<LayoutElement>();
             share.minWidth = share.preferredWidth = 0f;
             share.flexibleWidth = widthShare;
-            return rect;
-        }
-
-        private static Transform Row(RectTransform rect, float spacing)
-        {
-            var layout = rect.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = spacing;
-            layout.childControlWidth = layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = true;
             return rect;
         }
     }

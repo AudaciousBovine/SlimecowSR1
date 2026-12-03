@@ -22,6 +22,8 @@ namespace Slimecow.Core.UI
     {
         /// <summary>Text box height (Mistress: 40, like the other small controls).</summary>
         public const float Height = 40f;
+        /// <summary>[CHANGED] 2026-12-02 (Mistress): hover growth of every text box (1.05 made wide boxes overlap).</summary>
+        public const float HoverScale = 1.02f;
         private const float TextInset = 8f;                 // text from the box's sides
         private const string BuiltinFontName = "Arial.ttf"; // Unity's built-in legacy font
 
@@ -70,7 +72,9 @@ namespace Slimecow.Core.UI
             UIColorShades.ApplyStates(field, Color.white);
             EditView.Add(field, text, label);
             box.gameObject.SetActive(true);
-            UIBounce.AddTo(box.gameObject).Lift = true;
+            var bounce = UIBounce.AddTo(box.gameObject);
+            bounce.Lift = true;
+            bounce.HoverScale = HoverScale; // [CHANGED] 2026-12-02 (Mistress: all text boxes): wide boxes grew too much at 1.05
             return field;
         }
 

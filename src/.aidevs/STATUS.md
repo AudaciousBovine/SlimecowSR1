@@ -277,7 +277,7 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   after Back, colour picker got a footer (+80 tall), Career Delete hold buttons 260 centred beside Back. Fix:
   `UIBounce.AddIntroOnly` keeps an existing bounce (Manage DLC / About had lost their hover).
 - **New Game window (2026-12-02, in progress; design: `docs/design.md` → "New Game and Load Game" → Layout).**
-  Slices (Mistress): 1 shell, 2 Contract, 3 Rancher Information (was Boarding), 4 Supplies + Summary + Start
+  Slices (Mistress): 1 shell, 2 Contract, 3 Rancher Information (was Boarding), 4 Bag Check-In + Summary + Start
   (`LoadNewGame` from `Legacy/UI/SaveSetupWindow.cs`, then the Legacy file goes), options remembered per profile
   (`new_game.json` in the profile's data folder; default Story + Adventure + Vanilla). Decisions: page order Contract
   → Boarding → Supplies → Summary; slime look now (Ship theme later); Rush locks difficulty to Adventure for now
@@ -303,7 +303,13 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   (Health 100, `[TEMPORARY]` fixed; later the max health a new game sets). Taken names read once per open
   (`AvailableGamesByDisplayName`; the game's `DisplayNameAvailable` reads every save per call). `SaveSlotSetup.Changed`,
   `UINewGamePage.Teardown`; `UITextBox.Add` takes height / text size; tabs 240. Open: smaller hover for every text
-  box? **Next: slice 4 (Supplies + Summary + Start, remembered options).**
+  box? (yes, 2026-12-02: `UITextBox.HoverScale` 1.02 for all).
+  **Slice 4a (tested): Bag Check-In** (was Supplies) = `UINewGameBagCheckIn` (60 / 40): Starting Funds (250,
+  `SaveSlotSetup.StartingFunds`, `[TEMPORARY]` fixed) + Equipment (a light slot per item, `SaveSlotOptions.
+  StartingEquipment()`: Vacpack, Slimepedia, Standard Issue Boots; icon grid later) | Description (later the
+  perks / penalties; placeholder text). New shared `UI/UIComponents/UISlotHeader` (Mistress: the small header above a
+  slot, 18 / 22 / gap 4, row with room on its right); the pages' field helpers live on `UINewGamePage`.
+  **Next: slice 4b (Summary + Travel To The Range + options remembered per profile; `LoadNewGame` from Legacy).**
 - **Intro skip back (2026-12-02, tested):** `Features/IntroSkip/IntroSkip.cs` (hold any key 0.5 s, or the "Skip New
   Game Intro" setting in Core → General + Game Settings → Gameplay). Details: `status/QoL.md`.
 - **Main menu layout (2026-12-01, tested; plan → "Main menu layout"):** `Foundation/TitleScreen/TitleMenuLayout`: at

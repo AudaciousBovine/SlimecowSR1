@@ -64,7 +64,8 @@ Mark recent work in code so it can be reviewed:
   "Theorising status", not `STATUS.md`.
 - **Status:** `STATUS.md` is the short overview (loaded every session). Larger areas can have their own status file
   under `status/<Area>.md`. Read the file for the area being worked on; at the end of a slice update it, then the
-  overview's one-liner. Details live in one place only.
+  overview's one-liner, then add the feature set to `docs/history.md` (chronological, one line each, under the
+  day's heading). Details live in one place only.
 - **Log:** `C:\Users\Evelyn\AppData\LocalLow\Monomi Park\Slime Rancher\SRML\srml.log` (SRML console) and
   `...\Slime Rancher\Player.log` (Unity). Debug logging is the `debugLogging` setting in each module's settings (`settings.json`).
 

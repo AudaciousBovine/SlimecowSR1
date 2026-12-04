@@ -2,7 +2,7 @@
 
 The project at a glance. **Read this with CLAUDE.md and the design doc every session.** Details, history and plans
 live in each area's own status file (below); read the one for the area being worked on. At the end of each slice (or
-session): update that area's file, then the one-liners here. Facts live in one place only: here is a summary and a
+session): update that area's file, then the one-liners here, then `docs/history.md` (what we did, by day). Facts live in one place only: here is a summary and a
 pointer, never the details.
 
 _Last updated: 2026-12-03 (Question numbers restart at 1 each session; Q-numbers in the status files are

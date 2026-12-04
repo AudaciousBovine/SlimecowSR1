@@ -381,9 +381,9 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   Bubble Press (ranch_upgrade_button_press 01a–c), Button Click (= hover clips, 35%; every other button, checkbox,
   dropdown, list row, slider knob press, Q), Window Close (slime_bounce 01–04; once for CloseAll; a click in the
   same frame is dropped; dropdown lists closed by clicking via TMP's Blocker), Delete Finish (Explode 01/02; every
-  hold button), Hold Charge (`[TEMPORARY]` in order: firestorm_launch 10 / 01, slime_fire_aura_03; Mistress picks),
+  hold button), Hold Charge (firestorm_launch 10 / 01, slime_fire_aura_03, random),
   title clicks (logo vo_slime_refreshed 01–09, Slimecow vo_slime_splat, Reslimed awe / fun / jump). Menu toggle
-  buttons stay quiet on press while their menu is open (`UILayerStack.QuietPressWhileOpen`). Start-game sound: later.
+  buttons stay quiet on press while their menu is open (`UILayerStack.QuietPressWhileOpen`). Start-game sound: with the Ship menu theme (Mistress).
 - **UI behaviour (2026-12-03, tested):** window cascade order frame (footer + Esc) → tabs → body
   (`UIStagger.MarkGroup`); any click / key during any waiting intro or jiggle (cascades, title entrance) finishes it
   in 0.1 s (`UIBounce.HurrySeconds`, one shared watcher); menu keys press their button like the mouse (down = pressed

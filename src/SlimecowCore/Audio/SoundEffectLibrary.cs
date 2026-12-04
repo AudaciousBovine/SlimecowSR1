@@ -61,9 +61,8 @@ namespace Slimecow.Core.Audio
             [BubbleHover] = new Entry(0.35f, "resource_spawn_B01", "resource_spawn_C01", "resource_spawn_G01", "resource_spawn_H01"),
             // [CHANGED] 2026-12-03 (Mistress): Bubble Hover's clips and level, its own entry so the two tune apart.
             [ButtonClick] = new Entry(0.35f, "resource_spawn_B01", "resource_spawn_C01", "resource_spawn_G01", "resource_spawn_H01"),
-            // [TEMPORARY] in order, one per hold, while Mistress picks one (then: her pick, or random).
-            // [CHANGED] 2026-12-03 (Mistress): glint blast and incinerate dropped.
-            [HoldCharge] = new Entry(1f, true, "firestorm_launch_10", "firestorm_launch_01", "slime_fire_aura_03"),
+            // [CHANGED] 2026-12-04 (Mistress): all three, at random (were in order while she picked).
+            [HoldCharge] = new Entry(1f, "firestorm_launch_10", "firestorm_launch_01", "slime_fire_aura_03"),
             [BubblePress] = new Entry(1f, "ranch_upgrade_button_press_01a", "ranch_upgrade_button_press_01b",
                                       "ranch_upgrade_button_press_01c"),
             [WindowClose] = new Entry(1f, "slime_bounce_01", "slime_bounce_02", "slime_bounce_03", "slime_bounce_04"),

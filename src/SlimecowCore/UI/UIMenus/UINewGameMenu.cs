@@ -201,7 +201,7 @@ namespace Slimecow.Core.UI
 
         private void BuildNext(RectTransform footer)
         {
-            var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
+            var pink = UIColorRoles.Proceed; // [CHANGED] 2026-12-04 (Mistress's roles; was Pink)
             _next = UICapsuleButton.Add(footer, CoreUITexts.NewGameNext.Value, pink, new Vector2(NextWidth, 0f), OnNext);
             _nextLabel = _next.GetComponentInChildren<TextMeshProUGUI>(); // the label (added before the keycap)
             _nextKey = UICapsuleButton.AddKey(_next, pink, MenuKeyLibrary.Proceed, listen: true);

@@ -261,9 +261,9 @@ namespace Slimecow.Core.UI
         // [PERFORMANCE] Built once per open; nothing per frame.
         private static Button AddBackButton(RectTransform footer, Action onClose)
         {
-            var boom = ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime);
-            var button = UICapsuleButton.Add(footer, CoreUITexts.CommonBack.Value, boom, new Vector2(BackWidth, 0f), onClose);
-            UICapsuleButton.AddKey(button, boom, MenuKeyLibrary.Back, listen: false);
+            var back = UIColorRoles.Back; // [CHANGED] 2026-12-04 (Mistress): its own role (was Boom)
+            var button = UICapsuleButton.Add(footer, CoreUITexts.CommonBack.Value, back, new Vector2(BackWidth, 0f), onClose);
+            UICapsuleButton.AddKey(button, back, MenuKeyLibrary.Back, listen: false);
             var rect = (RectTransform)button.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
             rect.anchoredPosition = Vector2.zero;
@@ -283,7 +283,7 @@ namespace Slimecow.Core.UI
         /// </summary>
         public Button AddHeaderButton(string text, Action onClick)
         {
-            var button = UICapsuleButton.Add(Root, text, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime), HeaderButtonSize, onClick);
+            var button = UICapsuleButton.Add(Root, text, UIColorRoles.Action, HeaderButtonSize, onClick);
             var rect = (RectTransform)button.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 0.5f);

@@ -29,13 +29,14 @@ namespace Slimecow.Core.UI
         private const float CardGap = 12f;
         private const float StatIconSize = 24f;
         private const float FooterButtonWidth = 200f;
+        private const float FooterButtonGap = 8f; // [CHANGED] 2026-12-04: between Edit and Delete
 
         private readonly List<Button> _cards = new List<Button>();
         private readonly List<GameObject> _currentTags = new List<GameObject>();
         private Color _cardColor, _selectedColor;
         private int _selected = -1;
         private UIMenuLayer _layer;
-        private Button _delete;
+        private Button _delete, _edit;
 
         /// <summary>Opens the menu on top (or brings it to the front). <paramref name="scaleFrom"/>: a game canvas.</summary>
         public static void Open(Canvas scaleFrom)
@@ -128,14 +129,30 @@ namespace Slimecow.Core.UI
 
         // [CHANGED] 2026-12-04 (Mistress: Create New is a blank card, always at the top, a big button): a card as tall as
         // a profile card, its text centred; opens New Career Profile (was a footer button).
+        // [CHANGED] 2026-12-04 (Mistress): a profile card's layout: her pink plus as its icon, "Create New" bigger.
         private void AddCreateCard(Transform parent, Color windowColor)
         {
             var button = UISlotCard.AddButton(parent, windowColor, OpenCreate);
-            var text = UILabel.Add(button.transform, CoreUITexts.CareerCreateCard.Value, UIStyle.BodySize, UILabel.TextOnLight,
-                                   TextAlignmentOptions.Center);
+            var row = new GameObject("Row", typeof(RectTransform));
+            row.transform.SetParent(button.transform, false);
+            var rowLayout = row.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.spacing = CardGap;
+            rowLayout.childAlignment = TextAnchor.MiddleLeft;
+            rowLayout.childControlWidth = rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = rowLayout.childForceExpandHeight = false;
+
+            var icon = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
+            icon.transform.SetParent(row.transform, false);
+            icon.sprite = UISpriteLibrary.Get(UISpriteLibrary.IconPlusPink);
+            icon.enabled = icon.sprite != null;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            var iconSize = icon.gameObject.AddComponent<LayoutElement>();
+            iconSize.minWidth = iconSize.preferredWidth = iconSize.minHeight = iconSize.preferredHeight = CardIconSize;
+
+            var text = UILabel.Add(row.transform, CoreUITexts.CareerCreateCard.Value, UIStyle.HeaderSize, UILabel.TextOnLight);
             text.fontStyle = FontStyles.Bold;
-            var size = text.gameObject.AddComponent<LayoutElement>();
-            size.minHeight = size.preferredHeight = CardIconSize; // a profile card's height
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
         }
 
         // A click makes the card's profile current (Mistress); refused (logged) off the main menu.
@@ -155,6 +172,7 @@ namespace Slimecow.Core.UI
             if (current < _cards.Count) UIColorShades.ApplyStates(_cards[current], _selectedColor);
             for (int i = 0; i < _currentTags.Count; i++) _currentTags[i].SetActive(i == current);
             UICapsuleButton.SetInteractable(_delete, !CareerLibrary.Current.BuiltIn); // [CHANGED] 2026-12-02: with its X keycap
+            UICapsuleButton.SetInteractable(_edit, !CareerLibrary.Current.BuiltIn);   // [CHANGED] 2026-12-04: Beatrix stays as she is
         }
 
         // ---- Footer: Delete (right) ([CHANGED] 2026-12-02, Mistress: where Select was) -----------------------------------
@@ -162,12 +180,19 @@ namespace Slimecow.Core.UI
 
         private void AddFooter(RectTransform footer)
         {
-            var boom = ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime);
+            var boom = UIColorRoles.Danger;
             _delete = UICapsuleButton.Add(footer, CoreUITexts.CareerDelete.Value, boom, new Vector2(FooterButtonWidth, 0f), OpenDelete);
             UICapsuleButton.AddKey(_delete, boom, MenuKeyLibrary.Delete, listen: true);
             var rect = (RectTransform)_delete.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
             rect.anchoredPosition = Vector2.zero;
+
+            // [CHANGED] 2026-12-04 (Mistress): Edit, beside Delete (Pink: it changes, it doesn't destroy)
+            _edit = UICapsuleButton.Add(footer, CoreUITexts.CareerEdit.Value, UIColorRoles.Edit,
+                                        new Vector2(FooterButtonWidth, 0f), OpenEdit);
+            var editRect = (RectTransform)_edit.transform;
+            editRect.anchorMin = editRect.anchorMax = editRect.pivot = new Vector2(1f, 0.5f);
+            editRect.anchoredPosition = new Vector2(-(FooterButtonWidth + FooterButtonGap), 0f);
         }
 
         private Canvas ScaleFrom => _layer != null ? _layer.ScaleFrom : null;
@@ -175,6 +200,9 @@ namespace Slimecow.Core.UI
         private void OpenCreate() => UICareerCreate.Open(ScaleFrom, _ => Rebuild());
 
         private void OpenDelete() => UICareerDelete.Open(CareerLibrary.Current, ScaleFrom, Rebuild);
+
+        private void OpenEdit() => UILayerStack.Toggle(UICareerCreate.LayerId,
+            () => UICareerCreate.OpenEdit(CareerLibrary.Current, ScaleFrom, _ => Rebuild()));
 
         // After a create / delete: the cards change (the current profile is picked again).
         private void Rebuild()

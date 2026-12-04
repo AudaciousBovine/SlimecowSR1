@@ -276,7 +276,7 @@ namespace Slimecow.Core.UI
         // looked nested). Nothing to reset, so no reset arrow.
         private static GameObject ActionRow(Transform page, ActionSetting setting)
         {
-            var button = UICapsuleButton.Add(page, setting.Label, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
+            var button = UICapsuleButton.Add(page, setting.Label, UIColorRoles.Action, // [CHANGED] 2026-12-04: role
                                              Vector2.zero, setting.Invoke); // width from the page, button height
             UITooltip.AddTo(button.gameObject, setting.Description);
             return button.gameObject;

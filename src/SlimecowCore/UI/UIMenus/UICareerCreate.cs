@@ -16,6 +16,8 @@ namespace Slimecow.Core.UI
     //   [  (icon picker) ] [ First Name (required) ] [ Last Name (optional) ]
     // The sticker is the shared UISticker (the shared UIIconPicker); no Earth contact any more. First name starts as the
     // next free "Rancher N"; Create stays greyed without one.
+    // [CHANGED] 2026-12-04 (Mistress: an Edit button): the same window edits a profile (OpenEdit): filled in from it,
+    // titled "Edit Career Profile", Save instead of Create; its id, saves and achievements stay.
     // [SOURCE] Mistress's design; UINewGameRancherInfo's layout; UISticker, UISlotHeader, UITextBox.
     // [PERFORMANCE] Built once per open; typing updates one hint text and one button state. Nothing per frame.
 
@@ -43,7 +45,20 @@ namespace Slimecow.Core.UI
         private Button _create;
         private string _icon; // "game:<id>"; the game's first save icon to start with
 
-        private UICareerCreate(Action<CareerProfile> created) { _created = created; }
+        private readonly CareerProfile _editing; // null: a new profile
+
+        private UICareerCreate(Action<CareerProfile> created, CareerProfile editing = null) { _created = created; _editing = editing; }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-04: opens the window on <paramref name="profile"/> to change its names and icon (Beatrix or
+        /// null: nothing). <paramref name="edited"/> gets it after Save. <paramref name="scaleFrom"/>: a game canvas.
+        /// </summary>
+        public static void OpenEdit(CareerProfile profile, Canvas scaleFrom, Action<CareerProfile> edited)
+        {
+            if (profile == null || profile.BuiltIn) return;
+            var window = new UICareerCreate(edited, profile);
+            UILayerStack.OpenLayer(LayerId, window.Build, scaleFrom);
+        }
 
         /// <summary>
         /// Opens the window on top. <paramref name="created"/> gets the new (already selected) profile.
@@ -60,9 +75,17 @@ namespace Slimecow.Core.UI
             // A rebuild (language change) keeps what was typed and picked.
             // [CHANGED] 2026-12-03 (Mistress): a new profile starts as the next free "Rancher N"
             string first = _first != null ? _first.text : CareerLibrary.NextRancherName(), last = _last?.text, name = _name?.text;
+            if (_first == null && _editing != null) // [CHANGED] 2026-12-04: editing starts from the profile
+            {
+                first = _editing.FirstName;
+                last = _editing.LastName;
+                name = _editing.Name == CareerProfile.DefaultName(first, last) ? "" : _editing.Name; // default: the hint
+                _icon = _editing.Icon;
+            }
             if (_icon == null) _icon = FirstGameIcon();
 
-            var window = UIWindow.Add(layer.Content, CoreUITexts.CareerCreateTitle.Value, WindowSize, layer.Close, footer: true);
+            string title = _editing != null ? CoreUITexts.CareerEditTitle.Value : CoreUITexts.CareerCreateTitle.Value;
+            var window = UIWindow.Add(layer.Content, title, WindowSize, layer.Close, footer: true);
             var row = Row(window.Content, Gap);
             var sticker = Field(row, CoreUITexts.CareerSticker.Value, centred: true);
             var stickerSize = sticker.gameObject.AddComponent<LayoutElement>(); // [CHANGED] 2026-12-04: its header is
@@ -176,8 +199,9 @@ namespace Slimecow.Core.UI
 
         private void AddFooter(RectTransform footer)
         {
-            var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
-            _create = UICapsuleButton.Add(footer, CoreUITexts.CareerCreate.Value, pink, new Vector2(CreateWidth, 0f), Create);
+            var pink = _editing != null ? UIColorRoles.Edit : UIColorRoles.Proceed; // [CHANGED] 2026-12-04 (Mistress)
+            string text = _editing != null ? CoreUITexts.CareerSave.Value : CoreUITexts.CareerCreate.Value;
+            _create = UICapsuleButton.Add(footer, text, pink, new Vector2(CreateWidth, 0f), Create);
             var rect = (RectTransform)_create.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
             rect.anchoredPosition = Vector2.zero;
@@ -185,12 +209,22 @@ namespace Slimecow.Core.UI
 
         private void Create()
         {
+            if (_editing != null) { Save(); return; }
             var profile = CareerLibrary.Create(_first.text, _last.text, _name.text, _icon);
             if (profile == null) return; // no first name (the button is greyed then)
             CareerLibrary.Select(profile);
             UILayerStack.Close(UILayerStack.Find(LayerId));
             try { _created?.Invoke(profile); }
             catch (Exception e) { Main.Log.Error("UICareerCreate: the created handler failed: " + e); }
+        }
+
+        // [CHANGED] 2026-12-04: the edit's Save.
+        private void Save()
+        {
+            if (!CareerLibrary.Edit(_editing, _first.text, _last.text, _name.text, _icon)) return; // no first name: greyed
+            UILayerStack.Close(UILayerStack.Find(LayerId));
+            try { _created?.Invoke(_editing); }
+            catch (Exception e) { Main.Log.Error("UICareerCreate: the edited handler failed: " + e); }
         }
     }
 }

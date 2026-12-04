@@ -71,6 +71,7 @@ namespace Slimecow.Core.UI
         // picker object is rebuilt, so the colours being edited stay.
         public static void Open(Func<string> title, Color start, Action<Color> onChange, Canvas scaleFrom)
         {
+            if (UILayerStack.CloseIfSameOpener(LayerId)) return; // [CHANGED] 2026-12-04: its swatch closes it again
             Close();
             var picker = new UIColorPicker(start, onChange);
             UILayerStack.OpenLayer(LayerId, layer => picker.Build(layer, title != null ? title() : ""), scaleFrom);
@@ -147,7 +148,7 @@ namespace Slimecow.Core.UI
             _nameBox = _name.GetComponent<Image>();
             _name.onValueChanged.AddListener(_ => _nameBox.color = Color.white); // clears the "refused" flash
 
-            var save = UICapsuleButton.Add(line, CoreUITexts.ColorPickerSave.Value, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
+            var save = UICapsuleButton.Add(line, CoreUITexts.ColorPickerSave.Value, UIColorRoles.Action, // [CHANGED] 2026-12-04: role
                                            new Vector2(SaveWidth, 0f), SavePreset);
             save.GetComponent<LayoutElement>().minWidth = SaveWidth;
             _delete = UIHoldButton.Add(line, CoreUITexts.ColorPickerDelete.Value, DeleteWidth, DeleteSelected, MenuKeyLibrary.Delete);

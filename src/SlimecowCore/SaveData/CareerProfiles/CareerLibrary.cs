@@ -121,12 +121,20 @@ namespace Slimecow.Core.SaveData
             return profile;
         }
 
-        /// <summary>Renames a player profile (empty = the default name). False for Beatrix or an unknown profile.</summary>
-        public static bool Rename(CareerProfile profile, string name)
+        /// <summary>
+        /// [CHANGED] 2026-12-04 (Mistress: an Edit button; was Rename, unused): changes a player profile's names and icon,
+        /// like <see cref="Create"/> (first name required; an empty <paramref name="name"/> becomes "First Last"). Its id,
+        /// saves and achievements stay. False (nothing changed) for Beatrix, an unknown profile or no first name.
+        /// </summary>
+        public static bool Edit(CareerProfile profile, string firstName, string lastName, string name, string icon)
         {
-            if (!IsEditable(profile)) return false;
+            if (!IsEditable(profile) || string.IsNullOrEmpty(firstName?.Trim())) return false;
+            profile.FirstName = firstName.Trim();
+            profile.LastName = lastName?.Trim() ?? "";
             profile.Name = string.IsNullOrEmpty(name?.Trim()) ? CareerProfile.DefaultName(profile.FirstName, profile.LastName) : name.Trim();
+            profile.Icon = icon ?? "";
             Saved();
+            Main.Log.Debug($"Career: edited '{profile.Name}' ({profile.Id}).");
             return true;
         }
 

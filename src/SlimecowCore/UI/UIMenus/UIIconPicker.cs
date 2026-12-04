@@ -54,6 +54,7 @@ namespace Slimecow.Core.UI
         /// </summary>
         public static void Open(IList<Choice> choices, string selected, Action<string> onPick, Canvas scaleFrom)
         {
+            if (UILayerStack.CloseIfSameOpener(LayerId)) return; // [CHANGED] 2026-12-04: its button closes it again
             UILayerStack.Close(UILayerStack.Find(LayerId));
             var picker = new UIIconPicker(choices ?? new Choice[0], selected, onPick);
             UILayerStack.OpenLayer(LayerId, picker.Build, scaleFrom);

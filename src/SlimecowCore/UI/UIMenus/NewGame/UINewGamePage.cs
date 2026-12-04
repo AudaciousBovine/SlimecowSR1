@@ -190,8 +190,7 @@ namespace Slimecow.Core.UI
         /// </summary>
         protected static void AddModifierButton(Transform field)
         {
-            var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
-            var button = UICapsuleButton.Add(field, CoreUITexts.SlotAddModifier.Value, pink, Vector2.zero, null);
+            var button = UICapsuleButton.Add(field, CoreUITexts.SlotAddModifier.Value, UIColorRoles.Action, Vector2.zero, null);
             UICapsuleButton.SetInteractable(button, false);
         }
 

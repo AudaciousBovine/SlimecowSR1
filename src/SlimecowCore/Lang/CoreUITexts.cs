@@ -36,13 +36,17 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry CareerHeader = T("career.header", "Career Profile");
         internal static readonly LanguageEntry CareerMenuTitle = T("career.menu_title", "Career Profiles");
         /// <summary>[CHANGED] 2026-12-04: the Career menu's create card (was the "Create New" footer button).</summary>
-        internal static readonly LanguageEntry CareerCreateCard = T("career.create_card", "Create New Career Profile");
+        internal static readonly LanguageEntry CareerCreateCard = T("career.create_card", "Create New"); // [CHANGED] 2026-12-04 (Mistress)
+        /// <summary>[CHANGED] 2026-12-04: the Edit button and the window it opens.</summary>
+        internal static readonly LanguageEntry CareerEdit = T("career.edit", "Edit");
+        internal static readonly LanguageEntry CareerEditTitle = T("career.edit_title", "Edit Career Profile");
+        internal static readonly LanguageEntry CareerSave = T("career.save", "Save");
         internal static readonly LanguageEntry CareerCreateTitle = T("career.create_title", "New Career Profile");
-        internal static readonly LanguageEntry CareerFirstName = T("career.first_name", "First name");
+        internal static readonly LanguageEntry CareerFirstName = T("career.first_name", "First Name");
         /// <summary>[CHANGED] 2026-12-03: {0} = the number; a new profile's first name to start with (Mistress).</summary>
         internal static readonly LanguageEntry CareerDefaultFirstName = T("career.default_first_name", "Rancher {0}");
-        internal static readonly LanguageEntry CareerLastName = T("career.last_name", "Last name");
-        internal static readonly LanguageEntry CareerProfileName = T("career.profile_name", "Profile name");
+        internal static readonly LanguageEntry CareerLastName = T("career.last_name", "Last Name (Optional)");
+        internal static readonly LanguageEntry CareerProfileName = T("career.profile_name", "Profile Name");
         /// <summary>[CHANGED] 2026-12-04 (Mistress): the Career Create icon's header (was "Icon"; the Earth contact is gone).</summary>
         internal static readonly LanguageEntry CareerSticker = T("career.sticker", "Career Sticker");
         internal static readonly LanguageEntry CareerCreate = T("career.create", "Create");

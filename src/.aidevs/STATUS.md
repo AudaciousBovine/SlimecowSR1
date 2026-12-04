@@ -409,6 +409,13 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   works in game: `VanillaAbout.Remember` keeps the prefab). DLC 960 × 720 ("Included in" in its own wrapping slot),
   About 1000 wide (links in the body, logo padding 24). **Rule (Mistress): every piece of information besides headers
   sits in a slot.**
+- **Career edit + button roles (2026-12-04, tested):** Career menu: Create New card (Mistress's `Icon_UI_PlusPink`,
+  "Create New" in the header size); Edit (left of Delete, greyed for Beatrix) opens the profile window in edit mode
+  ("Edit Career Profile", Save; `CareerLibrary.Edit`, Rename removed); headers First Name / Last Name (Optional) /
+  Profile Name. A window's own button closes it again, everywhere (`UILayerStack.CloseIfSameOpener`, in OpenLayer and
+  the pickers). New slime presets Tabby / Gold / Rock / Fire / Honey / Rad; capsule buttons by role
+  (`UI/UIStyle/UIColorRoles`): Action + Back = Rock, Proceed = Gold (Next / Travel, Create, a dialog's confirm), Edit =
+  Rad (Edit, its Save), Danger = Boom. Windows / checkboxes Pink, controls Phosphor, bubbles Bubble Pink unchanged.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

@@ -73,6 +73,7 @@ namespace Slimecow.Core.UI
         /// </summary>
         public static UIMenuLayer OpenLayer(string id, Func<UIMenuLayer, bool> build, Canvas scaleFrom)
         {
+            if (CloseIfSameOpener(id)) return null; // [CHANGED] 2026-12-04: its own button closes it again
             var existing = Find(id);
             if (existing != null) { BringToFront(existing); return existing; }
 
@@ -191,6 +192,21 @@ namespace Slimecow.Core.UI
         }
 
         private static RectTransform _opener; // only while Toggle's open runs
+
+        /// <summary>
+        /// [CHANGED] 2026-12-04 (Mistress: a button that opened a window closes it again, everywhere): when the layer
+        /// <paramref name="id"/> is open and the button being pressed now is the one that opened it, closes it and returns
+        /// true. OpenLayer does this itself; call it first where a menu closes its old copy before opening (pickers).
+        /// </summary>
+        public static bool CloseIfSameOpener(string id)
+        {
+            var existing = Find(id);
+            if (existing == null || existing.Opener == null) return false;
+            var pressed = _opener != null ? _opener : PressedButton();
+            if (pressed != existing.Opener) return false;
+            Close(existing);
+            return true;
+        }
 
         private static readonly List<UIMenuLayer> Moving = new List<UIMenuLayer>(); // reused by BringToFront
 

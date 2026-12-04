@@ -132,7 +132,7 @@ namespace Slimecow.Core.UI
         // View in Store / Installed, centred in the footer.
         private void BuildAction(RectTransform footer)
         {
-            _action = UICapsuleButton.Add(footer, CoreUITexts.DlcViewInStore.Value, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime),
+            _action = UICapsuleButton.Add(footer, CoreUITexts.DlcViewInStore.Value, UIColorRoles.Action, // [CHANGED] 2026-12-04: role
                                           new Vector2(ButtonWidth, 0f), ShowInStore);
             var rect = (RectTransform)_action.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);

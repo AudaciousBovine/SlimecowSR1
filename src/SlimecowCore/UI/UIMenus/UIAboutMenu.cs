@@ -142,7 +142,7 @@ namespace Slimecow.Core.UI
         // in the body, not the footer).
         private static void BuildLinks(RectTransform content, float height)
         {
-            var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
+            var pink = UIColorRoles.Action; // [CHANGED] 2026-12-04: role
             float step = ButtonWidth + ButtonGap;
             var privacy = Button(content, VanillaText.Get(PrivacyKey, CoreUITexts.AboutPrivacy.Value), pink, -step, height, null);
             AddPrivacyHandler(privacy);

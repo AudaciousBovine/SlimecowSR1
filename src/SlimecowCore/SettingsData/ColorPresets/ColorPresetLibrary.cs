@@ -38,6 +38,13 @@ namespace Slimecow.Core.SettingsData
         /// <summary>The Phosphor slime's glowing core: the "selected" yellow.</summary>
         public const string PhosphorCore = "Phosphor Core";
         public const string BoomSlime = "Boom Slime";
+        // [CHANGED] 2026-12-04 (Mistress): more slimes, tried as button roles (UIColorRoles)
+        public const string TabbySlime = "Tabby Slime";
+        public const string GoldSlime = "Gold Slime";
+        public const string RockSlime = "Rock Slime";
+        public const string FireSlime = "Fire Slime";
+        public const string HoneySlime = "Honey Slime";
+        public const string RadSlime = "Rad Slime";
         /// <summary>The game's button pink (EA6191); the main menu's bubble buttons.</summary>
         public const string BubblePink = "Bubble Pink";
         public const string WindowBlue = "Window Blue";     // window_layer00 in Options
@@ -59,6 +66,12 @@ namespace Slimecow.Core.SettingsData
             BuiltIn(PhosphorSlime, new Color32(0x86, 0x85, 0xCB, 0xFF), GroupSlimes),
             BuiltIn(PhosphorCore, new Color32(0xFC, 0xFD, 0x86, 0xFF), GroupSlimes),
             BuiltIn(BoomSlime, new Color32(0xD8, 0x01, 0x00, 0xFF), GroupSlimes),
+            BuiltIn(TabbySlime, new Color32(0xA7, 0x9B, 0x89, 0xFF), GroupSlimes),
+            BuiltIn(GoldSlime, new Color32(0xF4, 0xAE, 0x33, 0xFF), GroupSlimes),
+            BuiltIn(RockSlime, new Color32(0x23, 0x91, 0xCD, 0xFF), GroupSlimes),
+            BuiltIn(FireSlime, new Color32(0xF7, 0x3C, 0x26, 0xFF), GroupSlimes),
+            BuiltIn(HoneySlime, new Color32(0xBB, 0x5D, 0x00, 0xFF), GroupSlimes),
+            BuiltIn(RadSlime, new Color32(0x39, 0xCB, 0x5A, 0xFF), GroupSlimes),
 
             BuiltIn(BubblePink, new Color32(0xEA, 0x61, 0x91, 0xFF), GroupVanilla),
             BuiltIn(WindowBlue, new Color32(0x36, 0xC2, 0xEC, 0xFF), GroupVanilla),

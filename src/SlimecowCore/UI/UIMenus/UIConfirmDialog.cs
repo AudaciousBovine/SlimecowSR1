@@ -74,8 +74,9 @@ namespace Slimecow.Core.UI
             _text.enableWordWrapping = true;
             UIStretch.Fill(_text.rectTransform, MessagePadding, MessagePadding, MessagePadding, MessagePadding);
 
-            AddButton(window.Footer, confirmText, ColorPresetLibrary.PinkSlime, -(ButtonWidth + ButtonGap) / 2f, Confirm);
-            AddButton(window.Footer, cancelText, ColorPresetLibrary.BoomSlime, (ButtonWidth + ButtonGap) / 2f, layer.Close);
+            // [CHANGED] 2026-12-04 (Mistress's roles): confirm = Proceed, cancel = Back (were Pink / Boom)
+            AddButton(window.Footer, confirmText, UIColorRoles.Proceed, -(ButtonWidth + ButtonGap) / 2f, Confirm);
+            AddButton(window.Footer, cancelText, UIColorRoles.Back, (ButtonWidth + ButtonGap) / 2f, layer.Close);
             layer.Closed += OnClosed;
 
             if (_seconds > 0f)
@@ -91,9 +92,9 @@ namespace Slimecow.Core.UI
             return true;
         }
 
-        private static void AddButton(RectTransform footer, string text, string color, float x, Action onClick)
+        private static void AddButton(RectTransform footer, string text, Color color, float x, Action onClick)
         {
-            var button = UICapsuleButton.Add(footer, text, ColorPresetLibrary.Get(color), new Vector2(ButtonWidth, 0f), onClick);
+            var button = UICapsuleButton.Add(footer, text, color, new Vector2(ButtonWidth, 0f), onClick);
             var rect = (RectTransform)button.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = new Vector2(x, 0f);

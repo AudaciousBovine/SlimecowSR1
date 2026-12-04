@@ -116,6 +116,8 @@ namespace Slimecow.Core.UI
         public const string IconCheckmark = "UI_Icon_EnableCheckmark";
         /// <summary>[CHANGED] Arrow into a box: a setting row's reset (Mistress's art, 2026-11-27).</summary>
         public const string IconRevert = "UI_Icon_RevertArrow";
+        /// <summary>[CHANGED] 2026-12-04: a pink plus, the Career menu's Create New card (Mistress's art).</summary>
+        public const string IconPlusPink = "Icon_UI_PlusPink";
         /// <summary>[CHANGED] 2026-12-01: Beatrix's Career profile icon (Mistress's art, 512²).</summary>
         public const string IconCareerBeatrix = "Icon_Save_Beatrix";
 
@@ -339,6 +341,7 @@ namespace Slimecow.Core.UI
             d[IconCheckmark] = new UISpriteEntry(UISpriteCategory.Icon);
             d[IconRevert] = new UISpriteEntry(UISpriteCategory.Icon);
             d[IconCareerBeatrix] = new UISpriteEntry(UISpriteCategory.Icon);
+            d[IconPlusPink] = new UISpriteEntry(UISpriteCategory.Icon);
             VanillaIcon(d, IconGameModeStory, "tut_explore2");
             GameItemIcon(d, IconGameModeRush, Identifiable.Id.GOLD_PLORT);
             VanillaIcon(d, IconDifficultyCasual, "iconInstrumentSlimeSing");

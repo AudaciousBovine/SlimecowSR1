@@ -126,3 +126,6 @@ for a new day), together with the status updates. Pure documentation commits fol
   screen.
 - Options header buttons About and Manage DLC; Career menu's Create New card; DLC and About resized; rule: all
   information besides headers sits in slots.
+- Career: Create New card with a plus icon, Edit Career Profile; a window's own button closes it again, everywhere.
+- Button roles: new slime colours (Tabby, Gold, Rock, Fire, Honey, Rad); Action / Back Rock, Proceed Gold, Edit Rad,
+  Danger Boom.

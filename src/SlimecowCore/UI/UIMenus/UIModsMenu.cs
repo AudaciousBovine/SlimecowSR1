@@ -164,8 +164,7 @@ namespace Slimecow.Core.UI
 
         private static void AddFolderButton(RectTransform footer, string text, float x, Func<string> folder)
         {
-            var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
-            var button = UICapsuleButton.Add(footer, text, pink, new Vector2(FolderButtonWidth, 0f), () => FolderOpener.Open(folder())); // [CHANGED] 2026-12-01: shared
+            var button = UICapsuleButton.Add(footer, text, UIColorRoles.Action, new Vector2(FolderButtonWidth, 0f), () => FolderOpener.Open(folder())); // [CHANGED] 2026-12-01: shared
             var rect = (RectTransform)button.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
             rect.anchoredPosition = new Vector2(x, 0f);

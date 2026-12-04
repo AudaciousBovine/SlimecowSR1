@@ -111,3 +111,18 @@ for a new day), together with the status updates. Pure documentation commits fol
 - Polish: Vacpack / Boots art, E keycap on Play, scroll fixes, text centring rule.
 - Career stat icons; every menu bounces away on close.
 - Sound effects: VanillaSounds, Export Game Sounds, SoundEffectLibrary.
+- UI behaviour: window cascades frame → tabs → body, a click hurries any cascade (title too), menu keys press
+  their buttons like the mouse, Travel To The Range a 0.5 s hold, slider knob click and mouse wheel, Esc cancels
+  rebinding, sticker toggles the icon picker.
+- Career: "Rancher N" default first name; delete buttons renamed and moved into the panel.
+
+### 2026-12-04: Career Create, window placement
+- Hold sound: all three picks at random.
+- Career Create redone in the New Game field style: shared UISticker (Trip and Career Sticker), Earth contact
+  removed.
+- Window placement: beside the button that opened it, else under the parent's header, kept on screen and above the
+  language selector.
+- Window layering: children close with their parent and come forward with it; every window closes on a loading
+  screen.
+- Options header buttons About and Manage DLC; Career menu's Create New card; DLC and About resized; rule: all
+  information besides headers sits in slots.

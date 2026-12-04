@@ -129,3 +129,4 @@ for a new day), together with the status updates. Pure documentation commits fol
 - Career: Create New card with a plus icon, Edit Career Profile; a window's own button closes it again, everywhere.
 - Button roles: new slime colours (Tabby, Gold, Rock, Fire, Honey, Rad); Action / Back Rock, Proceed Gold, Edit Rad,
   Danger Boom.
+- Reset Achievements (hold) in the Career edit window, back from `Legacy/Deferred`; Beatrix can be edited (reset only).

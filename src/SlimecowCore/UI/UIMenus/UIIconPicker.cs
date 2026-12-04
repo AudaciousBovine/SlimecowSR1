@@ -87,11 +87,12 @@ namespace Slimecow.Core.UI
             return (Identifiable.Id)Enum.Parse(typeof(Identifiable.Id), name);
         }
 
-        /// <summary>The picture for an icon id, or null.</summary>
+        /// <summary>The picture for an icon id (the game's, or [CHANGED] 2026-12-04 a bundled one by name), or null.</summary>
         public static Sprite SpriteFor(string iconId)
         {
             var id = GameId(iconId);
-            return id != null ? GameSprite(id.Value) : null;
+            if (id != null) return GameSprite(id.Value);
+            return !string.IsNullOrEmpty(iconId) && UISpriteLibrary.HasBundled(iconId) ? UISpriteLibrary.Get(iconId) : null;
         }
 
         private static Sprite GameSprite(Identifiable.Id id)

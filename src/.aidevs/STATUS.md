@@ -416,6 +416,11 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   the pickers). New slime presets Tabby / Gold / Rock / Fire / Honey / Rad; capsule buttons by role
   (`UI/UIStyle/UIColorRoles`): Action + Back = Rock, Proceed = Gold (Next / Travel, Create, a dialog's confirm), Edit =
   Rad (Edit, its Save), Danger = Boom. Windows / checkboxes Pink, controls Phosphor, bubbles Bubble Pink unchanged.
+- **Reset Achievements (2026-12-04, tested):** back from `Legacy/Deferred` (now empty) as a hold Boom button centred in
+  every profile's edit window footer: `CareerGameProfile.ResetAchievements` pushes a fresh `PlayerAchievementsV03`
+  into the game and saves it (the current profile, main menu), and deletes its times-earned counts; Continue, DLC list,
+  ranch achievements and Steam stay. The window closes, a toast confirms, counts refresh. Beatrix can be edited too:
+  names and sticker (her art) greyed, no Save; only the reset works.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
@@ -488,8 +493,8 @@ Rules (details in `status/Core.md`):
 - Debug logging stays on in all mods (`debugLogging` in each `settings.json`) until Mistress decides to ship.
 - **In `Experimental/`** (new features start here, debug-only, move to their proper folders once finalized; keep
   this list current): _nothing yet (folder created during the restructure)_.
-- **Deferred during the restructure** (in `Legacy/Deferred/`): achievement reset, to come back as a feature (not in
-  settings).
+- **Deferred during the restructure** (in `Legacy/Deferred/`): _empty_ (achievement reset came back 2026-12-04 as the
+  Career edit window's Reset Achievements).
 
 ## Areas
 

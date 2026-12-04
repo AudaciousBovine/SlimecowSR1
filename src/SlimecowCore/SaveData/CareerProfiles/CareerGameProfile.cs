@@ -74,6 +74,36 @@ namespace Slimecow.Core.SaveData
             catch (Exception e) { Main.Log.Error($"CareerGameProfile: loading the game profile of '{current.Name}' failed: {e}"); }
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-12-04 (Mistress: Reset Achievements in the profile's edit window; back from Legacy/Deferred): clears
+        /// <paramref name="profile"/>'s career achievements (earned + progress counters) and its times-earned counts; its
+        /// Continue game and DLC list stay. Only for the profile the game holds now (the current one, on the main menu):
+        /// a fresh list is pushed into the game and saved the game's way. Steam's achievements aren't touched. Returns
+        /// false (logged) when it couldn't.
+        /// </summary>
+        // [SOURCE] SavedProfile.PushAchievements + AutoSaveDirector.SaveProfile (the switch's own path); the old in-game
+        //          version used AchievementsDirector.ResetProfile (SceneContext, in game only).
+        internal static bool ResetAchievements(CareerProfile profile)
+        {
+            var director = SRSingleton<GameContext>.Instance?.AutoSaveDirector;
+            var manager = director?.ProfileManager;
+            if (profile == null || profile != _loaded || manager?.currentProfile == null)
+            {
+                Main.Log.Warn($"CareerGameProfile: '{profile?.Name}' isn't the profile the game holds; achievements not reset.");
+                return false;
+            }
+            try
+            {
+                manager.currentProfile.achievements = new PlayerAchievementsV03();
+                manager.PushAchievements(manager.currentProfile.achievements);
+                director.SaveProfile();
+                AchievementCounts.DeleteFile(CareerSaveFolder.DataFolderOf(profile));
+                Main.Log.Info($"CareerGameProfile: the achievements of '{profile.Name}' were reset.");
+                return true;
+            }
+            catch (Exception e) { Main.Log.Error($"CareerGameProfile: resetting the achievements of '{profile.Name}' failed: {e}"); return false; }
+        }
+
         // A fresh game profile with the DLC list of the one before (Mistress).
         private static ProfileV07 Empty(ProfileV07 before)
         {

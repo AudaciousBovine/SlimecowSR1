@@ -17,7 +17,9 @@ namespace Slimecow.Core.UI
     // The sticker is the shared UISticker (the shared UIIconPicker); no Earth contact any more. First name starts as the
     // next free "Rancher N"; Create stays greyed without one.
     // [CHANGED] 2026-12-04 (Mistress: an Edit button): the same window edits a profile (OpenEdit): filled in from it,
-    // titled "Edit Career Profile", Save instead of Create; its id, saves and achievements stay.
+    // titled "Edit Career Profile", Save instead of Create; its id, saves and achievements stay. Its footer has a hold
+    // (Boom) Reset Achievements, centred: it clears the profile's career achievements and closes the window. Beatrix
+    // (built in) can be edited only that way: her names and sticker are shown greyed and there's no Save.
     // [SOURCE] Mistress's design; UINewGameRancherInfo's layout; UISticker, UISlotHeader, UITextBox.
     // [PERFORMANCE] Built once per open; typing updates one hint text and one button state. Nothing per frame.
 
@@ -55,7 +57,7 @@ namespace Slimecow.Core.UI
         /// </summary>
         public static void OpenEdit(CareerProfile profile, Canvas scaleFrom, Action<CareerProfile> edited)
         {
-            if (profile == null || profile.BuiltIn) return;
+            if (profile == null) return; // [CHANGED] 2026-12-04: Beatrix too (only Reset Achievements works for her)
             var window = new UICareerCreate(edited, profile);
             UILayerStack.OpenLayer(LayerId, window.Build, scaleFrom);
         }
@@ -80,7 +82,7 @@ namespace Slimecow.Core.UI
                 first = _editing.FirstName;
                 last = _editing.LastName;
                 name = _editing.Name == CareerProfile.DefaultName(first, last) ? "" : _editing.Name; // default: the hint
-                _icon = _editing.Icon;
+                _icon = _editing.BuiltIn ? UISpriteLibrary.IconCareerBeatrix : _editing.Icon; // her art, shown only
             }
             if (_icon == null) _icon = FirstGameIcon();
 
@@ -91,7 +93,8 @@ namespace Slimecow.Core.UI
             var stickerSize = sticker.gameObject.AddComponent<LayoutElement>(); // [CHANGED] 2026-12-04: its header is
             stickerSize.minWidth = stickerSize.preferredWidth = StickerSize;    // flexible; without this the column took
             stickerSize.flexibleWidth = 0f;                                     // half the row (Mistress: too big)
-            UISticker.Add(sticker, StickerSize, () => _icon, id => _icon = id);
+            bool locked = _editing != null && _editing.BuiltIn; // Beatrix: shown, not changed
+            UISticker.Add(sticker, StickerSize, () => _icon, id => _icon = id, interactable: !locked);
 
             var fields = Stack(NewRect(row, "Fields"), Gap);
             fields.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
@@ -100,7 +103,8 @@ namespace Slimecow.Core.UI
             var names = Row(NewRect(fields, "Names"), Gap);
             _first = Box(Flexible(Field(names, CoreUITexts.CareerFirstName.Value)), first, UITextBox.Height, UIStyle.BodySize);
             _last = Box(Flexible(Field(names, CoreUITexts.CareerLastName.Value)), last, UITextBox.Height, UIStyle.BodySize);
-            AddFooter(window.Footer);
+            if (locked) _name.interactable = _first.interactable = _last.interactable = false;
+            AddFooter(window.Footer, locked);
 
             _first.onValueChanged.AddListener(_ => Changed());
             _last.onValueChanged.AddListener(_ => Changed());
@@ -197,8 +201,10 @@ namespace Slimecow.Core.UI
 
         // ---- Footer: Create -----------------------------------------------------------------------------------------
 
-        private void AddFooter(RectTransform footer)
+        private void AddFooter(RectTransform footer, bool locked)
         {
+            if (_editing != null) AddResetAchievements(footer);
+            if (locked) return; // Beatrix: nothing to save
             var pink = _editing != null ? UIColorRoles.Edit : UIColorRoles.Proceed; // [CHANGED] 2026-12-04 (Mistress)
             string text = _editing != null ? CoreUITexts.CareerSave.Value : CoreUITexts.CareerCreate.Value;
             _create = UICapsuleButton.Add(footer, text, pink, new Vector2(CreateWidth, 0f), Create);
@@ -216,6 +222,36 @@ namespace Slimecow.Core.UI
             UILayerStack.Close(UILayerStack.Find(LayerId));
             try { _created?.Invoke(profile); }
             catch (Exception e) { Main.Log.Error("UICareerCreate: the created handler failed: " + e); }
+        }
+
+        // [CHANGED] 2026-12-04 (Mistress): Reset Achievements, a hold (Boom) button centred in the footer. Done: the
+        // profile's career achievements are cleared, the window closes (the menu refreshes) and a toast says so.
+        private const float ResetWidth = 260f;
+
+        private void AddResetAchievements(RectTransform footer)
+        {
+            var reset = UIHoldButton.Add(footer, CoreUITexts.CareerResetAchievements.Value, ResetWidth, ResetAchievements);
+            UITooltip.SetText(reset.gameObject, CoreUITexts.CareerResetAchievementsTip.Value);
+            var rect = (RectTransform)reset.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f); // shakes and pops around its centre
+            rect.anchoredPosition = Vector2.zero;
+        }
+
+        private void ResetAchievements()
+        {
+            bool done = CareerGameProfile.ResetAchievements(_editing);
+            UILayerStack.Close(UILayerStack.Find(LayerId));
+            if (!done)
+            {
+                UIToast.Show(CoreUITexts.CareerResetFailed.Value, CoreUITexts.CareerResetFailedText.Value, UISpriteLibrary.IconRevert, UIToastStyle.Warning);
+                return;
+            }
+            CareerLibrary.NotifyChanged(); // the Career button's count
+            UIToast.Show(CoreUITexts.CareerResetDone.Value, CoreUITexts.CareerResetDoneText.Format(_editing.Name),
+                         UISpriteLibrary.IconCheckmark, UIToastStyle.Success);
+            try { _created?.Invoke(_editing); } // the Career menu rebuilds (its cards' counts)
+            catch (Exception e) { Main.Log.Error("UICareerCreate: the edited handler failed: " + e); }
         }
 
         // [CHANGED] 2026-12-04: the edit's Save.

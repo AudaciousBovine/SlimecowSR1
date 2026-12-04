@@ -181,6 +181,13 @@ namespace Slimecow.Core.SaveData
             return id;
         }
 
+        /// <summary>[CHANGED] 2026-12-04: tells listeners a profile's shown data changed (e.g. its achievements were reset).</summary>
+        internal static void NotifyChanged()
+        {
+            try { Changed?.Invoke(); }
+            catch (Exception e) { Main.Log.Error("CareerLibrary: a Changed handler failed: " + e); }
+        }
+
         // Writes the file and tells listeners.
         private static void Saved()
         {

@@ -23,7 +23,8 @@ namespace Slimecow.Core.UI
         /// the icon id <paramref name="get"/> returns; a pick in the picker goes to <paramref name="set"/>. Returns the
         /// refresh: call it when the icon changes elsewhere (the sticker calls it itself after a pick). Never null.
         /// </summary>
-        public static Action Add(Transform parent, float size, Func<string> get, Action<string> set)
+        // [CHANGED] 2026-12-04: interactable false = shown only (greyed, no picker), e.g. Beatrix's.
+        public static Action Add(Transform parent, float size, Func<string> get, Action<string> set, bool interactable = true)
         {
             var box = UISpriteImage.Add(parent, "Sticker", UISpriteLibrary.Slot, Color.white, UIStyle.CornersSmall);
             var layout = box.gameObject.AddComponent<LayoutElement>();
@@ -56,6 +57,7 @@ namespace Slimecow.Core.UI
                                   layer != null ? layer.ScaleFrom : null);
             }));
             SoundEffectTrigger.ClickSound(button); // click sound (mouse or key)
+            button.interactable = interactable;
             refresh();
             return refresh;
         }

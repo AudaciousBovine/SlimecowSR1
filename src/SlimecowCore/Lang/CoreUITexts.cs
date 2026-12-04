@@ -41,6 +41,15 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry CareerEdit = T("career.edit", "Edit");
         internal static readonly LanguageEntry CareerEditTitle = T("career.edit_title", "Edit Career Profile");
         internal static readonly LanguageEntry CareerSave = T("career.save", "Save");
+        /// <summary>[CHANGED] 2026-12-04: the edit window's Reset Achievements.</summary>
+        internal static readonly LanguageEntry CareerResetAchievements = T("career.reset_achievements", "Reset Achievements");
+        internal static readonly LanguageEntry CareerResetAchievementsTip = T("career.reset_achievements_tip",
+            "Hold to clear this profile's achievements and their progress. Steam's achievements stay.");
+        internal static readonly LanguageEntry CareerResetDone = T("career.reset_done", "Achievements reset");
+        /// <summary>{0} = the profile's name.</summary>
+        internal static readonly LanguageEntry CareerResetDoneText = T("career.reset_done_text", "{0} starts over");
+        internal static readonly LanguageEntry CareerResetFailed = T("career.reset_failed", "Achievements not reset");
+        internal static readonly LanguageEntry CareerResetFailedText = T("career.reset_failed_text", "Only the current profile can be reset, on the main menu; the log has the details.");
         internal static readonly LanguageEntry CareerCreateTitle = T("career.create_title", "New Career Profile");
         internal static readonly LanguageEntry CareerFirstName = T("career.first_name", "First Name");
         /// <summary>[CHANGED] 2026-12-03: {0} = the number; a new profile's first name to start with (Mistress).</summary>

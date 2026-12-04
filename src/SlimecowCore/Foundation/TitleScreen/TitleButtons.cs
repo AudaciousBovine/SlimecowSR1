@@ -133,7 +133,7 @@ namespace Slimecow.Core.Foundation
             if (button == null) { Main.Log.Warn("TitleButtons: the Mods button wasn't found; SRML's menu stays."); return; }
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
-            button.onClick.AddListener(() => UILayerStack.Toggle(UIModsMenu.LayerId, () => UIModsMenu.Open(scaleFrom)));
+            button.onClick.AddListener(() => UILayerStack.Toggle(UIModsMenu.LayerId, () => UIModsMenu.Open(scaleFrom), (RectTransform)button.transform));
             UILayerStack.QuietPressWhileOpen(button, UIModsMenu.LayerId); // [CHANGED] 2026-12-03: only the close sound
         }
 
@@ -145,7 +145,7 @@ namespace Slimecow.Core.Foundation
             if (button == null) { Main.Log.Warn("TitleButtons: the Options button wasn't found; the game's Options stay."); return; }
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
-            button.onClick.AddListener(() => UILayerStack.Toggle(UISettingsMenu.LayerId, () => UISettingsMenu.Open(scaleFrom)));
+            button.onClick.AddListener(() => UILayerStack.Toggle(UISettingsMenu.LayerId, () => UISettingsMenu.Open(scaleFrom), (RectTransform)button.transform));
             UILayerStack.QuietPressWhileOpen(button, UISettingsMenu.LayerId); // [CHANGED] 2026-12-03: only the close sound
         }
 
@@ -157,7 +157,8 @@ namespace Slimecow.Core.Foundation
             if (button == null) { Main.Log.Warn("TitleButtons: the New Game button wasn't found; the game's New Game stays."); return; }
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
-            button.onClick.AddListener(() => UILayerStack.Toggle(UINewGameMenu.LayerId, () => UINewGameMenu.Open(scaleFrom)));
+            button.onClick.AddListener(() => UILayerStack.Toggle(UINewGameMenu.LayerId, () => UINewGameMenu.Open(scaleFrom), (RectTransform)button.transform));
+            // [CHANGED] 2026-12-04 (Mistress): the main menu's windows open beside their button (UIWindow placement)
             UILayerStack.QuietPressWhileOpen(button, UINewGameMenu.LayerId); // [CHANGED] 2026-12-03: only the close sound
         }
 

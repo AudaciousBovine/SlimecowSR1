@@ -58,6 +58,7 @@ namespace Slimecow.Core.UI
 
             var list = UIScrollList.Add(window.Content, window.Color);
             UIStretch.Fill(list.Root);
+            AddCreateCard(list.Content, window.Color);
             for (int i = 0; i < profiles.Count; i++) AddCard(list.Content, window.Color, profiles[i], i);
             AddFooter(window.Footer);
             ShowCurrent();
@@ -125,6 +126,18 @@ namespace Slimecow.Core.UI
             UICareerButton.StatRow.Add(stats, StatIconSize, UIStyle.SmallSize, UILabel.TextOnLight).Show(profile);
         }
 
+        // [CHANGED] 2026-12-04 (Mistress: Create New is a blank card, always at the top, a big button): a card as tall as
+        // a profile card, its text centred; opens New Career Profile (was a footer button).
+        private void AddCreateCard(Transform parent, Color windowColor)
+        {
+            var button = UISlotCard.AddButton(parent, windowColor, OpenCreate);
+            var text = UILabel.Add(button.transform, CoreUITexts.CareerCreateCard.Value, UIStyle.BodySize, UILabel.TextOnLight,
+                                   TextAlignmentOptions.Center);
+            text.fontStyle = FontStyles.Bold;
+            var size = text.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = CardIconSize; // a profile card's height
+        }
+
         // A click makes the card's profile current (Mistress); refused (logged) off the main menu.
         private void Pick(int index)
         {
@@ -144,17 +157,11 @@ namespace Slimecow.Core.UI
             UICapsuleButton.SetInteractable(_delete, !CareerLibrary.Current.BuiltIn); // [CHANGED] 2026-12-02: with its X keycap
         }
 
-        // ---- Footer: Create New (centre), Delete (right) ([CHANGED] 2026-12-02, Mistress: where Select was) ------------
-        // [CHANGED] 2026-12-02 (Mistress): Create New centred (Back sits on the left); Delete shows and takes Menu Delete (X).
+        // ---- Footer: Delete (right) ([CHANGED] 2026-12-02, Mistress: where Select was) -----------------------------------
+        // [CHANGED] 2026-12-02 (Mistress): Delete shows and takes Menu Delete (X). 2026-12-04: Create New is a card now.
 
         private void AddFooter(RectTransform footer)
         {
-            var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
-            var create = UICapsuleButton.Add(footer, CoreUITexts.CareerCreateNew.Value, pink, new Vector2(FooterButtonWidth, 0f), OpenCreate);
-            var createRect = (RectTransform)create.transform;
-            createRect.anchorMin = createRect.anchorMax = createRect.pivot = new Vector2(0.5f, 0.5f);
-            createRect.anchoredPosition = Vector2.zero;
-
             var boom = ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime);
             _delete = UICapsuleButton.Add(footer, CoreUITexts.CareerDelete.Value, boom, new Vector2(FooterButtonWidth, 0f), OpenDelete);
             UICapsuleButton.AddKey(_delete, boom, MenuKeyLibrary.Delete, listen: true);

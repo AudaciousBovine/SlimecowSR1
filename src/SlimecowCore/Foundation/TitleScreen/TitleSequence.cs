@@ -48,6 +48,7 @@ namespace Slimecow.Core.Foundation
                 CareerSaveFolder.RefreshMainMenu(); // [CHANGED] 2026-12-01: Continue / Load Game for the current Career profile
                 TitleButtons.Apply();          // bubbles + bounce, the Mods hook, the language selector (next frame)
                 TitleEntrance.Start();         // plays the parts in order once the transition has faded
+                VanillaAbout.Remember();       // [CHANGED] 2026-12-04: About opens from the pause menu's Options too
             }
             catch (Exception e)
             {

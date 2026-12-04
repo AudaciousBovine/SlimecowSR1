@@ -39,6 +39,14 @@ namespace Slimecow.Core.UI
         internal Canvas ScaleFrom;
 
         /// <summary>
+        /// [CHANGED] 2026-12-04 (Mistress: window placement): the main menu button that opened it (its window opens beside
+        /// it), or null. Set by <see cref="UILayerStack.Toggle(string, Action, RectTransform)"/>.
+        /// </summary>
+        internal RectTransform Opener;
+        /// <summary>[CHANGED] 2026-12-04: the layer that was on top when it opened (its window opens as that one's child), or null.</summary>
+        internal UIMenuLayer Parent;
+
+        /// <summary>
         /// Raised once when the layer closes (before its objects are destroyed): owners unsubscribe / clean up here.
         /// Exceptions in handlers are logged, never thrown.
         /// </summary>

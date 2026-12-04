@@ -24,8 +24,10 @@ namespace Slimecow.Core.UI
     {
         /// <summary>The menu's layer id (one at a time).</summary>
         public const string LayerId = "Manage DLC";
-        private static readonly Vector2 WindowSize = new Vector2(1130f, 950f); // the game's (Mistress)
-        private const float ListWidth = 440f;
+        // [CHANGED] 2026-12-04 (Mistress): the Options window's height (was the game's 950)
+        // [CHANGED] 2026-12-04 (Mistress: not that wide): 960 (was 1130), the list 380 (was 440)
+        private static readonly Vector2 WindowSize = new Vector2(960f, 720f);
+        private const float ListWidth = 380f;
         private const float ColumnGap = 8f;
         private const float CardIconSize = 48f;
         private const float PictureHeight = 340f;
@@ -103,12 +105,14 @@ namespace Slimecow.Core.UI
             _description.fontStyle = FontStyles.Italic;
             _description.enableWordWrapping = true;
 
-            // "Included in <pack>" with the pack's icon, centred.
+            // "Included in <pack>" with the pack's icon. [CHANGED] 2026-12-04 (Mistress: every piece of information is in a
+            // slot; the text was cut off): its own light card, the text wrapping beside the icon.
+            var includedCard = UISlotCard.Add(_info, _windowColor);
             var line = new GameObject("Included", typeof(RectTransform));
-            line.transform.SetParent(_info, false);
+            line.transform.SetParent(includedCard.transform, false);
             var row = line.AddComponent<HorizontalLayoutGroup>();
             row.spacing = UIBubbleButton.IconTextGap * 2f;
-            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childAlignment = TextAnchor.MiddleLeft;
             row.childControlWidth = row.childControlHeight = true;
             row.childForceExpandWidth = row.childForceExpandHeight = false;
             _includedIcon = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
@@ -118,7 +122,10 @@ namespace Slimecow.Core.UI
             iconSize.minWidth = iconSize.preferredWidth = iconSize.minHeight = iconSize.preferredHeight = IncludedIconSize;
             _included = UILabel.Add(line.transform, "", UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Left);
             _included.fontStyle = FontStyles.Italic;
-            _includedLine = line;
+            _included.enableWordWrapping = true;
+            _included.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f; // the rest of the card's width, wrapping
+            _includedLine = includedCard.gameObject;
+            UIBounce.AddIntroOnly(includedCard.gameObject);
             UIBounce.AddIntroOnly(card.gameObject);
         }
 

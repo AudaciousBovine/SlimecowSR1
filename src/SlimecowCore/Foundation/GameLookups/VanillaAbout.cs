@@ -30,12 +30,22 @@ namespace Slimecow.Core.Foundation
         private const string CreditsPath = "MainPanel/CreditsScroll/CreditsPanel";
         private const string CopyrightPath = "MainPanel/CopyrightText";
 
-        /// <summary>The About window prefab, from the main menu. Null if the main menu isn't loaded.</summary>
+        /// <summary>
+        /// The About window prefab, from the main menu. [CHANGED] 2026-12-04 (Mistress: About is in the Options header,
+        /// also in the pause menu): remembered once seen on the main menu (the reference keeps the asset loaded in game).
+        /// Null if it was never seen, or Unity unloaded it with the menu.
+        /// </summary>
         public static GameObject Prefab()
         {
             var menu = VanillaMainMenu.Menu();
-            return menu != null ? menu.creditsUI : null;
+            if (menu != null && menu.creditsUI != null) _prefab = menu.creditsUI;
+            return _prefab != null ? _prefab : null; // Unity null: gone with the menu
         }
+
+        private static GameObject _prefab;
+
+        /// <summary>[CHANGED] 2026-12-04: remembers the prefab now (call on the main menu), so About also works in game.</summary>
+        internal static void Remember() => Prefab();
 
         /// <summary>The window's title ("About Slime Rancher"), translated. <paramref name="fallback"/> if not found.</summary>
         public static string Title(string fallback) => TextAt(TitlePath, fallback);

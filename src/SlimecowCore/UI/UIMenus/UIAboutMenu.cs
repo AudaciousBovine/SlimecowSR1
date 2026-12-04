@@ -22,8 +22,10 @@ namespace Slimecow.Core.UI
     {
         /// <summary>The menu's layer id (one at a time).</summary>
         public const string LayerId = "About";
-        private static readonly Vector2 WindowSize = new Vector2(1180f, 800f); // the game's About window (Mistress)
+        // [CHANGED] 2026-12-04 (Mistress: a little narrower): 1000 (was the game's 1180)
+        private static readonly Vector2 WindowSize = new Vector2(1000f, 800f);
         private const float LogoWidth = 400f;      // the game's
+        private const float LogoPadding = 24f;     // clear of the panel's rounded corners (Mistress)
         private const float ColumnGap = 8f;
         private const float InfoLineHeight = 36f;  // copyright / version lines (the game's)
         // [CHANGED] 2026-12-02 (Mistress: they overlapped the Back button): 260 (was 340), like the Mods footer buttons;
@@ -48,12 +50,15 @@ namespace Slimecow.Core.UI
             var window = UIWindow.Add(layer.Content, VanillaAbout.Title(CoreUITexts.AboutTitle.Value), WindowSize, layer.Close, footer: true);
             _windowColor = window.Color;
 
+            // [CHANGED] 2026-12-04 (Mistress): the three links sit in the body, under the copyright / version lines (were
+            // in the footer, which keeps only Back).
             float infoHeight = 2f * InfoLineHeight;
-            var top = NewArea(window.Content, "Top", infoHeight + UIWindow.Padding, 0f);
+            float linksHeight = UICapsuleButton.Height;
+            var top = NewArea(window.Content, "Top", linksHeight + UIWindow.Padding + infoHeight + UIWindow.Padding, 0f);
             BuildLogo(top);
             BuildCredits(top);
-            BuildInfo(window.Content, infoHeight);
-            BuildFooter(window.Footer);
+            BuildInfo(window.Content, infoHeight, linksHeight + UIWindow.Padding);
+            BuildLinks(window.Content, linksHeight);
 
             UIBounce.AddIntroOnly(window.Root.gameObject);
             UIStagger.AddTo(window.Root.gameObject).Play();
@@ -80,7 +85,8 @@ namespace Slimecow.Core.UI
             logo.sprite = sprite;
             logo.preserveAspect = true;
             logo.raycastTarget = false;
-            UIStretch.Fill(logo.rectTransform, UIWindow.Padding, UIWindow.Padding, UIWindow.Padding, UIWindow.Padding);
+            // [CHANGED] 2026-12-04 (Mistress: its square corners poked into the panel's round ones): kept clear of them
+            UIStretch.Fill(logo.rectTransform, LogoPadding, LogoPadding, LogoPadding, LogoPadding);
         }
 
         // The credits: one card per section (title bold, names below), centred.
@@ -104,12 +110,12 @@ namespace Slimecow.Core.UI
             }
         }
 
-        // The copyright and version lines, under the logo and credits.
-        private static void BuildInfo(RectTransform content, float height)
+        // The copyright and version lines, under the logo and credits (bottom: room left under them, for the links).
+        private static void BuildInfo(RectTransform content, float height, float bottom)
         {
-            var area = NewArea(content, "Info", 0f, -1f);
+            var area = NewArea(content, "Info", bottom, -1f);
             area.anchorMax = new Vector2(1f, 0f);
-            area.offsetMax = new Vector2(0f, height);
+            area.offsetMax = new Vector2(0f, bottom + height);
             var copyright = UILabel.Add(area, VanillaAbout.Copyright(CoreUITexts.AboutCopyright.Value), UIStyle.BodySize,
                                         UILabel.TextOnDark, TextAlignmentOptions.Center);
             Line(copyright.rectTransform, 1);
@@ -132,22 +138,24 @@ namespace Slimecow.Core.UI
             text.fontSizeMin = UICapsuleButton.MinTextSize;
         }
 
-        // [Unity privacy info] [Forum] [Support], right-aligned ([CHANGED] 2026-12-02, Mistress: Back sits on the left).
-        private static void BuildFooter(RectTransform footer)
+        // [Unity privacy info] [Forum] [Support], centred along the bottom of the body ([CHANGED] 2026-12-04, Mistress:
+        // in the body, not the footer).
+        private static void BuildLinks(RectTransform content, float height)
         {
             var pink = ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime);
             float step = ButtonWidth + ButtonGap;
-            var privacy = Button(footer, VanillaText.Get(PrivacyKey, CoreUITexts.AboutPrivacy.Value), pink, -2f * step, null);
+            var privacy = Button(content, VanillaText.Get(PrivacyKey, CoreUITexts.AboutPrivacy.Value), pink, -step, height, null);
             AddPrivacyHandler(privacy);
-            Button(footer, CoreUITexts.AboutForum.Value, pink, -step, () => OpenLink(VanillaMainMenu.ForumUrl()));
-            Button(footer, CoreUITexts.AboutSupport.Value, pink, 0f, () => OpenLink(VanillaMainMenu.SupportUrl()));
+            Button(content, CoreUITexts.AboutForum.Value, pink, 0f, height, () => OpenLink(VanillaMainMenu.ForumUrl()));
+            Button(content, CoreUITexts.AboutSupport.Value, pink, step, height, () => OpenLink(VanillaMainMenu.SupportUrl()));
         }
 
-        private static UnityEngine.UI.Button Button(RectTransform footer, string text, Color color, float x, Action onClick)
+        private static UnityEngine.UI.Button Button(RectTransform parent, string text, Color color, float x, float height, Action onClick)
         {
-            var button = UICapsuleButton.Add(footer, text, color, new Vector2(ButtonWidth, 0f), onClick);
+            var button = UICapsuleButton.Add(parent, text, color, new Vector2(ButtonWidth, height), onClick);
             var rect = (RectTransform)button.transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f); // x from the footer's right edge
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f); // x from the body's bottom centre
+            rect.pivot = new Vector2(0.5f, 0f);
             rect.anchoredPosition = new Vector2(x, 0f);
             return button;
         }

@@ -117,8 +117,10 @@ namespace Slimecow.Core.Foundation
         private static void AddCareerButton(MainMenuUI menu, Button template)
         {
             var canvas = menu.GetComponentInParent<Canvas>();
-            var career = UICareerButton.Add(_top.transform, template,
-                () => UILayerStack.Toggle(UICareerMenu.LayerId, () => UICareerMenu.Open(canvas)));
+            Button career = null; // [CHANGED] 2026-12-04: the Career menu opens beside its button (UIWindow placement)
+            career = UICareerButton.Add(_top.transform, template,
+                () => UILayerStack.Toggle(UICareerMenu.LayerId, () => UICareerMenu.Open(canvas),
+                                          career != null ? (RectTransform)career.transform : null));
             if (career != null) career.transform.SetAsFirstSibling();
             UILayerStack.QuietPressWhileOpen(career, UICareerMenu.LayerId); // [CHANGED] 2026-12-03: only the close sound
         }

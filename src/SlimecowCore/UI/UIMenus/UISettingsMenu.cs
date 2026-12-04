@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
 using Slimecow.Core.SettingsData;
 
@@ -31,6 +32,7 @@ namespace Slimecow.Core.UI
         private const float TabGap = 24f;          // between the game's tabs and the mod tabs
         private const float SubtabSpacing = 6f;
         private const int PanelPadding = 8;
+        private const string AboutKey = "b.about", DlcKey = "b.dlc"; // the game's own labels (UI bundle)
         // [CHANGED] 2026-12-03 (Mistress: four subtabs fill the top row): the width four tabs share, worked out from the
         // window: content (window − its padding both sides) − tab list − gap − the panel's padding both sides − 3 gaps.
         private const int SubtabsPerRow = 4;
@@ -79,6 +81,9 @@ namespace Slimecow.Core.UI
             ResetParts();
             var window = UIWindow.Add(layer.Content, CoreUITexts.SettingsTitle.Value, WindowSize, layer.Close, footer: true);
             _windowColor = window.Color;
+            // [CHANGED] 2026-12-04 (Mistress): About and Manage DLC live in the header (always there; were General rows)
+            window.AddHeaderButton(VanillaText.Get(AboutKey, CoreUITexts.SettingsAbout.Value), OpenAbout);
+            window.AddHeaderButton(VanillaText.Get(DlcKey, CoreUITexts.SettingsManageDlc.Value), OpenManageDlc);
             _rows = new UISettingRows(_windowColor);
             layer.Closed += OnClosed;
 
@@ -185,11 +190,14 @@ namespace Slimecow.Core.UI
         // ---- Our own windows for the game's ([CHANGED] 2026-11-29) ----------------------------------------------------
         // Main Settings' buttons open ours on top of Options (Mistress: About, Manage DLC; the game's are replaced).
 
-        /// <summary>Opens our Manage DLC window on top of Options.</summary>
-        internal static void OpenManageDlc() => UIDlcMenu.Open(OptionsCanvas());
+        /// <summary>
+        /// Opens our Manage DLC window on top of Options. [CHANGED] 2026-12-04 (Mistress): its button closes it again
+        /// when it's open (like the main menu's buttons).
+        /// </summary>
+        internal static void OpenManageDlc() => UILayerStack.Toggle(UIDlcMenu.LayerId, () => UIDlcMenu.Open(OptionsCanvas()));
 
-        /// <summary>Opens our About page on top of Options.</summary>
-        internal static void OpenAbout() => UIAboutMenu.Open(OptionsCanvas());
+        /// <summary>Opens our About page on top of Options; its button closes it again when it's open.</summary>
+        internal static void OpenAbout() => UILayerStack.Toggle(UIAboutMenu.LayerId, () => UIAboutMenu.Open(OptionsCanvas()));
 
         private static Canvas OptionsCanvas()
         {

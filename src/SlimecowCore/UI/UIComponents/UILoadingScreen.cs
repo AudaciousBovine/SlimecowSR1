@@ -219,6 +219,7 @@ namespace Slimecow.Core.UI
                     // [CHANGED] Mistress, 2026-11-27: the auto-save note goes too (its shadow, text and cycling icon).
                     HideGraphic(ui != null && ui.autoSavePanel != null ? ui.autoSavePanel.transform : null);
 
+                    UILayerStack.CloseAllNow(); // [CHANGED] 2026-12-04 (Mistress): no window stays open through a load
                     var holder = NewPart(transform, HolderName);
                     UIStretch.Fill(holder);
                     holder.SetSiblingIndex(1); // above the game's (hidden) background

@@ -476,11 +476,13 @@ namespace Slimecow.Core.UI
             {
                 _down = false;
                 Send(ExecuteEvents.pointerUpHandler);
+                if (click)
+                {
+                    try { _button.onClick.Invoke(); } // still selected: a window it opens knows its button (UILayerStack)
+                    catch (Exception e) { Main.Log.Error("UICapsuleButton: the key's action failed: " + e); }
+                }
                 var events = EventSystem.current; // a pointer down selects it: let go, so it doesn't stay in its hover look
                 if (events != null && events.currentSelectedGameObject == gameObject) events.SetSelectedGameObject(null);
-                if (!click) return;
-                try { _button.onClick.Invoke(); }
-                catch (Exception e) { Main.Log.Error("UICapsuleButton: the key's action failed: " + e); }
             }
 
             private void Send<T>(ExecuteEvents.EventFunction<T> handler) where T : IEventSystemHandler

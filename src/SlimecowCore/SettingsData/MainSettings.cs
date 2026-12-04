@@ -42,13 +42,8 @@ namespace Slimecow.Core.SettingsData
         // ---- General ------------------------------------------------------------------------------------------------
         // No Language row (Mistress): the language selector is the one place to pick it.
 
-        // [CHANGED] 2026-11-29 (slice 3d-1): back. Main menu buttons moved here (Mistress); labels are the game's own.
-        internal static readonly ActionSetting ManageDlc = Group.Action("manageDlc",
-            UISettingsMenu.OpenManageDlc, "Manage DLC", "Your DLC packs: what's installed, and their store pages.", General).WithLabelKey("b.dlc");
-
-        internal static readonly ActionSetting About = Group.Action("about",
-            UISettingsMenu.OpenAbout, "About", "Who made Slime Rancher, its links and version.", General).WithLabelKey("b.about")
-            .ShowWhen(() => VanillaPauseMenu.Menu() == null); // [CHANGED] 2026-11-30 (Mistress): main menu only (its game prefab lives there)
+        // [CHANGED] 2026-12-04 (Mistress): Manage DLC and About are buttons in the Settings window's header now (always
+        // there, easier to find), no longer rows here.
 
         // Own shorter label (Mistress), so not the game's translation.
         internal static readonly BoolSetting BufferForGif = Group.Bool("bufferForGif", true, "Buffer Video",

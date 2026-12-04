@@ -73,6 +73,8 @@ namespace Slimecow.Core.UI
             _dropdown.onValueChanged.AddListener(OnPicked);
             _bounce = UIBounce.AddTo(_dropdown.gameObject);
 
+            // [CHANGED] 2026-12-04 (Mistress): new windows open above the selector while it shows
+            UIWindow.AvoidBelow = () => _content != null && _content.activeInHierarchy ? (RectTransform)_content.transform : null;
             SceneManager.sceneLoaded += OnSceneLoaded; // whole session, like the selector
             PauseScreen.PausedChanged += OnPausedChanged; // [CHANGED] 2026-11-30: whole session too
             _inMainMenu = true; // the main menu is already loaded (its sceneLoaded never reaches us)

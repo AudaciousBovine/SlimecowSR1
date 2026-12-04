@@ -57,6 +57,7 @@ namespace Slimecow.Core.Foundation
         {
             try
             {
+                UILayerStack.CloseAllNow(); // [CHANGED] 2026-12-04 (Mistress): this is a loading screen too: no window stays
                 if (_cover != null) UnityEngine.Object.Destroy(_cover.gameObject);
                 var root = new GameObject(RootName);
                 UnityEngine.Object.DontDestroyOnLoad(root); // made while the menu scene loads: must survive the switch

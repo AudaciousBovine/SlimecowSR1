@@ -397,6 +397,18 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   (56 / 32, faded "First Last" hint), First / Last name side by side below; starts on the game's first save icon. **Earth
   contact removed** (Mistress) from the window and the data (`CareerProfile.Contact` gone; old files' "contact" ignored,
   dropped on save). Note: `docs/design.md` (profile creation) still mentions the contact (the theorising session's doc).
+- **Window placement + layering (2026-12-04, tested):** `UIWindow.Add` places a new window beside the button that
+  opened it (right if it fits, else left; centred on it; the opener = the explicit main menu button, the key-pressed
+  selection, or the button under the mouse on the click's frame: the game's input module deselects mouse clicks), else
+  as a child (left edge on the parent's centre, top under its header), else centred; kept on screen 24 from the edges
+  (`UIWindow.ScreenGap`) and above the language selector (`UIWindow.AvoidBelow`, +8). Parent = the layer the opener is
+  in (main / pause menu buttons: none). Closing a parent closes its children (one sound); bringing a window forward
+  brings its children along above it. Every window closes at once on a loading screen (`UILayerStack.CloseAllNow`:
+  the game's loading screen hook and `TitleTransition.Show`). Career menu: Create New is a card at the top of the list.
+  Options header buttons (`UIWindow.AddHeaderButton`): About + Manage DLC (toggle; the General rows are gone; About
+  works in game: `VanillaAbout.Remember` keeps the prefab). DLC 960 × 720 ("Included in" in its own wrapping slot),
+  About 1000 wide (links in the body, logo padding 24). **Rule (Mistress): every piece of information besides headers
+  sits in a slot.**
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

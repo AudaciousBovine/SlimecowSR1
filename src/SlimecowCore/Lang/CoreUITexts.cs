@@ -35,7 +35,8 @@ namespace Slimecow.Core.Lang
         // ---- Career profiles ([CHANGED] 2026-12-01) --------------------------------------------------------------------
         internal static readonly LanguageEntry CareerHeader = T("career.header", "Career Profile");
         internal static readonly LanguageEntry CareerMenuTitle = T("career.menu_title", "Career Profiles");
-        internal static readonly LanguageEntry CareerCreateNew = T("career.create_new", "Create New");
+        /// <summary>[CHANGED] 2026-12-04: the Career menu's create card (was the "Create New" footer button).</summary>
+        internal static readonly LanguageEntry CareerCreateCard = T("career.create_card", "Create New Career Profile");
         internal static readonly LanguageEntry CareerCreateTitle = T("career.create_title", "New Career Profile");
         internal static readonly LanguageEntry CareerFirstName = T("career.first_name", "First name");
         /// <summary>[CHANGED] 2026-12-03: {0} = the number; a new profile's first name to start with (Mistress).</summary>
@@ -164,6 +165,9 @@ namespace Slimecow.Core.Lang
 
         // ---- Settings window ------------------------------------------------------------------------------------------
         internal static readonly LanguageEntry SettingsTitle = T("settings.title", "Options");
+        /// <summary>[CHANGED] 2026-12-04: header buttons (the game's own label wins where it has one).</summary>
+        internal static readonly LanguageEntry SettingsAbout = T("settings.about", "About");
+        internal static readonly LanguageEntry SettingsManageDlc = T("settings.manage_dlc", "Manage DLC");
         /// <summary>{0} = the tab as "… Settings" (e.g. "Reset Core Settings").</summary>
         internal static readonly LanguageEntry SettingsReset = T("settings.reset", "Reset {0}");
         /// <summary>{0} = the tab's name.</summary>

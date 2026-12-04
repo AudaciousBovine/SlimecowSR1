@@ -10,8 +10,8 @@ namespace Slimecow.Core.UI
 {
     // [CHANGED] 2026-12-02: new (Mistress, Career slice 3c). The Delete Career Profile window, opened from the Career
     // Profiles menu for the current profile (never Beatrix):
-    //   "Delete "Name"? Saves: N" / the warning (Boom)
-    //   [Delete and Keep Saves (hold, tooltip)]  [Delete Saves Forever (hold)]  (no saves: only [Delete Profile (hold)])
+    //   "Delete "Name"? Saves: N" / "Kept saves are moved to Beatrix."
+    //   [Delete but Keep Saves (hold, tooltip)]  [Delete Saves Forever (hold)]  (no saves: only [Delete Profile (hold)])
     // [CHANGED] 2026-12-03 (Mistress): the hold buttons sit in the panel under the message (were in the footer), renamed.
     // Moving puts the games into the game's own folder as Beatrix's (CareerSaveFolder.MoveToBeatrix); deleting removes
     // the profile's folder. Then the profile goes (Beatrix becomes current), a toast says what happened, and the menu
@@ -73,13 +73,12 @@ namespace Slimecow.Core.UI
             return true;
         }
 
-        // The question, the save count and (with saves) the warning in Boom's colour.
+        // The question, the save count and (with saves) where kept saves go.
+        // [CHANGED] 2026-12-04 (Mistress: the buttons explain themselves): a plain note instead of the red warning.
         private string Message(int saves)
         {
             string message = CoreUITexts.CareerDeleteMessage.Format(_profile.Name, saves);
-            if (saves == 0) return message;
-            string boom = ColorUtility.ToHtmlStringRGB(ColorPresetLibrary.Get(ColorPresetLibrary.BoomSlime));
-            return message + "\n\n<color=#" + boom + ">" + CoreUITexts.CareerDeleteWarning.Value + "</color>";
+            return saves == 0 ? message : message + "\n\n" + CoreUITexts.CareerDeleteNote.Value;
         }
 
         private static void Place(Transform button, float x)

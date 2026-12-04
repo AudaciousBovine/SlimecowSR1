@@ -74,8 +74,8 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry CareerDeleteTitle = T("career.delete_title", "Delete Career Profile");
         /// <summary>{0} = profile name, {1} = number of saves.</summary>
         internal static readonly LanguageEntry CareerDeleteMessage = T("career.delete_message", "Delete \"{0}\"?\nSaves: {1}");
-        internal static readonly LanguageEntry CareerDeleteWarning = T("career.delete_warning", "Delete Saves Forever removes its saves for good.");
-        internal static readonly LanguageEntry CareerDeleteMove = T("career.delete_move", "Delete and Keep Saves");
+        internal static readonly LanguageEntry CareerDeleteNote = T("career.delete_note", "Kept saves are moved to Beatrix.");
+        internal static readonly LanguageEntry CareerDeleteMove = T("career.delete_move", "Delete but Keep Saves");
         internal static readonly LanguageEntry CareerDeleteMoveTip = T("career.delete_move_tip", "Deletes the profile and moves its saves to the Beatrix career.");
         internal static readonly LanguageEntry CareerDeleteAll = T("career.delete_all", "Delete Saves Forever");
         internal static readonly LanguageEntry CareerDeleteProfile = T("career.delete_profile", "Delete Profile");

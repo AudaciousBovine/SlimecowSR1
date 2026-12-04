@@ -421,6 +421,8 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   into the game and saves it (the current profile, main menu), and deletes its times-earned counts; Continue, DLC list,
   ranch achievements and Steam stay. The window closes, a toast confirms, counts refresh. Beatrix can be edited too:
   names and sticker (her art) greyed, no Save; only the reset works.
+  Delete window: "Delete but Keep Saves" / "Delete Saves Forever", a plain note "Kept saves are moved to Beatrix."
+  (the red warning dropped, Mistress).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

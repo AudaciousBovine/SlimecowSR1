@@ -130,3 +130,4 @@ for a new day), together with the status updates. Pure documentation commits fol
 - Button roles: new slime colours (Tabby, Gold, Rock, Fire, Honey, Rad); Action / Back Rock, Proceed Gold, Edit Rad,
   Danger Boom.
 - Reset Achievements (hold) in the Career edit window, back from `Legacy/Deferred`; Beatrix can be edited (reset only).
+- Career delete window: plain note instead of the red warning, "Delete but Keep Saves".

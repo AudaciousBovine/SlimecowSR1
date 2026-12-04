@@ -3,6 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+using Slimecow.Core.Audio;
+
 namespace Slimecow.Core.UI
 {
     // A keyboard key: the keycap sprite (9-sliced) in fixed widths 1× / 2× / 3× with a bold label (Mistress: fixed
@@ -63,6 +65,7 @@ namespace Slimecow.Core.UI
                 button.targetGraphic = image;
                 UIColorShades.ApplyStates(button, color);
                 button.onClick.AddListener(() => onClick());
+                SoundEffectTrigger.ClickSound(button); // [CHANGED] 2026-12-03: click sound (mouse or key)
                 UIBounce.AddTo(image.gameObject); // [CHANGED] Mistress: clickable keys jiggle like every button
             }
             return image;

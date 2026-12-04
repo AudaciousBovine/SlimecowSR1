@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.SettingsData;
 
 namespace Slimecow.Core.UI
@@ -64,6 +65,7 @@ namespace Slimecow.Core.UI
             dropdown.targetGraphic = image;
             UIColorShades.ApplyStates(dropdown, ColorPresetLibrary.Get(ColorPresetLibrary.PhosphorSlime));
             UIBounce.AddTo(image.gameObject).Lift = true;
+            SoundEffectTrigger.ClickSoundOnPointer(image.gameObject); // [CHANGED] 2026-12-03: click sound on opening
 
             float lip = LipPixels / corners; // the lip on screen, scaled like the corners
             // [CHANGED] 2026-12-02 (Mistress: centred like buttons): the caption is centred, with the arrow's room on both
@@ -179,6 +181,7 @@ namespace Slimecow.Core.UI
             item.anchorMax = new Vector2(1f, 0.5f);
             item.sizeDelta = new Vector2(0f, ItemHeight);
             var toggle = item.gameObject.AddComponent<Toggle>();
+            SoundEffectTrigger.ClickSoundOnPointer(item.gameObject); // [CHANGED] 2026-12-03: click sound on picking a row (cloned with the template)
 
             var back = UISpriteImage.Add(item, "Item Background", UISpriteLibrary.Slot, Color.white, corners);
             UIStretch.Fill(back.rectTransform, 0f, ItemGap, 0f, ItemGap);
@@ -239,6 +242,7 @@ namespace Slimecow.Core.UI
         private sealed class Placer : MonoBehaviour, IPointerClickHandler, ISubmitHandler
         {
             private const string ListName = "Dropdown List"; // TMP_Dropdown's name for the open list
+            private const string BlockerName = "Blocker";     // TMP_Dropdown's full-screen catcher that closes the list
             private static readonly Vector3[] Corners = new Vector3[4]; // reused
 
             private TMP_Dropdown _dropdown;
@@ -259,6 +263,10 @@ namespace Slimecow.Core.UI
                     if (canvas == null) return;
                     var root = (RectTransform)canvas.rootCanvas.transform;
                     MoveToRoot(list, root);
+                    // [CHANGED] 2026-12-03 (Mistress): closing the list by clicking (the dropdown again, or anywhere
+                    // outside) plays the close sound: those clicks land on TMP's blocker, which hides the list.
+                    var blocker = root.Find(BlockerName);
+                    if (blocker != null) SoundEffectTrigger.AddTo(blocker.gameObject, click: SoundEffectLibrary.WindowClose);
                     FixHeight(list, _dropdown.template, root);
                     HideBarIfAllFit(list);
                     PlaceVertically(list, root);

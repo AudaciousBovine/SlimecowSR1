@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
@@ -83,14 +84,54 @@ namespace Slimecow.Core.SettingsData
             "Export Game Icons", "Saves every icon the game has loaded right now as a PNG in SRML/Config/slimecow_core/Exports/, in \"Main Menu\" or \"In Game\" depending on where you press it, with index.html to browse them.",
             DebugTab);
 
+        /// <summary>
+        /// [CHANGED] 2026-12-03 (Mistress: pick the game's sounds by ear): exports every loaded sound cue with its clips as
+        /// WAV and a listening page (VanillaSoundExport) and opens the folder.
+        /// </summary>
+        internal static readonly ActionSetting ExportGameSounds = Group.Action("exportGameSounds", ExportSounds,
+            "Export Game Sounds", "Saves every sound the game has loaded right now in SRML/Config/slimecow_core/Exports/, in \"Main Menu\" or \"In Game\" depending on where you press it: the clips as WAV files, with index.html to listen to them.",
+            DebugTab);
+
         // [CHANGED] 2026-12-02 (Mistress's folders): Exports/Main Menu or Exports/In Game (was Icons/).
         private const string ExportsFolder = "Exports", MainMenuFolder = "Main Menu", InGameFolder = "In Game";
+        private const string SoundsFolder = "Sounds"; // [CHANGED] 2026-12-03: inside the place's folder
+
+        // [CHANGED] 2026-12-03: shared by the icon and sound exports.
+        private static string ExportFolder()
+        {
+            bool onMenu = UnityEngine.SceneManagement.SceneManager.GetSceneByName(VanillaTitle.SceneName).isLoaded;
+            return Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, ModId, ExportsFolder,
+                                                 onMenu ? MainMenuFolder : InGameFolder));
+        }
+
+        private static void ExportSounds()
+        {
+            string folder = Path.Combine(ExportFolder(), SoundsFolder);
+            int cues;
+            int clips;
+            try
+            {
+                Directory.CreateDirectory(folder);
+                cues = VanillaSoundExport.Export(folder, out clips);
+            }
+            catch (Exception e)
+            {
+                Main.Log.Error("CoreSettings: the sound export failed: " + e);
+                cues = clips = 0;
+            }
+            if (cues == 0)
+            {
+                UIToast.Show(CoreUITexts.ExportFailedTitle.Value, CoreUITexts.ExportFailed.Value, UISpriteLibrary.IconRevert, UIToastStyle.Warning);
+                return;
+            }
+            UIToast.Show(CoreUITexts.ExportSoundsDoneTitle.Value, CoreUITexts.ExportSoundsDone.Format(cues, clips, folder),
+                         UISpriteLibrary.IconCheckmark, UIToastStyle.Success);
+            FolderOpener.Open(folder);
+        }
 
         private static void ExportIcons()
         {
-            bool onMenu = UnityEngine.SceneManagement.SceneManager.GetSceneByName(VanillaTitle.SceneName).isLoaded;
-            string folder = Path.GetFullPath(Path.Combine(SettingsRegistry.ConfigDirectory, ModId, ExportsFolder,
-                                                          onMenu ? MainMenuFolder : InGameFolder));
+            string folder = ExportFolder();
             int written = VanillaIconExport.Export(folder);
             if (written == 0)
             {

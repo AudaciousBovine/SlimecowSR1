@@ -11,7 +11,8 @@ namespace Slimecow.Core.UI
     // [CHANGED] 2026-12-02: new (Mistress, Career slice 3c). The Delete Career Profile window, opened from the Career
     // Profiles menu for the current profile (never Beatrix):
     //   "Delete "Name"? Saves: N" / the warning (Boom)
-    //   [Delete and Move Saves (hold, tooltip)]  [Delete Saves Too (hold)]     (no saves: only [Delete Profile (hold)])
+    //   [Delete and Keep Saves (hold, tooltip)]  [Delete Saves Forever (hold)]  (no saves: only [Delete Profile (hold)])
+    // [CHANGED] 2026-12-03 (Mistress): the hold buttons sit in the panel under the message (were in the footer), renamed.
     // Moving puts the games into the game's own folder as Beatrix's (CareerSaveFolder.MoveToBeatrix); deleting removes
     // the profile's folder. Then the profile goes (Beatrix becomes current), a toast says what happened, and the menu
     // rebuilds. If the saves couldn't be moved / deleted, the profile stays and a toast says so. Esc / the keycap cancel.
@@ -24,11 +25,10 @@ namespace Slimecow.Core.UI
         /// <summary>The window's layer id (one at a time).</summary>
         public const string LayerId = "CareerDelete";
         private static readonly Vector2 WindowSize = new Vector2(760f, 380f); // FooterWidth below uses the 760
-        // [CHANGED] 2026-12-02: 260 (was 300) so two fit beside the Back button; long text shrinks to fit.
+        // [CHANGED] 2026-12-02: 260 (was 300); long text shrinks to fit. 2026-12-03: centred in the panel's bottom.
         private const float ButtonWidth = 260f, ButtonGap = 16f, MessagePadding = 16f;
-        // [CHANGED] 2026-12-02 (Mistress): the hold buttons are centred in the footer space right of Back.
-        private const float FooterWidth = 760f - 2f * UIWindow.Padding; // WindowSize.x minus the footer's padding
-        private const float ButtonsCentre = (UIWindow.FooterLeftStart + FooterWidth) / 2f; // from the footer's left
+        private const float ButtonsBottom = MessagePadding;                                  // from the panel's bottom
+        private const float MessageBottom = ButtonsBottom + UICapsuleButton.Height + MessagePadding; // the text above them
 
         private readonly CareerProfile _profile;
         private readonly Action _deleted;
@@ -54,18 +54,19 @@ namespace Slimecow.Core.UI
             UIStretch.Fill(panel.rectTransform);
             var text = UILabel.Add(panel.transform, Message(saves), UIStyle.BodySize, UILabel.TextOnLight, TextAlignmentOptions.Center);
             text.enableWordWrapping = true;
-            UIStretch.Fill(text.rectTransform, MessagePadding, MessagePadding, MessagePadding, MessagePadding);
+            UIStretch.Fill(text.rectTransform, MessagePadding, MessageBottom, MessagePadding, MessagePadding);
+            var buttons = panel.transform;
 
             if (saves > 0)
             {
                 // [CHANGED] 2026-12-02 (Mistress): a hold button too, "Delete and Move Saves", the tooltip says where to
-                var move = UIHoldButton.Add(window.Footer, CoreUITexts.CareerDeleteMove.Value, ButtonWidth, MoveAndDelete);
+                var move = UIHoldButton.Add(buttons, CoreUITexts.CareerDeleteMove.Value, ButtonWidth, MoveAndDelete);
                 UITooltip.SetText(move.gameObject, CoreUITexts.CareerDeleteMoveTip.Value);
                 Place(move.transform, -(ButtonWidth + ButtonGap) / 2f);
-                Place(UIHoldButton.Add(window.Footer, CoreUITexts.CareerDeleteAll.Value, ButtonWidth, DeleteAll).transform,
+                Place(UIHoldButton.Add(buttons, CoreUITexts.CareerDeleteAll.Value, ButtonWidth, DeleteAll).transform,
                       (ButtonWidth + ButtonGap) / 2f);
             }
-            else Place(UIHoldButton.Add(window.Footer, CoreUITexts.CareerDeleteProfile.Value, ButtonWidth, DeleteAll).transform, 0f);
+            else Place(UIHoldButton.Add(buttons, CoreUITexts.CareerDeleteProfile.Value, ButtonWidth, DeleteAll).transform, 0f);
 
             UIBounce.AddIntroOnly(window.Root.gameObject);
             UIStagger.AddTo(window.Root.gameObject).Play();
@@ -84,9 +85,9 @@ namespace Slimecow.Core.UI
         private static void Place(Transform button, float x)
         {
             var rect = (RectTransform)button;
-            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f); // the panel's bottom centre
             rect.pivot = new Vector2(0.5f, 0.5f); // shakes and pops around its centre
-            rect.anchoredPosition = new Vector2(ButtonsCentre + x, 0f);
+            rect.anchoredPosition = new Vector2(x, ButtonsBottom + UICapsuleButton.Height / 2f);
         }
 
         // ---- The answers --------------------------------------------------------------------------------------------

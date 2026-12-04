@@ -134,6 +134,7 @@ namespace Slimecow.Core.Foundation
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
             button.onClick.AddListener(() => UILayerStack.Toggle(UIModsMenu.LayerId, () => UIModsMenu.Open(scaleFrom)));
+            UILayerStack.QuietPressWhileOpen(button, UIModsMenu.LayerId); // [CHANGED] 2026-12-03: only the close sound
         }
 
         // [CHANGED] 2026-11-27: the game's Options button opens our Settings window (label kept, Mistress). Replacing the
@@ -145,6 +146,7 @@ namespace Slimecow.Core.Foundation
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
             button.onClick.AddListener(() => UILayerStack.Toggle(UISettingsMenu.LayerId, () => UISettingsMenu.Open(scaleFrom)));
+            UILayerStack.QuietPressWhileOpen(button, UISettingsMenu.LayerId); // [CHANGED] 2026-12-03: only the close sound
         }
 
         // [CHANGED] 2026-12-02: the game's New Game button opens our New Game window (Mistress). Replacing the click event
@@ -156,6 +158,7 @@ namespace Slimecow.Core.Foundation
             var scaleFrom = button.GetComponentInParent<Canvas>();
             button.onClick = new Button.ButtonClickedEvent();
             button.onClick.AddListener(() => UILayerStack.Toggle(UINewGameMenu.LayerId, () => UINewGameMenu.Open(scaleFrom)));
+            UILayerStack.QuietPressWhileOpen(button, UINewGameMenu.LayerId); // [CHANGED] 2026-12-03: only the close sound
         }
 
         /// <summary>

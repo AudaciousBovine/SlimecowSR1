@@ -4,6 +4,7 @@ using System.IO;
 using Newtonsoft.Json.Linq;
 using UnityEngine.SceneManagement;
 using Slimecow.Core.Foundation;
+using Slimecow.Core.Lang;
 using Slimecow.Core.SettingsData;
 
 namespace Slimecow.Core.SaveData
@@ -82,6 +83,27 @@ namespace Slimecow.Core.SaveData
 
         /// <summary>The profile a save's owner id points to: Beatrix for none or an unknown (deleted) one. Never null.</summary>
         public static CareerProfile OwnerOf(string profileId) => Find(profileId) ?? Beatrix;
+
+        /// <summary>
+        /// [CHANGED] 2026-12-03 (Mistress: a quick profile): the first "Rancher N" (N from 1) no profile uses as its first
+        /// or profile name.
+        /// </summary>
+        public static string NextRancherName()
+        {
+            for (int n = 1; ; n++)
+            {
+                string candidate = CoreUITexts.CareerDefaultFirstName.Format(n);
+                if (!Taken(candidate)) return candidate;
+            }
+        }
+
+        private static bool Taken(string name)
+        {
+            foreach (var p in All)
+                if (string.Equals(p.FirstName, name, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
 
         /// <summary>
         /// Creates a profile. <paramref name="firstName"/> is required (null returned otherwise); the last name is

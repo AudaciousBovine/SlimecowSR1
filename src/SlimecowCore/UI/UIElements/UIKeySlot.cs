@@ -134,7 +134,44 @@ namespace Slimecow.Core.UI
             if (current != null) action.ListenForBindingReplacing(current);
             else action.ListenForBinding();
             SetMenuInput(false);
+            WatchCancel(true);
             Refresh();
+        }
+
+        // [CHANGED] 2026-12-03 (Mistress: Esc didn't back out of rebinding): InControl's listener never reports Esc, so
+        // OnFound's Esc check didn't run. A small watcher, on only while this slot waits, cancels on Esc or the game's
+        // cancel; ended a frame later like a found key, so the window doesn't also close.
+        // [PERFORMANCE] Only while waiting for a key: two input reads per frame.
+        private CancelWatch _cancelWatch;
+
+        private void WatchCancel(bool on)
+        {
+            if (_cancelWatch == null)
+            {
+                if (!on) return;
+                _cancelWatch = gameObject.AddComponent<CancelWatch>();
+                _cancelWatch.Slot = this;
+            }
+            _cancelWatch.enabled = on;
+        }
+
+        private void CancelFromKey()
+        {
+            if (Listening != this || _cancelled) return;
+            _cancelled = true;
+            StartCoroutine(EndNextFrame());
+        }
+
+        private sealed class CancelWatch : MonoBehaviour
+        {
+            internal UIKeySlot Slot;
+
+            private void Update()
+            {
+                bool cancel = Input.GetKeyDown(KeyCode.Escape)
+                              || (SRInput.PauseActions != null && SRInput.PauseActions.cancel.WasPressed);
+                if (cancel && Slot != null) Slot.CancelFromKey();
+            }
         }
 
         // Keyboard / mouse only; Esc cancels instead of binding.
@@ -173,6 +210,7 @@ namespace Slimecow.Core.UI
             if (Listening != this) return;
             Unhook();
             Listening = null;
+            WatchCancel(false);
             if (_action != null && _action.IsListeningForBinding) _action.StopListeningForBinding();
             _action = null;
             SetMenuInput(true);

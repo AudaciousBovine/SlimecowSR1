@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.SettingsData;
 
 namespace Slimecow.Core.UI
@@ -128,6 +129,9 @@ namespace Slimecow.Core.UI
                 if (label == null) label = text;
             }
             Pad(control, label, null, null, textSize);
+            // [CHANGED] 2026-12-03 (Mistress: squishier than the game's click): our hover / press sounds instead.
+            SoundEffectTrigger.MuteGameClick(control);
+            SoundEffectTrigger.AddTo(control.gameObject, SoundEffectLibrary.BubbleHover, SoundEffectLibrary.BubblePress);
             if (Main.Log.DebugEnabled) Main.Log.Debug($"UIBubbleButton: '{control.name}' styled (height {height:0}).");
             return true;
         }

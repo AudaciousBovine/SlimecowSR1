@@ -92,6 +92,73 @@ namespace Slimecow.Core.UI
             return bounce;
         }
 
+        // ---- Hurry ([CHANGED] 2026-12-03, Mistress: a click or key during a cascade finishes it in 0.1 s) ---------------
+        // Every intro or jiggle waiting to start (cascades, the title entrance, …) is listed; one shared watcher runs
+        // while any waits and, on a click or key press, spreads the waits left over HurrySeconds, keeping their order.
+        // The click that started them (same frame) doesn't count.
+        // [PERFORMANCE] Only while something waits (well under a second at a time): one Input.anyKeyDown read per frame
+        //               and a walk over the waiting list (tens). Nothing otherwise.
+
+        /// <summary>How long the rest of a cascade takes once the player clicks or presses a key during it.</summary>
+        public const float HurrySeconds = 0.1f;
+        private static readonly List<UIBounce> HurryList = new List<UIBounce>();
+        private static int _waitingSince = -1;
+        private static HurryWatcher _hurry;
+
+        private static void WaitingForHurry(UIBounce bounce)
+        {
+            if (!HurryList.Contains(bounce)) HurryList.Add(bounce);
+            _waitingSince = Time.frameCount;
+            if (_hurry == null)
+            {
+                var host = new GameObject("Slimecow UI Hurry");
+                DontDestroyOnLoad(host);
+                _hurry = host.AddComponent<HurryWatcher>();
+            }
+            _hurry.enabled = true;
+        }
+
+        private bool IsWaiting => _introWait > 0f || _jiggleDelay > 0f;
+
+        private static void HurryAll()
+        {
+            float longest = 0f;
+            foreach (var b in HurryList)
+                if (b != null) longest = Mathf.Max(longest, Mathf.Max(b._introWait, b._jiggleDelay));
+            if (longest <= HurrySeconds) return;
+            float scale = HurrySeconds / longest;
+            foreach (var b in HurryList)
+            {
+                if (b == null) continue;
+                if (b._introWait > 0f) b._introWait *= scale;
+                if (b._jiggleDelay > 0f) b._jiggleDelay *= scale;
+            }
+        }
+
+        private sealed class HurryWatcher : MonoBehaviour
+        {
+            private void Update()
+            {
+                HurryList.RemoveAll(b => b == null || !b.IsWaiting);
+                if (HurryList.Count == 0) { enabled = false; return; }
+                if (!Input.anyKeyDown || Time.frameCount == _waitingSince) return;
+                HurryAll();
+                HurryList.Clear();
+                enabled = false;
+            }
+        }
+
+        /// <summary>
+        /// [CHANGED] 2026-12-03 (hold to confirm): shows it pressed (shrunk to <see cref="PressScale"/>) or lets go, e.g.
+        /// while a key is held. Pointer presses still work on their own.
+        /// </summary>
+        public void SetPressed(bool pressed)
+        {
+            if (_pressed == pressed) return;
+            _pressed = pressed;
+            Retarget();
+        }
+
         // [CHANGED] Hover / press / select only animate a fully visible element (Mistress: one half scrolled under a
         // list's edge bounced and lifted out over the frame). Leaving always resets.
         public void OnPointerEnter(PointerEventData e) { if (!FullyVisible()) return; _hover = true; Retarget(); }
@@ -113,6 +180,7 @@ namespace Slimecow.Core.UI
             if (!UIMotion.Enabled) return;
             _jigglePush = strength;
             _jiggleDelay = Mathf.Max(0f, delay);
+            if (_jiggleDelay > 0f) WaitingForHurry(this);
             Run();
         }
 
@@ -141,6 +209,7 @@ namespace Slimecow.Core.UI
             if (!UIMotion.Enabled) { ShowAtOnce(); return; }
             HideForIntro();
             _introWait = Mathf.Max(0f, delay);
+            if (_introWait > 0f) WaitingForHurry(this);
             Run();
         }
 

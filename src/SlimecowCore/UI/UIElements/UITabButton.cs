@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.SettingsData;
 
 namespace Slimecow.Core.UI
@@ -67,7 +68,9 @@ namespace Slimecow.Core.UI
             tab.Button = root.AddComponent<Button>(); // the body's clicks reach it (events go up to the parent)
             tab.Button.targetGraphic = body;
             if (onClick != null) tab.Button.onClick.AddListener(onClick);
+            SoundEffectTrigger.ClickSound(tab.Button); // [CHANGED] 2026-12-03: click sound (mouse or key)
             UIBounce.AddTo(root).Lift = true;
+            UIStagger.MarkGroup(root, UIStagger.GroupTabs); // [CHANGED] 2026-12-03 (Mistress): tabs pop in after the window's buttons
             tab.SetSelected(false);
             return tab;
         }

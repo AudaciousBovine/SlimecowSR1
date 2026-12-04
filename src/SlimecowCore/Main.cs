@@ -1,4 +1,5 @@
 using SRML;
+using Slimecow.Core.Audio;
 using Slimecow.Core.Features;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
@@ -30,6 +31,7 @@ namespace Slimecow.Core
             TitleButtons.DeclareSettings();    // [CHANGED] 2026-11-29: Hide Slime Rancher 2 advert
             IntroSkip.DeclareSettings();       // [CHANGED] 2026-12-02: Skip New Game Intro
             UINewGameMenu.DeclareSettings();   // [CHANGED] 2026-12-02: Start New Game On Summary
+            SoundEffectLibrary.DeclareSettings(); // [CHANGED] 2026-12-03: Interface Volume
             CoreSettings.Group.Load();
             TitleBackground.CarryOverOldChoice(); // [CHANGED] 2026-12-02: the old single Background setting, once
             Log.DebugEnabled = CoreSettings.DebugLogging.Value;

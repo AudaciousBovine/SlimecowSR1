@@ -1,4 +1,5 @@
 using UnityEngine;
+using Slimecow.Core.Audio;
 using Slimecow.Core.SettingsData;
 using Slimecow.Core.UI;
 
@@ -83,6 +84,9 @@ namespace Slimecow.Core.Foundation
                 if (_slimecow != null && !ShowSlimecow.Value) _slimecow.gameObject.SetActive(false);
                 _reslimed = AddPart(frame, ReslimedName, UISpriteLibrary.TitleReslimed, BottomRight,
                                     ReslimedOffset * artToScreen, ReslimedScale * artToScreen);
+                // [CHANGED] 2026-12-03 (Mistress): each part has its own voice when clicked.
+                if (_slimecow != null) SoundEffectTrigger.AddTo(_slimecow.gameObject, click: SoundEffectLibrary.TitleSlimecowClick);
+                if (_reslimed != null) SoundEffectTrigger.AddTo(_reslimed.gameObject, click: SoundEffectLibrary.TitleReslimedClick);
                 if (Main.Log.DebugEnabled)
                     Main.Log.Debug($"TitleAddOns: built (logo {logoRect.rect.width:0}×{logoRect.rect.height:0}, art scale {artToScreen:0.000}).");
             }

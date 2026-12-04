@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.Lang;
 using Slimecow.Core.SaveData;
 using Slimecow.Core.SettingsData;
@@ -100,6 +101,7 @@ namespace Slimecow.Core.UI
             var button = box.gameObject.AddComponent<Button>();
             button.targetGraphic = box;
             UIColorShades.ApplyStates(button, Color.white);
+            SoundEffectTrigger.ClickSound(button); // [CHANGED] 2026-12-03: click sound (mouse or key)
             UIBounce.AddTo(box.gameObject).Lift = true;
             UITooltip.AddTo(box.gameObject, CoreUITexts.IconPickerTitle.Value);
 
@@ -109,11 +111,12 @@ namespace Slimecow.Core.UI
             image.preserveAspect = true;
             image.raycastTarget = false;
 
-            button.onClick.AddListener(() =>
+            // [CHANGED] 2026-12-03 (Mistress): a click while the picker is open closes it.
+            button.onClick.AddListener(() => UILayerStack.Toggle(UIIconPicker.LayerId, () =>
             {
                 var layer = box.GetComponentInParent<UIMenuLayer>();
                 UIIconPicker.Open(UIIconPicker.GameIcons(), Setup.Icon, id => Setup.Icon = id, layer != null ? layer.ScaleFrom : null);
-            });
+            }));
             OnChange(() =>
             {
                 image.sprite = UIIconPicker.SpriteFor(Setup.Icon);

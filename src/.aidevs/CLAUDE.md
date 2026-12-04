@@ -154,5 +154,9 @@ Mark recent work in code so it can be reviewed:
 - Text boxes must be a legacy `InputField` (we use the game's `SRInputField`): the game's input module deselects any
   mouse-selected object without one, so a `TMP_InputField` never gets focus. Show TMP text over it while not editing
   (Mistress's pattern, `UISettingRows.EditView`). Hit twice (2026-11-22, 2026-11-27).
+- `AddComponent` runs `Awake` / `OnEnable` at once, before any `Init` call after it: set up what they need in `Init`
+  too (a hold's key was never read, 2026-12-03).
+- InControl's binding listener never reports Esc: watch Esc yourself while listening (`UIKeySlot`).
+- The game's sounds: pick by **clip** name (Export Game Sounds); cues mix clips, so ours are built at runtime from clips.
 - The pause menu's Quit loads "MainMenu" directly, with **no** loading screen; the game's loading screen only shows
   while a save loads (AutoSaveDirector). Our title transition provides the one for returning to the menu.

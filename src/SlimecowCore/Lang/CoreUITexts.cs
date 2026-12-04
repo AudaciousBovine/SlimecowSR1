@@ -38,6 +38,8 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry CareerCreateNew = T("career.create_new", "Create New");
         internal static readonly LanguageEntry CareerCreateTitle = T("career.create_title", "New Career Profile");
         internal static readonly LanguageEntry CareerFirstName = T("career.first_name", "First name");
+        /// <summary>[CHANGED] 2026-12-03: {0} = the number; a new profile's first name to start with (Mistress).</summary>
+        internal static readonly LanguageEntry CareerDefaultFirstName = T("career.default_first_name", "Rancher {0}");
         internal static readonly LanguageEntry CareerLastName = T("career.last_name", "Last name");
         internal static readonly LanguageEntry CareerProfileName = T("career.profile_name", "Profile name");
         internal static readonly LanguageEntry CareerContact = T("career.contact", "Earth contact");
@@ -58,10 +60,10 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry CareerDeleteTitle = T("career.delete_title", "Delete Career Profile");
         /// <summary>{0} = profile name, {1} = number of saves.</summary>
         internal static readonly LanguageEntry CareerDeleteMessage = T("career.delete_message", "Delete \"{0}\"?\nSaves: {1}");
-        internal static readonly LanguageEntry CareerDeleteWarning = T("career.delete_warning", "Delete Saves Too removes its saves forever.");
-        internal static readonly LanguageEntry CareerDeleteMove = T("career.delete_move", "Delete and Move Saves");
+        internal static readonly LanguageEntry CareerDeleteWarning = T("career.delete_warning", "Delete Saves Forever removes its saves for good.");
+        internal static readonly LanguageEntry CareerDeleteMove = T("career.delete_move", "Delete and Keep Saves");
         internal static readonly LanguageEntry CareerDeleteMoveTip = T("career.delete_move_tip", "Deletes the profile and moves its saves to the Beatrix career.");
-        internal static readonly LanguageEntry CareerDeleteAll = T("career.delete_all", "Delete Saves Too");
+        internal static readonly LanguageEntry CareerDeleteAll = T("career.delete_all", "Delete Saves Forever");
         internal static readonly LanguageEntry CareerDeleteProfile = T("career.delete_profile", "Delete Profile");
         internal static readonly LanguageEntry CareerDeleted = T("career.deleted", "Profile deleted");
         /// <summary>{0} = profile name, {1} = number of saves moved.</summary>
@@ -181,6 +183,9 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry ExportIconsDoneTitle = T("export.icons_done_title", "Game icons exported");
         /// <summary>{0} = icons, {1} = folder.</summary>
         internal static readonly LanguageEntry ExportIconsDone = T("export.icons_done", "{0} icons written to {1}");
+        internal static readonly LanguageEntry ExportSoundsDoneTitle = T("export.sounds_done_title", "Game sounds exported");
+        /// <summary>{0} = cues, {1} = clips written, {2} = folder.</summary>
+        internal static readonly LanguageEntry ExportSoundsDone = T("export.sounds_done", "{0} sounds listed, {1} clips written to {2}");
         internal static readonly LanguageEntry ExportGameDoneTitle = T("export.game_done_title", "Game texts exported");
         /// <summary>{0} = number of texts, {1} = number of files, {2} = the folder.</summary>
         internal static readonly LanguageEntry ExportGameDone = T("export.game_done", "{0} texts in {1} files written to {2}");

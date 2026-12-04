@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
+using Slimecow.Core.Audio;
+
 namespace Slimecow.Core.UI
 {
     // A slot (Mistress's surface roles, docs/plan.md): one piece of content inside a panel (a card, a row, a
@@ -61,6 +63,7 @@ namespace Slimecow.Core.UI
             button.targetGraphic = card;
             UIColorShades.ApplyStates(button, UIColorShades.Row(windowColor));
             button.onClick.AddListener(onClick);
+            SoundEffectTrigger.ClickSound(button); // [CHANGED] 2026-12-03: click sound (mouse or key)
             UIBounce.AddTo(card.gameObject).Lift = true;
             return button;
         }

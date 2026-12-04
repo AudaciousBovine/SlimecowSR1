@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.SettingsData;
 
@@ -33,6 +34,16 @@ namespace Slimecow.Core.UI
         private const float ShakeSpeed = 60f;
         private const float PopStrength = -15f;  // a UIBounce jiggle that grows first (Mistress: big, bombastic; was 5)
         private const float PopWobble = 0.1f;    // squash-and-stretch on the pop (the title logo uses 0.05)
+
+        /// <summary>
+        /// [CHANGED] 2026-12-03 (Mistress): the sound when the hold finishes (a SoundEffectLibrary name; null: none). Hold
+        /// buttons delete or reset, so the Boom explosion by default.
+        /// </summary>
+        public string ConfirmSound = SoundEffectLibrary.DeleteFinish;
+        /// <summary>[CHANGED] 2026-12-03 (Mistress): plays while held, stopped on release or when it finishes. Null: none.</summary>
+        public string HoldSound = SoundEffectLibrary.HoldCharge;
+        private SECTR_AudioCueInstance _holdPlaying;
+        private bool _holdSoundOn;
 
         private Button _button;
         private UICracks _cracks;
@@ -148,6 +159,7 @@ namespace Slimecow.Core.UI
             }
             if (!(_pointerHeld || keyHeld) || !_button.interactable) { ResetHold(); return; }
 
+            if (_progress <= 0f) StartHoldSound(); // the hold begins
             _progress = Mathf.Min(1f, _progress + Time.unscaledDeltaTime / HoldSeconds);
             Show();
             if (_progress < 1f) return;
@@ -155,6 +167,7 @@ namespace Slimecow.Core.UI
             ResetHold();
             _waitForRelease = true; // one confirm per hold
             _bounce.Jiggle(PopStrength);
+            if (!string.IsNullOrEmpty(ConfirmSound)) SoundEffectLibrary.Play(ConfirmSound);
             try { _onConfirm?.Invoke(); }
             catch (Exception ex) { Main.Log.Error("UIHoldButton: the action failed: " + ex); }
         }
@@ -162,12 +175,26 @@ namespace Slimecow.Core.UI
         // Back to rest: no cracks, no shake; the Ticker off unless a key keeps watch (or a release is awaited).
         private void ResetHold()
         {
+            StopHoldSound();
             if (_progress > 0f || transform.localRotation != Quaternion.identity)
             {
                 _progress = 0f;
                 if (_cracks != null) Show();
             }
             if (_ticker != null && _key == null && !_waitForRelease && !_pointerHeld) _ticker.enabled = false;
+        }
+
+        private void StartHoldSound()
+        {
+            if (string.IsNullOrEmpty(HoldSound)) return;
+            _holdSoundOn = SoundEffectLibrary.Start(HoldSound, out _holdPlaying);
+        }
+
+        private void StopHoldSound()
+        {
+            if (!_holdSoundOn) return;
+            _holdSoundOn = false;
+            SoundEffectLibrary.Stop(_holdPlaying);
         }
 
         private void Show()

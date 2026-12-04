@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Slimecow.Core.Audio;
 using Slimecow.Core.Foundation;
 
 namespace Slimecow.Core.UI
@@ -36,9 +37,11 @@ namespace Slimecow.Core.UI
         public static event Action Changed;
 
         /// <summary>[CHANGED] 2026-11-30: closes every open layer, top first (e.g. when the game unpauses).</summary>
+        // [CHANGED] 2026-12-03: one close sound for the lot (not one per layer at once).
         public static void CloseAll()
         {
-            while (Layers.Count > 0) Close(Top);
+            bool sound = true;
+            while (Layers.Count > 0) { CloseLayer(Top, sound); sound = false; }
         }
 
         /// <summary>
@@ -149,6 +152,16 @@ namespace Slimecow.Core.UI
             else open?.Invoke();
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-12-03 (Mistress): <paramref name="button"/> toggles the layer <paramref name="id"/> (see
+        /// <see cref="Toggle"/>), so its press sound stays quiet while that layer is open: the close sound plays instead.
+        /// Call once per button. Null-safe.
+        /// </summary>
+        public static void QuietPressWhileOpen(Component button, string id)
+        {
+            if (button != null) SoundEffectTrigger.QuietPressWhen(button.gameObject, () => Find(id) != null);
+        }
+
         /// <summary>The open layer with <paramref name="id"/>, or null.</summary>
         public static UIMenuLayer Find(string id)
         {
@@ -172,10 +185,14 @@ namespace Slimecow.Core.UI
         /// Closes <paramref name="layer"/>: takes it off the stack at once, raises its Closed event, then destroys it.
         /// No-op if not open. [CHANGED] 2026-12-03 (Mistress): its window bounces away first (see <see cref="PlayExit"/>).
         /// </summary>
-        public static void Close(UIMenuLayer layer)
+        public static void Close(UIMenuLayer layer) => CloseLayer(layer, sound: true);
+
+        // [CHANGED] 2026-12-03 (Mistress): the window close sound plays with the exit bounce.
+        private static void CloseLayer(UIMenuLayer layer, bool sound)
         {
             if (layer == null || !Layers.Remove(layer)) return;
             layer.RaiseClosed();
+            if (sound) SoundEffectLibrary.Play(SoundEffectLibrary.WindowClose);
             PlayExit(layer);
             Reorder();
             if (Main.Log.DebugEnabled) Main.Log.Debug($"UILayerStack: closed '{layer.Id}' ({Layers.Count} open).");
@@ -282,6 +299,9 @@ namespace Slimecow.Core.UI
                     if ((back || cancel) && !MenuKeyLibrary.TypingInTextField() && !UIKeySlot.IsListening)
                     {
                         // [CHANGED] 2026-12-02: Menu Back asks the top layer first (e.g. a page back); Esc always closes
+                        // [CHANGED] 2026-12-03 (Mistress: Q clicks like E): Menu Back is the Back button's key, so it
+                        // clicks; when it closes the window the close sound takes over (SoundEffectLibrary's close rule).
+                        if (back && !cancel) SoundEffectLibrary.Play(SoundEffectLibrary.ButtonClick);
                         if (back && !cancel && HandledBack(Top)) return;
                         Close(Top);
                         return;

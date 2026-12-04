@@ -120,6 +120,7 @@ namespace Slimecow.Core.Foundation
             var career = UICareerButton.Add(_top.transform, template,
                 () => UILayerStack.Toggle(UICareerMenu.LayerId, () => UICareerMenu.Open(canvas)));
             if (career != null) career.transform.SetAsFirstSibling();
+            UILayerStack.QuietPressWhileOpen(career, UICareerMenu.LayerId); // [CHANGED] 2026-12-03: only the close sound
         }
 
         private static GameObject NewGroup(RectTransform root, string name, Vector2 corner, Vector2 position, TextAnchor align)

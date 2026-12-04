@@ -2,7 +2,9 @@ using System;
 using InControl;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.Foundation;
 
 namespace Slimecow.Core.UI
@@ -48,6 +50,7 @@ namespace Slimecow.Core.UI
             button.targetGraphic = image;
             UIColorShades.ApplyStates(button, color);
             if (onClick != null) button.onClick.AddListener(() => onClick());
+            SoundEffectTrigger.ClickSound(button); // [CHANGED] 2026-12-03: click sound (mouse or key)
 
             AddLabel(image, text, size.y, UILabel.TextOnDark);
             UIBounce.AddTo(image.gameObject).Lift = true;
@@ -97,7 +100,9 @@ namespace Slimecow.Core.UI
         /// [CHANGED] 2026-12-03 (Mistress: Play shows E): <paramref name="lip"/> false for buttons without a capsule's lip
         /// (bubbles): the keycap is centred on the whole height.
         /// </summary>
-        // [PERFORMANCE] listen: one key read per frame while the button is shown; otherwise nothing per frame.
+        // [CHANGED] 2026-12-03 (Mistress: keys press the button like a click): the key always presses the button visibly
+        // (down = pressed, up = released); listen: the release also clicks it.
+        // [PERFORMANCE] One key read per frame while the button is shown.
         public static RectTransform AddKey(Button button, Color color, PlayerAction key, bool listen, bool lip = true)
         {
             if (button == null || key == null) return null;
@@ -105,7 +110,7 @@ namespace Slimecow.Core.UI
             var label = button.GetComponentInChildren<TextMeshProUGUI>();
             if (image == null || label == null) return null;
             var cap = AddKeycap(image, label, MenuKeyLibrary.KeyName(key), color, lip);
-            if (listen) button.gameObject.AddComponent<KeyTrigger>().Init(button, key);
+            button.gameObject.AddComponent<KeyTrigger>().Init(button, key, listen);
             return cap;
         }
 
@@ -274,19 +279,162 @@ namespace Slimecow.Core.UI
             internal Image Cap;
         }
 
-        // Clicks the button when its key is pressed (see AddKey). The key is re-armed on every show, ignoring one already
-        // held (the key that opened the window mustn't click it).
+        // ---- Hold to confirm ([CHANGED] 2026-12-03, Mistress: Travel To The Range, so a fast Next can't start a game) ---
+
+        /// <summary>
+        /// Makes <paramref name="button"/> (a capsule from <see cref="Add"/>) confirm by holding it, with the mouse or
+        /// <paramref name="key"/> (may be null), for <paramref name="seconds"/>: a lighter fill sweeps across it and it
+        /// squishes down; letting go early cancels; at the end it pops and <paramref name="onConfirm"/> runs (once per
+        /// hold). Only while the returned hold's <see cref="HoldConfirm.Active"/> is true (on by default); its owner then
+        /// ignores the plain click. Returns null (logged) if the button isn't a capsule.
+        /// </summary>
+        // [SOURCE] UIHoldButton (Boom's hold: ticker while held, one confirm per hold, pop).
+        // [PERFORMANCE] While active and shown: one key read per frame; the fill moves only while held.
+        public static HoldConfirm HoldToConfirm(Button button, PlayerAction key, float seconds, Action onConfirm)
+        {
+            var image = button != null ? button.targetGraphic as Image : null;
+            if (image == null) { Main.Log.Warn("UICapsuleButton: hold to confirm needs a capsule button."); return null; }
+            var hold = button.gameObject.AddComponent<HoldConfirm>();
+            hold.Init(button, image, key, seconds, onConfirm);
+            return hold;
+        }
+
+        /// <summary>A capsule button's hold to confirm (see <see cref="HoldToConfirm"/>).</summary>
+        public sealed class HoldConfirm : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+        {
+            private const float FillAlpha = 0.35f;   // the sweep: white over the button, lighter (Mistress: a)
+            private const float SquishScale = 0.9f;  // pressed size while held (Mistress: b)
+            private const float PopStrength = -8f;   // the release pop (UIHoldButton's is -15, Boom-big)
+
+            private Button _button;
+            private RectTransform _fill;
+            private UIBounce _bounce;
+            private MenuKey _key;
+            private PlayerAction _action;
+            private Action _onConfirm;
+            private float _seconds, _progress, _restPress;
+            private bool _pointerHeld, _waitForRelease, _active = true;
+
+            /// <summary>Whether holding is needed (and works). Off: the button behaves as a plain button.</summary>
+            public bool Active
+            {
+                get => _active;
+                set { if (_active == value) return; _active = value; ResetHold(); }
+            }
+
+            internal void Init(Button button, Image image, PlayerAction key, float seconds, Action onConfirm)
+            {
+                _button = button;
+                _action = key;
+                // [CHANGED] 2026-12-03 (fix: E did nothing): OnEnable ran at AddComponent, before the key was known
+                if (key != null) _key = new MenuKey(key, ignoreHeld: true);
+                _seconds = Mathf.Max(0.05f, seconds);
+                _onConfirm = onConfirm;
+                _bounce = UIBounce.AddTo(button.gameObject);
+                _restPress = _bounce.PressScale;
+                _fill = AddFill(image);
+                Show();
+            }
+
+            // A clipping strip from the left that grows with the hold, holding a full-size white capsule.
+            private static RectTransform AddFill(Image capsule)
+            {
+                var strip = (RectTransform)new GameObject("Hold Fill", typeof(RectTransform)).transform;
+                strip.SetParent(capsule.transform, false);
+                strip.SetAsFirstSibling(); // under the label and keycap
+                strip.anchorMin = Vector2.zero;
+                strip.anchorMax = new Vector2(0f, 1f);
+                strip.pivot = new Vector2(0f, 0.5f);
+                strip.offsetMin = strip.offsetMax = Vector2.zero;
+                strip.gameObject.AddComponent<RectMask2D>();
+                var size = capsule.rectTransform.rect.size;
+                if (size.x <= 0f) size = capsule.rectTransform.sizeDelta;
+                var fill = UISpriteImage.Add(strip, "Fill", UISpriteLibrary.Capsule, new Color(1f, 1f, 1f, FillAlpha), Corners(size.y));
+                fill.raycastTarget = false;
+                var rect = fill.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+                rect.sizeDelta = size;
+                return strip;
+            }
+
+            private void OnEnable()
+            {
+                if (_action != null) _key = new MenuKey(_action, ignoreHeld: true); // a key already down doesn't count
+                _pointerHeld = _waitForRelease = false;
+                ResetHold();
+            }
+
+            private void OnDisable() { _pointerHeld = false; ResetHold(); }
+
+            public void OnPointerDown(PointerEventData e)
+            {
+                if (e.button == PointerEventData.InputButton.Left && _active && _button.IsInteractable()) _pointerHeld = true;
+            }
+
+            public void OnPointerUp(PointerEventData e) => _pointerHeld = false;
+            public void OnPointerExit(PointerEventData e) => _pointerHeld = false;
+
+            private void Update()
+            {
+                if (!_active || _button == null) return;
+                bool keyHeld = _key != null && _key.IsHeld && !MenuKeyLibrary.TypingInTextField() && OnTop();
+                if (_waitForRelease)
+                {
+                    if (!_pointerHeld && !keyHeld) _waitForRelease = false;
+                    return;
+                }
+                if (!(_pointerHeld || keyHeld) || !_button.IsInteractable()) { if (_progress > 0f) ResetHold(); return; }
+
+                if (_progress <= 0f) { _bounce.PressScale = SquishScale; _bounce.SetPressed(true); }
+                _progress = Mathf.Min(1f, _progress + Time.unscaledDeltaTime / _seconds);
+                Show();
+                if (_progress < 1f) return;
+
+                ResetHold();
+                _waitForRelease = true; // one confirm per hold
+                _bounce.Jiggle(PopStrength);
+                try { _onConfirm?.Invoke(); }
+                catch (Exception ex) { Main.Log.Error("UICapsuleButton: the hold's action failed: " + ex); }
+            }
+
+            // Only the top layer's button reacts to its key.
+            private bool OnTop()
+            {
+                var layer = GetComponentInParent<UIMenuLayer>();
+                return layer == null || UILayerStack.Top == layer;
+            }
+
+            private void ResetHold()
+            {
+                _progress = 0f;
+                if (_bounce != null) { _bounce.SetPressed(false); _bounce.PressScale = _restPress; }
+                Show();
+            }
+
+            private void Show()
+            {
+                if (_fill != null) _fill.anchorMax = new Vector2(_progress, 1f);
+            }
+        }
+
+        // Presses the button with its key like the mouse does (see AddKey): key down = the button's pointer down (its
+        // pressed shade, the bounce's squish, a hold starting), key up = pointer up and, when it clicks, its click. The key
+        // is re-armed on every show, ignoring one already held (the key that opened the window mustn't click it).
+        // [CHANGED] 2026-12-03 (Mistress: keys press the button so its animations play): was a click on key down, no look.
+        // [SOURCE] Unity ExecuteEvents (the same pointer events the EventSystem sends).
         private sealed class KeyTrigger : MonoBehaviour
         {
             private Button _button;
             private PlayerAction _action;
             private MenuKey _key;
             private UIMenuLayer _layer;
+            private bool _clicks, _down;
 
-            internal void Init(Button button, PlayerAction action)
+            internal void Init(Button button, PlayerAction action, bool clicks)
             {
                 _button = button;
                 _action = action;
+                _clicks = clicks;
                 _key = new MenuKey(action, ignoreHeld: true);
             }
 
@@ -296,13 +444,52 @@ namespace Slimecow.Core.UI
                 _layer = GetComponentInParent<UIMenuLayer>(); // once per show, not per frame
             }
 
+            private void OnDisable()
+            {
+                if (_down) Release(click: false);
+            }
+
             private void Update()
             {
-                if (_key == null || !_key.WasPressed()) return; // read every frame: it tracks the previous one
-                if (!_button.IsInteractable() || MenuKeyLibrary.TypingInTextField() || UIKeySlot.IsListening) return;
-                if (_layer != null && UILayerStack.Top != _layer) return;
+                if (_key == null) return;
+                bool pressed = _key.WasPressed(); // read every frame: it tracks the previous one
+                if (_down)
+                {
+                    if (_key.IsHeld) { if (!Usable()) Release(click: false); return; }
+                    Release(click: _clicks && Usable());
+                    return;
+                }
+                if (pressed && Usable()) Press();
+            }
+
+            private bool Usable() =>
+                _button.IsInteractable() && !MenuKeyLibrary.TypingInTextField() && !UIKeySlot.IsListening
+                && (_layer == null || UILayerStack.Top == _layer);
+
+            private void Press()
+            {
+                _down = true;
+                Send(ExecuteEvents.pointerDownHandler);
+            }
+
+            private void Release(bool click)
+            {
+                _down = false;
+                Send(ExecuteEvents.pointerUpHandler);
+                var events = EventSystem.current; // a pointer down selects it: let go, so it doesn't stay in its hover look
+                if (events != null && events.currentSelectedGameObject == gameObject) events.SetSelectedGameObject(null);
+                if (!click) return;
                 try { _button.onClick.Invoke(); }
                 catch (Exception e) { Main.Log.Error("UICapsuleButton: the key's action failed: " + e); }
+            }
+
+            private void Send<T>(ExecuteEvents.EventFunction<T> handler) where T : IEventSystemHandler
+            {
+                var events = EventSystem.current;
+                if (events == null) return;
+                var data = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
+                try { ExecuteEvents.Execute(gameObject, data, handler); }
+                catch (Exception e) { Main.Log.Error("UICapsuleButton: the key's press failed: " + e); }
             }
         }
     }

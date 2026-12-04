@@ -1,4 +1,5 @@
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.UI;
 
 namespace Slimecow.Core.Foundation
@@ -44,6 +45,7 @@ namespace Slimecow.Core.Foundation
                     canvas.gameObject.AddComponent<GraphicRaycaster>();
                 _bounce = UIBounce.AddTo(logo.gameObject);
                 ApplyFeel(_bounce);
+                SoundEffectTrigger.AddTo(logo.gameObject, click: SoundEffectLibrary.TitleLogoClick); // [CHANGED] 2026-12-03 (Mistress)
                 Main.Log.Debug("TitleLogo: bounce added.");
             }
             catch (System.Exception e) { Main.Log.Error("TitleLogo: setup failed: " + e); }

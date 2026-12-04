@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
 using Slimecow.Core.SaveData;
@@ -55,7 +56,8 @@ namespace Slimecow.Core.UI
         private bool Build(UIMenuLayer layer)
         {
             // A rebuild (language change) keeps what was typed and picked.
-            string first = _first?.text, last = _last?.text, name = _name?.text, contact = _contact?.text ?? CareerProfile.DefaultContact;
+            // [CHANGED] 2026-12-03 (Mistress): a new profile starts as the next free "Rancher N"
+            string first = _first != null ? _first.text : CareerLibrary.NextRancherName(), last = _last?.text, name = _name?.text, contact = _contact?.text ?? CareerProfile.DefaultContact;
             _iconCells.Clear();
 
             var window = UIWindow.Add(layer.Content, CoreUITexts.CareerCreateTitle.Value, WindowSize, layer.Close, footer: true);
@@ -152,6 +154,7 @@ namespace Slimecow.Core.UI
                 var button = cell.gameObject.AddComponent<Button>();
                 button.targetGraphic = cell;
                 button.onClick.AddListener(() => PickIcon(index));
+                SoundEffectTrigger.ClickSound(button); // [CHANGED] 2026-12-03: click sound (mouse or key)
                 UIBounce.AddTo(cell.gameObject);
                 var image = new GameObject("Image", typeof(RectTransform)).AddComponent<Image>();
                 image.transform.SetParent(cell.transform, false);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.Lang;
 using Slimecow.Core.SettingsData;
 
@@ -130,6 +131,7 @@ namespace Slimecow.Core.UI
             rect.sizeDelta = new Vector2(CheckboxSize, CheckboxSize);
             var toggle = box.gameObject.AddComponent<Toggle>();
             toggle.targetGraphic = box;
+            SoundEffectTrigger.ClickSoundOnPointer(box.gameObject); // [CHANGED] 2026-12-03: click sound
             UIColorShades.ApplyStates(toggle, ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime));
             UIBounce.AddTo(box.gameObject).Lift = true;
 
@@ -163,6 +165,7 @@ namespace Slimecow.Core.UI
                                       ColorPresetLibrary.Get(ColorPresetLibrary.PinkSlime), set);
             UIStretch.Fill(slider.Root);
             slider.SetValueWithoutNotify(get());
+            slider.WheelOver(column.parent.parent.gameObject); // [CHANGED] 2026-12-03 (Mistress): the row's card (card → line → column)
             Follow(setting, () => slider.SetValueWithoutNotify(get()));
         }
 
@@ -263,6 +266,7 @@ namespace Slimecow.Core.UI
             open.transition = Selectable.Transition.None; // its colour is the setting's, not a state tint
             open.onClick.AddListener(() =>
                 UIColorPicker.Open(() => setting.Label, setting.Value, c => setting.Value = c, swatch.canvas));
+            SoundEffectTrigger.ClickSound(open); // [CHANGED] 2026-12-03: click sound (mouse or key)
             UIBounce.AddTo(swatch.gameObject).Lift = true;
             return swatch;
         }
@@ -337,6 +341,7 @@ namespace Slimecow.Core.UI
             button.targetGraphic = icon;
             UIColorShades.ApplyStates(button, Color.white); // keeps the art's colours; darker while pressed
             button.onClick.AddListener(setting.Reset);
+            SoundEffectTrigger.ClickSound(button); // [CHANGED] 2026-12-03: click sound (mouse or key)
             UIBounce.AddTo(icon.gameObject).Lift = true;
 
             var group = slot.gameObject.AddComponent<CanvasGroup>();

@@ -86,6 +86,8 @@ namespace Slimecow.Core.UI
             window.Content = AddArea(window.Root, "Content", bottom, HeaderHeight + Padding);
             if (footer) window.Footer = AddFooter(window.Root);
             if (onClose != null) AddCloseKey(window.Root, onClose);
+            // [CHANGED] 2026-12-03 (Mistress): the window's buttons pop in first, then tabs, then the body.
+            if (window.Footer != null) UIStagger.MarkGroup(window.Footer.gameObject, UIStagger.GroupFrame);
             if (footer && back && onClose != null) window.Back = AddBackButton(window.Footer, onBack ?? onClose);
 
             UIDraggable.AddTo(root).StripHeight = HeaderHeight;
@@ -169,6 +171,7 @@ namespace Slimecow.Core.UI
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
             rect.anchoredPosition = new Vector2(-CloseKeyInset, -CloseKeyInset);
             UICracks.AddTo(key, onHover: true); // [CHANGED] 2026-11-29 (Mistress): Boom's cracks spread in on hover
+            UIStagger.MarkGroup(key.gameObject, UIStagger.GroupFrame); // [CHANGED] 2026-12-03: with the footer, first
         }
     }
 }

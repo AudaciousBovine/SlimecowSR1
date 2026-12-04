@@ -47,6 +47,8 @@ namespace Slimecow.Core.UI
         private Button _next;
         private TextMeshProUGUI _nextLabel;
         private RectTransform _nextKey;
+        private UICapsuleButton.HoldConfirm _travelHold; // [CHANGED] 2026-12-03: Travel To The Range is held, not clicked
+        private const float TravelHoldSeconds = 0.5f;    // Mistress
 
         // Explicit static constructor: the setting below needs Main.Log / the Core group (CLAUDE.md: beforefieldinit).
         static UINewGameMenu() { }
@@ -203,6 +205,9 @@ namespace Slimecow.Core.UI
             _next = UICapsuleButton.Add(footer, CoreUITexts.NewGameNext.Value, pink, new Vector2(NextWidth, 0f), OnNext);
             _nextLabel = _next.GetComponentInChildren<TextMeshProUGUI>(); // the label (added before the keycap)
             _nextKey = UICapsuleButton.AddKey(_next, pink, MenuKeyLibrary.Proceed, listen: true);
+            // [CHANGED] 2026-12-03 (Mistress): on the Summary the button (and E) must be held 0.5 s to start, so clicking
+            // Next fast can't start a game by accident. Active only there (UpdateNext).
+            _travelHold = UICapsuleButton.HoldToConfirm(_next, MenuKeyLibrary.Proceed, TravelHoldSeconds, StartGame);
             var rect = (RectTransform)_next.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
             rect.anchoredPosition = Vector2.zero;
@@ -211,7 +216,7 @@ namespace Slimecow.Core.UI
         private void OnNext()
         {
             if (_page < _pages.Length - 1) ShowPage(_page + 1, play: true);
-            else StartGame();
+            else if (_travelHold == null) StartGame(); // the hold starts it (a plain click does nothing); no hold: fail soft
         }
 
         // [CHANGED] 2026-12-02 (slice 4c): Travel To The Range. Remembers the options, closes the window (layers outlive
@@ -244,6 +249,7 @@ namespace Slimecow.Core.UI
             if (_next == null) return;
             bool last = _page == _pages.Length - 1;
             _nextLabel.text = last ? CoreUITexts.NewGameStart.Value : CoreUITexts.NewGameNext.Value;
+            if (_travelHold != null) _travelHold.Active = last;
             if (_nextKey != null) UICapsuleButton.CentreKeyAndLabel((RectTransform)_next.transform, _nextKey, _nextLabel);
             // [CHANGED] 2026-12-02 (Mistress): greyed while the page has a problem (e.g. the slot name), Travel while any
             // page has one; the tooltip says why

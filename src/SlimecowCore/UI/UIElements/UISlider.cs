@@ -2,6 +2,8 @@ using System;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using Slimecow.Core.Audio;
 using Slimecow.Core.SettingsData;
 
 namespace Slimecow.Core.UI
@@ -98,6 +100,39 @@ namespace Slimecow.Core.UI
             if (!ValueBox.isFocused) ValueBox.text = Format(Value);
         }
 
+        /// <summary>
+        /// [CHANGED] 2026-12-03 (Mistress): the mouse wheel over <paramref name="area"/> (e.g. the slider's whole row)
+        /// moves the slider one step per notch (whole numbers: 1; decimals: the step). The wheel is then the slider's
+        /// there: a list around it doesn't scroll while the pointer is on that row. Ignored while the slider is greyed.
+        /// <paramref name="area"/> needs a raycast target (a card does). Null-safe.
+        /// </summary>
+        // [PERFORMANCE] One scroll handler; per notch one value change (as a drag step). Nothing per frame.
+        public void WheelOver(GameObject area)
+        {
+            if (area == null) return;
+            var wheel = area.GetComponent<RowWheel>();
+            if (wheel == null) wheel = area.AddComponent<RowWheel>();
+            wheel.Owner = this;
+        }
+
+        private sealed class RowWheel : MonoBehaviour, IScrollHandler
+        {
+            internal UISlider Owner;
+
+            public void OnScroll(PointerEventData data)
+            {
+                if (Owner == null || data.scrollDelta.y == 0f || !Owner.Slider.IsInteractable()) { PassOn(data); return; }
+                Owner.Apply(Owner.Value + (data.scrollDelta.y > 0f ? 1 : -1) * Owner._wheelStep);
+            }
+
+            // Greyed: the wheel scrolls the list as usual.
+            private void PassOn(PointerEventData data)
+            {
+                if (transform.parent != null)
+                    ExecuteEvents.ExecuteHierarchy(transform.parent.gameObject, data, ExecuteEvents.scrollHandler);
+            }
+        }
+
         // A player's change: cleaned, shown, then passed on.
         private void Apply(float value)
         {
@@ -150,6 +185,7 @@ namespace Slimecow.Core.UI
             slider.direction = Slider.Direction.LeftToRight;
             UIColorShades.ApplyStates(slider, ColorPresetLibrary.Get(ColorPresetLibrary.PhosphorSlime));
             UIBounce.AddTo(knob.gameObject).Lift = true;
+            SoundEffectTrigger.AddTo(knob.gameObject, press: SoundEffectLibrary.ButtonClick); // [CHANGED] 2026-12-03 (Mistress)
             return slider;
         }
 

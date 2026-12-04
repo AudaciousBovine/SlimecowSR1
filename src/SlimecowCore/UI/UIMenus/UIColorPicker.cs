@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.Lang;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.SettingsData;
@@ -113,6 +114,7 @@ namespace Slimecow.Core.UI
             revert.targetGraphic = original;
             revert.transition = Selectable.Transition.None; // a state tint would whiten it: it keeps the original colour
             revert.onClick.AddListener(() => Set(_original));
+            SoundEffectTrigger.ClickSound(revert); // [CHANGED] 2026-12-03: click sound (mouse or key)
             UIBounce.AddTo(original.gameObject).Lift = true;
             _currentSwatch = Swatch(line, "Current", _current);
 
@@ -216,6 +218,7 @@ namespace Slimecow.Core.UI
 
             _channels[channel] = UISlider.Add(line, 0f, 255f, 1f, true, UIColorShades.Panel(_windowColor),
                                               ChannelFills[channel], v => SetChannel(channel, v / 255f));
+            _channels[channel].WheelOver(card.gameObject); // [CHANGED] 2026-12-03 (Mistress): the wheel over the row
         }
 
         private void SetChannel(int channel, float value)

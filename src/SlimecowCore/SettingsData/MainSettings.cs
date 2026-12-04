@@ -30,7 +30,7 @@ namespace Slimecow.Core.SettingsData
         private const string Quality = "Quality";
         private const string Display = "Display";
         private const string Volume = "Volume";
-        private const string MusicBus = "Music", SfxBus = "SFX"; // OptionsDirector.SetDefaultVolumes bus names
+        private const string MusicBus = VanillaSounds.MusicBus, SfxBus = VanillaSounds.SfxBus; // [CHANGED] 2026-12-03: shared
 
         static MainSettings() { } // see CLAUDE.md lessons (field initialisers use Main.Log)
 
@@ -140,24 +140,18 @@ namespace Slimecow.Core.SettingsData
 
         private static SECTR_AudioBus MasterBusOrNull()
         {
-            if (_master == null && SECTR_AudioSystem.System != null) _master = SECTR_AudioSystem.System.MasterBus;
+            if (_master == null) _master = VanillaSounds.MasterBus();
             return _master;
         }
 
+        // [CHANGED] 2026-12-03: the lookup moved to VanillaSounds.Bus (shared with the sound library); cached here.
         private static SECTR_AudioBus ChildBus(string name)
         {
             var cached = name == MusicBus ? _music : _sfx;
             if (cached != null) return cached;
-            var master = MasterBusOrNull();
-            if (master == null) return null;
-            foreach (var bus in master.Children)
-            {
-                if (bus.name != name) continue;
-                if (name == MusicBus) _music = bus; else _sfx = bus;
-                return bus;
-            }
-            Main.Log.Warn($"MainSettings: audio bus '{name}' not found.");
-            return null;
+            var bus = VanillaSounds.Bus(name);
+            if (name == MusicBus) _music = bus; else _sfx = bus;
+            return bus;
         }
 
         // Audio not ready: throws, so the setting keeps its value (PullFromGame catches and logs).

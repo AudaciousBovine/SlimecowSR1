@@ -370,6 +370,28 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   bounces away on close (Mistress, option A of A / B): `UILayerStack.Close` takes the layer off the stack at once, then
   its window (the layer's child with a UIBounce) plays `UIBounce.PlayOutro(bounceFirst: true)`: grow to 1.04 over
   0.08 s, then Play's outro (shrink to 0.9 + fade, 0.15 s); destroyed after. Rebuilds and `Forget` skip it.
+- **Sound effects (2026-12-03, tested; Mistress's picks, vanilla clips):** `Foundation/GameLookups/VanillaSounds` (UI
+  template cues, cues / clips by name, volume buses; moved from MainSettings) + `VanillaSoundExport` (Core → Debug →
+  Export Game Sounds: WAV clips, sounds.json, index.html listening page, the main menu buttons' click setup).
+  `Audio/SoundEffectLibrary` (new root folder): each sound = clip names + volume, random (or in order), one runtime
+  cue each (a copy of the game's UI Click cue) on our "Slimecow Interface" bus under the click's UI bus; **Interface
+  Volume** (Core → General → Audio, shown in Main Settings → Audio). `Audio/SoundEffectTrigger` (hover / press /
+  click, `ClickSound(Button)` on the click event so keys click too, `MuteGameClick` turns off the game's
+  `UIAudioSource.PlayClick` listener, `QuietPressWhen`). Sounds: Bubble Hover 35% (resource_spawn B01/C01/G01/H01),
+  Bubble Press (ranch_upgrade_button_press 01a–c), Button Click (= hover clips, 35%; every other button, checkbox,
+  dropdown, list row, slider knob press, Q), Window Close (slime_bounce 01–04; once for CloseAll; a click in the
+  same frame is dropped; dropdown lists closed by clicking via TMP's Blocker), Delete Finish (Explode 01/02; every
+  hold button), Hold Charge (`[TEMPORARY]` in order: firestorm_launch 10 / 01, slime_fire_aura_03; Mistress picks),
+  title clicks (logo vo_slime_refreshed 01–09, Slimecow vo_slime_splat, Reslimed awe / fun / jump). Menu toggle
+  buttons stay quiet on press while their menu is open (`UILayerStack.QuietPressWhileOpen`). Start-game sound: later.
+- **UI behaviour (2026-12-03, tested):** window cascade order frame (footer + Esc) → tabs → body
+  (`UIStagger.MarkGroup`); any click / key during any waiting intro or jiggle (cascades, title entrance) finishes it
+  in 0.1 s (`UIBounce.HurrySeconds`, one shared watcher); menu keys press their button like the mouse (down = pressed
+  look / hold start, up = click; Q shows Back pressing); Travel To The Range = 0.5 s hold (fill sweep + squish,
+  `UICapsuleButton.HoldToConfirm`, only on the Summary); slider knob click + mouse wheel over a slider row steps it
+  (`UISlider.WheelOver`); Trip Sticker toggles the icon picker; Esc cancels key rebinding (`UIKeySlot` cancel watch:
+  InControl never reports Esc). Career: new profiles start as "Rancher N" (`CareerLibrary.NextRancherName`); delete
+  window buttons "Delete and Keep Saves" / "Delete Saves Forever", in the panel.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
@@ -380,6 +402,9 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
    `Assets/Icons`, named after what it shows when shared). The Starting Equipment summary slot has no icon (Mistress:
    not at this time). Other candidates: Edit Save as the Trip Summary, Career Create on `UIIconPicker`, summary slots editing on the
    spot, first install (Play, Career slice 4), applying the stored-only options in game, Career button texture.
+   **Later: Title Music setting** (Title Screen section): a game music cue loaded on the menu, or Mistress's own .ogg
+   (loose file beside the mod, `UnityWebRequestMultimedia` streaming, wrapped in a runtime cue on the Music bus); first
+   find what starts the menu's music.
    Older (2026-11-30): more pause menu; **enable / disable
    mods** in the Mods menu (rename the file, on restart; dependants warned, Core can't be disabled); her own
    **loading screens** (e.g. the New Game ship, `docs/design.md`); the **Slimecow side of About** (her title art, our

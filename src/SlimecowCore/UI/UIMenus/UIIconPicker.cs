@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Slimecow.Core.Audio;
 using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
 using Slimecow.Core.SettingsData;
@@ -134,6 +135,7 @@ namespace Slimecow.Core.UI
             UIColorShades.ApplyStates(button, color);
             string id = choice.Id;
             button.onClick.AddListener(() => Pick(id));
+            SoundEffectTrigger.ClickSound(button); // [CHANGED] 2026-12-03: click sound (mouse or key)
             UIBounce.AddTo(cell.gameObject).Lift = true;
 
             var image = new GameObject("Image", typeof(RectTransform)).AddComponent<Image>();

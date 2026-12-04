@@ -5,7 +5,7 @@ live in each area's own status file (below); read the one for the area being wor
 session): update that area's file, then the one-liners here, then `docs/history.md` (what we did, by day). Facts live in one place only: here is a summary and a
 pointer, never the details.
 
-_Last updated: 2026-12-03 (Question numbers restart at 1 each session; Q-numbers in the status files are
+_Last updated: 2026-12-04 (Question numbers restart at 1 each session; Q-numbers in the status files are
 history)_
 
 ---
@@ -426,13 +426,17 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**
-0. **Start here next session (2026-12-03):** the New Game window is done (4 pages, icons, start, remembered options),
-   plus the window Back button, the background split, Export Game Icons and the 2026-12-03 polish. **In progress:
-   Mistress goes through every use of icons one by one** (send the next instance; add it with `VanillaIcon` /
+0. **Start here next session (2026-12-04):** this session (2026-12-03/04) did polish, sound effects (vanilla clips,
+   Interface Volume), UI behaviour (cascade order + hurry, keys press buttons, Travel hold), Career Create / Edit /
+   Reset Achievements, window placement + layering, Options header buttons and capsule button roles
+   (`UIColorRoles`); all tested and committed. Open from it: a Ship menu theme brings the start-game sound; Fire /
+   Honey / Tabby presets have no role yet; the role table could grow to windows / controls (theme setting).
+   **Still open: Mistress goes through every use of icons one by one** (send the next instance; add it with `VanillaIcon` /
    `GameItemIcon` / `GameGadgetIcon` / `GameUpgradeIcon` / `GameToyIcon` in `UISpriteLibrary`, or bundled art in
    `Assets/Icons`, named after what it shows when shared). The Starting Equipment summary slot has no icon (Mistress:
-   not at this time). Other candidates: Edit Save as the Trip Summary, Career Create on `UIIconPicker`, summary slots editing on the
-   spot, first install (Play, Career slice 4), applying the stored-only options in game, Career button texture.
+   not at this time). Other candidates: Edit Save as the Trip Summary, summary slots editing on the
+   spot, first install (Play, Career slice 4), applying the stored-only options in game, Career button texture,
+   checking existing windows for information outside slots (Mistress's slot rule; e.g. About's copyright lines).
    **Later: Title Music setting** (Title Screen section): a game music cue loaded on the menu, or Mistress's own .ogg
    (loose file beside the mod, `UnityWebRequestMultimedia` streaming, wrapped in a runtime cue on the Music bus); first
    find what starts the menu's music.

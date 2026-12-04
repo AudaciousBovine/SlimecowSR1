@@ -1,10 +1,7 @@
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Slimecow.Core.Audio;
-using Slimecow.Core.Foundation;
 using Slimecow.Core.Lang;
 using Slimecow.Core.SaveData;
 using Slimecow.Core.SettingsData;
@@ -12,12 +9,14 @@ using Slimecow.Core.SettingsData;
 namespace Slimecow.Core.UI
 {
     // [CHANGED] 2026-12-01: new (Mistress, Career slice 3b; docs/design.md → profile creation). The New Career Profile
-    // window, opened from the Career Profiles menu: first name (required: Create stays greyed until it's filled), last
-    // name (optional), profile name (empty = "First Last", shown greyed as a hint), Earth contact ("Casey"), and an icon
-    // from the game's own save-slot set (its New Game window's icons; stored as "game:<id>"). Create makes the profile
-    // and selects it (Mistress: no New Game yet), then closes.
-    // [SOURCE] Mistress's design; NewGameUI.availIconIds (the game's icon set), LookupDirector.GetIcon; our UITextBox,
-    //          UISlotCard shades, UICapsuleButton.
+    // window, opened from the Career Profiles menu. Create makes the profile and selects it (Mistress: no New Game yet),
+    // then closes.
+    // [CHANGED] 2026-12-04 (Mistress): the New Game field style:
+    //   [ Career Sticker ] [ Profile Name (big box; empty = "First Last", a faded hint) ]
+    //   [  (icon picker) ] [ First Name (required) ] [ Last Name (optional) ]
+    // The sticker is the shared UISticker (the shared UIIconPicker); no Earth contact any more. First name starts as the
+    // next free "Rancher N"; Create stays greyed without one.
+    // [SOURCE] Mistress's design; UINewGameRancherInfo's layout; UISticker, UISlotHeader, UITextBox.
     // [PERFORMANCE] Built once per open; typing updates one hint text and one button state. Nothing per frame.
 
     /// <summary>The New Career Profile window. Open with <see cref="Open"/>.</summary>
@@ -25,21 +24,24 @@ namespace Slimecow.Core.UI
     {
         /// <summary>The window's layer id (one at a time).</summary>
         public const string LayerId = "CareerCreate";
-        private static readonly Vector2 WindowSize = new Vector2(680f, 660f);
-        private const float LabelWidth = 220f, BoxWidth = 380f, RowGap = 12f;
+        private const float WindowWidth = 720f;
         private const int NameLimit = 32;
-        private const float IconCell = 64f, IconPadding = 6f, IconGap = 8f;
         private const float CreateWidth = 200f;
         private const float HintAlpha = 0.4f; // [CHANGED] Mistress: the hint reads as a faded grey, not as typed text
+        // Mistress's field sizes (the New Game window's): a big name box, then the two names side by side.
+        private const float Gap = UIWindow.Padding;
+        private const float NameHeight = 56f, NameTextSize = 32f;
+        private const float HeaderSpace = UISlotHeader.Height + UISlotHeader.Gap;
+        private const float FieldsHeight = HeaderSpace + NameHeight + Gap + HeaderSpace + UITextBox.Height;
+        private const float StickerSize = FieldsHeight - HeaderSpace; // the sticker's square, under its header
+        private static readonly Vector2 WindowSize = new Vector2(WindowWidth,
+            UIWindow.HeaderHeight + UIWindow.Padding + FieldsHeight + UIWindow.Padding + UIWindow.FooterHeight + UIWindow.Padding);
 
         private readonly Action<CareerProfile> _created;
-        private InputField _first, _last, _name, _contact;
+        private InputField _first, _last, _name;
         private TextMeshProUGUI _nameHint;
         private Button _create;
-        private readonly List<Button> _iconCells = new List<Button>();
-        private Identifiable.Id[] _icons = new Identifiable.Id[0];
-        private int _icon;
-        private Color _cellColor, _selectedColor;
+        private string _icon; // "game:<id>"; the game's first save icon to start with
 
         private UICareerCreate(Action<CareerProfile> created) { _created = created; }
 
@@ -57,25 +59,24 @@ namespace Slimecow.Core.UI
         {
             // A rebuild (language change) keeps what was typed and picked.
             // [CHANGED] 2026-12-03 (Mistress): a new profile starts as the next free "Rancher N"
-            string first = _first != null ? _first.text : CareerLibrary.NextRancherName(), last = _last?.text, name = _name?.text, contact = _contact?.text ?? CareerProfile.DefaultContact;
-            _iconCells.Clear();
+            string first = _first != null ? _first.text : CareerLibrary.NextRancherName(), last = _last?.text, name = _name?.text;
+            if (_icon == null) _icon = FirstGameIcon();
 
             var window = UIWindow.Add(layer.Content, CoreUITexts.CareerCreateTitle.Value, WindowSize, layer.Close, footer: true);
-            _cellColor = UIColorShades.Row(window.Color);
-            _selectedColor = ColorPresetLibrary.Get(ColorPresetLibrary.PhosphorCore);
+            var row = Row(window.Content, Gap);
+            var sticker = Field(row, CoreUITexts.CareerSticker.Value, centred: true);
+            var stickerSize = sticker.gameObject.AddComponent<LayoutElement>(); // [CHANGED] 2026-12-04: its header is
+            stickerSize.minWidth = stickerSize.preferredWidth = StickerSize;    // flexible; without this the column took
+            stickerSize.flexibleWidth = 0f;                                     // half the row (Mistress: too big)
+            UISticker.Add(sticker, StickerSize, () => _icon, id => _icon = id);
 
-            var column = window.Content.gameObject.AddComponent<VerticalLayoutGroup>();
-            column.spacing = RowGap;
-            column.childControlWidth = column.childControlHeight = true;
-            column.childForceExpandWidth = true;
-            column.childForceExpandHeight = false;
-
-            _name = Field(window.Content, CoreUITexts.CareerProfileName.Value, name); // [CHANGED] Mistress: on top
-            _first = Field(window.Content, CoreUITexts.CareerFirstName.Value, first);
-            _last = Field(window.Content, CoreUITexts.CareerLastName.Value, last);
-            _contact = Field(window.Content, CoreUITexts.CareerContact.Value, contact);
-            _nameHint = AddHint(_name);
-            AddIcons(window.Content);
+            var fields = Stack(NewRect(row, "Fields"), Gap);
+            fields.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            _name = Box(Field(fields, CoreUITexts.CareerProfileName.Value), name, NameHeight, NameTextSize);
+            _nameHint = AddHint(_name, NameTextSize);
+            var names = Row(NewRect(fields, "Names"), Gap);
+            _first = Box(Flexible(Field(names, CoreUITexts.CareerFirstName.Value)), first, UITextBox.Height, UIStyle.BodySize);
+            _last = Box(Flexible(Field(names, CoreUITexts.CareerLastName.Value)), last, UITextBox.Height, UIStyle.BodySize);
             AddFooter(window.Footer);
 
             _first.onValueChanged.AddListener(_ => Changed());
@@ -90,34 +91,29 @@ namespace Slimecow.Core.UI
 
         // ---- Fields -------------------------------------------------------------------------------------------------
 
-        private static InputField Field(RectTransform parent, string label, string value)
+        // A field: the small header (UISlotHeader) over its slot, stacked.
+        private static RectTransform Field(Transform parent, string label, bool centred = false)
         {
-            var row = new GameObject("Row " + label, typeof(RectTransform));
-            row.transform.SetParent(parent, false);
-            var layout = row.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = RowGap;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = layout.childControlHeight = true;
-            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-
-            var text = UILabel.Add(row.transform, label, UIStyle.BodySize, UILabel.TextOnDark);
-            var size = text.gameObject.AddComponent<LayoutElement>();
-            size.minWidth = size.preferredWidth = LabelWidth;
-            size.minHeight = size.preferredHeight = UITextBox.Height;
-
-            var field = UITextBox.Add(row.transform, BoxWidth, InputField.ContentType.Standard, centred: false);
-            field.characterLimit = NameLimit;
-            if (!string.IsNullOrEmpty(value)) field.text = value;
+            var field = Stack(NewRect(parent, label), UISlotHeader.Gap);
+            UISlotHeader.Add(field, label, centred);
             return field;
         }
 
+        private static InputField Box(Transform field, string value, float height, float textSize)
+        {
+            var box = UITextBox.Add(field, 0f, InputField.ContentType.Standard, centred: false, height, textSize);
+            box.characterLimit = NameLimit;
+            if (!string.IsNullOrEmpty(value)) box.text = value;
+            return box;
+        }
+
         // The profile name's hint: the default name, greyed, while the box is empty.
-        private static TextMeshProUGUI AddHint(InputField field)
+        private static TextMeshProUGUI AddHint(InputField field, float size)
         {
             var area = field.transform.Find("Text Area") as RectTransform ?? (RectTransform)field.transform;
             var faded = UILabel.TextOnLight;
             faded.a = HintAlpha;
-            var hint = UILabel.Add(area, "", UIStyle.BodySize, faded);
+            var hint = UILabel.Add(area, "", size, faded);
             UIStretch.Fill(hint.rectTransform);
             hint.transform.SetAsFirstSibling(); // under the typed text
             return hint;
@@ -128,60 +124,52 @@ namespace Slimecow.Core.UI
             string def = CareerProfile.DefaultName(_first.text, _last.text);
             _nameHint.text = def;
             _nameHint.gameObject.SetActive(string.IsNullOrEmpty(_name.text));
-            _create.interactable = !string.IsNullOrEmpty(_first.text?.Trim()); // greyed until there's a first name (Mistress)
+            UICapsuleButton.SetInteractable(_create, !string.IsNullOrEmpty(_first.text?.Trim())); // greyed until there's a first name (Mistress)
         }
 
-        // ---- Icons: the game's save-slot set ------------------------------------------------------------------------
-
-        private void AddIcons(RectTransform parent)
+        // The game's first save-slot icon, or null (the profile then gets the placeholder).
+        private static string FirstGameIcon()
         {
-            UILabel.Add(parent, CoreUITexts.CareerIcon.Value, UIStyle.BodySize, UILabel.TextOnDark)
-                .gameObject.AddComponent<LayoutElement>().minHeight = UITextBox.Height;
+            var icons = UIIconPicker.GameIcons();
+            return icons.Count > 0 ? icons[0].Id : null;
+        }
 
-            var grid = new GameObject("Icons", typeof(RectTransform));
-            grid.transform.SetParent(parent, false);
-            var layout = grid.AddComponent<GridLayoutGroup>();
-            layout.cellSize = new Vector2(IconCell, IconCell);
-            layout.spacing = new Vector2(IconGap, IconGap);
+        // ---- Layout helpers -----------------------------------------------------------------------------------------
+
+        private static RectTransform NewRect(Transform parent, string name)
+        {
+            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            rect.SetParent(parent, false);
+            return rect;
+        }
+
+        private static RectTransform Stack(RectTransform t, float spacing)
+        {
+            var layout = t.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            return t;
+        }
+
+        // Children side by side, top-aligned (the sticker's header lines up with the name's).
+        private static RectTransform Row(RectTransform t, float spacing)
+        {
+            var layout = t.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = spacing;
             layout.childAlignment = TextAnchor.UpperLeft;
-
-            _icons = GameIcons();
-            var lookup = SRSingleton<GameContext>.Instance?.LookupDirector;
-            for (int i = 0; i < _icons.Length; i++)
-            {
-                int index = i;
-                var cell = UISpriteImage.Add(grid.transform, "Icon " + _icons[i], UISpriteLibrary.Slot, Color.white, UIStyle.CornersSmall);
-                var button = cell.gameObject.AddComponent<Button>();
-                button.targetGraphic = cell;
-                button.onClick.AddListener(() => PickIcon(index));
-                SoundEffectTrigger.ClickSound(button); // [CHANGED] 2026-12-03: click sound (mouse or key)
-                UIBounce.AddTo(cell.gameObject);
-                var image = new GameObject("Image", typeof(RectTransform)).AddComponent<Image>();
-                image.transform.SetParent(cell.transform, false);
-                UIStretch.Fill(image.rectTransform, IconPadding, IconPadding, IconPadding, IconPadding);
-                image.sprite = lookup != null ? lookup.GetIcon(_icons[i]) : null;
-                image.preserveAspect = true;
-                image.raycastTarget = false;
-                _iconCells.Add(button);
-            }
-            PickIcon(Mathf.Clamp(_icon, 0, Math.Max(0, _icons.Length - 1)));
-            if (_icons.Length == 0) Main.Log.Warn("UICareerCreate: the game's save icons weren't found; the profile gets the placeholder.");
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            return t;
         }
 
-        // The icons the game's New Game window offers (its prefab on the main menu). Empty if not found.
-        private static Identifiable.Id[] GameIcons()
+        private static RectTransform Flexible(RectTransform t)
         {
-            var menu = VanillaMainMenu.Menu();
-            var newGame = menu != null && menu.newGameUI != null ? menu.newGameUI.GetComponent<NewGameUI>() : null;
-            return newGame != null && newGame.availIconIds != null ? newGame.availIconIds : new Identifiable.Id[0];
-        }
-
-        private void PickIcon(int index)
-        {
-            if (index < 0 || index >= _iconCells.Count) return;
-            _icon = index;
-            for (int i = 0; i < _iconCells.Count; i++)
-                UIColorShades.ApplyStates(_iconCells[i], i == index ? _selectedColor : _cellColor);
+            var size = t.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = 0f;
+            size.flexibleWidth = 1f;
+            return t;
         }
 
         // ---- Footer: Create -----------------------------------------------------------------------------------------
@@ -197,8 +185,7 @@ namespace Slimecow.Core.UI
 
         private void Create()
         {
-            string icon = _icon < _icons.Length ? UICareerButton.GameIconPrefix + _icons[_icon] : null;
-            var profile = CareerLibrary.Create(_first.text, _last.text, _contact.text, _name.text, icon);
+            var profile = CareerLibrary.Create(_first.text, _last.text, _name.text, _icon);
             if (profile == null) return; // no first name (the button is greyed then)
             CareerLibrary.Select(profile);
             UILayerStack.Close(UILayerStack.Find(LayerId));

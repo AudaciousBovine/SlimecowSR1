@@ -33,7 +33,7 @@ namespace Slimecow.Core.SaveData
 
         // [CHANGED] 2026-12-02 (Mistress): her full name "Beatrix LeBeau" (was "Beatrix"); never stored, so nothing to migrate.
         private static readonly CareerProfile Beatrix =
-            new CareerProfile(BeatrixId, "Beatrix LeBeau", "Beatrix", "LeBeau", CareerProfile.DefaultContact, "", null, true);
+            new CareerProfile(BeatrixId, "Beatrix LeBeau", "Beatrix", "LeBeau", "", null, true);
 
         private static readonly List<CareerProfile> All = new List<CareerProfile> { Beatrix };
         private static CareerProfile _current = Beatrix;
@@ -107,14 +107,13 @@ namespace Slimecow.Core.SaveData
 
         /// <summary>
         /// Creates a profile. <paramref name="firstName"/> is required (null returned otherwise); the last name is
-        /// optional; an empty <paramref name="name"/> becomes "First Last"; an empty contact becomes "Casey". Not
+        /// optional; an empty <paramref name="name"/> becomes "First Last". Not
         /// selected; call <see cref="Select"/> for that.
         /// </summary>
-        public static CareerProfile Create(string firstName, string lastName = null, string contact = null,
-                                           string name = null, string icon = null)
+        public static CareerProfile Create(string firstName, string lastName = null, string name = null, string icon = null)
         {
             if (string.IsNullOrEmpty(firstName?.Trim())) return null;
-            var profile = new CareerProfile(NewId(), name?.Trim(), firstName.Trim(), lastName?.Trim(), contact?.Trim(),
+            var profile = new CareerProfile(NewId(), name?.Trim(), firstName.Trim(), lastName?.Trim(),
                                             icon, DateTimeOffset.Now, false);
             All.Add(profile);
             Saved();

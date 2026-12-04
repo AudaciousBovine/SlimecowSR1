@@ -392,6 +392,11 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   (`UISlider.WheelOver`); Trip Sticker toggles the icon picker; Esc cancels key rebinding (`UIKeySlot` cancel watch:
   InControl never reports Esc). Career: new profiles start as "Rancher N" (`CareerLibrary.NextRancherName`); delete
   window buttons "Delete and Keep Saves" / "Delete Saves Forever", in the panel.
+- **Career Create redone (2026-12-04, tested):** New Game field style: Career Sticker (the new shared
+  `UI/UIComponents/UISticker`, which the Trip Sticker uses too: opens / toggles `UIIconPicker`) beside a big Profile Name
+  (56 / 32, faded "First Last" hint), First / Last name side by side below; starts on the game's first save icon. **Earth
+  contact removed** (Mistress) from the window and the data (`CareerProfile.Contact` gone; old files' "contact" ignored,
+  dropped on save). Note: `docs/design.md` (profile creation) still mentions the contact (the theorising session's doc).
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

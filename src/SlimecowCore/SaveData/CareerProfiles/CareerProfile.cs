@@ -9,7 +9,7 @@ namespace Slimecow.Core.SaveData
     // - The id is generated once and never changes (names can repeat and be renamed).
     // - The profile name is free; it defaults to "First Last" (Mistress), or just the first name (the last name is
     //   optional).
-    // - The Earth contact (default "Casey") belongs to the profile and can be renamed (design: profile creation).
+    // [CHANGED] 2026-12-04 (Mistress): no Earth contact any more; an old file's "contact" is ignored and dropped on save.
     // - Icon: a sprite name; empty = the placeholder icon (Mistress: placeholders until the art exists).
     // Missing fields read as defaults, unknown ones are ignored (older / newer files keep loading).
     // [SOURCE] General practice (stable ids, display names separate); our ColorPresetLibrary file handling.
@@ -18,11 +18,8 @@ namespace Slimecow.Core.SaveData
     /// <summary>A Career profile. Changes go through <see cref="CareerLibrary"/> (it saves and raises Changed).</summary>
     public sealed class CareerProfile
     {
-        /// <summary>The default Earth contact's name (the game's Casey).</summary>
-        public const string DefaultContact = "Casey";
-
         private const string KeyId = "id", KeyName = "name", KeyFirstName = "firstName", KeyLastName = "lastName",
-            KeyContact = "contact", KeyIcon = "icon", KeyCreated = "created";
+            KeyIcon = "icon", KeyCreated = "created";
 
         /// <summary>Fixed id (never shown, never changes).</summary>
         public string Id { get; }
@@ -32,8 +29,6 @@ namespace Slimecow.Core.SaveData
         public string FirstName { get; internal set; }
         /// <summary>The rancher's last name (optional; empty = none).</summary>
         public string LastName { get; internal set; }
-        /// <summary>The Earth contact's name.</summary>
-        public string Contact { get; internal set; }
         /// <summary>The icon's sprite name; empty = the placeholder.</summary>
         public string Icon { get; internal set; }
         /// <summary>When the profile was created (null = unknown, e.g. the built-in Beatrix).</summary>
@@ -41,14 +36,13 @@ namespace Slimecow.Core.SaveData
         /// <summary>True for the built-in Beatrix profile (the vanilla profile: never renamed or deleted).</summary>
         public bool BuiltIn { get; }
 
-        internal CareerProfile(string id, string name, string firstName, string lastName, string contact, string icon,
+        internal CareerProfile(string id, string name, string firstName, string lastName, string icon,
                                DateTimeOffset? created, bool builtIn)
         {
             Id = id;
             FirstName = firstName ?? "";
             LastName = lastName ?? "";
             Name = string.IsNullOrEmpty(name) ? DefaultName(FirstName, LastName) : name;
-            Contact = string.IsNullOrEmpty(contact) ? DefaultContact : contact;
             Icon = icon ?? "";
             Created = created;
             BuiltIn = builtIn;
@@ -67,7 +61,6 @@ namespace Slimecow.Core.SaveData
             [KeyName] = Name,
             [KeyFirstName] = FirstName,
             [KeyLastName] = LastName,
-            [KeyContact] = Contact,
             [KeyIcon] = Icon,
             [KeyCreated] = Created?.ToString("o"),
         };
@@ -77,8 +70,8 @@ namespace Slimecow.Core.SaveData
         {
             string id = Text(json, KeyId), first = Text(json, KeyFirstName);
             if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(first)) return null;
-            return new CareerProfile(id, Text(json, KeyName), first, Text(json, KeyLastName), Text(json, KeyContact),
-                                     Text(json, KeyIcon), Date(json[KeyCreated]), false);
+            return new CareerProfile(id, Text(json, KeyName), first, Text(json, KeyLastName), Text(json, KeyIcon),
+                                     Date(json[KeyCreated]), false);
         }
 
         private static string Text(JObject json, string key)

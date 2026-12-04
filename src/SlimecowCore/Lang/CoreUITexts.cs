@@ -42,8 +42,8 @@ namespace Slimecow.Core.Lang
         internal static readonly LanguageEntry CareerDefaultFirstName = T("career.default_first_name", "Rancher {0}");
         internal static readonly LanguageEntry CareerLastName = T("career.last_name", "Last name");
         internal static readonly LanguageEntry CareerProfileName = T("career.profile_name", "Profile name");
-        internal static readonly LanguageEntry CareerContact = T("career.contact", "Earth contact");
-        internal static readonly LanguageEntry CareerIcon = T("career.icon", "Icon");
+        /// <summary>[CHANGED] 2026-12-04 (Mistress): the Career Create icon's header (was "Icon"; the Earth contact is gone).</summary>
+        internal static readonly LanguageEntry CareerSticker = T("career.sticker", "Career Sticker");
         internal static readonly LanguageEntry CareerCreate = T("career.create", "Create");
         internal static readonly LanguageEntry CareerCurrent = T("career.current", "Current");
         /// <summary>{0} = earned, {1} = all.</summary>

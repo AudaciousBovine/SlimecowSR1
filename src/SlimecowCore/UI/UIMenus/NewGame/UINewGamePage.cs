@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Slimecow.Core.Audio;
 using Slimecow.Core.Lang;
 using Slimecow.Core.SaveData;
 using Slimecow.Core.SettingsData;
@@ -91,37 +90,15 @@ namespace Slimecow.Core.UI
         protected const float StickerBlockHeight = (HeaderSpace + TripNameHeight) + FieldGap + (HeaderSpace + UITextBox.Height);
         /// <summary>The sticker square (the block minus its header).</summary>
         protected const float StickerSize = StickerBlockHeight - HeaderSpace;
-        private const float StickerPadding = 8f;
 
-        /// <summary>The trip sticker: a white square showing the icon; a click opens the icon picker.</summary>
+        /// <summary>
+        /// The trip sticker: a white square showing the icon; a click opens the icon picker.
+        /// [CHANGED] 2026-12-04: the shared UISticker (Career Create uses it too).
+        /// </summary>
         protected void AddSticker(Transform field)
         {
-            var box = UISpriteImage.Add(field, "Sticker", UISpriteLibrary.Slot, Color.white, UIStyle.CornersSmall);
-            Fixed(box.transform, StickerSize, StickerSize);
-            var button = box.gameObject.AddComponent<Button>();
-            button.targetGraphic = box;
-            UIColorShades.ApplyStates(button, Color.white);
-            SoundEffectTrigger.ClickSound(button); // [CHANGED] 2026-12-03: click sound (mouse or key)
-            UIBounce.AddTo(box.gameObject).Lift = true;
-            UITooltip.AddTo(box.gameObject, CoreUITexts.IconPickerTitle.Value);
-
-            var image = new GameObject("Image", typeof(RectTransform)).AddComponent<Image>();
-            image.transform.SetParent(box.transform, false);
-            UIStretch.Fill(image.rectTransform, StickerPadding, StickerPadding, StickerPadding, StickerPadding);
-            image.preserveAspect = true;
-            image.raycastTarget = false;
-
-            // [CHANGED] 2026-12-03 (Mistress): a click while the picker is open closes it.
-            button.onClick.AddListener(() => UILayerStack.Toggle(UIIconPicker.LayerId, () =>
-            {
-                var layer = box.GetComponentInParent<UIMenuLayer>();
-                UIIconPicker.Open(UIIconPicker.GameIcons(), Setup.Icon, id => Setup.Icon = id, layer != null ? layer.ScaleFrom : null);
-            }));
-            OnChange(() =>
-            {
-                image.sprite = UIIconPicker.SpriteFor(Setup.Icon);
-                image.enabled = image.sprite != null;
-            });
+            var refresh = UISticker.Add(field, StickerSize, () => Setup.Icon, id => Setup.Icon = id);
+            OnChange(refresh);
         }
 
         /// <summary>

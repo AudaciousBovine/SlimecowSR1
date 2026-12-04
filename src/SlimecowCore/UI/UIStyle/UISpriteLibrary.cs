@@ -143,6 +143,12 @@ namespace Slimecow.Core.UI
         /// <summary>[CHANGED] 2026-12-03: Equipment: Vacpack (Mistress's art; the game's icon only exists in game).</summary>
         public const string IconEquipmentVacpack = "Icon_Gear_Vac";
 
+        // ---- Career stats ([CHANGED] 2026-12-03, Mistress's picks; were the Gold / Pink Plort placeholders) -----------
+        /// <summary>Career stat: achievements (achieveGold).</summary>
+        public const string IconStatAchievements = "Vanilla Icon Stat Achievements";
+        /// <summary>Career stat: saves (iconSSBlueprints).</summary>
+        public const string IconStatSaves = "Vanilla Icon Stat Saves";
+
         // ---- Mouse (Mistress's art, 424², 2026-11-29) --------------------------------------------------------------
         // The greyscale base (brightened at load: tinted, its mid greys turned the pink mauve) and one overlay per button,
         // all cropped to the same area (every layer's visible pixels, +1 px) so the mouse fills more and they line up.
@@ -343,6 +349,8 @@ namespace Slimecow.Core.UI
             VanillaIcon(d, IconFunds, "iconNewBuck");
             VanillaIcon(d, IconEquipmentSlimepedia, "tut_pedia2");
             d[IconEquipmentBoots] = new UISpriteEntry(UISpriteCategory.Icon);
+            VanillaIcon(d, IconStatAchievements, "achieveGold");
+            VanillaIcon(d, IconStatSaves, "iconSSBlueprints");
             d[IconEquipmentVacpack] = new UISpriteEntry(UISpriteCategory.Icon);
             d[OverlayBoomCracks] = new UISpriteEntry(UISpriteCategory.Overlay);
             d[MouseBase] = new UISpriteEntry(UISpriteCategory.Icon, crop: MouseCrop, process: UISpriteProcess.Brighten);

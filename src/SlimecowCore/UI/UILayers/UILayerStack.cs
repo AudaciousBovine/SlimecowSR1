@@ -168,15 +168,34 @@ namespace Slimecow.Core.UI
             if (Main.Log.DebugEnabled) Main.Log.Debug($"UILayerStack: brought '{layer.Id}' to the front.");
         }
 
-        /// <summary>Closes <paramref name="layer"/>: raises its Closed event, then destroys it. No-op if not open.</summary>
+        /// <summary>
+        /// Closes <paramref name="layer"/>: takes it off the stack at once, raises its Closed event, then destroys it.
+        /// No-op if not open. [CHANGED] 2026-12-03 (Mistress): its window bounces away first (see <see cref="PlayExit"/>).
+        /// </summary>
         public static void Close(UIMenuLayer layer)
         {
             if (layer == null || !Layers.Remove(layer)) return;
             layer.RaiseClosed();
-            UnityEngine.Object.Destroy(layer.gameObject);
+            PlayExit(layer);
             Reorder();
             if (Main.Log.DebugEnabled) Main.Log.Debug($"UILayerStack: closed '{layer.Id}' ({Layers.Count} open).");
             RaiseChanged();
+        }
+
+        // [CHANGED] 2026-12-03 (Mistress: menus bounce away like Play): the window (a direct child of the layer with a
+        // UIBounce; every menu's window has its intro one) grows a little, then shrinks and fades; the layer is
+        // destroyed when that ends. It's already off the stack, so Esc, keys and Changed see it closed at once, and the
+        // fading window lets clicks through. Without a window bounce (or with motion off) it goes at once.
+        // [SOURCE] UIBounce.PlayOutro (the title's Play).
+        // [PERFORMANCE] One short coroutine per close (~0.23 s); a child scan of the layer's direct children.
+        private static void PlayExit(UIMenuLayer layer)
+        {
+            var go = layer.gameObject;
+            UIBounce window = null;
+            var root = layer.transform;
+            for (int i = 0; i < root.childCount && window == null; i++) window = root.GetChild(i).GetComponent<UIBounce>();
+            if (window == null) { UnityEngine.Object.Destroy(go); return; }
+            window.PlayOutro(() => { if (go != null) UnityEngine.Object.Destroy(go); }, bounceFirst: true);
         }
 
         // A layer destroyed outside Close (e.g. with its scene): drop it without touching it further.

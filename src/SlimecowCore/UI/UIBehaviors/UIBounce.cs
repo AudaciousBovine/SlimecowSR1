@@ -149,15 +149,22 @@ namespace Slimecow.Core.UI
         /// <see cref="IntroScale"/> over <see cref="IntroFadeSeconds"/>, no longer clickable, then calls
         /// <paramref name="done"/> (e.g. to switch it off). At once when motion is off or it isn't switched on.
         /// Errors in <paramref name="done"/> are logged.
+        /// [CHANGED] 2026-12-03 (Mistress: menus bounce away when they close): <paramref name="bounceFirst"/> grows a little
+        /// (<see cref="OutroGrowScale"/> over <see cref="OutroGrowSeconds"/>) before it shrinks away, like a slime squishing off.
         /// </summary>
-        public void PlayOutro(Action done)
+        public void PlayOutro(Action done, bool bounceFirst = false)
         {
             if (!UIMotion.Enabled || !isActiveAndEnabled) { RunDone(done); return; }
             if (_running != null) StopCoroutine(_running);
-            _running = StartCoroutine(Outro(done));
+            _running = StartCoroutine(Outro(done, bounceFirst));
         }
 
-        private IEnumerator Outro(Action done)
+        /// <summary>[CHANGED] 2026-12-03: how big an outro with a bounce first grows before shrinking away.</summary>
+        public const float OutroGrowScale = 1.04f;
+        /// <summary>[CHANGED] 2026-12-03: how long that grow takes (seconds).</summary>
+        public const float OutroGrowSeconds = 0.08f;
+
+        private IEnumerator Outro(Action done, bool bounceFirst)
         {
             var fade = EnsureFade();
             fade.interactable = false;
@@ -165,6 +172,21 @@ namespace Slimecow.Core.UI
             _hover = _pressed = _selected = false;
             _introWait = _introTime = _jiggleDelay = -1f;
             float from = _scale, time = 0f;
+            if (bounceFirst)
+            {
+                // Eased out: quick at first, settling at the top before the shrink.
+                while (time < OutroGrowSeconds)
+                {
+                    time += UIMotion.FrameStep;
+                    float t = Mathf.Clamp01(time / OutroGrowSeconds);
+                    _scale = Mathf.Lerp(from, OutroGrowScale, 1f - (1f - t) * (1f - t));
+                    _velocity = 0f;
+                    Apply();
+                    yield return null;
+                }
+                from = _scale;
+                time = 0f;
+            }
             while (time < IntroFadeSeconds)
             {
                 time += UIMotion.FrameStep;

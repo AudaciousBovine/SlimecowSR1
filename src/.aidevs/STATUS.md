@@ -365,6 +365,11 @@ tree, rules, class homes). We're rebuilding Core into it **piece by piece, slowl
   left end and the arrow (`CentreGroup(betweenLimits)`). **Text rule:** every text centres vertically on the font's
   line (`Left` / `Center` / `Right`), never the `Midline` options (they centre on the drawn letters; descenders lifted
   the text).
+- **Career stat icons + menu exit (2026-12-03, tested):** Career button / profile cards: achievements `achieveGold`,
+  saves `iconSSBlueprints` (`UISpriteLibrary.IconStatAchievements / IconStatSaves`, Mistress's picks). Every menu
+  bounces away on close (Mistress, option A of A / B): `UILayerStack.Close` takes the layer off the stack at once, then
+  its window (the layer's child with a UIBounce) plays `UIBounce.PlayOutro(bounceFirst: true)`: grow to 1.04 over
+  0.08 s, then Play's outro (shrink to 0.9 + fade, 0.15 s); destroyed after. Rebuilds and `Forget` skip it.
 - **Uncommitted at session end:** none (see the last commit).
 
 **Next (path to the title screen):**

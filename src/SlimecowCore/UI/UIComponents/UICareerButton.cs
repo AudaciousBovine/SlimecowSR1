@@ -15,7 +15,7 @@ namespace Slimecow.Core.UI
     // Follows the current profile (CareerLibrary.Changed). A component, so other screens (the Load / New Game profile
     // selector) can reuse it; the stat row is shared with the profile cards (UICareerMenu).
     // Icons: Beatrix = Mistress's art; a profile without one = the game's Pink Slime icon; the stat icons are the game's
-    // Gold Plort (achievements) and Pink Plort (saves) as placeholders until Mistress's art.
+    // [CHANGED] 2026-12-03: stat icons achieveGold (achievements) and iconSSBlueprints (saves), Mistress's picks.
     // [SOURCE] Mistress's sketch; our UIBubbleButton (restyled at another height), UITooltip.
     // [PERFORMANCE] Built once per menu visit; a refresh (icon, two texts, a folder listing) per profile change.
 
@@ -175,8 +175,11 @@ namespace Slimecow.Core.UI
                 layout.childControlWidth = layout.childControlHeight = true;
                 layout.childForceExpandWidth = layout.childForceExpandHeight = false;
                 var row = new StatRow();
-                row._achievementsItem = Item(parent, GameIcon(Identifiable.Id.GOLD_PLORT), iconSize, textSize, color, out row._achievements);
-                row._savesItem = Item(parent, GameIcon(Identifiable.Id.PINK_PLORT), iconSize, textSize, color, out row._saves);
+                // [CHANGED] 2026-12-03 (Mistress's picks; were the Gold / Pink Plort placeholders)
+                row._achievementsItem = Item(parent, UISpriteLibrary.Get(UISpriteLibrary.IconStatAchievements), iconSize,
+                                             textSize, color, out row._achievements);
+                row._savesItem = Item(parent, UISpriteLibrary.Get(UISpriteLibrary.IconStatSaves), iconSize, textSize, color,
+                                      out row._saves);
                 return row;
             }
 
